@@ -1,0 +1,41 @@
+import os
+import sys
+import inspect
+import bcrypt
+import jwt
+from datetime import datetime
+from flask import jsonify
+from flask import make_response
+
+current_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
+parent_dir = os.path.dirname(current_dir)
+sys.path.insert(0, parent_dir) 
+from config import *
+from response_authentication import *
+
+def get_users_helper(db, ):
+  user_list = db[USERS_COLLECTION].find()
+  resp = [{
+    "id": str(user[MONGO_ID]),
+    LOGIN: user[LOGIN],
+    NAME: user[NAME]
+  } for user in user_list
+  ]
+  return jsonify(resp)
+
+def login_helper(db, request):
+  auth = request.authorization
+  if not auth or not auth.username or not auth.password:
+    return make_response(NOT_VARIFIED, ERROR_CODE_401, LOGIN_REQUIRED)
+
+  user = db[USERS_COLLECTION].find_one({LOGIN: auth.username})
+
+  if not user:
+    return make_response(NOT_VARIFIED, ERROR_CODE_401, LOGIN_REQUIRED)
+
+  if bcrypt.checkpw(auth.password.encode(), user[PASSWORD].encode()):
+    token = jwt.encode({SEED_1 : str(datetime.utcnow()), MONGO_ID: str(user[MONGO_ID]), SEED_2 : str(datetime.utcnow())}, SECRET_KEY_VALUE)
+    db[USERS_COLLECTION].update_one({MONGO_ID: user[MONGO_ID]}, {"$set":{TOKEN: token.decode(UTF_8)}})
+    return jsonify({TOKEN: token.decode(UTF_8)})
+
+  return make_response(NOT_VARIFIED, ERROR_CODE_401, LOGIN_REQUIRED)

@@ -1,0 +1,56 @@
+import jwt
+from functools import wraps
+from flask import Flask, jsonify, request, make_response
+from pymongo import MongoClient
+from bson.objectid import ObjectId
+
+from helper_authentication import get_users_helper, login_helper
+
+import os,sys,inspect
+current_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
+parent_dir = os.path.dirname(current_dir)
+sys.path.insert(0, parent_dir) 
+from config import *
+from response_authentication import *
+
+app = Flask(__name__)
+client = MongoClient(MONGO_IP, MONGO_PORT)
+
+db = client[MONGO_DB]
+
+
+# token decorator
+def token_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+
+        if 'x-access-token' in request.headers:
+            token = request.headers['x-access-token']
+        else:
+            return jsonify(INVALID_TOKEN), 401
+
+        try:
+            decoded_token = jwt.decode(token, SECRET_KEY_VALUE)
+            if db[USERS_COLLECTION].find_one({MONGO_ID: ObjectId(decoded_token[MONGO_ID]), TOKEN: token}):
+              return f(*args, **kwargs)
+            else:
+              return jsonify(INVALID_TOKEN), 401
+        except Exception as e:
+            return jsonify(INVALID_TOKEN), 401
+
+    return decorated
+
+
+@app.route('/login', methods=['POST'])
+def login():
+    return login_helper(db,request)
+
+
+@app.route('/getUsers', methods=['GET'])
+@token_required
+def get_users():
+    return get_users_helper(db)
+
+
+if __name__ == "__main__":
+    app.run(debug=True, host='0.0.0.0', port='80')

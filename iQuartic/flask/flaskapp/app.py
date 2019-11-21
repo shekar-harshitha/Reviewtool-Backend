@@ -4,7 +4,7 @@ from flask import Flask, jsonify, request, make_response
 from pymongo import MongoClient
 from bson.objectid import ObjectId
 
-from helper_authentication import get_users_helper, login_helper
+from helper_authentication import get_users_helper, login_helper, logout_helper
 
 import os,sys,inspect
 current_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
@@ -51,6 +51,9 @@ def login():
 def get_users():
     return get_users_helper(db)
 
+@app.route('/logout', methods=['PATCH'])
+def logout():
+    return logout_helper(db,request)
 
 if __name__ == "__main__":
-    app.run(debug=True, host='0.0.0.0', port='80')
+    app.run(debug=True, host='127.0.0.1', port='27017')

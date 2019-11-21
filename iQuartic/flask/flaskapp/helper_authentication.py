@@ -6,6 +6,7 @@ import jwt
 from datetime import datetime
 from flask import jsonify
 from flask import make_response
+from bson.objectid import ObjectId
 
 current_dir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
 parent_dir = os.path.dirname(current_dir)
@@ -14,6 +15,7 @@ from config import *
 from response_authentication import *
 
 def get_users_helper(db, ):
+  print('hello')
   user_list = db[USERS_COLLECTION].find()
   resp = [{
     "id": str(user[MONGO_ID]),
@@ -39,3 +41,20 @@ def login_helper(db, request):
     return jsonify({TOKEN: token.decode(UTF_8)})
 
   return make_response(NOT_VARIFIED, ERROR_CODE_401, LOGIN_REQUIRED)
+
+def logout_helper(db,request):
+  user_object_id = request.json['user_id']
+  if not user_object_id:
+    return make_response(PARAM_UNAVAILABLE, ERROR_CODE_401, USER_REQUIRED)
+
+  user_entry = db[USERS_COLLECTION].find_one({MONGO_ID: ObjectId(user_object_id)})
+
+  if not user_entry:
+    return make_response(PARAM_UNAVAILABLE, ERROR_CODE_401, USER_REQUIRED)
+  
+  query = {MONGO_ID: ObjectId(user_object_id)}
+  changes = {"$set":{TOKEN: ""}}
+  db[USERS_COLLECTION].update_one(query, changes)
+  return make_response(SUCCESS_CODE)
+  
+

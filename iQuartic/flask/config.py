@@ -4,3 +4,4 @@ MONGO_IP = '10.0.0.82'
 MONGO_PORT = 27017
 MONGO_DB = "iquartic"
 USERS_COLLECTION = "users"
+COLORS_COLLECTION = "colors"

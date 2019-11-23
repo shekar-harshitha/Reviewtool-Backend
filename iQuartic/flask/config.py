@@ -1,7 +1,8 @@
 SECRET_KEY_VALUE = 'iquarticisgonnarock'
 SECRET_KEY = 'SECRET_KEY'
-MONGO_IP = '10.0.0.82'
+MONGO_IP = '127.0.0.1'
 MONGO_PORT = 27017
 MONGO_DB = "iquartic"
 USERS_COLLECTION = "users"
 COLORS_COLLECTION = "colors"
+STAGES_COLLECTION = "stages"

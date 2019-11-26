@@ -1,4 +1,4 @@
-import configuration.constants as const
+import configurations.constants as const
 from manage import db
 
 

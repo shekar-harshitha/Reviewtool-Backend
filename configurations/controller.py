@@ -1,7 +1,7 @@
 from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 import constants as const
-from configuration.views import get_configurations_view
+from configurations.views import get_configurations_view
 
 config = Blueprint("configuration", __name__)
 

@@ -1,8 +1,8 @@
 from flask import jsonify
 from flask_api import status
 
-import configuration.constants as const
-from configuration.models import get_service_configurations
+import configurations.constants as const
+from configurations.models import get_service_configurations
 
 
 def get_configurations_view(request, service):

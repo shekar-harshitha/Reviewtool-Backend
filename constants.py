@@ -13,7 +13,7 @@ PARAM_INVALID = {'message': 'Invalid parameter'}
 TOKEN = "token"
 TOKEN_EXPIRE_DELTA = "TOKEN_EXPIRE_DELTA"
 MONGO_ID = "_id"
-LOGIN = "login"
+LOGIN = "username"
 PASSWORD = "password"
 NAME = "name"
 CREATION_TIME = "creation_time"
@@ -24,14 +24,15 @@ USER_ID = "user_id"
 ID = "id"
 AUTHORIZATION = "Authorization"
 
-#Login Configurations Constants
+# Login Configurations Constants
 STAGES = 'Stages'
 COLORS = 'Colors'
 USERS = 'Users'
 CONFIGURATIONS = 'Configurations'
-STAGE = 'stage'
+STAGE = 'label'
 TAG = 'tag'
 COLOR = 'color'
+FRONTEND_SERVICE = "FrontEnd"
 
 # Database Constants
 MONGO_IP = "MONGO_IP"
@@ -39,9 +40,9 @@ MONGO_PORT = "MONGO_PORT"
 MONGO_DB = "MONGO_DB"
 SET = "$set"
 INC = "$inc"
-USERS_COLLECTION = 'users'
+USERS_COLLECTION = "users"
 COLORS_COLLECTION = "colors"
-STAGES_COLLECTION = "stages"
+STAGES_COLLECTION = "workflows"
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"

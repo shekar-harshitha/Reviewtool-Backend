@@ -8,7 +8,7 @@ from manage import db
 
 def get_all_users() -> Cursor:
     """
-        Returns all users from users collection.
+    Returns all users from users collection.
     """
     return db[const.USERS_COLLECTION].find()
 

@@ -28,7 +28,6 @@ def get_users_helper() -> (str, int):
 
 def login_helper(request: Request) -> (str, int):
     """
-    :type request: object
     :param request:
 
     We are using Basic Auth to validate the user login. This function takes the request object and get
@@ -47,7 +46,6 @@ def login_helper(request: Request) -> (str, int):
     if not user:
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
     if bcrypt.check_password_hash(user[const.PASSWORD], auth.password):
-
         token = create_access_token(
             identity=str(user[MONGO_ID]),
             expires_delta=timedelta(minutes=app.config[const.TOKEN_EXPIRE_DELTA]),

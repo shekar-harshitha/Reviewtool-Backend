@@ -7,6 +7,7 @@ NOT_VERIFIED = {
 LOGOUT_MSG = {"message": "Logged Out Successfully!"}
 PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
 
+
 # Authorization Constants
 TOKEN = "token"
 TOKEN_EXPIRE_DELTA = "TOKEN_EXPIRE_DELTA"
@@ -22,6 +23,7 @@ USER_ID = "user_id"
 ID = "id"
 AUTHORIZATION = "Authorization"
 
+
 # Database Constants
 MONGO_IP = "MONGO_IP"
 MONGO_PORT = "MONGO_PORT"
@@ -33,6 +35,7 @@ HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
 ENV = "ENV"
+
 
 # METHODS
 GET = "GET"

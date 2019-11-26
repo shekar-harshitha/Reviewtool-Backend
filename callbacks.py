@@ -6,7 +6,7 @@ from manage import jwt
 
 
 @jwt.invalid_token_loader
-def my_invalid_token_callback(invalid_token):
+def my_invalid_token_callback(invalid_token: str) -> (str, int):
     """
     :param invalid_token:
 
@@ -19,7 +19,7 @@ def my_invalid_token_callback(invalid_token):
 
 
 @jwt.expired_token_loader
-def expired_token_callback(expired_token):
+def expired_token_callback(expired_token: str) -> (str, int):
     """
        :param expired_token:
 

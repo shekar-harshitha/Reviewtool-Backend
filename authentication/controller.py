@@ -4,7 +4,6 @@ from flask_jwt_extended import jwt_required
 import constants as const
 from authentication.views import get_users_helper, login_helper
 
-
 auth = Blueprint("authentication", __name__)
 
 

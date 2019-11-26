@@ -4,11 +4,12 @@ TOKEN_EXPIRED = {'message': 'Token has expired. Please login again to get a new 
 NOT_VERIFIED = {'message': 'Unable to verify User. Please check your credentials and then retry login.'}
 LOGOUT_MSG = {'message': 'Logged Out Successfully!'}
 PARAM_UNAVAILABLE = {'message': 'Required parameter is not available'}
+PARAM_INVALID = {'message': 'Invalid parameter'}
 
 # Authorization Constants
 TOKEN = 'token'
 MONGO_ID = '_id'
-LOGIN = 'username'
+LOGIN = 'login'
 PASSWORD = 'password'
 NAME = 'name'
 CREATION_TIME = 'creation_time'
@@ -18,6 +19,13 @@ SECRET_KEY = 'SECRET_KEY'
 USER_ID = 'user_id'
 ID = 'id'
 AUTHORIZATION = 'Authorization'
+STAGES = 'Stages'
+COLORS = 'Colors'
+USERS = 'Users'
+CONFIGURATIONS = 'Configurations'
+STAGE = 'stage'
+TAG = 'tag'
+COLOR = 'color'
 
 # Database Constants
 MONGO_IP = 'MONGO_IP'
@@ -25,7 +33,9 @@ MONGO_PORT = 'MONGO_PORT'
 MONGO_DB = 'MONGO_DB'
 SET = "$set"
 INC = "$inc"
-USERS_COLLECTION = 'USERS_COLLECTION'
+USERS_COLLECTION = 'users'
+COLORS_COLLECTION = "colors"
+STAGES_COLLECTION = "stages"
 HOST_IP = 'HOST_IP'
 HOST_PORT = 'HOST_PORT'
 DEBUG = 'DEBUG'

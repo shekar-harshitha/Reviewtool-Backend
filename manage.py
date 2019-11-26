@@ -17,7 +17,7 @@ def create_app(config_name):
     return app, mongo_client
 
 
-app, mongo = create_app(os.environ.get(const.ENV))
+app, mongo = create_app('dev')
 
 db = mongo[app.config.get(const.MONGO_DB)]
 app.app_context().push()
@@ -42,4 +42,5 @@ def test():
 
 if __name__ == '__main__':
     from authentication.controller import *
+    from login_configurations.controller import *
     manager.run()

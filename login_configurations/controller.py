@@ -1,12 +1,13 @@
-from flask import request
+from flask import request, Blueprint
+from flask_jwt_extended import jwt_required
 
 import constants as const
-from login_configurations.decorators import token_required
 from manage import app
 from login_configurations.views import login_configurations
 
+auth = Blueprint("login_configuration", __name__)
 
-@app.route('/getLoginConfigurations/<user_id>', methods=['GET'])
-#@token_required
+@auth.route("/getLoginConfigurations/<user_id>", methods=[const.GET])
+@jwt_required
 def get_login_configurations(user_id):
     return login_configurations(user_id)

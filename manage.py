@@ -67,10 +67,11 @@ if __name__ == "__main__":
     """
     Register all the Apps Routes and Run Flask Manager against provided parameters.
     """
-    from authentication import controller
-    from login_configurations import controller
+    from authentication import controller as authentication_contoller
+    from login_configurations import controller as login_configuration_controller
 
     # Initialize Routes
-    app.register_blueprint(controller.auth, url_prefix="/auth")
+    app.register_blueprint(authentication_contoller.auth, url_prefix="/auth")
+    app.register_blueprint(login_configuration_controller.auth)
 
     manager.run()

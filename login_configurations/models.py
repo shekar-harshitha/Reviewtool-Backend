@@ -8,8 +8,6 @@ def get_all_users():
 
 def get_user(key_arg):
     try:
-        print(key_arg)
-        print(record for record in db[const.USERS_COLLECTION].find())
         user = db[const.USERS_COLLECTION].find_one(key_arg)
         return user
     except AttributeError:

@@ -10,6 +10,7 @@ import constants as const
 from constants import *
 from manage import app
 from login_configurations.models import get_user, get_all_users, get_colors, get_all_stages
+#from configurations.views import get_configurations
 
 
 def get_users():
@@ -25,6 +26,15 @@ def get_users():
     return users
 
 
+def get_stages():
+    stages_list = get_all_stages()
+
+    stages = []
+    for stage in stages_list:
+        stages.append(stage[STAGE])
+    return stages
+
+
 def get_user_colors(user_id):
     if not user_id or user_id == "":
         return make_response(PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
@@ -38,14 +48,6 @@ def get_user_colors(user_id):
     ]
     return colors
 
-
-def get_stages():
-    stages_list = get_all_stages()
-
-    stages = []
-    for stage in stages_list:
-        stages.append(stage[STAGE])
-    return stages
 
 def login_configurations(user_id):
     if not user_id or user_id == "":

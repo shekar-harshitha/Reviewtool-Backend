@@ -19,6 +19,8 @@ SECRET_KEY = 'SECRET_KEY'
 USER_ID = 'user_id'
 ID = 'id'
 AUTHORIZATION = 'Authorization'
+
+#Login Configurations Constants
 STAGES = 'Stages'
 COLORS = 'Colors'
 USERS = 'Users'

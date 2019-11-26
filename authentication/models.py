@@ -11,7 +11,6 @@ def get_user(key_arg) -> (Dict[str, str] or None):
     :return:
     """
     try:
-        user = db[const.USERS_COLLECTION].find_one(key_arg)
-        return user
+        return db[const.USERS_COLLECTION].find_one(key_arg)
     except AttributeError:
         return None

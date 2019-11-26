@@ -1,0 +1,11 @@
+# Authorization Constants
+TOKEN = "token"
+TOKEN_EXPIRE_DELTA = "TOKEN_EXPIRE_DELTA"
+PASSWORD = "password"
+CREATION_TIME = "creation_time"
+EXPIRY_TIME = "expiry_time"
+UTF_8 = "UTF-8"
+USER_ID = "user_id"
+AUTHORIZATION = "Authorization"
+LOGIN = "username"
+MONGO_ID = "_id"

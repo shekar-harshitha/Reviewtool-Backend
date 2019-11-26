@@ -4,7 +4,7 @@ from flask import jsonify, Request
 from flask_api import status
 from flask_jwt_extended import create_access_token
 
-import constants as const
+import authentication.constants as const
 from authentication.models import get_user
 from constants import *
 from manage import app
@@ -27,14 +27,14 @@ def login_helper(request: Request) -> (str, int):
     if not auth or not auth.username or not auth.password:
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
 
-    user = get_user({LOGIN: auth.username})
+    user = get_user({const.LOGIN: auth.username})
     if not user:
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
     if bcrypt.check_password_hash(user[const.PASSWORD], auth.password):
         token = create_access_token(
-            identity=str(user[MONGO_ID]),
+            identity=str(user[const.MONGO_ID]),
             expires_delta=timedelta(minutes=app.config[const.TOKEN_EXPIRE_DELTA]),
         )
-        return jsonify({TOKEN: token}), status.HTTP_200_OK
+        return jsonify({const.TOKEN: token}), status.HTTP_200_OK
 
     return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED

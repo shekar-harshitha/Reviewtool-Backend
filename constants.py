@@ -8,32 +8,6 @@ LOGOUT_MSG = {"message": "Logged Out Successfully!"}
 PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
 PARAM_INVALID = {'message': 'Invalid parameter'}
 
-
-# Authorization Constants
-TOKEN = "token"
-TOKEN_EXPIRE_DELTA = "TOKEN_EXPIRE_DELTA"
-MONGO_ID = "_id"
-LOGIN = "username"
-PASSWORD = "password"
-NAME = "name"
-CREATION_TIME = "creation_time"
-EXPIRY_TIME = "expiry_time"
-UTF_8 = "UTF-8"
-SECRET_KEY = "SECRET_KEY"
-USER_ID = "user_id"
-ID = "id"
-AUTHORIZATION = "Authorization"
-
-# Login Configurations Constants
-STAGES = 'Stages'
-COLORS = 'Colors'
-USERS = 'Users'
-CONFIGURATIONS = 'Configurations'
-STAGE = 'label'
-TAG = 'tag'
-COLOR = 'color'
-FRONTEND_SERVICE = "FrontEnd"
-
 # Database Constants
 MONGO_IP = "MONGO_IP"
 MONGO_PORT = "MONGO_PORT"
@@ -47,6 +21,7 @@ HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
 ENV = "ENV"
+SECRET_KEY = "SECRET_KEY"
 
 
 # METHODS

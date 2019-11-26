@@ -5,25 +5,10 @@ from flask_api import status
 from flask_jwt_extended import create_access_token
 
 import constants as const
-from authentication.models import get_user, get_all_users
+from authentication.models import get_user
 from constants import *
 from manage import app
 from manage import bcrypt
-
-
-def get_users_helper() -> (str, int):
-    """
-    This function returns all the Users present in database.
-
-    :return json_response, status:
-    """
-    user_list = get_all_users()
-    resp = dict()
-    resp["users"] = [
-        {const.ID: str(user[MONGO_ID]), LOGIN: user[LOGIN], NAME: user[NAME]}
-        for user in user_list
-    ]
-    return jsonify(resp), status.HTTP_200_OK
 
 
 def login_helper(request: Request) -> (str, int):

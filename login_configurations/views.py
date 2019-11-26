@@ -39,7 +39,8 @@ def get_user_colors(user_id):
     if not user_id or user_id == "":
         return make_response(PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
 
-    colors_list = get_colors({USER_ID: ObjectId(user_id)})
+    #colors_list = get_colors({USER_ID: ObjectId(user_id)})
+    colors_list = get_colors({USER_ID: user_id})
 
     colors = [{
         TAG: color[TAG],

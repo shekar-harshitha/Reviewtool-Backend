@@ -8,6 +8,7 @@ LOGOUT_MSG = {"message": "Logged Out Successfully!"}
 PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
 PARAM_INVALID = {'message': 'Invalid parameter'}
 
+
 # Authorization Constants
 TOKEN = "token"
 TOKEN_EXPIRE_DELTA = "TOKEN_EXPIRE_DELTA"
@@ -45,6 +46,7 @@ HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
 ENV = "ENV"
+
 
 # METHODS
 GET = "GET"

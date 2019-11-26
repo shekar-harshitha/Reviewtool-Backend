@@ -7,6 +7,7 @@ from flask_jwt_extended import JWTManager
 from flask_script import Manager
 from pymongo import MongoClient
 
+
 import constants as const
 from config import config_by_env
 

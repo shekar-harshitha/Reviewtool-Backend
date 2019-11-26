@@ -1,24 +1,25 @@
-from flask import request
+from flask import request, Blueprint
+from flask_jwt_extended import jwt_required
 
 import constants as const
-from authentication.decorators import token_required
-from manage import app
-from authentication.views import get_users_helper, login_helper, logout_helper
+from authentication.views import get_users_helper, login_helper
 
 
-@app.route('/login', methods=[const.POST])
-def login():
+auth = Blueprint("authentication", __name__)
+
+
+@auth.route("/login", methods=[const.POST])
+def login() -> (str, int):
+    """
+    Login API Call
+    """
     return login_helper(request)
 
 
-@app.route('/getUsers', methods=[const.GET])
-@token_required
-def get_users():
+@auth.route("/getUsers", methods=[const.GET])
+@jwt_required
+def get_users() -> (str, int):
+    """
+    Get All users API Call
+    """
     return get_users_helper()
-
-
-@app.route('/logout', methods=[const.POST])
-def logout():
-    return logout_helper(request)
-
-

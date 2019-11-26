@@ -1,20 +1,47 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# Workflow MicroService
+Workflow MicroService provides authentication module for login so to get tokens to make request to other API's. It provides following API Calls.
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+- http://<host_ip>:<port>/auth/login
+- http://<host_ip>:<port>/auth/getUsers
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+# How to make Login Request via Postman
+Select Basic Auth from Authorization and provide the credentials i.e. username and password.
+Use following URL to make request.
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+http://<host_ip>:<port>/auth/login
+
+You will see a response like this if your account credentials are valid
+
+```javascript
+{
+    "token": "<token>"
+}
+```
+
+# How to make GetUsers Request via Postman
+Select Bearer Token from Authorization and provide the token that you got from calling Login API.
+Use following URL to make request.
+
+http://<host_ip>:<port>/auth/getUsers
+
+You will see a response like this if your account credentials are valid
+
+```javascript
+{
+    "users": [
+        {   
+            "id": "<user_id>"
+            "name": "<first_and_last_name>",
+            "username": "<username>"
+        },
+        {   
+            "id": "<user_id>"
+            "name": "<first_and_last_name>",
+            "username": "<username>"
+        }
+        ...
+    ]
+}
+```
+

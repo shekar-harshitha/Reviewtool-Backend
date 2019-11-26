@@ -2,7 +2,7 @@ from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 
 import constants as const
-from authentication.views import get_users_helper, login_helper
+from authentication.views import login_helper
 
 auth = Blueprint("authentication", __name__)
 
@@ -13,12 +13,3 @@ def login() -> (str, int):
     Login API Call
     """
     return login_helper(request)
-
-
-@auth.route("/getUsers", methods=[const.GET])
-@jwt_required
-def get_users() -> (str, int):
-    """
-    Get All users API Call
-    """
-    return get_users_helper()

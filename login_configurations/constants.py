@@ -15,4 +15,4 @@ SERVICE = "service"
 FRONTEND_SERVICE = "FrontEnd"
 CONFIGURATIONS = 'configurations'
 
-USER_INVALID = {'message': 'User Id not found'}
+USER_INVALID = {'error': 'User Id not found'}

@@ -1,5 +1,6 @@
 import constants as const
 from manage import db
+from logger import LoginConfigurationsLogger as logger
 
 
 def get_all_users():
@@ -7,7 +8,12 @@ def get_all_users():
     This function queries the users collection in db to get all the users
     :return: dict object
     """
-    return db[const.USERS_COLLECTION].find()
+    try:
+        users = db[const.USERS_COLLECTION].find()
+        return users
+    except Exception:
+        logger.exception("Exception occurred while getting users.")
+        return None
 
 
 def get_user(key_arg):
@@ -20,6 +26,7 @@ def get_user(key_arg):
         user = db[const.USERS_COLLECTION].find_one(key_arg)
         return user
     except AttributeError:
+        logger.error("Invalid attribute: " + key_arg)
         return None
 
 
@@ -33,6 +40,7 @@ def get_colors(key_arg):
         colors = db[const.COLORS_COLLECTION].find(key_arg)
         return colors
     except AttributeError:
+        logger.error("Invalid attribute: " + key_arg)
         return None
 
 
@@ -44,7 +52,8 @@ def get_all_stages():
     try:
         stages = db[const.STAGES_COLLECTION].find()
         return stages
-    except AttributeError:
+    except Exception:
+        logger.exception("Exception occurred while getting stages.")
         return None
 
 
@@ -58,4 +67,5 @@ def get_service_configurations(key_arg):
         config = db[const.CONFIGURATION_COLLECTION].find_one(key_arg)
         return config
     except AttributeError:
+        logger.error("Invalid attribute: " + key_arg)
         return None

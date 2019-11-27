@@ -10,7 +10,7 @@ import login_configurations.constants as const
 from constants import *
 from manage import app
 from login_configurations.models import get_user, get_all_users, get_colors, get_all_stages, get_service_configurations
-#from configurations.views import get_configurations
+from logger import LoginConfigurationsLogger as logger
 
 
 def get_users():
@@ -53,6 +53,7 @@ def get_user_colors(user_id):
     :return: list of colors against a user
     """
     if not user_id or user_id == "":
+        logger.error("User ID not provided.")
         return make_response(PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
 
     #colors_list = get_colors({USER_ID: ObjectId(user_id)})
@@ -76,6 +77,7 @@ def get_configurations(service):
     configurations = get_service_configurations({const.SERVICE: service})
 
     if not configurations:
+        logger.info("No configurations found against service: " + service)
         return []
     return [configurations[const.CONFIGURATIONS]]
 
@@ -87,10 +89,12 @@ def login_configurations(user_id):
     :return: colors, configurations, users, stages
     """
     if not user_id or user_id == "":
+        logger.error("User ID not provided.")
         return make_response(PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
 
     user_data = get_user({const.MONGO_ID: ObjectId(user_id)})
     if not user_data:
+        logger.error('Invalid User ID provided.')
         return make_response(const.USER_INVALID, status.HTTP_404_NOT_FOUND)
 
     users = get_users()
@@ -99,6 +103,7 @@ def login_configurations(user_id):
     configs = get_configurations(const.FRONTEND_SERVICE)
 
     resp = {const.USERS: users, const.STAGES: stages, const.COLORS: colors, const.FINAL_CONFIGURATIONS: configs}
+    logger.info('Login user configurations returned successfully.')
     return jsonify(resp), status.HTTP_200_OK
 
 

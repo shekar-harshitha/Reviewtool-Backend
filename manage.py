@@ -25,7 +25,7 @@ def create_app(config_name):
     return app, mongo_client, logger
 
 
-app, mongo,logger = create_app(os.environ.get(const.ENV))
+app, mongo,logger = create_app('dev')
 
 # Initialize Database
 db = mongo[app.config.get(const.MONGO_DB)]

@@ -87,7 +87,7 @@ def login_configurations(user_id):
 
     user_data = get_user({const.MONGO_ID: ObjectId(user_id)})
     if not user_data:
-        return make_response(PARAM_INVALID, status.HTTP_404_NOT_FOUND)
+        return make_response(const.USER_INVALID, status.HTTP_404_NOT_FOUND)
 
     users = get_users()
     stages = get_stages()

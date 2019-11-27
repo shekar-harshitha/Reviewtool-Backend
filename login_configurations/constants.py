@@ -14,3 +14,5 @@ COLOR = 'color'
 SERVICE = "service"
 FRONTEND_SERVICE = "FrontEnd"
 CONFIGURATIONS = 'configurations'
+
+USER_INVALID = {'message': 'User Id not found'}

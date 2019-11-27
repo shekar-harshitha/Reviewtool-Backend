@@ -1,5 +1,5 @@
 # Controller Constants
-BLUEPRINT_NAME = 'configuration'
+BLUEPRINT_NAME = 'configurations'
 
 # Views Constants
 KEY = 'key'

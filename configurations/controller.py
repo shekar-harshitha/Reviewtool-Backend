@@ -1,7 +1,7 @@
 from flask import request, Blueprint
 
-import configuration.constants as const
-from configuration.views import get_configurations_view
+import configurations.constants as const
+from configurations.views import get_configurations_view
 from constants import GET
 
 config = Blueprint(const.BLUEPRINT_NAME, __name__)

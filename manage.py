@@ -3,7 +3,9 @@ import unittest
 
 import logging as log
 import logging.handlers as handlers
-from flask import Flask, jsonify, logging
+from datetime import datetime
+
+from flask import Flask, jsonify
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager
 from flask_script import Manager
@@ -39,13 +41,14 @@ bcrypt = Bcrypt(app)
 manager = Manager(app)
 
 app.app_context().push()
-handler = handlers.RotatingFileHandler("app.log")
+current_date = datetime.now().strftime("%m_%d_%Y")
+handler = handlers.RotatingFileHandler(f"app_{current_date}.log")
 handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [handler]
 
 
 @jwt.invalid_token_loader
-def my_invalid_token_callback(invalid_token: str) -> (str, int):
+def my_invalid_token_callback(invalid_token) -> (str, int):
     """
     :param invalid_token:
 
@@ -54,6 +57,11 @@ def my_invalid_token_callback(invalid_token: str) -> (str, int):
 
     :return json_response, status:
     """
+
+    app.logger.error(
+        f"Workflow - Authentication - Invalid Token provided by user."
+        f" Please check your token and try again."
+    )
     return jsonify(const.INVALID_TOKEN), status.HTTP_401_UNAUTHORIZED
 
 
@@ -67,6 +75,10 @@ def expired_token_callback(expired_token: str) -> (str, int):
 
        :return json_response, status:
     """
+    app.logger.error(
+        f"Workflow - Authentication - Token has expired for user with id {expired_token['identity']}. "
+        f"Please re login and get a new token..."
+    )
     return jsonify(const.TOKEN_EXPIRED), status.HTTP_401_UNAUTHORIZED
 
 

@@ -41,7 +41,7 @@ manager = Manager(app)
 app.app_context().push()
 handler = handlers.RotatingFileHandler("app.log")
 handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
-app.logger.addHandler(handler)
+app.logger.handlers = [handler]
 
 
 @jwt.invalid_token_loader

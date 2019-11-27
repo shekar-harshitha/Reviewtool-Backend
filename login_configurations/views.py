@@ -9,11 +9,15 @@ from manage import bcrypt
 import login_configurations.constants as const
 from constants import *
 from manage import app
-from login_configurations.models import get_user, get_all_users, get_colors, get_all_stages
+from login_configurations.models import get_user, get_all_users, get_colors, get_all_stages, get_service_configurations
 #from configurations.views import get_configurations
 
 
 def get_users():
+    """
+    This function queries the users collection in db and forms the list of users
+    :return: list of all users
+    """
     user_list = get_all_users()
     users = [
         {
@@ -27,6 +31,10 @@ def get_users():
 
 
 def get_stages():
+    """
+    This function queries the stages collection in db and forms the list of stages
+    :return: list of all stages
+    """
     stages_list = get_all_stages()
 
     stages = []
@@ -36,6 +44,11 @@ def get_stages():
 
 
 def get_user_colors(user_id):
+    """
+    This function queries the colors collection in db and forms the list of colors
+    :param: user id
+    :return: list of colors against a user
+    """
     if not user_id or user_id == "":
         return make_response(PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
 
@@ -50,7 +63,25 @@ def get_user_colors(user_id):
     return colors
 
 
+def get_configurations(service):
+    """
+    This function queries the configurations collection in db and forms the list of configurations against a service
+    :param: service
+    :return: list of configurations against a service
+    """
+    configurations = get_service_configurations({const.SERVICE: service})
+
+    if not configurations:
+        return []
+    return [configurations[const.CONFIGURATIONS]]
+
+
 def login_configurations(user_id):
+    """
+    This function queries the users, colors, stages, configurations collection in db
+    :param: user id
+    :return: colors, configurations, users, stages
+    """
     if not user_id or user_id == "":
         return make_response(PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
 
@@ -61,9 +92,9 @@ def login_configurations(user_id):
     users = get_users()
     stages = get_stages()
     colors = get_user_colors(user_id)
-    configs = []
+    configs = get_configurations(const.FRONTEND_SERVICE)
 
-    resp = {const.USERS: users, const.STAGES: stages, const.COLORS: colors, const.CONFIGURATIONS: configs}
+    resp = {const.USERS: users, const.STAGES: stages, const.COLORS: colors, const.FINAL_CONFIGURATIONS: configs}
     return jsonify(resp), status.HTTP_200_OK
 
 

@@ -1,3 +1,4 @@
+import logging
 import os
 import unittest
 
@@ -18,10 +19,13 @@ def create_app(config_name):
     mongo_client = MongoClient(
         app.config.get(const.MONGO_IP), app.config.get(const.MONGO_PORT)
     )
-    return app, mongo_client
+    logging.basicConfig(filename=app.config.get(const.LOG_FILE_NAME), level=logging.DEBUG,
+                        format=app.config.get(const.LOG_FORMAT))
+    logger = logging.getLogger(__name__)
+    return app, mongo_client, logger
 
 
-app, mongo = create_app('dev')
+app, mongo,logger = create_app(os.environ.get(const.ENV))
 
 # Initialize Database
 db = mongo[app.config.get(const.MONGO_DB)]

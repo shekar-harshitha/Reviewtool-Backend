@@ -31,6 +31,7 @@ MONGO_DB = "MONGO_DB"
 SET = "$set"
 INC = "$inc"
 USERS_COLLECTION = "users"
+CONFIGURATION_COLLECTION = "configurations"
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
@@ -46,3 +47,7 @@ PUT = "PUT"
 # TestCases Constants
 TEST_LOGIN_USER = "testuser"
 TEST_LOGIN_USER_PASSWORD = "testuser1234"
+
+# Logging Constants
+LOG_FILE_NAME = 'LOG_FILE_NAME'
+LOG_FORMAT = 'LOG_FORMAT'

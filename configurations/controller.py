@@ -1,13 +1,13 @@
 from flask import request, Blueprint
-# from flask_jwt_extended import jwt_required
-import constants as const
-from configurations.views import get_configurations_view
 
-config = Blueprint("configuration", __name__)
+import configuration.constants as const
+from configuration.views import get_configurations_view
+from constants import GET
+
+config = Blueprint(const.BLUEPRINT_NAME, __name__)
 
 
-@config.route("/configurations/<service>", methods=[const.GET])
-# @jwt_required
+@config.route("/configurations/<service>", methods=[GET])
 def get_configurations(service):
     """
     Get Configurations API Call

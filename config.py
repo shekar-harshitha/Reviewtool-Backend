@@ -15,6 +15,8 @@ class Config:
     MONGO_DB = "iquartic"
     HOST_PORT = 5000
     TOKEN_EXPIRE_DELTA = 20
+    LOG_FILE_NAME = 'app_logs.log'
+    LOG_FORMAT = '%(asctime)s -- %(module)s -- %(levelname)s -- %(funcName)s:%(lineno)d -- %(message)s'
 
 
 class DevelopmentConfig(Config):
@@ -45,4 +47,5 @@ class ProductionConfig(Config):
 
 
 # Environment to Config Mapper
-config_by_env = dict(dev=DevelopmentConfig, prod=ProductionConfig, test=TestingConfig)
+config_by_env = dict(dev=DevelopmentConfig,
+                     prod=ProductionConfig, test=TestingConfig)

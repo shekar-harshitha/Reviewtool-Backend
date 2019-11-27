@@ -1,7 +1,9 @@
 import os
 import unittest
 
-from flask import Flask, jsonify
+import logging as log
+import logging.handlers as handlers
+from flask import Flask, jsonify, logging
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager
 from flask_script import Manager
@@ -37,6 +39,9 @@ bcrypt = Bcrypt(app)
 manager = Manager(app)
 
 app.app_context().push()
+handler = handlers.RotatingFileHandler("app.log")
+handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+app.logger.addHandler(handler)
 
 
 @jwt.invalid_token_loader

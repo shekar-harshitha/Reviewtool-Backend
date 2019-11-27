@@ -35,6 +35,6 @@ def login_helper(request: Request) -> (str, int):
             identity=str(user[const.MONGO_ID]),
             expires_delta=timedelta(minutes=app.config[const.TOKEN_EXPIRE_DELTA]),
         )
-        return jsonify({const.TOKEN: token, const.NAME: user[const.NAME], const.USER_ID: str(user[const.MONGO_ID]), const.EMAIL: user[const.EMAIL], const.LOGIN: user[const.LOGIN]}), status.HTTP_200_OK
+        return jsonify({const.TOKEN: token, const.NAME: user[const.NAME], const.USER_ID: str(user[const.MONGO_ID]), const.EMAIL: user[const.EMAIL], const.LOGIN: user[const.LOGIN], const.TOKEN_EXPIRY_MINUTES: app.config[const.TOKEN_EXPIRE_DELTA]*60}), status.HTTP_200_OK
 
     return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED

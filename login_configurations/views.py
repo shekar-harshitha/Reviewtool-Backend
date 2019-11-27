@@ -36,10 +36,13 @@ def get_stages():
     :return: list of all stages
     """
     stages_list = get_all_stages()
-
-    stages = []
-    for stage in stages_list:
-        stages.append(stage[const.STAGE])
+    stages = [
+        {
+            const.ID: str(stage[const.MONGO_ID]),
+            const.STAGE: stage[const.STAGE]
+        }
+        for stage in stages_list
+    ]
     return stages
 
 
@@ -56,6 +59,7 @@ def get_user_colors(user_id):
     colors_list = get_colors({const.USER_ID: user_id})
 
     colors = [{
+        const.ID: str(color[const.MONGO_ID]),
         const.TAG: color[const.TAG],
         const.COLOR: color[const.COLOR]
         } for color in colors_list

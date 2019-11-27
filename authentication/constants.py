@@ -1,6 +1,7 @@
 # Authorization Constants
 TOKEN = "token"
 TOKEN_EXPIRE_DELTA = "TOKEN_EXPIRE_DELTA"
+TOKEN_EXPIRY_MINUTES = "token_expiration"
 PASSWORD = "password"
 CREATION_TIME = "creation_time"
 EXPIRY_TIME = "expiry_time"

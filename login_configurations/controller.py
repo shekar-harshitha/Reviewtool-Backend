@@ -10,4 +10,7 @@ auth = Blueprint("login_configurations", __name__)
 @auth.route("/get-login-configurations/<user_id>", methods=[const.GET])
 @jwt_required
 def get_login_configurations(user_id):
+    """
+    API Call to get the configurations for logged in user
+    """
     return login_configurations(user_id)

@@ -1,17 +1,15 @@
-import logging
-import os
-import unittest
-
 import logging as log
 import logging.handlers as handlers
+import os
+import unittest
 from datetime import datetime
 
 from flask import Flask, jsonify
+from flask_api import status
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager
 from flask_script import Manager
 from pymongo import MongoClient
-from flask_api import status
 
 import constants as const
 from config import config_by_env
@@ -23,13 +21,10 @@ def create_app(config_name):
     mongo_client = MongoClient(
         app.config.get(const.MONGO_IP), app.config.get(const.MONGO_PORT)
     )
-    logging.basicConfig(filename=app.config.get(const.LOG_FILE_NAME), level=logging.DEBUG,
-                        format=app.config.get(const.LOG_FORMAT))
-    logger = logging.getLogger(__name__)
-    return app, mongo_client, logger
+    return app, mongo_client
 
 
-app, mongo,logger = create_app(os.environ.get(const.ENV))
+app, mongo = create_app(os.environ.get(const.ENV))
 
 # Initialize Database
 db = mongo[app.config.get(const.MONGO_DB)]

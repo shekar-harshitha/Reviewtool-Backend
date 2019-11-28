@@ -4,8 +4,7 @@ from flask_api import status
 import configurations.constants as const
 from configurations.models import get_service_configurations
 from constants import CONFIGURATION_COLLECTION
-from manage import logger
-
+from logger import ConfigurationsLogger as logger
 
 def get_configurations_view(request, service):
     """

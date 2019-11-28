@@ -26,17 +26,11 @@ DEBUG = "DEBUG"
 ENV = "ENV"
 SECRET_KEY = "SECRET_KEY"
 
-
 # METHODS
 GET = "GET"
 POST = "POST"
 PUT = "PUT"
 
-
 # TestCases Constants
 TEST_LOGIN_USER = "testuser"
 TEST_LOGIN_USER_PASSWORD = "testuser1234"
-
-# Logging Constants
-LOG_FILE_NAME = 'LOG_FILE_NAME'
-LOG_FORMAT = 'LOG_FORMAT'

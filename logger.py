@@ -35,3 +35,21 @@ class LoginConfigurationsLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - LoginConfigurations - {msg}")
+
+
+class ConfigurationsLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - Configurations - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - Configurations - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - Configurations - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - Configurations - {msg}")

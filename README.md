@@ -20,6 +20,6 @@ You will see a response like this if your account credentials are valid
 
 Once a user is logged in successfully, a call is made from front-end to get the configurations, colors, users and stages. This API call is:
 
-- http://<host_ip>:<port>/get-login-configurations/<user_id>
+- http://<host_ip>:<port>/user-config/get-login-configurations/<user_id>
 
 Here, user_id is the id of the logged in user. This user also requires a valid token to be present in the request.

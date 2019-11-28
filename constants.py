@@ -8,6 +8,8 @@ LOGOUT_MSG = {"message": "Logged Out Successfully!"}
 PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
 PARAM_INVALID = {'message': 'Invalid parameter'}
 
+LOG_FILENAME = 'worklowMicroservice'
+
 # Database Constants
 MONGO_IP = "MONGO_IP"
 MONGO_PORT = "MONGO_PORT"

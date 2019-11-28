@@ -42,7 +42,7 @@ manager = Manager(app)
 
 app.app_context().push()
 current_date = datetime.now().strftime("%m_%d_%Y")
-handler = handlers.RotatingFileHandler(f"app_{current_date}.log")
+handler = handlers.RotatingFileHandler(f"{const.LOG_FILENAME}_{current_date}.log")
 handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [handler]
 
@@ -115,6 +115,6 @@ if __name__ == "__main__":
 
     # Initialize Routes
     app.register_blueprint(authentication_contoller.auth, url_prefix="/auth")
-    app.register_blueprint(login_configuration_controller.auth)
+    app.register_blueprint(login_configuration_controller.auth, url_prefix="/user-config")
 
     manager.run()

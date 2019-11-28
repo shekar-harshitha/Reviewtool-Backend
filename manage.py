@@ -1,6 +1,10 @@
 import os
 import unittest
 
+import logging as log
+import logging.handlers as handlers
+from datetime import datetime
+
 from flask import Flask, jsonify
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager
@@ -37,10 +41,14 @@ bcrypt = Bcrypt(app)
 manager = Manager(app)
 
 app.app_context().push()
+current_date = datetime.now().strftime("%m_%d_%Y")
+handler = handlers.RotatingFileHandler(f"app_{current_date}.log")
+handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+app.logger.handlers = [handler]
 
 
 @jwt.invalid_token_loader
-def my_invalid_token_callback(invalid_token: str) -> (str, int):
+def my_invalid_token_callback(invalid_token) -> (str, int):
     """
     :param invalid_token:
 
@@ -49,6 +57,11 @@ def my_invalid_token_callback(invalid_token: str) -> (str, int):
 
     :return json_response, status:
     """
+
+    app.logger.error(
+        f"Workflow - Authentication - Invalid Token provided by user."
+        f" Please check your token and try again."
+    )
     return jsonify(const.INVALID_TOKEN), status.HTTP_401_UNAUTHORIZED
 
 
@@ -62,6 +75,10 @@ def expired_token_callback(expired_token: str) -> (str, int):
 
        :return json_response, status:
     """
+    app.logger.error(
+        f"Workflow - Authentication - Token has expired for user with id {expired_token['identity']}. "
+        f"Please re login and get a new token..."
+    )
     return jsonify(const.TOKEN_EXPIRED), status.HTTP_401_UNAUTHORIZED
 
 
@@ -93,9 +110,11 @@ if __name__ == "__main__":
     """
     Register all the Apps Routes and Run Flask Manager against provided parameters.
     """
-    from authentication import controller
+    from authentication import controller as authentication_contoller
+    from login_configurations import controller as login_configuration_controller
 
     # Initialize Routes
-    app.register_blueprint(controller.auth, url_prefix="/auth")
+    app.register_blueprint(authentication_contoller.auth, url_prefix="/auth")
+    app.register_blueprint(login_configuration_controller.auth)
 
     manager.run()

@@ -26,12 +26,10 @@ DEBUG = "DEBUG"
 ENV = "ENV"
 SECRET_KEY = "SECRET_KEY"
 
-
 # METHODS
 GET = "GET"
 POST = "POST"
 PUT = "PUT"
-
 
 # TestCases Constants
 TEST_LOGIN_USER = "testuser"

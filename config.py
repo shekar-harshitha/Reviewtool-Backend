@@ -10,7 +10,7 @@ class Config:
     """
 
     SECRET_KEY = "eMX!9tBQh7wz$r9sjrme9zi9f/`NRV"
-    MONGO_IP = "127.0.0.1" #API Gateway Endpoint on top of MongoDB microservice to be added here once deployment takes place via Jenkins and Terraform
+    MONGO_IP = "127.0.0.1"  # API Gateway Endpoint on top of MongoDB microservice to be added here once deployment takes place via Jenkins and Terraform
     MONGO_PORT = 27017
     MONGO_DB = "iquartic"
     HOST_PORT = 5000
@@ -24,7 +24,7 @@ class DevelopmentConfig(Config):
 
     DEBUG = True
     HOST_IP = "0.0.0.0"
-    MONGO_IP = "52.3.225.222"
+    MONGO_IP = "54.86.191.194"
 
 
 class TestingConfig(Config):

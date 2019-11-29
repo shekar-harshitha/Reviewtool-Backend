@@ -23,7 +23,7 @@ class DevelopmentConfig(Config):
 
     DEBUG = True
     HOST_IP = "0.0.0.0"
-    MONGO_IP = "52.3.225.222"
+    MONGO_IP = "54.86.191.194"
 
 
 class TestingConfig(Config):

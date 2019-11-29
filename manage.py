@@ -1,16 +1,15 @@
-import os
-import unittest
-
 import logging as log
 import logging.handlers as handlers
+import os
+import unittest
 from datetime import datetime
 
 from flask import Flask, jsonify
+from flask_api import status
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager
 from flask_script import Manager
 from pymongo import MongoClient
-from flask_api import status
 
 import constants as const
 from config import config_by_env
@@ -112,9 +111,11 @@ if __name__ == "__main__":
     """
     from authentication import controller as authentication_contoller
     from login_configurations import controller as login_configuration_controller
+    from configurations import controller as configuration_controller
 
     # Initialize Routes
     app.register_blueprint(authentication_contoller.auth, url_prefix="/auth")
     app.register_blueprint(login_configuration_controller.auth, url_prefix="/user-config")
+    app.register_blueprint(configuration_controller.config, url_prefix="/config")
 
     manager.run()

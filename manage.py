@@ -3,7 +3,7 @@ import logging.handlers as handlers
 import os
 import unittest
 from datetime import datetime
-
+from typing import Dict
 from flask import Flask, jsonify
 from flask_api import status
 from flask_bcrypt import Bcrypt
@@ -65,7 +65,7 @@ def my_invalid_token_callback(invalid_token) -> (str, int):
 
 
 @jwt.expired_token_loader
-def expired_token_callback(expired_token: str) -> (str, int):
+def expired_token_callback(expired_token: Dict[str, str]) -> (str, int):
     """
        :param expired_token:
 
@@ -115,7 +115,9 @@ if __name__ == "__main__":
 
     # Initialize Routes
     app.register_blueprint(authentication_contoller.auth, url_prefix="/auth")
-    app.register_blueprint(login_configuration_controller.auth, url_prefix="/user-config")
+    app.register_blueprint(
+        login_configuration_controller.auth, url_prefix="/user-config"
+    )
     app.register_blueprint(configuration_controller.config, url_prefix="/config")
 
     manager.run()

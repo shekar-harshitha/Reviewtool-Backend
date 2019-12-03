@@ -46,7 +46,6 @@ def upsert_global_metadata(request):
         logger.error("Invalid Customer ID provided.")
         return make_response(const.CUSTOMER_INVALID, status.HTTP_404_NOT_FOUND)
 
-    a = datetime.datetime.today()
     result = modify_global_metadata(
         {const.CUST_ID: ObjectId(customerID), const.YEAR: year},
         {
@@ -55,6 +54,7 @@ def upsert_global_metadata(request):
             "$setOnInsert": {const.CREATED_DATE: datetime.datetime.today()},
         },
         True,
+        {const.MONGO_ID: 1},  # project only id field
     )
 
     resp = {const.GLOBAL_MATADATA_OBJECT_ID: str(result[const.MONGO_ID])}

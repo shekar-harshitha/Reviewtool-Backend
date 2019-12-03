@@ -17,7 +17,7 @@ def get_customer(key_arg):
         return None
 
 
-def modify_global_metadata(spec, document, upsert):
+def modify_global_metadata(spec, document, upsert, projection):
     """
     This function checks if the document exists in globalmetadata collection with the spec,
     it updates the upload date and patient count; else it inserts a new record
@@ -26,7 +26,7 @@ def modify_global_metadata(spec, document, upsert):
     """
     try:
         globalmetadata = db[const.GLOBAL_METADATA_COLLECTION].find_one_and_update(
-            spec, document, upsert=upsert, return_document=True
+            spec, document, projection=projection, upsert=upsert, return_document=True
         )
         return globalmetadata
     except AttributeError:

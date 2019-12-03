@@ -112,12 +112,16 @@ if __name__ == "__main__":
     from authentication import controller as authentication_contoller
     from login_configurations import controller as login_configuration_controller
     from configurations import controller as configuration_controller
+    from global_metadata import controller as global_metadata_controller
 
     # Initialize Routes
     app.register_blueprint(authentication_contoller.auth, url_prefix="/auth")
     app.register_blueprint(
-        login_configuration_controller.auth, url_prefix="/user-config"
+        login_configuration_controller.login_config, url_prefix="/user-config"
     )
     app.register_blueprint(configuration_controller.config, url_prefix="/config")
+    app.register_blueprint(
+        global_metadata_controller.global_metadata, url_prefix="/global-metadata"
+    )
 
     manager.run()

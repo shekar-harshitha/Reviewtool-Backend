@@ -53,3 +53,21 @@ class ConfigurationsLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - Configurations - {msg}")
+
+
+class GlobalMetadataLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - GlobalMetadata - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - GlobalMetadata - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - GlobalMetadata - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - GlobalMetadata - {msg}")

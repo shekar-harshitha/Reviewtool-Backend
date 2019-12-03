@@ -6,9 +6,10 @@ NOT_VERIFIED = {
 }
 LOGOUT_MSG = {"message": "Logged Out Successfully!"}
 PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
-PARAM_INVALID = {'message': 'Invalid parameter'}
+PARAM_INVALID = {"message": "Invalid parameter"}
+REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
 
-LOG_FILENAME = 'worklowMicroservice'
+LOG_FILENAME = "worklowMicroservice"
 
 # Database Constants
 MONGO_IP = "MONGO_IP"
@@ -20,6 +21,8 @@ USERS_COLLECTION = "users"
 COLORS_COLLECTION = "colors"
 STAGES_COLLECTION = "workflows"
 CONFIGURATION_COLLECTION = "configurations"
+CUSTOMERS_COLLECTION = "customers"
+GLOBAL_METADATA_COLLECTION = "globalmetadata"
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"

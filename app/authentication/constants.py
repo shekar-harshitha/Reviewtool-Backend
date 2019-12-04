@@ -15,7 +15,25 @@ MONGO_ID = "_id"
 NAME = "name"
 EMAIL = "email"
 FORGOT_PASSWORD = "FORGOT PASSWORD"
-
+RESET_PASSWORD_KEY = "RESET_PASSWORD_KEY"
+NO_TOKEN_RESPONSE = "<h4>No Token Supplied</h4>"
+DATETIME_FORMAT = "%m-%d-%Y %H:%M"
+EXPIRED_LINK_RESPONSE = {
+    "response": "false",
+    "message": "Reset Password link has been expired or is invalid!",
+}
+INVALID_USER_RESPONSE = {
+    "response": "false",
+    "message": "Email does not exist. Please try again!",
+}
+EMAIL_SUCCESS_RESPONSE = {
+    "response": "true",
+    "message": "Email has been sent to your provided email address. Please check your email now.",
+}
+RESET_PASSWORD_HTML = "reset_password.html"
+FORGOT_PASSWORD_HTML = "forgot_password.html"
+RESET_PASSWORD_LINK = "RESET_PASSWORD_LINK"
+HOMEPAGE_URL = "HOMEPAGE_URL"
 
 PASSWORD_RESET_TEMPLATE = Template(
     """

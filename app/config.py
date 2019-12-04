@@ -19,9 +19,9 @@ class Config:
     MAIL_SERVER = "smtp.gmail.com"
     MAIL_PORT = 465
     MAIL_USE_SSL = True
-    MAIL_USERNAME = ""
-    MAIL_SENDER = ""
-    MAIL_PASSWORD = ""
+    MAIL_USERNAME = "nishaf.naeem@northbaysolutions.net"
+    MAIL_SENDER = "nishaf.naeem@northbaysolutions.net"
+    MAIL_PASSWORD = "ztfqfjcrpqpnpijj"
 
 
 class DevelopmentConfig(Config):
@@ -31,8 +31,9 @@ class DevelopmentConfig(Config):
 
     DEBUG = True
     HOST_IP = "0.0.0.0"
-    MONGO_IP = secrets.MONGO_DB_IP  # API Gateway Endpoint on top of MongoDB microservice to be added here once deployment takes place via Jenkins and Terraform
-    RESET_PASSWORD_LINK = f"http://{HOST_IP}:5000/forgot_password"
+    MONGO_IP = secrets.MONGO_DB_IP  # API Gate
+    RESET_PASSWORD_LINK = f"http://{HOST_IP}:5000/auth/reset_password"
+    HOMEPAGE_URL = f"http://{HOST_IP}:5000"
 
 
 class TestingConfig(Config):

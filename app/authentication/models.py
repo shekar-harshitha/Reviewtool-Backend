@@ -1,8 +1,7 @@
 from typing import Dict
-from app.logger import AuthenticationLogger as logger
 import app.authentication.constants as const
 import app.constants as constants
-from app.manage import microservice_db
+from app.manage import microservice_db, bcrypt
 
 
 def get_user(key_arg) -> (Dict[str, str] or None):
@@ -11,11 +10,19 @@ def get_user(key_arg) -> (Dict[str, str] or None):
     Takes an input key value pair and search the users database against that kay value pair and returns the record.
     :return:
     """
-    try:
-        user = microservice_db[constants.USERS_COLLECTION].find_one(key_arg)
-        return user
-    except Exception:
-        logger.exception(
-            f"Exception occurred while getting user against username {key_arg[const.LOGIN]}"
-        )
-        return None
+    user = microservice_db[constants.USERS_COLLECTION].find_one(key_arg)
+    return user
+
+
+def update_user_password(user_email, password):
+    """
+    :param user_email:
+    :param password:
+    Takes the email and username of the user and generates the password hash against the password provided and
+    update it in database.
+    :return:
+    """
+    password_hash = bcrypt.generate_password_hash(password).decode(const.UTF_8)
+    db[constants.USERS_COLLECTION].update_one(
+        {const.EMAIL: user_email}, {"$set": {const.PASSWORD: password_hash}}
+    )

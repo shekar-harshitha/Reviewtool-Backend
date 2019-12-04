@@ -18,12 +18,12 @@ from config import config_by_env
 
 
 def create_app(config_name):
-    app = Flask(__name__)
-    app.config.from_object(config_by_env[config_name])
+    flask_app = Flask(__name__)
+    flask_app.config.from_object(config_by_env[config_name])
     mongo_client = MongoClient(
-        app.config.get(const.MONGO_IP), app.config.get(const.MONGO_PORT)
+        flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)
     )
-    return app, mongo_client
+    return flask_app, mongo_client
 
 
 app, mongo = create_app(os.environ.get(const.ENV))

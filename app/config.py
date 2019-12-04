@@ -19,9 +19,9 @@ class Config:
     MAIL_SERVER = "smtp.gmail.com"
     MAIL_PORT = 465
     MAIL_USE_SSL = True
-    MAIL_USERNAME = "nishaf.naeem@northbaysolutions.net"
-    MAIL_SENDER = "nishaf.naeem@northbaysolutions.net"
-    MAIL_PASSWORD = "ztfqfjcrpqpnpijj"
+    MAIL_USERNAME = ""
+    MAIL_SENDER = ""
+    MAIL_PASSWORD = ""
 
 
 class DevelopmentConfig(Config):

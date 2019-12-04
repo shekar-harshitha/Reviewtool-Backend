@@ -43,3 +43,31 @@ def update_global_metadata(document, update):
     except AttributeError:
         logger.error("Invalid attributes")
         return None
+
+
+def get_local_metadata(key_arg):
+    """
+    This function queries the globalmetadata collection in db to get a particular globalmetadata which matches the key_arg
+    :param key_arg: the filter criteria
+    :return: dict object
+    """
+    try:
+        globalmetadata = db[const.LOCAL_METADATA_COLLECTION].find_one(key_arg)
+        return globalmetadata
+    except AttributeError:
+        logger.error("Invalid attribute: " + key_arg)
+        return None
+
+
+def update_local_metadata(document, update):
+    """
+    This function updates the global metadata collection with reference to the local metadata id
+    :param key_arg: document to match, update data
+    :return: document object
+    """
+    try:
+        localmetadata = db[const.LOCAL_METADATA_COLLECTION].update_one(document, update)
+        return localmetadata
+    except AttributeError:
+        logger.error("Invalid attributes")
+        return None

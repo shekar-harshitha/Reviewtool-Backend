@@ -56,6 +56,7 @@ def upsert_global_metadata(request):
         True,
         {const.MONGO_ID: 1},  # project only id field
     )
-
+    
     resp = {const.GLOBAL_MATADATA_OBJECT_ID: str(result[const.MONGO_ID])}
+    logger.info('Global metadata upserted successfully')
     return jsonify(resp), status.HTTP_200_OK

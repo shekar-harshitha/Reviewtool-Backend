@@ -9,6 +9,8 @@ from flask_api import status
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager
 from flask_script import Manager
+from flask_mail import Mail
+
 from pymongo import MongoClient
 
 import constants as const
@@ -40,6 +42,8 @@ bcrypt = Bcrypt(app)
 # Initialize Flask Manager
 manager = Manager(app)
 
+# Initialize Flask Mail
+mail = Mail(app)
 app.app_context().push()
 current_date = datetime.now().strftime("%m_%d_%Y")
 handler = handlers.RotatingFileHandler(f"{const.LOG_FILENAME}_{current_date}.log")

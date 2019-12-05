@@ -1,7 +1,7 @@
 from typing import Dict
-import app.authentication.constants as const
-import app.constants as constants
-from app.manage import microservice_db, bcrypt
+import authentication.constants as const
+import constants as constants
+from manage import microservice_db, bcrypt
 
 
 def get_user(key_arg) -> (Dict[str, str] or None):

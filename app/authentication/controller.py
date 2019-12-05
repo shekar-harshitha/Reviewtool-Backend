@@ -1,8 +1,8 @@
 from flask import request, Blueprint, render_template
 
-import app.authentication.constants as auth_const
-import app.constants as const
-from app.authentication.views import (
+import authentication.constants as auth_const
+import constants as const
+from authentication.views import (
     login_response,
     forgot_password_response,
     reset_password_view,

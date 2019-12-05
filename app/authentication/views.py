@@ -7,12 +7,12 @@ from flask import jsonify, Request, redirect
 from flask_api import status
 from flask_jwt_extended import create_access_token
 from flask_mail import Message
-import app.authentication.constants as const
-from app.authentication.models import get_user, update_user_password
-from app.constants import *
-from app.logger import AuthenticationLogger as logger
-from app.manage import app, mail
-from app.manage import bcrypt
+import authentication.constants as const
+from authentication.models import get_user, update_user_password
+from constants import *
+from logger import AuthenticationLogger as logger
+from manage import app, mail
+from manage import bcrypt
 
 
 def login_response(request: Request) -> (str, int):

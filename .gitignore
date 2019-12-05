@@ -1,0 +1,3 @@
+*.log
+.vscode/
+app/app_secrets.py

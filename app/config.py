@@ -1,5 +1,5 @@
 import os
-import secret_data as secrets
+import app_secrets as secrets
 
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))

@@ -4,7 +4,6 @@ import jwt
 from bson.objectid import ObjectId
 from flask import jsonify, make_response, Request
 from flask_api import status
-from manage import bcrypt
 import json
 import datetime
 

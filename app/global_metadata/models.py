@@ -1,5 +1,5 @@
 import constants as const
-from manage import db
+from manage import microservice_db
 from logger import GlobalMetadataLogger as logger
 
 
@@ -10,7 +10,7 @@ def get_customer(key_arg):
     :return: dict object
     """
     try:
-        user = db[const.CUSTOMERS_COLLECTION].find_one(key_arg)
+        user = microservice_db[const.CUSTOMERS_COLLECTION].find_one(key_arg)
         return user
     except AttributeError:
         logger.error("Invalid attribute: " + key_arg)
@@ -25,7 +25,9 @@ def modify_global_metadata(spec, document, upsert, projection):
     :return: document object
     """
     try:
-        globalmetadata = db[const.GLOBAL_METADATA_COLLECTION].find_one_and_update(
+        globalmetadata = microservice_db[
+            const.GLOBAL_METADATA_COLLECTION
+        ].find_one_and_update(
             spec, document, projection=projection, upsert=upsert, return_document=True
         )
         return globalmetadata

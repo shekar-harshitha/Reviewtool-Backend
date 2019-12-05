@@ -1,4 +1,6 @@
 import os
+import secrets
+
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
@@ -8,12 +10,15 @@ class Config:
     Base Config that is used by Production, Development and Testing Environments.
     """
 
-    SECRET_KEY = "eMX!9tBQh7wz$r9sjrme9zi9f/`NRV"
-    MONGO_IP = "127.0.0.1"  # API Gateway Endpoint on top of MongoDB microservice to be added here once deployment takes place via Jenkins and Terraform
+    SECRET_KEY = secrets.SECRET_KEY
+    MONGO_IP = (
+        "127.0.0.1"
+    )  # API Gateway Endpoint on top of MongoDB microservice to be added here once deployment takes place via Jenkins and Terraform
     MONGO_PORT = 27017
-    MONGO_DB = "iquartic"
+    MICROSERVICE_DB = secrets.MICROSERVICE_DB_NAME
+    REVIEWTOOL_DB = secrets.REVIEWTOOL_DB_NAME
     HOST_PORT = 5000
-    TOKEN_EXPIRE_DELTA = 20
+    TOKEN_EXPIRE_DELTA = secrets.TOKEN_EXPIRY_TIME
 
 
 class DevelopmentConfig(Config):
@@ -44,5 +49,4 @@ class ProductionConfig(Config):
 
 
 # Environment to Config Mapper
-config_by_env = dict(dev=DevelopmentConfig,
-                     prod=ProductionConfig, test=TestingConfig)
+config_by_env = dict(dev=DevelopmentConfig, prod=ProductionConfig, test=TestingConfig)

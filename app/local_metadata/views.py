@@ -95,25 +95,23 @@ def update_local_metadata_service(request):
         logger.error("Invalid parameter values.")
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
 
-    localmetadata = get_local_metadata({const.MONGO_ID: ObjectId(localMetadataID)})
-    if not localmetadata:
-        logger.error("Invalid LocalMetadata ID provided.")
-        return make_response(const.LOCAL_METADATA_ID_INVALID, status.HTTP_404_NOT_FOUND)
+    
 
-    configs = getConfigurations(service)
+    configs, version = getConfigurations(service)
+    print(version, configs)
 
-    update_local_metadata_with_service(service, configs, localMetadataID)
+    #update_local_metadata_with_service(service, configs, localMetadataID, version)
 
     logger.info("Local metadata updated successfully with service information")
 
     resp = {const.SERVICE: service,
-            const.VERSION: 1,
+            const.VERSION: version,
             const.TIMESTAMP: datetime.datetime.today(),
             const.CONFIGURATIONS: configs}
     return jsonify(resp), status.HTTP_200_OK
 
 
-def update_local_metadata_with_service(service, configs, localMetadataID):
+def update_local_metadata_with_service(service, configs, localMetadataID, version):
     """
     This function updates the local metadata collection with the service
     :param: request body
@@ -121,11 +119,11 @@ def update_local_metadata_with_service(service, configs, localMetadataID):
     """
     stages_dict = {const.MONGO_ID: ObjectId(),
             const.SERVICE: service,
-            const.VERSION: 1,
+            const.VERSION: version,
             const.TIMESTAMP: datetime.datetime.today(),
             const.CONFIGURATIONS: configs}
 
-    update_local_metadata({const.MONGO_ID: ObjectId(localMetadataID)},
+    update_local_metadata({const.MONGO_ID: ObjectId(localMetadataID), const.SERVICE+'.'+service: service},
         {
             "$push": {const.STAGES: stages_dict}
         }
@@ -139,8 +137,9 @@ def getConfigurations(service):
     :return: list of configurations
     """
     configurations = get_service_configurations({const.SERVICE: service})
+    version = ""
     if not configurations:
         logger.info("No configurations found against service: " + service)
-        return []
+        return [], version
     else:
-        return [configurations[const.CONFIGURATIONS]]
+        return [configurations[const.CONFIGURATIONS]], configurations[const.VERSION]

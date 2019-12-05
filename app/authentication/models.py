@@ -23,6 +23,6 @@ def update_user_password(user_email, password):
     :return:
     """
     password_hash = bcrypt.generate_password_hash(password).decode(const.UTF_8)
-    db[constants.USERS_COLLECTION].update_one(
+    microservice_db[constants.USERS_COLLECTION].update_one(
         {const.EMAIL: user_email}, {"$set": {const.PASSWORD: password_hash}}
     )

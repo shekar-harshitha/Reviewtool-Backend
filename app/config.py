@@ -11,6 +11,7 @@ class Config:
     """
 
     SECRET_KEY = secrets.SECRET_KEY
+    RESET_PASSWORD_KEY = secrets.RESET_PASSWORD_KEY
     MONGO_PORT = 27017
     MICROSERVICE_DB = secrets.MICROSERVICE_DB_NAME
     REVIEWTOOL_DB = secrets.REVIEWTOOL_DB_NAME
@@ -19,9 +20,9 @@ class Config:
     MAIL_SERVER = "smtp.gmail.com"
     MAIL_PORT = 465
     MAIL_USE_SSL = True
-    MAIL_USERNAME = ""
-    MAIL_SENDER = ""
-    MAIL_PASSWORD = ""
+    MAIL_USERNAME = secrets.MAIL_USERNAME
+    MAIL_SENDER = secrets.MAIL_SENDER
+    MAIL_PASSWORD = secrets.MAIL_PASSWORD
 
 
 class DevelopmentConfig(Config):

@@ -1,6 +1,5 @@
 import os
-import secrets
-
+import app_secrets as secrets
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
@@ -11,14 +10,18 @@ class Config:
     """
 
     SECRET_KEY = secrets.SECRET_KEY
-    MONGO_IP = (
-        "127.0.0.1"
-    )  # API Gateway Endpoint on top of MongoDB microservice to be added here once deployment takes place via Jenkins and Terraform
+    RESET_PASSWORD_KEY = secrets.RESET_PASSWORD_KEY
     MONGO_PORT = 27017
     MICROSERVICE_DB = secrets.MICROSERVICE_DB_NAME
     REVIEWTOOL_DB = secrets.REVIEWTOOL_DB_NAME
     HOST_PORT = 5000
     TOKEN_EXPIRE_DELTA = secrets.TOKEN_EXPIRY_TIME
+    MAIL_SERVER = "smtp.gmail.com"
+    MAIL_PORT = 465
+    MAIL_USE_SSL = True
+    MAIL_USERNAME = secrets.MAIL_USERNAME
+    MAIL_SENDER = secrets.MAIL_SENDER
+    MAIL_PASSWORD = secrets.MAIL_PASSWORD
 
 
 class DevelopmentConfig(Config):
@@ -28,7 +31,9 @@ class DevelopmentConfig(Config):
 
     DEBUG = True
     HOST_IP = "0.0.0.0"
-    MONGO_IP = "54.86.191.194"
+    MONGO_IP = secrets.MONGO_DB_IP  # API Gate
+    RESET_PASSWORD_LINK = f"http://{HOST_IP}:5000/auth/reset_password"
+    HOMEPAGE_URL = f"http://{HOST_IP}:5000"
 
 
 class TestingConfig(Config):

@@ -21,6 +21,6 @@ def add_local_metadata():
 #@jwt_required
 def update_local_metadata():
     """
-    API Call to add the local metadata collection
+    API Call to update the local metadata collection
     """
     return update_local_metadata_service(request)

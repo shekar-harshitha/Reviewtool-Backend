@@ -6,9 +6,9 @@ NOT_VERIFIED = {
 }
 LOGOUT_MSG = {"message": "Logged Out Successfully!"}
 PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
-PARAM_INVALID = {"message": "Invalid parameter"}
-REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
 
+PARAM_INVALID = {"message": "Invalid parameter"}
+EMAIL_SENT_RESPONSE = {"message": "Email has been sent to the user."}
 LOG_FILENAME = "worklowMicroservice"
 
 # Database Constants

@@ -27,7 +27,8 @@ def create_app(config_name):
 app, mongo = create_app(os.environ.get(const.ENV))
 
 # Initialize Database
-db = mongo[app.config.get(const.MONGO_DB)]
+microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]
+reviewtool_db = mongo[app.config.get(const.REVIEWTOOL_DB)]
 
 # Initialize JWT Manager
 app.config["JWT_SECRET_KEY"] = const.SECRET_KEY

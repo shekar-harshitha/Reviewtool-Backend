@@ -1,5 +1,5 @@
 import constants as const
-from manage import db
+from manage import microservice_db
 from logger import LoginConfigurationsLogger as logger
 
 
@@ -9,7 +9,7 @@ def get_all_users():
     :return: dict object
     """
     try:
-        users = db[const.USERS_COLLECTION].find()
+        users = microservice_db[const.USERS_COLLECTION].find()
         return users
     except Exception:
         logger.exception("Exception occurred while getting users.")
@@ -23,7 +23,7 @@ def get_user(key_arg):
     :return: dict object
     """
     try:
-        user = db[const.USERS_COLLECTION].find_one(key_arg)
+        user = microservice_db[const.USERS_COLLECTION].find_one(key_arg)
         return user
     except AttributeError:
         logger.error("Invalid attribute: " + key_arg)
@@ -37,7 +37,7 @@ def get_colors(key_arg):
     :return: dict object
     """
     try:
-        colors = db[const.COLORS_COLLECTION].find(key_arg)
+        colors = microservice_db[const.COLORS_COLLECTION].find(key_arg)
         return colors
     except AttributeError:
         logger.error("Invalid attribute: " + key_arg)
@@ -50,7 +50,7 @@ def get_all_stages():
     :return: dict object
     """
     try:
-        stages = db[const.STAGES_COLLECTION].find()
+        stages = microservice_db[const.STAGES_COLLECTION].find()
         return stages
     except Exception:
         logger.exception("Exception occurred while getting stages.")
@@ -64,7 +64,7 @@ def get_service_configurations(key_arg):
     :return: dict object
     """
     try:
-        config = db[const.CONFIGURATION_COLLECTION].find_one(key_arg)
+        config = microservice_db[const.CONFIGURATION_COLLECTION].find_one(key_arg)
         return config
     except AttributeError:
         logger.error("Invalid attribute: " + key_arg)

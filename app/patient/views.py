@@ -82,10 +82,10 @@ def add_patient_data(request):
         }
     )
 
-    # # add an entry with patient object id in patient record collection
-    # patient_record_object_id = add_patient_record_data(
-    #     {PATIENT_MSID: patient_object_id}
-    # )
+    # add an entry with patient object id in patient record collection
+    patient_record_object_id = add_patient_record_data(
+        {PATIENT_MSID: patient_object_id}
+    )
 
     resp = {const.PATIENT_ID: str(patient_object_id)}
     return jsonify(resp), status.HTTP_200_OK

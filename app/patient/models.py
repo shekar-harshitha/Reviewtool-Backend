@@ -1,5 +1,5 @@
 import constants as const
-from manage import db
+from manage import microservice_db, reviewtool_db
 from logger import PatientLogger as logger
 
 
@@ -15,7 +15,7 @@ def is_global_metadata(key_arg):
         bool -- true if global metadata entry exist otherwise false
     """
     try:
-        global_entry = db[const.GLOBAL_METADATA_COLLECTION].find_one(key_arg)
+        global_entry = microservice_db[const.GLOBAL_METADATA_COLLECTION].find_one(key_arg)
         return True
     except Exception as identifier:
         logger.error("Invalid attribute: "+key_arg)
@@ -34,7 +34,7 @@ def is_local_metadata(key_arg):
         bool -- true if local metadata entry exist otherwise false
     """
     try:
-        local_entry = db[const.LOCAL_METADATA_COLLECTION].find_one(key_arg)
+        local_entry = microservice_db[const.LOCAL_METADATA_COLLECTION].find_one(key_arg)
         return True
     except Exception as identifier:
         logger.error("Invalid attribute: "+key_arg)
@@ -54,7 +54,7 @@ def add_patient_data(data):
         objectID -- patient ID for the added entry
     """
     try:
-        patient_data = db[const.PATIENT_COLLECTION].insert_one(
+        patient_data = microservice_db[const.PATIENT_COLLECTION].insert_one(
             data)
         return patient_data.inserted_id
     except Exception as e:
@@ -76,7 +76,7 @@ def update_local_metadata(spec, document, upsert, projection):
         objectID -- local metadata ID for the updated entry
     """
     try:
-        local_metadata = db[const.LOCAL_METADATA_COLLECTION].find_one_and_update(
+        local_metadata = microservice_db[const.LOCAL_METADATA_COLLECTION].find_one_and_update(
             spec, document, projection=projection, upsert=upsert,
             return_document=True
         )
@@ -97,7 +97,7 @@ def update_global_metadata(query, document):
         bool -- true if everything went well otherwise false
     """
     try:
-        global_metadata = db[const.GLOBAL_METADATA_COLLECTION].update(
+        global_metadata = microservice_db[const.GLOBAL_METADATA_COLLECTION].update(
             query,document
         )
         return True
@@ -116,7 +116,7 @@ def add_patient_record_data(data):
         objectID -- patient record ID for the added entry
     """
     try:
-        patient_record_data = db[const.PATIENT_RECORD_COLLECTION].insert_one(
+        patient_record_data = reviewtool_db[const.PATIENT_RECORD_COLLECTION].insert_one(
             data)
         return patient_record_data.inserted_id
     except Exception as e:

@@ -1,5 +1,5 @@
 import constants as const
-from manage import db
+from manage import microservice_db
 from logger import LocalMetadataLogger as logger
 
 

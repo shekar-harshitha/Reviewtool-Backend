@@ -3,12 +3,12 @@ from datetime import timedelta
 from flask import jsonify, Request
 from flask_api import status
 from flask_jwt_extended import create_access_token
-from app.logger import AuthenticationLogger as logger
-import app.authentication.constants as const
-from app.authentication.models import get_user
-from app.constants import *
-from app.manage import app
-from app.manage import bcrypt
+from logger import AuthenticationLogger as logger
+import authentication.constants as const
+from authentication.models import get_user
+from constants import *
+from manage import app
+from manage import bcrypt
 
 
 def login_helper(request: Request) -> (str, int):

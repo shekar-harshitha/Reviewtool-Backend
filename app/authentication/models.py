@@ -1,8 +1,8 @@
 from typing import Dict
-from app.logger import AuthenticationLogger as logger
-import app.authentication.constants as const
-import app.constants as constants
-from app.manage import microservice_db
+from logger import AuthenticationLogger as logger
+import authentication.constants as const
+import constants as constants
+from manage import microservice_db
 
 
 def get_user(key_arg) -> (Dict[str, str] or None):

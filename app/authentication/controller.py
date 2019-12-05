@@ -1,7 +1,7 @@
 from flask import request, Blueprint
 
-import app.constants as const
-from app.authentication.views import login_helper
+import constants as const
+from authentication.views import login_helper
 
 auth = Blueprint("authentication", __name__)
 

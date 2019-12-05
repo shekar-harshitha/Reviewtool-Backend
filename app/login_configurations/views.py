@@ -4,7 +4,6 @@ import jwt
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
 from flask_api import status
-from manage import bcrypt
 
 import login_configurations.constants as const
 from constants import *

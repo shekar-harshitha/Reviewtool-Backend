@@ -103,5 +103,3 @@ venv.bak/
 # mypy
 .mypy_cache/
 ../.pre-commit-config.yaml
-app/config.py
-config.py

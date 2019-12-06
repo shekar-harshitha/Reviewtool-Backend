@@ -29,7 +29,7 @@ class DevelopmentConfig(Config):
     DEBUG = True
     HOST_IP = "0.0.0.0"
     MONGO_IP = '<MONGO_DB_IP>' 
-    RESET_PASSWORD_LINK = f"http://{HOST_IP}:5000/auth/reset_password"
+    RESET_PASSWORD_LINK = f"http://{HOST_IP}:5000/auth/reset-password"
     HOMEPAGE_URL = f"http://{HOST_IP}:5000"
 
 

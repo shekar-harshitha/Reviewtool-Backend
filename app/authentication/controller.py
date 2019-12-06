@@ -44,6 +44,7 @@ def reset_password() -> (str, int):
     """
     if request.method == "GET":
         html_page, response = reset_password_view(request)
+        response[const.API_GATEWAY_STAGE] = app.config.get(const.API_GATEWAY_STAGE, const.DEV_ENV)
         return render_template(html_page, result=response)
 
     return reset_password_response(request)

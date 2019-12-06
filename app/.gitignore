@@ -104,3 +104,4 @@ venv.bak/
 .mypy_cache/
 ../.pre-commit-config.yaml
 config.py
+app_secrets.py

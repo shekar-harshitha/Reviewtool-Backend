@@ -9,19 +9,19 @@ class Config:
     Base Config that is used by Production, Development and Testing Environments.
     """
 
-    SECRET_KEY = secrets.SECRET_KEY
-    RESET_PASSWORD_KEY = secrets.RESET_PASSWORD_KEY
+    SECRET_KEY = "eMX!9tBQh7wz$r9sjrme9zi9f/`NRV"
+    RESET_PASSWORD_KEY = "cFqmAhcx_/gmY2vaU>mY.8+dT,6e[a5;"
     MONGO_PORT = 27017
-    MICROSERVICE_DB = secrets.MICROSERVICE_DB_NAME
-    REVIEWTOOL_DB = secrets.REVIEWTOOL_DB_NAME
+    MICROSERVICE_DB = "iquartic"
+    REVIEWTOOL_DB = "iquartic_reviewtool"
     HOST_PORT = 5000
-    TOKEN_EXPIRE_DELTA = secrets.TOKEN_EXPIRY_TIME
+    TOKEN_EXPIRE_DELTA = 20
     MAIL_SERVER = "smtp.gmail.com"
     MAIL_PORT = 465
     MAIL_USE_SSL = True
-    MAIL_USERNAME = secrets.MAIL_USERNAME
-    MAIL_SENDER = secrets.MAIL_SENDER
-    MAIL_PASSWORD = secrets.MAIL_PASSWORD
+    MAIL_USERNAME = "iquartic@nbaysolutions.net"
+    MAIL_SENDER = "iquartic@nbaysolutions.net"
+    MAIL_PASSWORD = "_dZNv@]GM8w!xQX!"
 
 
 class DevelopmentConfig(Config):
@@ -31,7 +31,7 @@ class DevelopmentConfig(Config):
 
     DEBUG = True
     HOST_IP = "0.0.0.0"
-    MONGO_IP = secrets.MONGO_DB_IP  # API Gate
+    MONGO_IP = "54.86.191.194"  # API Gate
     RESET_PASSWORD_LINK = f"http://{HOST_IP}:5000/auth/reset_password"
     HOMEPAGE_URL = f"http://{HOST_IP}:5000"
 

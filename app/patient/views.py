@@ -40,7 +40,8 @@ def add_patient_data(request):
         return make_response(
             {ERROR: str(e)+NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
-
+    
+    """
     # check if against all the values we already have entries
     global_entry_exist = is_global_metadata(
         {const.MONGO_ID: ObjectId(global_metadata_id)})
@@ -54,7 +55,8 @@ def add_patient_data(request):
     if not local_entry_exist:
         logger.error("Invalid Local MetaData ID provided.")
         return make_response(const.LOCAL_ENTRY_INVALID, status.HTTP_404_NOT_FOUND)
-
+    """
+    
     # add patient entry in patient collection
     patient_object_id = add_patient_data(
         {
@@ -63,7 +65,8 @@ def add_patient_data(request):
             const.S3_URL: s3_url
         }
     )
-
+    
+    """
     # update local metadata entry in local metadata collection
     local_metadata_object_id = update_local_metadata(
         {MONGO_ID: ObjectId(local_metadata_id)},
@@ -86,6 +89,6 @@ def add_patient_data(request):
     patient_record_object_id = add_patient_record_data(
         {PATIENT_MSID: patient_object_id}
     )
-
+    """
     resp = {const.PATIENT_ID: str(patient_object_id)}
     return jsonify(resp), status.HTTP_200_OK

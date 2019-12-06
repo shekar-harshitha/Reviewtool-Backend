@@ -130,7 +130,7 @@ if __name__ == "__main__":
     app.register_blueprint(
         global_metadata_controller.global_metadata, url_prefix="/global-metadata"
     )
-    app.register_blueprint(configuration_controller.config, url_prefix="patient")
+    app.register_blueprint(patient_controller.patient, url_prefix="/patient")
     app.register_blueprint(
         local_metadata_controller.local_metadata, url_prefix="/local-metadata"
     )

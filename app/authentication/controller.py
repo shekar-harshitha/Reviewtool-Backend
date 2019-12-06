@@ -30,7 +30,8 @@ def forgot_password() -> (str, int):
     Forgot Password API Call
     """
     if request.method == "GET":
-        return render_template(auth_const.FORGOT_PASSWORD_HTML, result={const.API_GATEWAY_STAGE: app.config.get(const.API_GATEWAY_STAGE, const.DEV_ENV)})
+        return render_template(auth_const.FORGOT_PASSWORD_HTML, result={
+            const.API_GATEWAY_STAGE: app.config.get(const.API_GATEWAY_STAGE, const.DEV_ENV)})
 
     response = forgot_password_response(request)
     return render_template(auth_const.FORGOT_PASSWORD_HTML, result=response)

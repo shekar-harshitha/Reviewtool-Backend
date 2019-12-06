@@ -121,7 +121,7 @@ if __name__ == "__main__":
     from local_metadata import controller as local_metadata_controller
 
     # Initialize Routes
-    app.register_blueprint(authentication_contoller.auth, url_prefix="/auth")
+    app.register_blueprint(authentication_contoller.auth, url_prefix="/"+app.config.get(const.API_GATEWAY_STAGE)+"/auth")
     app.register_blueprint(
         login_configuration_controller.login_config, url_prefix="/user-config"
     )

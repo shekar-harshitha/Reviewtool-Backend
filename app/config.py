@@ -7,7 +7,7 @@ class Config:
     """
     Base Config that is used by Production, Development and Testing Environments.
     """
-    SECRET_KEY = '<WORKFlOW_SECRET_KEY'
+    SECRET_KEY = '<WORKFlOW_SECRET_KEY>'
     RESET_PASSWORD_KEY = '<WORKFLOW_RESET_PASSWORD_KEY>'
     MONGO_PORT = '<WORKFLOW_MONGO_PORT>'
     MICROSERVICE_DB = '<WORKFLOW_MICROSERVICE_DB_NAME>'

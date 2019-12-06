@@ -22,7 +22,7 @@ def login() -> (str, int):
     return login_response(request)
 
 
-@auth.route("/forgot_password", methods=[const.POST, const.GET])
+@auth.route("/forgot-password", methods=[const.POST, const.GET])
 def forgot_password() -> (str, int):
     """
     Forgot Password API Call
@@ -34,7 +34,7 @@ def forgot_password() -> (str, int):
     return render_template(auth_const.FORGOT_PASSWORD_HTML, result=response)
 
 
-@auth.route("/reset_password", methods=[const.POST, const.GET])
+@auth.route("/reset-password", methods=[const.POST, const.GET])
 def reset_password() -> (str, int):
     """
     Reset Password API Call

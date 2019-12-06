@@ -15,7 +15,8 @@ def is_global_metadata(key_arg):
         bool -- true if global metadata entry exist otherwise false
     """
     try:
-        global_entry = microservice_db[const.GLOBAL_METADATA_COLLECTION].find_one(key_arg)
+        global_entry = \
+            microservice_db[const.GLOBAL_METADATA_COLLECTION].find_one(key_arg)
         return True
     except Exception as identifier:
         logger.error("Invalid attribute: "+key_arg)
@@ -34,7 +35,8 @@ def is_local_metadata(key_arg):
         bool -- true if local metadata entry exist otherwise false
     """
     try:
-        local_entry = microservice_db[const.LOCAL_METADATA_COLLECTION].find_one(key_arg)
+        local_entry = \
+            microservice_db[const.LOCAL_METADATA_COLLECTION].find_one(key_arg)
         return True
     except Exception as identifier:
         logger.error("Invalid attribute: "+key_arg)
@@ -76,10 +78,12 @@ def update_local_metadata(spec, document, upsert, projection):
         objectID -- local metadata ID for the updated entry
     """
     try:
-        local_metadata = microservice_db[const.LOCAL_METADATA_COLLECTION].find_one_and_update(
-            spec, document, projection=projection, upsert=upsert,
-            return_document=True
-        )
+        local_metadata = \
+            microservice_db[const.LOCAL_METADATA_COLLECTION].\
+                find_one_and_update(spec, document,
+                                    projection=projection,
+                                    upsert=upsert,
+                                    return_document=True)
         return local_metadata
     except Exception as e:
         logger.error("Invalid attributes")
@@ -97,11 +101,11 @@ def update_global_metadata(query, document):
         bool -- true if everything went well otherwise false
     """
     try:
-        global_metadata = microservice_db[const.GLOBAL_METADATA_COLLECTION].update(
-            query,document
-        )
+        global_metadata = \
+            microservice_db[const.GLOBAL_METADATA_COLLECTION].update_one(
+                query, document)
         return True
-    except expression as identifier:
+    except Exception as identifier:
         logger.error("Invalid attributes")
         return False
 
@@ -116,8 +120,8 @@ def add_patient_record_data(data):
         objectID -- patient record ID for the added entry
     """
     try:
-        patient_record_data = reviewtool_db[const.PATIENT_RECORD_COLLECTION].insert_one(
-            data)
+        patient_record_data = \
+            microservice_db[const.PATIENT_RECORD_COLLECTION].insert_one(data)
         return patient_record_data.inserted_id
     except Exception as e:
         logger.error("Invalid attributes")

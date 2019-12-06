@@ -1,6 +1,6 @@
 from flask import request, Blueprint
-import constants as const
 from patient.views import add_patient_data
+import constants as const
 
 patient = Blueprint("patient", __name__)
 

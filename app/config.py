@@ -22,7 +22,7 @@ class Config:
     MAIL_USERNAME = secrets.MAIL_USERNAME
     MAIL_SENDER = secrets.MAIL_SENDER
     MAIL_PASSWORD = secrets.MAIL_PASSWORD
-    API_GATEWAY_STAGE = "yabadabadooo"
+    API_GATEWAY_STAGE = "API_GATEWAY_STAGE"
 
 class DevelopmentConfig(Config):
     """

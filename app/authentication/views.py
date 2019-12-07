@@ -100,7 +100,7 @@ def send_email(username: str, user_email: str) -> None:
     """
     msg = Message(
         const.FORGOT_PASSWORD,
-        sender=app.config.get("MAIL_SENDER"),
+        sender=app.config.get(const.MAIL_SENDER),
         recipients=[user_email],
     )
     msg.html = get_message_body(username, user_email)

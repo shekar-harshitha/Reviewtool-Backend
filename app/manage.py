@@ -21,7 +21,8 @@ def create_app(config_name):
     flask_app = Flask(__name__)
     flask_app.config.from_object(config_by_env[config_name])
     mongo_client = MongoClient(
-        flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)
+        flask_app.config.get(const.MONGO_IP),
+        flask_app.config.get(const.MONGO_PORT)
     )
     return flask_app, mongo_client
 
@@ -46,8 +47,10 @@ manager = Manager(app)
 mail = Mail(app)
 app.app_context().push()
 current_date = datetime.now().strftime("%m_%d_%Y")
-handler = handlers.RotatingFileHandler(f"{const.LOG_FILENAME}_{current_date}.log")
-handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+handler = handlers.RotatingFileHandler(
+    f"{const.LOG_FILENAME}_{current_date}.log")
+handler.setFormatter(
+    log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [handler]
 
 
@@ -56,7 +59,8 @@ def my_invalid_token_callback(invalid_token) -> (str, int):
     """
     :param invalid_token:
 
-    This functions overrides the default behavior of JWT and returns user friendly response against
+    This functions overrides the default
+    behavior of JWT and returns user friendly response against
     an invalid token.
 
     :return json_response, status:
@@ -74,13 +78,15 @@ def expired_token_callback(expired_token: Dict[str, str]) -> (str, int):
     """
        :param expired_token:
 
-       This functions overrides the default behavior of JWT and returns user friendly response against
+       This functions overrides the default
+       behavior of JWT and returns user friendly response against
        an expired token.
 
        :return json_response, status:
     """
     app.logger.error(
-        f"Workflow - Authentication - Token has expired for user with id {expired_token['identity']}. "
+        f"Workflow - Authentication - Token has expired for user "
+        f"with id {expired_token['identity']}. "
         f"Please re login and get a new token..."
     )
     return jsonify(const.TOKEN_EXPIRED), status.HTTP_401_UNAUTHORIZED
@@ -112,23 +118,30 @@ def test():
 
 if __name__ == "__main__":
     """
-    Register all the Apps Routes and Run Flask Manager against provided parameters.
+    Register all the Apps Routes and Run Flask Manager 
+    against provided parameters.
     """
     from authentication import controller as authentication_contoller
-    from login_configurations import controller as login_configuration_controller
+    from login_configurations import controller as \
+        login_configuration_controller
     from configurations import controller as configuration_controller
     from global_metadata import controller as global_metadata_controller
     from patient import controller as patient_controller
     from local_metadata import controller as local_metadata_controller
 
     # Initialize Routes
-    app.register_blueprint(authentication_contoller.auth, url_prefix="/auth")
+    print(const.API_GATEWAY_STAGE)
+    app.register_blueprint(authentication_contoller.auth,
+                           url_prefix="/"+app.config.get(
+                               const.API_GATEWAY_STAGE)+"/auth")
     app.register_blueprint(
         login_configuration_controller.login_config, url_prefix="/user-config"
     )
-    app.register_blueprint(configuration_controller.config, url_prefix="/config")
+    app.register_blueprint(configuration_controller.config,
+                           url_prefix="/config")
     app.register_blueprint(
-        global_metadata_controller.global_metadata, url_prefix="/global-metadata"
+        global_metadata_controller.global_metadata,
+        url_prefix="/global-metadata"
     )
     app.register_blueprint(patient_controller.patient, url_prefix="/patient")
     app.register_blueprint(

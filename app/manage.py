@@ -119,6 +119,7 @@ if __name__ == "__main__":
     from configurations import controller as configuration_controller
     from global_metadata import controller as global_metadata_controller
     from local_metadata import controller as local_metadata_controller
+    from ocr import controller as ocr_controller
 
     # Initialize Routes
     app.register_blueprint(authentication_contoller.auth, url_prefix="/"+app.config.get(const.API_GATEWAY_STAGE)+"/auth")
@@ -132,6 +133,8 @@ if __name__ == "__main__":
     app.register_blueprint(
         local_metadata_controller.local_metadata, url_prefix="/local-metadata"
     )
-    
+    app.register_blueprint(
+        ocr_controller.ocr, url_prefix="/ocr"
+    )
 
     manager.run()

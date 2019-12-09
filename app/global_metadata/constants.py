@@ -7,12 +7,16 @@ ERROR = "error"
 NOT_FOUND = " not found"
 
 CUSTOMER_ID = "customerId"
+CUSTOMER_ATTRIBUTE = "custID"
+CUSTOMER_NAME = "customerName"
+CUSTOMER_NAME_ATTRIBUTE = "customerName"
 UPLOAD_DATE = "uploadDate"
 YEAR = "year"
 CUST_ID = "custID"
 PATIENTS = "patients"
 CREATED_DATE = "created_date"
 GLOBAL_MATADATA_OBJECT_ID = "globalMetaDataObjectId"
+GLOBAL_METADATA_ATTRIBUTE = "globalMetadataID"
 
 MONGO_ID = "_id"
 

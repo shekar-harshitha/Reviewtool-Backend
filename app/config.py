@@ -34,6 +34,7 @@ class DevelopmentConfig(Config):
     MONGO_IP = secrets.MONGO_DB_IP  # API Gate
     RESET_PASSWORD_LINK = f"http://{HOST_IP}:5000/auth/reset_password"
     HOMEPAGE_URL = f"http://{HOST_IP}:5000"
+    API_GATEWAY_STAGE = "dev"
 
 
 class TestingConfig(Config):

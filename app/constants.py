@@ -11,6 +11,8 @@ PARAM_INVALID = {"message": "Invalid parameter"}
 EMAIL_SENT_RESPONSE = {"message": "Email has been sent to the user."}
 LOG_FILENAME = "worklowMicroservice"
 
+REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
+
 # Database Constants
 MONGO_IP = "MONGO_IP"
 MONGO_PORT = "MONGO_PORT"
@@ -25,6 +27,8 @@ CONFIGURATION_COLLECTION = "configurations"
 CUSTOMERS_COLLECTION = "customers"
 GLOBAL_METADATA_COLLECTION = "globalmetadata"
 LOCAL_METADATA_COLLECTION = "localmetadata"
+PATIENTS_COLLECTION = "patients_collection"
+PATIENT_RECORD_STATUS_COLLECTION = "patient_record_status_collection"
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
@@ -37,6 +41,7 @@ API_GATEWAY_STAGE = "API_GATEWAY_STAGE"
 GET = "GET"
 POST = "POST"
 PUT = "PUT"
+PATCH = "PATCH"
 
 # TestCases Constants
 TEST_LOGIN_USER = "testuser"

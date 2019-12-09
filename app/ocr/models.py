@@ -1,6 +1,7 @@
 import constants as const
 from manage import microservice_db
-from ocr.constants import PATIENT_COLLECTION
+from ocr.constants import PATIENT_COLLECTION, PAGE_COLLECTION
+
 
 def is_patient(key_arg):
     """
@@ -37,4 +38,42 @@ def add_ocr_patient_data(spec, document, upsert, projection):
                                     return_document=True)
         return True
     except Exception as e:
+        return False
+
+
+def add_page_data(data):
+    """
+    This function adds a page entry in page collection.
+
+    Arguments:
+        data -- file name of patient,
+                year when the file was uploaded,
+                s3 path for file
+    Return:
+        objectID -- page ID for the added entry
+    """
+    try:
+        page_data = microservice_db[PAGE_COLLECTION].insert_one(data)
+        return page_data.inserted_id
+    except Exception as e:
+        return None
+
+
+def update_patient(query, document):
+    """
+    This function adds the patient's page data in patient collection with
+    page id given by page collection
+
+    Arguments:
+        query -- query to filter
+        document -- fields to update/insert
+    Return:
+        bool -- true if everything went well otherwise false
+    """
+    try:
+        patient = \
+            microservice_db[PATIENT_COLLECTION].update_one(
+                query, document)
+        return True
+    except Exception as identifier:
         return False

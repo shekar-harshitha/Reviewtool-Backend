@@ -89,3 +89,21 @@ class LocalMetadataLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - LocalMetadata - {msg}")
+
+
+class SignedURLLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - SignedURL - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - SignedURL - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - SignedURL - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - SignedURL - {msg}")

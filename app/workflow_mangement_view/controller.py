@@ -5,6 +5,7 @@ import constants as const
 from workflow_mangement_view.views import update_assignee_view
 from workflow_mangement_view.views import update_state_view
 from workflow_mangement_view.views import update_comment_view
+from workflow_mangement_view.views import get_all_medical_charts
 
 #UPDTAE ASSIGNEE
 update_workflow = Blueprint("view", __name__)
@@ -39,3 +40,12 @@ def update_comment(patientId):
     """
 
     return update_comment_view(request, patientId)
+
+
+@update_workflow.route("/get-charts", methods=[const.GET])
+# @jwt_required
+def medical_charts():
+    """
+    API Call to upsert the global metadata collection
+    """
+    return get_all_medical_charts(request)

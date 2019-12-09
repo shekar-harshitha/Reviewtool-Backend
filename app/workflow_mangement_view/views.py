@@ -8,6 +8,7 @@ import workflow_mangement_view.constants as const
 from workflow_mangement_view.models import update_assignee_model
 from workflow_mangement_view.models import update_state_model
 from workflow_mangement_view.models import update_comment_model
+from workflow_mangement_view.models import make_medical_charts
 from constants import *
 from manage import app
 from manage import bcrypt
@@ -182,3 +183,24 @@ def update_comment_view(request, patientId):
         status.HTTP_200_OK,
     )
     logger.info('comment updated successfully')
+
+
+#GetAllMedicalCharts
+class JSONEncoder(json.JSONEncoder):
+    def default(self, o):
+        if isinstance(o, ObjectId):
+            return str(o)
+        return json.JSONEncoder.default(self, o)
+
+def get_all_medical_charts(request):
+    """
+    This function get all the reocrds from collections and return in
+    the form of medical charts
+    """
+
+    resp = make_medical_charts(request)
+
+    resp = JSONEncoder().encode(resp)
+
+    # logger.info(resp)
+    return resp, status.HTTP_200_OK

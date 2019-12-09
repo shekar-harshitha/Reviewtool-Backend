@@ -16,7 +16,7 @@ import json
 import datetime
 
 
-#UPDTAE ASSIGNEE
+# UPDTAE ASSIGNEE
 def update_assignee_view(request, patientId):
     """
     This function updtaes assignee in the document in workflow-management-view collection based on given patientID and state.
@@ -40,11 +40,10 @@ def update_assignee_view(request, patientId):
         return make_response(
             {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
-    
+
     if userId == "" or state == "" or assigned_date == "" or patientId == "":
         logger.error("Invalid parameter values.")
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
-
 
     updated_assignee = update_assignee_model(
         {
@@ -53,44 +52,43 @@ def update_assignee_view(request, patientId):
         },
         {
             "$set": {
-                const.STATEHISTORY_SET_ASSIGNEE: ObjectId(userId)
+                const.STATEHISTORY_SET_ASSIGNEE: ObjectId(userId),
+                const.STATEHISTORY_SET_ASSIGNED_DATE: assigned_date
             }
         }
 
     )
 
-
-    if updated_assignee.raw_result['n'] == 0:   #updated_assignee.raw_result['n'] returns the number of matched records/documemts
+    # updated_assignee.raw_result['n'] returns the number of matched records/documemts
+    if updated_assignee.raw_result['n'] == 0:
         updated_assignee = update_assignee_model(
             {
                 const.PATIENT_MSID: ObjectId(patientId)
             },
             {
-                "$push":{const.STATEHISTORY: {
+                "$push": {const.STATEHISTORY: {
                     const.STATE: ObjectId(state),
                     const.ASSIGNEE: ObjectId(userId),
-                    const.TIME_STAMP2: assigned_date
+                    const.ASSIGNED_DATE2: assigned_date,
+                    const.TIME_STAMP2: datetime.datetime.now()
                 }
-            }
+                }
             }
 
         )
-        
 
     if updated_assignee.raw_result['n'] == 0:
         logger.error("Invalid Patient ID provided.")
         return make_response(const.PATIENT_OR_STATE_INVALID, status.HTTP_404_NOT_FOUND)
-    
 
     return (
-            jsonify({"message": "Successfully updated the documnet" }),
-            status.HTTP_200_OK,
-        )
-    logger.info('successfully updated document')
+        jsonify({"message": "assignee updated successfully"}),
+        status.HTTP_200_OK,
+    )
+    logger.info('assignee updated successfully')
 
 
-
-#UPDTAE STATE
+# UPDTAE STATE
 def update_state_view(request, patientId):
     """
     This function updtaes stae in the document in workflow-management-view collection by either updating the timeStamp of already existed state or by adding a new state in the array object based on given patientID and state.
@@ -113,37 +111,38 @@ def update_state_view(request, patientId):
         return make_response(
             {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
-    
+
     if state == "" or time_stamp == "" or patientId == "":
         logger.error("Invalid parameter values.")
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
-        
 
     result = update_state_model(
-        {const.PATIENT_MSID: ObjectId(patientId), const.STATEHISTORY_STATE: {"$ne": ObjectId(state)}},
-        { 
-            "$push":{const.STATEHISTORY: {
+        {const.PATIENT_MSID: ObjectId(patientId), const.STATEHISTORY_STATE: {
+            "$ne": ObjectId(state)}},
+        {
+            "$push": {const.STATEHISTORY: {
                 const.STATE: ObjectId(state),
                 const.TIME_STAMP2: time_stamp
-                }
             }
-        } 
+            }
+        }
     )
 
     if result.matched_count == 0:
         updated_state = update_state_model(
-            {const.PATIENT_MSID: ObjectId(patientId), const.STATEHISTORY_STATE: ObjectId(state)},
-            {"$set": {const.STATEHISTORY_SET_TIMESTAMP: time_stamp} }    
+            {const.PATIENT_MSID: ObjectId(
+                patientId), const.STATEHISTORY_STATE: ObjectId(state)},
+            {"$set": {const.STATEHISTORY_SET_TIMESTAMP: time_stamp}}
         )
-    
+
     return (
-            jsonify({"message": "Successfully updated the documnet" }),
-            status.HTTP_200_OK,
-        )
-    logger.info('successfully updated document')
+        jsonify({"message": "state updated successfully"}),
+        status.HTTP_200_OK,
+    )
+    logger.info('state updated successfully')
 
 
-#UPDTAE COMMENT
+# UPDTAE COMMENT
 def update_comment_view(request, patientId):
     """
     This function updtaes comment in the document in workflow-management-view collection based on given patientID.
@@ -165,21 +164,21 @@ def update_comment_view(request, patientId):
         return make_response(
             {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
-    
+
     if comment == "" or patientId == "":
         logger.error("Invalid parameter values.")
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
 
     updated_comment = update_comment_model(
-        {const.PATIENT_ID2: patientId},
-        {"$set": {const.COMMENT: comment} }
+        {const.MONGO_ID: ObjectId(patientId)},
+        {"$set": {const.COMMENT: comment}}
     )
     if updated_comment.raw_result['n'] == 0:
         logger.error("Invalid Patient ID provided.")
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
-    
+
     return (
-            jsonify({"message": "Successfully updated the documnet" }),
-            status.HTTP_200_OK,
-        )
-    logger.info('successfully updated document')
+        jsonify({"message": "comment updated successfully"}),
+        status.HTTP_200_OK,
+    )
+    logger.info('comment updated successfully')

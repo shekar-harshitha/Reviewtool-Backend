@@ -77,3 +77,19 @@ def update_patient(query, document):
         return True
     except Exception as identifier:
         return False
+
+
+def page_entry_exist(pipeline):
+    """
+    This function will get the current page id from patient collection
+    :param pipeline: pipeline to execute
+    :return: objectID or False
+    """
+    # print(patient_object_id)
+    # print(page_number)
+    try:
+        current_page_id = microservice_db[PATIENT_COLLECTION].aggregate(
+            pipeline)
+        return len(list(current_page_id))
+    except Exception as e:
+        return False

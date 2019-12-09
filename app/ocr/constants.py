@@ -4,6 +4,7 @@ PATIENT_ID = "patientID"
 REQUEST_BODY_EMPTY = {"error": "Request Body is empty"}
 
 PATIENT_ATTRIBUTES_INVALID = {"error": "Invalid attributes"}
+PAGE_ALREADY_EXIST = {'error': 'page already exist'}
 PDF_PAGES = 'pdfPages'
 HANDWRITTEN_PERCENTAGE = 'handwrittenPercentage'
 UNRECOGNIZED_PERCENTAGE = 'unrecognizedPercentage'
@@ -25,3 +26,11 @@ PAGE = 'page'
 PAGE_ID = 'pageId'
 
 PATIENT_RECORD_LIST = 'recordContent'
+
+AGGREGATE_UNWIND = '$unwind'
+AGGREGATE_RECORD_CONTENT = '$recordContent'
+AGGREGATE_MATCH = '$match'
+RECORD_CONTENT_PAGE = 'recordContent.page'
+AGGREGATE_PROJECT = '$project'
+AGGREGATE_COUNT = '$count'
+COUNT = 'count'

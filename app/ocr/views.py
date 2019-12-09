@@ -124,13 +124,19 @@ def add_ocr_page(request, patient_id, page_number):
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_404_NOT_FOUND)
 
-    # add page data to page collection
-    page_object_id = add_page(datetime.now(), patient_object_id, page_text)
-    if not page_object_id:
-        logger.error("Invalid attributes")
-        return make_response(PATIENT_ATTRIBUTES_INVALID,
-                             status.HTTP_400_BAD_REQUEST)
-    print("------------")
+    # add page data to page collection if it doesn't exist already
+    page_exist = check_page_entry(patient_object_id, page_number)
+    if page_exist:
+        logger.error("page already exist for page number: " + patient_id)
+        return make_response(PAGE_ALREADY_EXIST,
+                             status.HTTP_404_NOT_FOUND)
+    else:
+        page_object_id = add_page(datetime.now(), patient_object_id, page_text)
+        if not page_object_id:
+            logger.error("Invalid attributes")
+            return make_response(PATIENT_ATTRIBUTES_INVALID,
+                                 status.HTTP_400_BAD_REQUEST)
+
     # add patient object id in global metadata collection
     is_patient_updated = update_patient(patient_object_id, page_number,
                                         page_object_id,unfound_words,
@@ -167,7 +173,8 @@ def add_page(time_stamp, patient_id, page_text):
 def update_patient(patient_object_id, page_number, page_object_id,
                    unfound_words, found_words, total_words):
     """
-    This function updates global metadata with patientID
+    This function updates patient record content with ocr page data if no data
+    is already there
 
     :param patient_object_id: this is the local metadata object id
     :param page_number: page number for the content
@@ -192,5 +199,25 @@ def update_patient(patient_object_id, page_number, page_object_id,
             }}
     )
     if not is_patient_updated:
+        return False
+    return True
+
+
+def check_page_entry(patient_object_id, page_number):
+    """
+    This will get the current page id for the given page number
+    :param patient_object_id: patient's collection object id
+    :param page_number: updated page number
+    :return: bool
+    """
+    pipeline = [
+        {AGGREGATE_UNWIND: AGGREGATE_RECORD_CONTENT},
+        {AGGREGATE_MATCH: {MONGO_ID: patient_object_id,
+                    RECORD_CONTENT_PAGE: page_number}},
+        {AGGREGATE_COUNT: COUNT}
+    ]
+
+    page_entry_exist = models.page_entry_exist(pipeline)
+    if not page_entry_exist:
         return False
     return True

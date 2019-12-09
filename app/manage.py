@@ -21,7 +21,8 @@ def create_app(config_name):
     flask_app = Flask(__name__)
     flask_app.config.from_object(config_by_env[config_name])
     mongo_client = MongoClient(
-        flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)
+        flask_app.config.get(const.MONGO_IP),
+        flask_app.config.get(const.MONGO_PORT)
     )
     return flask_app, mongo_client
 
@@ -46,7 +47,8 @@ manager = Manager(app)
 mail = Mail(app)
 app.app_context().push()
 current_date = datetime.now().strftime("%m_%d_%Y")
-handler = handlers.RotatingFileHandler(f"{const.LOG_FILENAME}_{current_date}.log")
+handler = handlers.RotatingFileHandler(
+    f"{const.LOG_FILENAME}_{current_date}.log")
 handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [handler]
 
@@ -115,23 +117,30 @@ if __name__ == "__main__":
     Register all the Apps Routes and Run Flask Manager against provided parameters.
     """
     from authentication import controller as authentication_contoller
-    from login_configurations import controller as login_configuration_controller
+    from login_configurations import \
+        controller as login_configuration_controller
     from configurations import controller as configuration_controller
     from global_metadata import controller as global_metadata_controller
     from local_metadata import controller as local_metadata_controller
+    from save_page import controller as save_page_controller
 
     # Initialize Routes
-    app.register_blueprint(authentication_contoller.auth, url_prefix="/"+app.config.get(const.API_GATEWAY_STAGE)+"/auth")
+    app.register_blueprint(authentication_contoller.auth,
+                           url_prefix="/" + app.config.get(
+                               const.API_GATEWAY_STAGE) + "/auth")
     app.register_blueprint(
         login_configuration_controller.login_config, url_prefix="/user-config"
     )
-    app.register_blueprint(configuration_controller.config, url_prefix="/config")
+    app.register_blueprint(configuration_controller.config,
+                           url_prefix="/config")
     app.register_blueprint(
-        global_metadata_controller.global_metadata, url_prefix="/global-metadata"
+        global_metadata_controller.global_metadata,
+        url_prefix="/global-metadata"
     )
     app.register_blueprint(
         local_metadata_controller.local_metadata, url_prefix="/local-metadata"
     )
-    
+    app.register_blueprint(save_page_controller.save_page,
+                           url_prefix="/save")
 
     manager.run()

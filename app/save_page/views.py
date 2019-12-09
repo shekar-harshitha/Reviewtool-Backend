@@ -1,0 +1,130 @@
+import json
+from datetime import datetime, timedelta
+from bson.objectid import ObjectId
+from flask import jsonify, make_response
+from flask_api import status
+from constants import *
+from save_page.constants import *
+from manage import app
+import save_page.models as models
+from logger import SavePageLogger as logger
+
+
+def save_page_data(request):
+    """
+    This function will verify and add new page data to page and patient
+    collection while maintaining the edit history.
+
+    :param request: params to add
+    :return: JSON
+    """
+    if request.data == b"" or request.data == b"{}":
+        logger.error("Request body is empty.")
+        return make_response(REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
+
+    payload = json.loads(request.data)
+
+    try:
+        page_number = payload[PAGE_NUMBER]
+        patient_id = payload[PATIENT_ID]
+        year = payload[YEAR]
+        time_stamp = payload[TIME_STAMP]
+        page_text = payload[PAGE_TEXT]
+    except Exception as e:
+        logger.error(str(e) + NOT_FOUND)
+        return make_response(
+            {ERROR: str(e) + NOT_FOUND}, status.HTTP_404_NOT_FOUND
+        )
+
+    # check if the patient entry exist
+    try:
+        patient_object_id = ObjectId(patient_id)
+    except Exception as e:
+        logger.error("Invalid Patient ID provided.")
+        return PATIENT_ATTRIBUTES_INVALID
+
+    is_patient = check_patient_reference(patient_object_id)
+    if not is_patient:
+        logger.error("Invalid attribute: " + patient_id)
+        return make_response(PATIENT_ATTRIBUTES_INVALID,
+                             status.HTTP_404_NOT_FOUND)
+
+    # # add page data to page collection
+    # page_object_id = add_page(datetime.now(), patient_object_id, page_text)
+    # if not page_object_id:
+    #     logger.error("Invalid attributes")
+    #     return make_response(PATIENT_ATTRIBUTES_INVALID,
+    #                          status.HTTP_400_BAD_REQUEST)
+
+    # get current page id
+    current_page_id = get_current_page_id(patient_object_id, page_number)
+    if not current_page_id:
+        logger.error("Invalid attribute: " + str(page_number))
+        return make_response(PATIENT_ATTRIBUTES_INVALID,
+                             status.HTTP_400_BAD_REQUEST)
+    resp = {'id': 'something'}
+    return jsonify(resp), status.HTTP_200_OK
+
+
+def check_patient_reference(patient_id):
+    """
+    This function will check whether patient collection have an entry against
+    provided patient object id
+
+    :param patient_id: patient collection object id
+    :return: bool
+    """
+
+    is_patient = models.is_patient(
+        {MONGO_ID: patient_id}
+    )
+    if not is_patient:
+        return False
+    return True
+
+
+def add_page(time_stamp, patient_id, page_text):
+    """
+    This function adds page data to page collection
+
+
+    :param time_stamp: current data_time when the entry is added
+    :param patient_id: this is the patient's collection object id
+    :param page_text: content of page
+    :return: page_id or false
+    """
+    page_object_id = models.add_page_data(
+        {
+            TIME_STAMP: time_stamp,
+            PATIENT_ID: patient_id,
+            CONTENT: page_text
+        }
+    )
+    if not page_object_id:
+        return False
+    return page_object_id
+
+
+def get_current_page_id(patient_object_id, page_number):
+    """
+    This will get the current page id for the given page number
+    :param patient_object_id: patient's collection object id
+    :param page_number: updated page number
+    :return: current_page_id or false
+    """
+    pipeline = [
+        {AGGREGATE_UNWIND: AGGREGATE_RECORD_CONTENT},
+        {AGGREGATE_MATCH: {MONGO_ID: patient_object_id,
+                    RECORD_CONTENT_PAGE: str(page_number)}},
+        {
+            AGGREGATE_PROJECT: {
+                PAGE_ID: AGGREGATE_RECORD_PAGE_ID
+            }
+        }
+    ]
+
+    current_page_id = models.get_current_page_id(pipeline)
+    print(current_page_id)
+    if not current_page_id:
+        return False
+    return current_page_id

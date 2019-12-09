@@ -1,5 +1,5 @@
-GLOBAL_METADATA_ID = "globalMetaDataID"
-LOCAL_METADATA_ID = "localMetaDataID"
+GLOBAL_METADATA_ID = "globalMetadataID"
+LOCAL_METADATA_ID = "localMetadataID"
 PATIENT_ID = "patientID"
 YEAR = "year"
 S3_URL = "s3Url"

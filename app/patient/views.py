@@ -56,7 +56,8 @@ def add_patient_data(request):
                              status.HTTP_400_BAD_REQUEST)
 
     # add patient entry in patient collection
-    patient_object_id = add_patients(patient_id, year, s3_url)
+    patient_object_id = add_patients(patient_id, ObjectId(global_metadata_id),
+                                     ObjectId(local_metadata_id), year, s3_url)
     if not patient_object_id:
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
@@ -95,9 +96,7 @@ def check_metadata_references(global_metadata_id, local_metadata_id):
         global_object_id = ObjectId(global_metadata_id)
         local_object_id = ObjectId(local_metadata_id)
     except Exception as e:
-        print(e)
         return PATIENT_ATTRIBUTES_INVALID
-
 
     global_entry_exist = models.is_global_metadata(
         {MONGO_ID: global_object_id})
@@ -112,12 +111,12 @@ def check_metadata_references(global_metadata_id, local_metadata_id):
     return True
 
 
-
-
-def add_patients(patient_id, year, s3_url):
+def add_patients(patient_id, global_object_id, local_object_id, year, s3_url):
     """
     This function adds patient's data to patients collection
 
+    :param local_object_id: local meta data object id
+    :param global_object_id: global meta data object id
     :param patient_id: this is the patient's collection object id
     :param year: this is the year when the file was uploaded
     :param s3_url: this is the s3_url where the file is uploaded
@@ -126,6 +125,8 @@ def add_patients(patient_id, year, s3_url):
     patient_object_id = models.add_patient_data(
         {
             PATIENT_ID: patient_id,
+            GLOBAL_METADATA_ID: global_object_id,
+            LOCAL_METADATA_ID: local_object_id,
             YEAR: year,
             S3_URL: s3_url
         }

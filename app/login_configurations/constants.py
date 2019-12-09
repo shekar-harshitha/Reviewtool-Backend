@@ -12,7 +12,7 @@ STAGE = 'label'
 TAG = 'tag'
 COLOR = 'color'
 SERVICE = "service"
-FRONTEND_SERVICE = "FrontEnd"
+REVIEW_TOOL_SERVICE = "ReviewTool"
 CONFIGURATIONS = 'configurations'
 
 USER_INVALID = {'error': 'User Id not found'}

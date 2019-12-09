@@ -61,6 +61,23 @@ def update_assignee_view(request, patientId):
 
 
     if updated_assignee.raw_result['n'] == 0:   #updated_assignee.raw_result['n'] returns the number of matched records/documemts
+        updated_assignee = update_assignee_model(
+            {
+                const.PATIENT_MSID: ObjectId(patientId)
+            },
+            {
+                "$push":{const.STATEHISTORY: {
+                    const.STATE: ObjectId(state),
+                    const.ASSIGNEE: ObjectId(userId),
+                    const.TIME_STAMP2: assigned_date
+                }
+            }
+            }
+
+        )
+        
+
+    if updated_assignee.raw_result['n'] == 0:
         logger.error("Invalid Patient ID provided.")
         return make_response(const.PATIENT_OR_STATE_INVALID, status.HTTP_404_NOT_FOUND)
     

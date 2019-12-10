@@ -105,5 +105,5 @@ venv.bak/
 ../.pre-commit-config.yaml
 config.py
 app_secrets.py
-app/config.py
 app/app_secrets.py
+app/config.py

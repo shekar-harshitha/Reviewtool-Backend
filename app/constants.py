@@ -11,6 +11,8 @@ PARAM_INVALID = {"message": "Invalid parameter"}
 EMAIL_SENT_RESPONSE = {"message": "Email has been sent to the user."}
 LOG_FILENAME = "worklowMicroservice"
 
+REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
+
 # Database Constants
 MONGO_IP = "MONGO_IP"
 MONGO_PORT = "MONGO_PORT"
@@ -37,6 +39,7 @@ SECRET_KEY = "SECRET_KEY"
 GET = "GET"
 POST = "POST"
 PUT = "PUT"
+PATCH = "PATCH"
 
 # TestCases Constants
 TEST_LOGIN_USER = "testuser"

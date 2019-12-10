@@ -106,3 +106,20 @@ class LocalMetadataLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - LocalMetadata - {msg}")
+
+class WorkflowManagementViewLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - Management - View - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - Management - View - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - Management - View - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - Management - View - {msg}")

@@ -485,7 +485,7 @@ PASSWORD_RESET_TEMPLATE = Template(
                     <td class="content-cell">
                       <div class="f-fallback">
                         <h1>Hi $name,</h1>
-                        <p>You recently requested to reset your password for your iQuratic account. Use the button below to reset it. <strong>This password reset is only valid for the next 10 minutes.</strong></p>
+                        <p>You recently requested to reset your password for your iQuartic account. Use the button below to reset it. <strong>This password reset is only valid for the next 10 minutes.</strong></p>
                         <!-- Action -->
                         <table class="body-action" align="center" width="100%" cellpadding="0" cellspacing="0" role="presentation">
                           <tr>

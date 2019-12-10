@@ -1,2 +1,14 @@
 *.log
 app/app_secrets.py
+__pycache__/config.cpython-37.pyc
+__pycache__/constants.cpython-37.pyc
+__pycache__/manage.cpython-37.pyc
+authentication/__pycache__/__init__.cpython-37.pyc
+authentication/__pycache__/controller.cpython-37.pyc
+authentication/__pycache__/models.cpython-37.pyc
+authentication/__pycache__/views.cpython-37.pyc
+configurations/__pycache__/__init__.cpython-37.pyc
+configurations/__pycache__/constants.cpython-37.pyc
+configurations/__pycache__/controller.cpython-37.pyc
+configurations/__pycache__/models.cpython-37.pyc
+configurations/__pycache__/views.cpython-37.pyc

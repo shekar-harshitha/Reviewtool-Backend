@@ -58,7 +58,8 @@ def my_invalid_token_callback(invalid_token) -> (str, int):
     """
     :param invalid_token:
 
-    This functions overrides the default behavior of JWT and returns user friendly response against
+    This functions overrides the default
+    behavior of JWT and returns user friendly response against
     an invalid token.
 
     :return json_response, status:
@@ -76,13 +77,15 @@ def expired_token_callback(expired_token: Dict[str, str]) -> (str, int):
     """
        :param expired_token:
 
-       This functions overrides the default behavior of JWT and returns user friendly response against
+       This functions overrides the default
+       behavior of JWT and returns user friendly response against
        an expired token.
 
        :return json_response, status:
     """
     app.logger.error(
-        f"Workflow - Authentication - Token has expired for user with id {expired_token['identity']}. "
+        f"Workflow - Authentication - Token has expired for user "
+        f"with id {expired_token['identity']}. "
         f"Please re login and get a new token..."
     )
     return jsonify(const.TOKEN_EXPIRED), status.HTTP_401_UNAUTHORIZED
@@ -114,15 +117,18 @@ def test():
 
 if __name__ == "__main__":
     """
-    Register all the Apps Routes and Run Flask Manager against provided parameters.
+    Register all the Apps Routes and Run Flask Manager 
+    against provided parameters.
     """
     from authentication import controller as authentication_contoller
-    from login_configurations import \
-        controller as login_configuration_controller
+    from login_configurations import controller as \
+        login_configuration_controller
     from configurations import controller as configuration_controller
     from global_metadata import controller as global_metadata_controller
+    from patient import controller as patient_controller
     from local_metadata import controller as local_metadata_controller
     from save_page import controller as save_page_controller
+    from workflow_mangement_view import controller as workflow_mangement_view_controller
 
     # Initialize Routes
     app.register_blueprint(authentication_contoller.auth,
@@ -137,9 +143,12 @@ if __name__ == "__main__":
         global_metadata_controller.global_metadata,
         url_prefix="/global-metadata"
     )
+    app.register_blueprint(patient_controller.patient, url_prefix="/patient")
     app.register_blueprint(
         local_metadata_controller.local_metadata, url_prefix="/local-metadata"
     )
+    app.register_blueprint(workflow_mangement_view_controller.update_workflow, url_prefix="/patient-status")
+
     app.register_blueprint(save_page_controller.save_page,
                            url_prefix="/save")
 

@@ -56,4 +56,5 @@ class ProductionConfig(Config):
 
 
 # Environment to Config Mapper
-config_by_env = dict(dev=DevelopmentConfig, prod=ProductionConfig, test=TestingConfig)
+config_by_env = dict(dev=DevelopmentConfig, prod=ProductionConfig,
+                     test=TestingConfig)

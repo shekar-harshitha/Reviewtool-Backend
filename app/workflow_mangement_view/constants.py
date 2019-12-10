@@ -70,7 +70,7 @@ ARRAY_ELEMENT_AT = '$arrayElemAt'
 TIMESTAMP = 'timestamp'
 
 
-TIMESTAMP = 'assignedTimeStamp'
+
 
 OCR_CHARTS_STATEHISTORY_ASSIGNEE = '$ocr_charts.stateHistory.assignee'
 OCR_CHARTS_STATEHISTORY_STATE = '$ocr_charts.stateHistory.state'

@@ -49,7 +49,8 @@ app.app_context().push()
 current_date = datetime.now().strftime("%m_%d_%Y")
 handler = handlers.RotatingFileHandler(
     f"{const.LOG_FILENAME}_{current_date}.log")
-handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+handler.setFormatter(
+    log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [handler]
 
 
@@ -128,12 +129,15 @@ if __name__ == "__main__":
     from patient import controller as patient_controller
     from local_metadata import controller as local_metadata_controller
     from save_page import controller as save_page_controller
-    from workflow_mangement_view import controller as workflow_mangement_view_controller
+    from workflow_mangement_view import controller as  \
+        workflow_mangement_view_controller
+    from ocr import controller as ocr_controller
 
     # Initialize Routes
+    print(const.API_GATEWAY_STAGE)
     app.register_blueprint(authentication_contoller.auth,
-                           url_prefix="/" + app.config.get(
-                               const.API_GATEWAY_STAGE) + "/auth")
+                           url_prefix="/"+app.config.get(
+                               const.API_GATEWAY_STAGE)+"/auth")
     app.register_blueprint(
         login_configuration_controller.login_config, url_prefix="/user-config"
     )
@@ -147,9 +151,14 @@ if __name__ == "__main__":
     app.register_blueprint(
         local_metadata_controller.local_metadata, url_prefix="/local-metadata"
     )
-    app.register_blueprint(workflow_mangement_view_controller.update_workflow, url_prefix="/patient-status")
-
     app.register_blueprint(save_page_controller.save_page,
                            url_prefix="/save")
+    app.register_blueprint(
+        workflow_mangement_view_controller.update_workflow,
+        url_prefix="/patient-status")
+
+    app.register_blueprint(
+        ocr_controller.ocr, url_prefix="/ocr"
+    )
 
     manager.run()

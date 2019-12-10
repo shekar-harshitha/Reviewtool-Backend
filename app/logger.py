@@ -126,3 +126,20 @@ class WorkflowManagementViewLogger:
     def exception(cls, msg):
         app.logger.exception(f"Workflow - Management - View - {msg}")
 
+class OCRLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - OCR - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - OCR - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - OCR - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - OCR - {msg}")
+

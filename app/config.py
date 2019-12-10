@@ -28,7 +28,7 @@ class DevelopmentConfig(Config):
     """
     DEBUG = True
     HOST_IP = "0.0.0.0"
-    MONGO_IP = '<MONGO_DB_IP>' 
+    MONGO_IP = '<MONGO_DB_IP>'
     API_GATEWAY_URL = '<API_GATEWAY_URL>'
     API_GATEWAY_STAGE = '<API_GATEWAY_STAGE>'
     RESET_PASSWORD_LINK = API_GATEWAY_URL+API_GATEWAY_STAGE+"/auth/reset-password"

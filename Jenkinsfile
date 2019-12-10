@@ -10,7 +10,7 @@ pipeline {
             steps {
 			
             	echo "Updating Configs"
-                sh "sed -i 's@<WORKFlOW_SECRET_KEY>@$WORKFLOW_SECRET_KEY@g' app/config.py"
+                sh "sed -i 's@<WORKFLOW_SECRET_KEY>@$WORKFLOW_SECRET_KEY@g' app/config.py"
                 sh "sed -i 's@<WORKFLOW_RESET_PASSWORD_KEY>@$WORKFLOW_RESET_PASSWORD_KEY@g' app/config.py"
                 sh "sed -i 's@\\x27<WORKFLOW_MONGO_PORT>\\x27@$WORKFLOW_MONGO_PORT@g' app/config.py"
                 sh "sed -i 's@<WORKFLOW_MICROSERVICE_DB_NAME>@$WORKFLOW_MICROSERVICE_DB_NAME@g' app/config.py"

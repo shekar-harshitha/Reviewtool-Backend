@@ -73,6 +73,23 @@ class GlobalMetadataLogger:
         app.logger.exception(f"Workflow - GlobalMetadata - {msg}")
 
 
+class PatientLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - Patient - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - Patient - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - Patient - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - Patient - {msg}")
+
 class LocalMetadataLogger:
     @classmethod
     def info(cls, msg):
@@ -90,6 +107,22 @@ class LocalMetadataLogger:
     def exception(cls, msg):
         app.logger.exception(f"Workflow - LocalMetadata - {msg}")
 
+class WorkflowManagementViewLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - Management - View - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - Management - View - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - Management - View - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - Management - View - {msg}")
 
 class OCRLogger:
     @classmethod

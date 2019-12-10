@@ -65,9 +65,15 @@ PUSH = '$push'
 PROJECT = '$project'
 ARRAY_ELEMENT_AT = '$arrayElemAt'
 
-HISTORY_ASSIGNED_DATE = 'history.assignedDate'
-HISTORY_STATE = 'history.state'
-HISTORY_TIMESTAMP = 'history.timestamp'
-HISTORY_ASSIGNEE = 'history.assignee'
 
-ASSIGNED_TIMESTAMP = 'assignedTimeStamp'
+
+TIMESTAMP = 'timestamp'
+
+
+TIMESTAMP = 'assignedTimeStamp'
+
+OCR_CHARTS_STATEHISTORY_ASSIGNEE = '$ocr_charts.stateHistory.assignee'
+OCR_CHARTS_STATEHISTORY_STATE = '$ocr_charts.stateHistory.state'
+
+OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE = '$ocr_charts.stateHistory.assignedDate'
+PAGES = '$pdfPages'

@@ -49,6 +49,18 @@ def insert_local_metadata(request):
 
     update_global_metadata_with_local(result, globalMetadataID)
 
+    #if we have service in query params, update with service
+    #in request, add local metadata id and service
+    service = request.args.get(const.SERVICE)
+    if service:
+        payload = json.loads(request.data)
+        payload[const.SERVICE] = service
+        payload[const.LOCAL_MATADATA_OBJECT_ID] = str(result.inserted_id)
+        request.data = json.dumps(payload)
+        request.data = request.data.encode()
+
+        update_local_metadata_service(request)
+
     resp = {const.LOCAL_MATADATA_OBJECT_ID: str(result.inserted_id)}
     return jsonify(resp), status.HTTP_200_OK
 
@@ -93,7 +105,7 @@ def update_local_metadata_service(request):
     if localMetadataID == "" or service == "":
         logger.error("Invalid parameter values.")
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
-
+    
     localmetadata = get_local_metadata({const.MONGO_ID: ObjectId(localMetadataID)})
     if not localmetadata:
         logger.error("Invalid LocalMetadata ID provided.")

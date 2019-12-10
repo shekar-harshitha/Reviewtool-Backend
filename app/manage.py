@@ -128,6 +128,7 @@ if __name__ == "__main__":
     from global_metadata import controller as global_metadata_controller
     from patient import controller as patient_controller
     from local_metadata import controller as local_metadata_controller
+    from workflow_mangement_view import controller as workflow_mangement_view_controller
 
     # Initialize Routes
     print(const.API_GATEWAY_STAGE)
@@ -147,6 +148,7 @@ if __name__ == "__main__":
     app.register_blueprint(
         local_metadata_controller.local_metadata, url_prefix="/local-metadata"
     )
+    app.register_blueprint(workflow_mangement_view_controller.update_workflow, url_prefix="/patient-status")
     
 
     manager.run()

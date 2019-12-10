@@ -121,7 +121,7 @@ def get_current_page_id(patient_object_id, page_number):
     pipeline = [
         {AGGREGATE_UNWIND: AGGREGATE_RECORD_CONTENT},
         {AGGREGATE_MATCH: {MONGO_ID: patient_object_id,
-                           RECORD_CONTENT_PAGE: page_number}},
+                           RECORD_CONTENT_PAGE: str(page_number)}},
         {
             AGGREGATE_PROJECT: {
                 PAGE_ID: AGGREGATE_RECORD_PAGE_ID

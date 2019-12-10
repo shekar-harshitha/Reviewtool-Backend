@@ -1,6 +1,6 @@
-import constants as const
 from manage import microservice_db
 from save_page.constants import *
+
 
 def is_patient(key_arg):
     """
@@ -50,3 +50,41 @@ def get_current_page_id(pipeline):
     except Exception as e:
         return None
 
+
+def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
+    """
+    This will update the current page id to new page id in recordContent and
+    add a new entry to edit history in patient collection
+    :param patient_object_id: the object id of patient object in
+            Patient Collection
+    :param current_page_id: the current pageId in recordContent in
+            Patient Collection
+    :param new_page_id: the object id of the new page added into the Page
+    collection
+    :param time_stamp : timestamp value sent by frontend
+    :return: bool
+    """
+
+    try:
+        update_curent_id = microservice_db[PATIENT_COLLECTION].update(
+            {
+                PATIENT_OBJECT_ID_KEY: patient_object_id,
+                RECORD_CONTENT_PAGE_ID_KEY: current_page_id
+            },
+            {UPDATE_SET: {RECORD_CONTENT_PAGE_ID_FIELD: new_page_id}})
+    except Exception as e:
+        return False
+
+    try:
+        add_to_edit_history = \
+            microservice_db[PATIENT_COLLECTION].update(
+            {
+                PATIENT_OBJECT_ID_KEY: patient_object_id,
+                RECORD_CONTENT_PAGE_ID_KEY: new_page_id},
+            {UPDATE_ADD_TO_SET: {
+                RECORD_CONTENT_EDIT_HISTORY_FIELD: {
+                    SERVICE_KEY: SERVICE_REVIEW_TOOL,
+                    VALUE_KEY: current_page_id, TIME_STAMP: time_stamp}}})
+    except Exception as e:
+        return False
+    return True

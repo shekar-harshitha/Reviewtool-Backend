@@ -49,21 +49,27 @@ def save_page_data(request):
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_404_NOT_FOUND)
 
-    # # add page data to page collection
-    # page_object_id = add_page(datetime.now(), patient_object_id, page_text)
-    # if not page_object_id:
-    #     logger.error("Invalid attributes")
-    #     return make_response(PATIENT_ATTRIBUTES_INVALID,
-    #                          status.HTTP_400_BAD_REQUEST)
-
     # get current page id
     current_page_id = get_current_page_id(patient_object_id, page_number)
     if not current_page_id:
         logger.error("Invalid attribute: " + str(page_number))
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
-    resp = {'id': 'something'}
-    return jsonify(resp), status.HTTP_200_OK
+
+    # add page data to page collection
+    page_object_id = add_page(datetime.now(), patient_object_id, page_text)
+    if not page_object_id:
+        logger.error("Invalid attributes")
+        return make_response(PATIENT_ATTRIBUTES_INVALID,
+                             status.HTTP_400_BAD_REQUEST)
+
+    query_update_page_id = update_page_id(patient_object_id, current_page_id,
+                                          page_object_id, time_stamp)
+    if not query_update_page_id:
+        logger.error("Update Error")
+        return make_response(PATIENT_ATTRIBUTES_INVALID,
+                             status.HTTP_400_BAD_REQUEST)
+    return jsonify(SUCCESS_MESSAGE), status.HTTP_200_OK
 
 
 def check_patient_reference(patient_id):
@@ -128,3 +134,18 @@ def get_current_page_id(patient_object_id, page_number):
     if not current_page_id:
         return False
     return current_page_id
+
+
+def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
+    """
+    This will update the current page id to new page id in recordContent
+    and add a new entry to edit history in patient collection
+    :param patient_object_id: the object id of patient object in Patient Collection
+    :param current_page_id: the current pageId in recordContent in Patient Collection
+    :param new_page_id: the object id of the new page added into the Page collection
+    :return:
+    """
+    update_page_id_edit_history = models.update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp)
+    if not update_page_id_edit_history:
+        return False
+    return True

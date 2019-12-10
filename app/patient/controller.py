@@ -1,5 +1,6 @@
 from flask import request, Blueprint
 from patient.views import add_patient_data
+from patient.views import get_current_page_text
 import constants as const
 
 patient = Blueprint("patient", __name__)
@@ -15,3 +16,14 @@ def add_patient():
         JSON -- Patient Collection object ID
     """
     return add_patient_data(request)
+
+
+@patient.route("/get-page/<patient_id>/<page_number>", methods=[const.GET])
+def get_text(patient_id, page_number):
+    """
+    This API will return the text from page collection for given patient id and page number
+    :param patient_id:
+    :param page_number:
+    :return: JSON
+    """
+    return get_current_page_text(patient_id, page_number)

@@ -14,3 +14,30 @@ PATIENT_STATUS_FAILED = {"error": "patient record status update failed"}
 
 GLOBAL_PATIENT_LIST = 'Patients'
 PATIENT_OBJECT_ID = 'PatientObjectId'
+
+ERROR = "error"
+NOT_FOUND = " not found"
+MONGO_ID = '_id'
+PAGE_NOT_FOUND = 'page not found'
+
+PATIENT_COLLECTION = 'patients'
+PAGE_COLLECTION = 'pages'
+
+PAGE_NUMBER = 'pageNumber'
+
+EMPTY_STRING = ''
+PAGE_TEXT = 'pageText'
+PAGE_ID = 'pageId'
+CONTENT = 'content'
+PATIENT_RECORD_LIST = 'recordContent'
+
+AGGREGATE_UNWIND = '$unwind'
+AGGREGATE_RECORD_CONTENT = '$recordContent'
+AGGREGATE_MATCH = '$match'
+RECORD_CONTENT_PAGE = 'recordContent.page'
+AGGREGATE_PROJECT = '$project'
+
+AGGREGATE_RECORD_PAGE_ID = '$recordContent.pageId'
+
+CONTENT = 'content'
+

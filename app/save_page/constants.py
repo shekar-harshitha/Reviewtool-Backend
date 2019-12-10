@@ -1,8 +1,9 @@
-REQUEST_BODY_EMPTY = {"error": "Request Body is empty"}
-PATIENT_ATTRIBUTES_INVALID = {"error": "Invalid attributes"}
+REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
+PATIENT_ATTRIBUTES_INVALID = {"message": "Invalid attributes"}
 PATIENT_DATA_ADDED = {'message': "patient data added"}
 UPDATE_ERROR = {'message': 'error updating page id '}
-SUCCESS_MESSAGE = {'message': 'page id updated successfully. New entry added to edit history'}
+SUCCESS_MESSAGE = {'message': 'page id updated successfully. New entry added '
+                              'to edit history'}
 
 ERROR = "error"
 NOT_FOUND = " not found"
@@ -39,3 +40,4 @@ SERVICE_KEY = 'service'
 SERVICE_REVIEW_TOOL = 'Review Tool'
 VALUE_KEY = 'value'
 TIME_STAMP = 'timeStamp'
+INDEX = 0

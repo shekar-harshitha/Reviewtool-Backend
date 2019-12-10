@@ -134,7 +134,6 @@ if __name__ == "__main__":
     from ocr import controller as ocr_controller
 
     # Initialize Routes
-    print(const.API_GATEWAY_STAGE)
     app.register_blueprint(authentication_contoller.auth,
                            url_prefix="/"+app.config.get(
                                const.API_GATEWAY_STAGE)+"/auth")

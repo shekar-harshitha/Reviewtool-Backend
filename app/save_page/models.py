@@ -66,7 +66,7 @@ def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
     """
 
     try:
-        update_curent_id = microservice_db[PATIENT_COLLECTION].update(
+        update_current_id = microservice_db[PATIENT_COLLECTION].update(
             {
                 PATIENT_OBJECT_ID_KEY: patient_object_id,
                 RECORD_CONTENT_PAGE_ID_KEY: current_page_id
@@ -78,13 +78,14 @@ def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
     try:
         add_to_edit_history = \
             microservice_db[PATIENT_COLLECTION].update(
-            {
-                PATIENT_OBJECT_ID_KEY: patient_object_id,
-                RECORD_CONTENT_PAGE_ID_KEY: new_page_id},
-            {UPDATE_ADD_TO_SET: {
-                RECORD_CONTENT_EDIT_HISTORY_FIELD: {
-                    SERVICE_KEY: SERVICE_REVIEW_TOOL,
-                    VALUE_KEY: current_page_id, TIME_STAMP: time_stamp}}})
+                {
+                    PATIENT_OBJECT_ID_KEY: patient_object_id,
+                    RECORD_CONTENT_PAGE_ID_KEY: new_page_id},
+                {UPDATE_ADD_TO_SET: {
+                    RECORD_CONTENT_EDIT_HISTORY_FIELD: {
+                        SERVICE_KEY: SERVICE_REVIEW_TOOL,
+                        VALUE_KEY: current_page_id,
+                        TIME_STAMP: time_stamp}}})
     except Exception as e:
         return False
     return True

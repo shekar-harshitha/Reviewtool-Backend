@@ -121,7 +121,7 @@ def get_current_page_id(patient_object_id, page_number):
     pipeline = [
         {AGGREGATE_UNWIND: AGGREGATE_RECORD_CONTENT},
         {AGGREGATE_MATCH: {MONGO_ID: patient_object_id,
-                    RECORD_CONTENT_PAGE: str(page_number)}},
+                           RECORD_CONTENT_PAGE: page_number}},
         {
             AGGREGATE_PROJECT: {
                 PAGE_ID: AGGREGATE_RECORD_PAGE_ID
@@ -130,22 +130,27 @@ def get_current_page_id(patient_object_id, page_number):
     ]
 
     current_page_id = models.get_current_page_id(pipeline)
-    print(current_page_id)
     if not current_page_id:
         return False
-    return current_page_id
+    return current_page_id[INDEX][PAGE_ID]
 
 
 def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
     """
-    This will update the current page id to new page id in recordContent
-    and add a new entry to edit history in patient collection
-    :param patient_object_id: the object id of patient object in Patient Collection
-    :param current_page_id: the current pageId in recordContent in Patient Collection
-    :param new_page_id: the object id of the new page added into the Page collection
-    :return:
+    This will update the current page id to new page id in recordContent and
+    add a new entry to edit history in patient collection
+    :param time_stamp: time_stamp to add with entry
+    :param patient_object_id: the object id of patient object in
+    Patient Collection
+    :param current_page_id: the current pageId in recordContent in Patient
+    Collection
+    :param new_page_id: the object id of the new page added into
+    the Page collection
+    :return: bool
     """
-    update_page_id_edit_history = models.update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp)
+    update_page_id_edit_history = \
+        models.update_page_id(patient_object_id, current_page_id,
+                              new_page_id, time_stamp)
     if not update_page_id_edit_history:
         return False
     return True

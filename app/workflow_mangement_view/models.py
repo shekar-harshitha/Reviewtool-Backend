@@ -15,7 +15,7 @@ def update_assignee_model(query, values):
     """
 
     try:
-        updateResult = db[constant.PATIENT_RECORD_STATUS_COLLECTION].update_one(
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
             query, values)
 
         return updateResult
@@ -35,7 +35,7 @@ def update_state_model(query, values):
     """
 
     try:
-        updateResult = db[constant.PATIENT_RECORD_STATUS_COLLECTION].update_one(
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
             query, values)
 
         return updateResult
@@ -55,7 +55,7 @@ def update_comment_model(query, values):
     """
 
     try:
-        updateResult = db[constant.PATIENTS_COLLECTION].update_one(
+        updateResult = db[constant.PATIENT_COLLECTION].update_one(
             query, values)
 
         return updateResult
@@ -79,7 +79,7 @@ def make_medical_charts(requests):
 
         pipeline = [{const.LOOKUP:
                      {
-                         'from': constant.PATIENT_RECORD_STATUS_COLLECTION,
+                         'from': constant.PATIENT_RECORD_COLLECTION,
                          const.LOCALFIELD: const.MONGO_ID,
                          const.FORIEGN_FILED: const.PATIENT_MSID,
                          'as': const.OCR_CHARTS
@@ -128,7 +128,7 @@ def make_medical_charts(requests):
                      },
                     ]
         # logger.info(pipeline)
-        result = list(db[constant.PATIENTS_COLLECTION].aggregate(pipeline))
+        result = list(db[constant.PATIENT_COLLECTION].aggregate(pipeline))
         return result
     except Exception as e:
         logger.exception("Exception Occured: ")

@@ -27,8 +27,8 @@ CONFIGURATION_COLLECTION = "configurations"
 CUSTOMERS_COLLECTION = "customers"
 GLOBAL_METADATA_COLLECTION = "globalmetadata"
 LOCAL_METADATA_COLLECTION = "localmetadata"
-PATIENTS_COLLECTION = "patients"
-PATIENT_RECORD_STATUS_COLLECTION = "patientRecordStatus"
+PATIENT_COLLECTION = "patients"
+PATIENT_RECORD_COLLECTION = 'patientRecordStatus'
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
@@ -46,3 +46,9 @@ PATCH = "PATCH"
 # TestCases Constants
 TEST_LOGIN_USER = "testuser"
 TEST_LOGIN_USER_PASSWORD = "testuser1234"
+
+ERROR = "error"
+NOT_FOUND = " not found"
+
+MONGO_ID = '_id'
+PATIENT_MSID = 'patientMSID'

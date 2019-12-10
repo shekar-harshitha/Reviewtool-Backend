@@ -1,0 +1,12 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: workflow-microservice
+spec:
+  type: LoadBalancer
+  ports:
+    - name: workflow-microservice
+      port: 80
+      targetPort: 5000
+  selector:
+    component: workflow-microservice-pod

@@ -20,7 +20,7 @@ class Config:
     MAIL_USERNAME = '<WORKFLOW_MAIL_USERNAME>'
     MAIL_SENDER = '<WORKFLOW_MAIL_SENDER>'
     MAIL_PASSWORD = '<WORKFLOW_MAIL_PASSWORD>'
-    S3_STORAGE_BUCKET_NAME = 'test-iquartic-signedurl'
+    S3_STORAGE_BUCKET_NAME = '<S3_STORAGE_BUCKET_NAME>'
 
 
 class DevelopmentConfig(Config):

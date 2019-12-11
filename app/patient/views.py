@@ -190,6 +190,30 @@ def add_patient_record_status(patient_object_id):
     if not patient_record_object_id:
         return False
     return True
+from ocr.views import check_patient_reference
+
+def get_page(request, patient_id, page_number):
+    """[summary]
+    
+    Arguments:
+        request  -- [description]
+        patient_id  -- [description]
+        page_number  -- [description]
+    
+    Returns:
+        [type] -- [description]
+    """
+#    is_patient = check_patient_reference(patient_id)
+#     if not is_patient:
+#         logger.error("Invalid attribute: " + patient_id)
+#         return make_response(PATIENT_ATTRIBUTES_INVALID,
+#                              status.HTTP_404_NOT_FOUND)
+    
+    result = models.get_previous_page(request, patient_id, page_number)
+    if not result:
+        logger.error(PATIENT_ATTRIBUTES_INVALID)       
+        return make_response(PATIENT_ATTRIBUTES_INVALID, status.HTTP_400_BAD_REQUEST) 
+    return jsonify(result), status.HTTP_200_OK
 
 
 def check_patient_reference(patient_id):

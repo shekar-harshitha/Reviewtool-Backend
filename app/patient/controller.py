@@ -1,4 +1,5 @@
 from flask import request, Blueprint
+from patient.views import add_patient_data ,get_page
 from flask_jwt_extended import jwt_required
 from patient.views import add_patient_data
 from patient.views import get_current_page_text
@@ -18,6 +19,16 @@ def add_patient():
         JSON -- Patient Collection object ID
     """
     return add_patient_data(request)
+
+
+@patient.route("/undo/<patient_id>/<page_number>", methods=[const.GET])
+# @jwt_required
+def undo_page(patient_id, page_number):
+    """
+    This api  will retrun the previous pages on the basis of  `patient_id` and `page number`
+    """
+
+    return get_page(request, patient_id, page_number)
 
 
 @patient.route("/get-page/<patient_id>/<page_number>", methods=[const.GET])

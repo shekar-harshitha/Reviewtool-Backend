@@ -1,10 +1,12 @@
 from bson.objectid import ObjectId
-
 import constants as const
-from patient.constants import PAGE_ID, CONTENT, SIGNED_URL_KEY
+import patient.constants as patients_const
+from manage import microservice_db, reviewtool_db
+from patient.constants import SIGNED_URL_KEY
 from manage import microservice_db
 from logger import PatientLogger as logger
-
+import datetime
+from bson import ObjectId
 
 def is_global_metadata(key_arg):
     """
@@ -84,10 +86,10 @@ def update_local_metadata(spec, document, upsert, projection):
     try:
         local_metadata = \
             microservice_db[const.LOCAL_METADATA_COLLECTION].\
-                find_one_and_update(spec, document,
-                                    projection=projection,
-                                    upsert=upsert,
-                                    return_document=True)
+            find_one_and_update(spec, document,
+                                projection=projection,
+                                upsert=upsert,
+                                return_document=True)
         return local_metadata
     except Exception as e:
         logger.error("Invalid attributes")
@@ -132,8 +134,79 @@ def add_patient_record_data(data):
     except Exception as e:
         logger.error("Invalid attributes")
         return None
+def get_ids():
+    get_ids_pipeline = [
+    {'$unwind': '$' + patients_const.RECORDCONTENT},
+    {'$match': {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number)}},
+    {'$unwind': '$' + patients_const.RECORDCONTENT_EDITHISTORY},
+    {'$match': {patients_const.RECORDCONTENT_EDITHISTORY_DELETED: {'$ne': True}}},
+    {'$sort': {patients_const.RECORDCONTENT_EDITHISTORY_TIMESTAMP: -1}},
+    {'$project': {
+        patients_const._ID: 0,
+        patients_const.CURRENT_PAGE_ID: '$'+ patients_const.RECORDCONTENT_PAGEID,
+        patients_const.HISTORY_PAGE_ID: '$' + patients_const.RECORDCONTENT_EDITHISTORY_VALUE,
+        patients_const.SERVICE: '$'+ patients_const.RECORDCONTENT_EDITHISTORY_SERVICE
+    }}
+]
+    result = list(microservice_db[const.PATIENT_COLLECTION].aggregate(get_ids_pipeline))
+    return result
 
 
+def update_ids(result):
+    if len(result) != 0:
+        current_page_id = result[0][patients_const.CURRENT_PAGE_ID]
+        history_page_id = result[0][patients_const.HISTORY_PAGE_ID]
+        service = result[0][patients_const.SERVICE]
+        microservice_db[const.PATIENT_COLLECTION].update_one(
+            {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number),
+            patients_const.RECORDCONTENT_EDITHISTORY_VALUE: ObjectId(history_page_id)},
+            {"$set": {patients_const.RECORDCONTENT + '.$.' + patients_const.PAGEID: ObjectId(history_page_id),
+                    patients_const.RECORDCONTENT_EDITHISTORY_ELE2_VALUE: ObjectId(current_page_id),
+                    patients_const.RECORDCONTENT_EDITHISTORY_ELE2_SERVICE: service,
+                    patients_const.RECORDCONTENT_EDITHISTORY_ELE2_TIMESTAMP: datetime.datetime.now(),
+                    patients_const.RECORDCONTENT_EDITHISTORY_ELE2_DELETED: True
+                    }},
+            upsert=False,
+            array_filters=[{patients_const.ELE2_VALUE: ObjectId(history_page_id)}]
+        )
+    
+def get_previous_page(request, patient_id, page_number):
+    """This function use `get_ids` 
+        return the current page_id on the basis of timestamp.
+        After getting the id's it update the `page_id's` in `patient collection`
+
+
+    Arguments:
+        patient_id {[type]} -- ObjectId 
+        page_number {[type]} -- The page_number at which the user currently present
+    """
+    try:
+        ## Fetch id's
+        result = get_ids()
+        ## Update id's
+        update_ids(result)
+        
+        ## This pipeline filter the `patients collection` and get the updated or the previous id on the basis of 
+        ## `edithistory` of page
+        get_page_id = [
+            {'$unwind': '$'+patients_const.RECORDCONTENT},
+            {'$match': {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number)}},
+            {'$project': {
+                patients_const._ID: 0,
+                patients_const.FIND_PAGE_ID: '$'+ patients_const.RECORDCONTENT_PAGEID,
+            }}
+        ]
+        result = list(microservice_db[const.PATIENT_COLLECTION].aggregate(get_page_id))
+        
+        find_page_id = result[0][patients_const.FIND_PAGE_ID]
+        
+        for x in microservice_db[const.PAGE_COLLECTION].find({patients_const._ID: ObjectId(find_page_id)}, {patients_const.CONTENT: 1, patients_const._ID: 0}):
+            resp = x
+        return resp
+    except Exception as e:
+        logger.error(e)
+        return None
+    
 def is_patient(key_arg):
     """
     This will check if patient exist against the patient_id or not
@@ -157,7 +230,7 @@ def get_current_page_id(pipeline):
     current_page_id = microservice_db[const.PATIENT_COLLECTION].aggregate(
         pipeline
     )
-    return list(current_page_id)[0][PAGE_ID]
+    return list(current_page_id)[0][patients_const.PAGEID]
 
 
 def get_page_text(key_arg):
@@ -168,7 +241,7 @@ def get_page_text(key_arg):
     """
     page_text = microservice_db[const.PAGE_COLLECTION].find_one(
         key_arg
-    )[CONTENT]
+    )[patients_const.CONTENT]
     return page_text
 
 

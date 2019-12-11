@@ -171,17 +171,24 @@ def update_ids(result):
         )
     
 def get_previous_page(request, patient_id, page_number):
-    """[summary]
+    """This function use `get_ids` 
+        return the current page_id on the basis of timestamp.
+        After getting the id's it update the `page_id's` in `patient collection`
+
 
     Arguments:
         patient_id {[type]} -- ObjectId 
         page_number {[type]} -- The page_number at which the user currently present
     """
     try:
+        ## Fetch id's
         result = get_ids()
+        ## Update id's
         update_ids(result)
-
-        get_updated_page = [
+        
+        ## This pipeline filter the `patients collection` and get the updated or the previous id on the basis of 
+        ## `edithistory` of page
+        get_page_id = [
             {'$unwind': '$'+patients_const.RECORDCONTENT},
             {'$match': {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number)}},
             {'$project': {
@@ -189,8 +196,10 @@ def get_previous_page(request, patient_id, page_number):
                 patients_const.FIND_PAGE_ID: '$'+ patients_const.RECORDCONTENT_PAGEID,
             }}
         ]
-        result = list(microservice_db[const.PATIENT_COLLECTION].aggregate(get_updated_page))
+        result = list(microservice_db[const.PATIENT_COLLECTION].aggregate(get_page_id))
+        
         find_page_id = result[0][patients_const.FIND_PAGE_ID]
+        
         for x in microservice_db[const.PAGE_COLLECTION].find({patients_const._ID: ObjectId(find_page_id)}, {patients_const.CONTENT: 1, patients_const._ID: 0}):
             resp = x
         return resp

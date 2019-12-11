@@ -1,7 +1,8 @@
 import constants as const
 from manage import microservice_db, reviewtool_db
 from logger import PatientLogger as logger
-
+import datetime
+from bson import ObjectId
 
 def is_global_metadata(key_arg):
     """
@@ -63,37 +64,39 @@ def add_patient_data(data):
         logger.error("Invalid attributes")
         return None
 
+
 def update_local_metadata(spec, document, upsert, projection):
     """
     This function updates the patient id in local metadata
     collection.
-    
+
     Arguments:
         spec -- query to filter
         document -- fields to update/insert
         upsert -- upsert flag
         projection -- which fields to display
-    
+
     Returns:
         objectID -- local metadata ID for the updated entry
     """
     try:
         local_metadata = \
             microservice_db[const.LOCAL_METADATA_COLLECTION].\
-                find_one_and_update(spec, document,
-                                    projection=projection,
-                                    upsert=upsert,
-                                    return_document=True)
+            find_one_and_update(spec, document,
+                                projection=projection,
+                                upsert=upsert,
+                                return_document=True)
         return local_metadata
     except Exception as e:
         logger.error("Invalid attributes")
         return None
 
+
 def update_global_metadata(query, document):
     """
     This function adds the patient id in global metadata collection's
     list of patients
-    
+
     Arguments:
         query -- query to filter
         document -- fields to update/insert
@@ -108,6 +111,7 @@ def update_global_metadata(query, document):
     except Exception as identifier:
         logger.error("Invalid attributes")
         return False
+
 
 def add_patient_record_data(data):
     """
@@ -126,3 +130,63 @@ def add_patient_record_data(data):
     except Exception as e:
         logger.error("Invalid attributes")
         return None
+
+
+def get_previous_page(request, patientId, pageNumber):
+    """[summary]
+
+    Arguments:
+        request {[type]} -- [description]
+        patientId {[type]} -- [description]
+        pageNumber {[type]} -- [description]
+    """
+    pipeline1 = [
+        {'$unwind': '$recordContent'},
+        {'$match': {'_id': ObjectId(patientId), 'recordContent.page': int(pageNumber)}},
+        {'$unwind': '$recordContent.editHistory'},
+        {'$match': {'recordContent.editHistory.deleted': {'$ne': True}}},
+        {'$sort': {'recordContent.editHistory.timeStamp': -1}},
+        {'$project': {
+            '_id': 0,
+            'current_page_id': '$recordContent.pageId',
+            'history_page_id': '$recordContent.editHistory.value',
+            'service': '$recordContent.editHistory.service'
+        }}
+    ]
+    result = list(microservice_db['patients'].aggregate(pipeline1))
+
+    if len(result) != 0:
+        current_page_id = result[0]['current_page_id']
+
+        history_page_id = result[0]['history_page_id']
+        service = result[0]['service']
+
+        # print('current', result[0]['current_page_id'])
+        # print('previous', result[0]['history_page_id'])
+
+        microservice_db['patients'].update_one(
+            {'_id': ObjectId(patientId), "recordContent.page": int(pageNumber),
+             'recordContent.editHistory.value': ObjectId(history_page_id)},
+            {"$set": {"recordContent.$.pageId": ObjectId(history_page_id),
+                      'recordContent.$.editHistory.$[ele2].value': ObjectId(current_page_id),
+                      'recordContent.$.editHistory.$[ele2].service': service,
+                      'recordContent.$.editHistory.$[ele2].timeStamp': datetime.datetime.now(),
+                      'recordContent.$.editHistory.$[ele2].deleted': True
+                      }},
+            upsert=False,
+            array_filters=[{'ele2.value': ObjectId(history_page_id)}]
+        )
+    pipeline2 = [
+        {'$unwind': '$recordContent'},
+        {'$match': {'_id': ObjectId(patientId), 'recordContent.page': int(pageNumber)}},
+        {'$project': {
+            '_id': 0,
+            'find_page_id': '$recordContent.pageId',
+        }}
+    ]
+    result = list(microservice_db['patients'].aggregate(pipeline2))
+    find_page_id = result[0]['find_page_id']
+    print(find_page_id)
+    for x in microservice_db['pages'].find({'_id': ObjectId(find_page_id)}, {'content': 1, '_id': 0}):
+        resp = x
+        return resp

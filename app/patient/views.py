@@ -188,3 +188,20 @@ def add_patient_record_status(patient_object_id):
     if not patient_record_object_id:
         return False
     return True
+
+
+def get_page(request, patientId, pageNumber):
+    """[summary]
+    
+    Arguments:
+        request  -- [description]
+        patientId  -- [description]
+        pageNumber  -- [description]
+    
+    Returns:
+        [type] -- [description]
+    """
+    
+    
+    return models.get_previous_page(request, patientId, pageNumber)
+

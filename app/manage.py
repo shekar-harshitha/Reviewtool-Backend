@@ -27,7 +27,7 @@ def create_app(config_name):
     return flask_app, mongo_client
 
 
-app, mongo = create_app('dev')
+app, mongo = create_app(os.environ.get(const.ENV))
 
 # Initialize Database
 microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]
@@ -128,10 +128,12 @@ if __name__ == "__main__":
     from global_metadata import controller as global_metadata_controller
     from patient import controller as patient_controller
     from local_metadata import controller as local_metadata_controller
-    from workflow_mangement_view import controller as workflow_mangement_view_controller
+    from save_page import controller as save_page_controller
+    from workflow_mangement_view import controller as  \
+        workflow_mangement_view_controller
+    from ocr import controller as ocr_controller
 
     # Initialize Routes
-    print(const.API_GATEWAY_STAGE)
     app.register_blueprint(authentication_contoller.auth,
                            url_prefix="/"+app.config.get(
                                const.API_GATEWAY_STAGE)+"/auth")
@@ -148,7 +150,14 @@ if __name__ == "__main__":
     app.register_blueprint(
         local_metadata_controller.local_metadata, url_prefix="/local-metadata"
     )
-    app.register_blueprint(workflow_mangement_view_controller.update_workflow, url_prefix="/patient-status")
-    
+    app.register_blueprint(save_page_controller.save_page,
+                           url_prefix="/save")
+    app.register_blueprint(
+        workflow_mangement_view_controller.update_workflow,
+        url_prefix="/patient-status")
+
+    app.register_blueprint(
+        ocr_controller.ocr, url_prefix="/ocr"
+    )
 
     manager.run()

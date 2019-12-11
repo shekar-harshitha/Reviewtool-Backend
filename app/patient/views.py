@@ -1,5 +1,7 @@
 import json
+import re
 import boto3
+
 from botocore.client import Config as botocore_config
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
@@ -224,21 +226,20 @@ def check_patient_reference(patient_id):
     :return: bool
     """
 
+    is_patient = ""
+
     try:
         is_patient = models.is_patient(
             {
                 MONGO_ID: patient_id
             }
         )
-        if is_patient:
-            return is_patient
-        else:
-            logger.error(PATIENT_ATTRIBUTES_INVALID)
-    # pylint: disable=broad-except
+        if not is_patient:
+            logger.error(ERROR_INVALID_PATIENT_ID)
     except Exception as identifier:
         logger.error(str(identifier) + NOT_FOUND)
-
-    return False
+    finally:
+        return is_patient
 
 
 def get_current_page_id(patient_object_id, page_number):
@@ -304,11 +305,12 @@ def get_current_page_text(patient_id, page_number):
     return make_response(PAGE_NOT_FOUND, status.HTTP_404_NOT_FOUND)
 
 
-def get_aws_signed_url(s3_url):
+def get_aws_signed_url(s3_bucket, s3_key):
     """
     This function generates a signed url to get the specific object on the s3 bucket valid only
     till the specified expiration
-    :param s3_url: url for the specific object on the s3 bucket
+    :param s3_bucket: s3 bucket for file in string
+    :param s3_key: s3 key for file in string
     :return: signed s3 url for chart PDF
     """
     presigned_url = ""
@@ -316,13 +318,13 @@ def get_aws_signed_url(s3_url):
         s3 = boto3.client(FUNCTION_PARAM_S3, config=botocore_config(signature_version=FUNCTION_PARAM_SIGV4))
         presigned_url = s3.generate_presigned_url(REQUEST_TYPE_GET_OBJECT,
                                                   Params={
-                                                      FUNCTION_PARAM_BUCKET: config.S3_STORAGE_BUCKET_NAME,
-                                                      FUNCTION_PARAM_KEY: s3_url
+                                                      FUNCTION_PARAM_BUCKET: s3_bucket,
+                                                      FUNCTION_PARAM_KEY: s3_key
                                                   },
                                                   ExpiresIn=config.S3_SIGNED_URL_EXPIRATION)
 
-    except Exception as e:
-        logger.error(str(e))
+    except Exception as identifier:
+        logger.error(str(identifier))
     finally:
         return presigned_url
 
@@ -336,23 +338,37 @@ def signed_url(patient_id):
     if patient_id == EMPTY_STRING:
         logger.error(ERROR_INVALID_PATIENT_ID)
         return make_response(jsonify({ERROR: ERROR_INVALID_PATIENT_ID}))
-    s3_url = models.get_s3_url(patient_id)
-    if s3_url:
-        presigned_url = ""
+
+    s3_url = ""
+    try:
+        s3_url = models.get_s3_url(patient_id)
+        if not s3_url:
+            logger.error(FILE_NOT_FOUND)
+            return make_response(FILE_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(FILE_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+
+    presigned_url = ""
+    try:
         if config.PROVIDER == PROVIDER_AWS:
-            s3_url = s3_url.replace(S3_STORAGE_URL_PREFIX_TO_REMOVE, EMPTY_STRING)
-            presigned_url = get_aws_signed_url(s3_url)
+            s3_bucket = re.search(REGULAR_EXPRESSION_TO_FIND_S3_BUCKET, s3_url).group(1)
+            s3_key = re.search(REGULAR_EXPRESSION_TO_FIND_S3_KEY, s3_url).group(1)
+            presigned_url = get_aws_signed_url(s3_bucket, s3_key)
+
+            if not presigned_url:
+                logger.error(SIGNED_URL_NOT_FOUND)
+                return make_response(SIGNED_URL_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+
+            resp = {
+                RESP_PARAM_S3_URL: presigned_url
+            }
+            return jsonify(resp), status.HTTP_200_OK
+
         """
         elif config.PROVIDER == PROVIDER_AZURE:
             presigned_url = get_azure_signed_url(patient_id)
         """
-
-        if presigned_url:
-            resp = {
-                RESP_PARAM_S3_URL: presigned_url
-            }
-
-            return jsonify(resp), status.HTTP_200_OK
-
-    logger.error(INVALID_PARAMETERS)
-    return make_response(INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(INTERNAL_ERROR_FOUND, status.HTTP_404_NOT_FOUND)

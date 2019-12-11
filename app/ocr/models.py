@@ -6,13 +6,13 @@ def is_patient(key_arg):
     """
     This will check if patient exist against the patient_id or not
     :param key_arg: key value pair for patient's object id
-    :return: bool
+    :return: patient entry or false
     """
     try:
         patient_entry = \
             microservice_db[const.PATIENT_COLLECTION].find_one(
                 key_arg)
-        return True
+        return patient_entry
     except Exception as identifier:
         return False
 

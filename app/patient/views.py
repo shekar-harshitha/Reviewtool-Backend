@@ -226,7 +226,7 @@ def get_current_page_id(patient_object_id, page_number):
             pipeline = [
                 {AGGREGATE_UNWIND: AGGREGATE_RECORD_CONTENT},
                 {AGGREGATE_MATCH: {MONGO_ID: patient_object_id,
-                            RECORD_CONTENT_PAGE: int(page_number)}},
+                                   RECORD_CONTENT_PAGE: int(page_number)}},
                 {
                     AGGREGATE_PROJECT: {
                         PAGE_ID: AGGREGATE_RECORD_PAGE_ID
@@ -244,7 +244,8 @@ def get_current_page_id(patient_object_id, page_number):
 
 def get_current_page_text(patient_id, page_number):
     """
-    This method will get the current page text for the given patient id and page number
+    This method will get the current page text for the given patient id and
+     page number
     :param patient_id: patient's collection object id
     :param page_number: page number for the text required
     :return: JSON
@@ -273,4 +274,3 @@ def get_current_page_text(patient_id, page_number):
         logger.error(PAGE_NOT_FOUND)
 
     return make_response(PAGE_NOT_FOUND, status.HTTP_404_NOT_FOUND)
-

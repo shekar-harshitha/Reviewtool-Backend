@@ -18,7 +18,7 @@ PATIENT_OBJECT_ID = 'PatientObjectId'
 ERROR = "error"
 NOT_FOUND = " not found"
 MONGO_ID = '_id'
-PAGE_NOT_FOUND = 'page not found'
+PAGE_NOT_FOUND = {'error': 'page not found'}
 
 PAGE_NUMBER = 'pageNumber'
 

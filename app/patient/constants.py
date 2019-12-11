@@ -20,9 +20,6 @@ NOT_FOUND = " not found"
 MONGO_ID = '_id'
 PAGE_NOT_FOUND = 'page not found'
 
-PATIENT_COLLECTION = 'patients'
-PAGE_COLLECTION = 'pages'
-
 PAGE_NUMBER = 'pageNumber'
 
 EMPTY_STRING = ''

@@ -1,6 +1,5 @@
 import constants as const
 from manage import microservice_db
-from ocr.constants import PATIENT_COLLECTION, PAGE_COLLECTION
 
 
 def is_patient(key_arg):
@@ -11,7 +10,7 @@ def is_patient(key_arg):
     """
     try:
         patient_entry = \
-            microservice_db[PATIENT_COLLECTION].find_one(
+            microservice_db[const.PATIENT_COLLECTION].find_one(
                 key_arg)
         return True
     except Exception as identifier:
@@ -31,7 +30,7 @@ def add_ocr_patient_data(spec, document, upsert, projection):
     """
     try:
         patient_id = \
-            microservice_db[PATIENT_COLLECTION]. \
+            microservice_db[const.PATIENT_COLLECTION]. \
                 find_one_and_update(spec, document,
                                     projection=projection,
                                     upsert=upsert,
@@ -53,7 +52,7 @@ def add_page_data(data):
         objectID -- page ID for the added entry
     """
     try:
-        page_data = microservice_db[PAGE_COLLECTION].insert_one(data)
+        page_data = microservice_db[const.PAGE_COLLECTION].insert_one(data)
         return page_data.inserted_id
     except Exception as e:
         return None
@@ -72,7 +71,7 @@ def update_patient(query, document):
     """
     try:
         patient = \
-            microservice_db[PATIENT_COLLECTION].update_one(
+            microservice_db[const.PATIENT_COLLECTION].update_one(
                 query, document)
         return True
     except Exception as identifier:
@@ -88,7 +87,7 @@ def page_entry_exist(pipeline):
     # print(patient_object_id)
     # print(page_number)
     try:
-        current_page_id = microservice_db[PATIENT_COLLECTION].aggregate(
+        current_page_id = microservice_db[const.PATIENT_COLLECTION].aggregate(
             pipeline)
         return len(list(current_page_id))
     except Exception as e:

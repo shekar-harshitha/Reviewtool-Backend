@@ -13,7 +13,7 @@ def is_patient(key_arg):
         patient_entry = \
             microservice_db[const.PATIENT_COLLECTION].find_one(
                 key_arg)
-        return True
+        return patient_entry
     except Exception as identifier:
         return False
 

@@ -19,7 +19,7 @@ def is_global_metadata(key_arg):
     try:
         global_entry = \
             microservice_db[const.GLOBAL_METADATA_COLLECTION].find_one(key_arg)
-        return True
+        return global_entry
     except Exception as identifier:
         logger.error("Invalid attribute: "+key_arg)
         return False
@@ -39,7 +39,7 @@ def is_local_metadata(key_arg):
     try:
         local_entry = \
             microservice_db[const.LOCAL_METADATA_COLLECTION].find_one(key_arg)
-        return True
+        return local_entry
     except Exception as identifier:
         logger.error("Invalid attribute: "+key_arg)
         return False
@@ -108,7 +108,7 @@ def update_global_metadata(query, document):
         global_metadata = \
             microservice_db[const.GLOBAL_METADATA_COLLECTION].update_one(
                 query, document)
-        return True
+        return global_metadata
     except Exception as identifier:
         logger.error("Invalid attributes")
         return False

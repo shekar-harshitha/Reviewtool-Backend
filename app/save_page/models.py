@@ -1,0 +1,92 @@
+from manage import microservice_db
+from save_page.constants import *
+import constants as const
+
+
+def is_patient(key_arg):
+    """
+    This will check if patient exist against the patient_id or not
+    :param key_arg: key value pair for patient's object id
+    :return: bool
+    """
+    try:
+        patient_entry = \
+            microservice_db[const.PATIENT_COLLECTION].find_one(
+                key_arg)
+        return patient_entry
+    except Exception as identifier:
+        return False
+
+
+def add_page_data(data):
+    """
+    This function adds a page entry in page collection.
+
+    Arguments:
+        data -- file name of patient,
+                year when the file was uploaded,
+                s3 path for file
+    Return:
+        objectID -- page ID for the added entry
+    """
+    try:
+        page_data = microservice_db[const.PAGE_COLLECTION].insert_one(data)
+        return page_data.inserted_id
+    except Exception as e:
+        return None
+
+
+def get_current_page_id(pipeline):
+    """
+    This function will get the current page id from patient collection
+    :param pipeline: pipeline to execute
+    :return: objectID or False
+    """
+    # print(patient_object_id)
+    # print(page_number)
+    try:
+        current_page_id = microservice_db[const.PATIENT_COLLECTION].aggregate(
+            pipeline)
+        return list(current_page_id)
+    except Exception as e:
+        return None
+
+
+def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
+    """
+    This will update the current page id to new page id in recordContent and
+    add a new entry to edit history in patient collection
+    :param patient_object_id: the object id of patient object in
+            Patient Collection
+    :param current_page_id: the current pageId in recordContent in
+            Patient Collection
+    :param new_page_id: the object id of the new page added into the Page
+    collection
+    :param time_stamp : timestamp value sent by frontend
+    :return: bool
+    """
+
+    try:
+        update_current_id = microservice_db[const.PATIENT_COLLECTION].update(
+            {
+                PATIENT_OBJECT_ID_KEY: patient_object_id,
+                RECORD_CONTENT_PAGE_ID_KEY: current_page_id
+            },
+            {UPDATE_SET: {RECORD_CONTENT_PAGE_ID_FIELD: new_page_id}})
+    except Exception as e:
+        return False
+
+    try:
+        add_to_edit_history = \
+            microservice_db[const.PATIENT_COLLECTION].update(
+                {
+                    PATIENT_OBJECT_ID_KEY: patient_object_id,
+                    RECORD_CONTENT_PAGE_ID_KEY: new_page_id},
+                {UPDATE_ADD_TO_SET: {
+                    RECORD_CONTENT_EDIT_HISTORY_FIELD: {
+                        SERVICE_KEY: SERVICE_REVIEW_TOOL,
+                        VALUE_KEY: current_page_id,
+                        TIME_STAMP: time_stamp}}})
+    except Exception as e:
+        return False
+    return True

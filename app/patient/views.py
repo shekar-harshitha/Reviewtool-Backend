@@ -1,11 +1,15 @@
 import json
+import boto3
+from botocore.client import Config as botocore_config
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
 from flask_api import status
+
 from constants import *
 from patient.constants import *
 import patient.models as models
 from logger import PatientLogger as logger
+from config import Config as config
 
 
 def add_patient_data(request):
@@ -298,3 +302,57 @@ def get_current_page_text(patient_id, page_number):
         logger.error(PAGE_NOT_FOUND)
 
     return make_response(PAGE_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+
+
+def get_aws_signed_url(s3_url):
+    """
+    This function generates a signed url to get the specific object on the s3 bucket valid only
+    till the specified expiration
+    :param s3_url: url for the specific object on the s3 bucket
+    :return: signed s3 url for chart PDF
+    """
+    presigned_url = ""
+    try:
+        s3 = boto3.client(FUNCTION_PARAM_S3, config=botocore_config(signature_version=FUNCTION_PARAM_SIGV4))
+        presigned_url = s3.generate_presigned_url(REQUEST_TYPE_GET_OBJECT,
+                                                  Params={
+                                                      FUNCTION_PARAM_BUCKET: config.S3_STORAGE_BUCKET_NAME,
+                                                      FUNCTION_PARAM_KEY: s3_url
+                                                  },
+                                                  ExpiresIn=config.S3_SIGNED_URL_EXPIRATION)
+
+    except Exception as e:
+        logger.error(str(e))
+    finally:
+        return presigned_url
+
+
+def signed_url(patient_id):
+    """
+    This function calls the get_aws_signed_url method if the given patient_id exists in mongodb
+    :param: patient id
+    :return: response object with signed s3 url for chart PDF or error in case given patient_id does not exist.
+    """
+    if patient_id == EMPTY_STRING:
+        logger.error(ERROR_INVALID_PATIENT_ID)
+        return make_response(jsonify({ERROR: ERROR_INVALID_PATIENT_ID}))
+    s3_url = models.get_s3_url(patient_id)
+    if s3_url:
+        presigned_url = ""
+        if config.PROVIDER == PROVIDER_AWS:
+            s3_url = s3_url.replace(S3_STORAGE_URL_PREFIX_TO_REMOVE, EMPTY_STRING)
+            presigned_url = get_aws_signed_url(s3_url)
+        """
+        elif config.PROVIDER == PROVIDER_AZURE:
+            presigned_url = get_azure_signed_url(patient_id)
+        """
+
+        if presigned_url:
+            resp = {
+                RESP_PARAM_S3_URL: presigned_url
+            }
+
+            return jsonify(resp), status.HTTP_200_OK
+
+    logger.error(INVALID_PARAMETERS)
+    return make_response(INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)

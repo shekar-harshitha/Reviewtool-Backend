@@ -3,6 +3,7 @@ from patient.views import add_patient_data ,get_page
 from flask_jwt_extended import jwt_required
 from patient.views import add_patient_data
 from patient.views import get_current_page_text
+from patient.views import signed_url
 import constants as const
 
 patient = Blueprint("patient", __name__)
@@ -40,3 +41,15 @@ def get_text(patient_id, page_number):
     :return: JSON
     """
     return get_current_page_text(patient_id, page_number)
+
+
+@patient.route('/getPdf/<patient_id>', methods=['GET'])
+@jwt_required
+def get_signed_url(patient_id):
+    """
+    API Call to get signed url for medical chart PDF
+    :param patient_id: value for patient's object id
+    :return: response in JSON
+    """
+    return signed_url(patient_id)
+

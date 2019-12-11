@@ -1,6 +1,9 @@
+from bson.objectid import ObjectId
 import constants as const
 import patient.constants as patients_const
 from manage import microservice_db, reviewtool_db
+from patient.constants import SIGNED_URL_KEY
+from manage import microservice_db
 from logger import PatientLogger as logger
 import datetime
 from bson import ObjectId
@@ -11,7 +14,7 @@ def is_global_metadata(key_arg):
     to check if metadata exist or not
 
     Arguments:
-        key_arg {objectID} -- This is object ID of global metadata collection 
+        key_arg {objectID} -- This is object ID of global metadata collection
         entry
     Return:
         bool -- true if global metadata entry exist otherwise false
@@ -31,7 +34,7 @@ def is_local_metadata(key_arg):
     to check if metadata exist or not
 
     Arguments:
-        key_arg {objectID} -- This is object ID of global metadata collection 
+        key_arg {objectID} -- This is object ID of global metadata collection
         entry
     Return:
         bool -- true if local metadata entry exist otherwise false
@@ -225,3 +228,24 @@ def get_page_text(key_arg):
     )[patients_const.CONTENT]
     return page_text
 
+
+def get_s3_url(patient_id):
+    """
+    This will check if patient exist against the patient_id or not
+    :param patient_id: value for patient's object id
+    :return: bool
+    """
+    try:
+        patient_entry = \
+            microservice_db[const.PATIENT_COLLECTION].find_one(
+                {
+                    const.MONGO_ID: ObjectId(patient_id)
+                },
+                {
+                    const.MONGO_ID: 0, SIGNED_URL_KEY: 1
+                }
+            )
+        return patient_entry[SIGNED_URL_KEY]
+    # pylint: disable=broad-except
+    except Exception:
+        return False

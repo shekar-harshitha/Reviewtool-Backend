@@ -9,9 +9,6 @@ ERROR = "error"
 NOT_FOUND = " not found"
 MONGO_ID = '_id'
 
-PATIENT_COLLECTION = 'patients'
-PAGE_COLLECTION = 'pages'
-
 PATIENT_ID = "patientId"
 PAGE_NUMBER = 'pageNumber'
 YEAR = 'year'

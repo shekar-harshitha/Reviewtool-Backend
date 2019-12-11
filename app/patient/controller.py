@@ -1,4 +1,5 @@
 from flask import request, Blueprint
+from flask_jwt_extended import jwt_required
 from patient.views import add_patient_data
 from patient.views import get_current_page_text
 import constants as const
@@ -19,6 +20,7 @@ def add_patient():
 
 
 @patient.route("/get-page/<patient_id>/<page_number>", methods=[const.GET])
+@jwt_required
 def get_text(patient_id, page_number):
     """
     This API will return the text from page collection for given patient id and page number

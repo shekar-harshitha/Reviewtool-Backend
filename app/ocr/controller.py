@@ -23,4 +23,4 @@ def add_ocr_pages(patient_id, page_number):
     :param page_number: page number to add
     :return: JSON
     """
-    return add_ocr_page(request, patient_id, page_number)
+    return add_ocr_page(request, patient_id, int(page_number))

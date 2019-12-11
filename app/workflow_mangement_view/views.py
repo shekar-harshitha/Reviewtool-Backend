@@ -70,8 +70,8 @@ def update_assignee_view(request, patientId):
                 "$push": {const.STATEHISTORY: {
                     const.STATE: ObjectId(state),
                     const.ASSIGNEE: ObjectId(userId),
-                    const.ASSIGNED_DATE2: assigned_date,
-                    const.TIME_STAMP2: datetime.datetime.now()
+                    const.ASSIGNED_DATE_MONGO_KEY: assigned_date,
+                    const.TIME_STAMP_MONGO_KEY: datetime.datetime.now()
                 }
                 }
             }
@@ -123,7 +123,7 @@ def update_state_view(request, patientId):
         {
             "$push": {const.STATEHISTORY: {
                 const.STATE: ObjectId(state),
-                const.TIME_STAMP2: time_stamp
+                const.TIME_STAMP_MONGO_KEY: time_stamp
             }
             }
         }

@@ -43,7 +43,7 @@ def update_comment(patientId):
 
 
 @update_workflow.route("/get-charts", methods=[const.GET])
-# @jwt_required
+@jwt_required
 def medical_charts():
     """
     API Call to upsert the global metadata collection

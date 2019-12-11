@@ -1,4 +1,6 @@
 import constants as const
+from patient.constants import PAGE_ID
+from patient.constants import CONTENT
 from manage import microservice_db, reviewtool_db
 from logger import PatientLogger as logger
 import datetime
@@ -18,7 +20,7 @@ def is_global_metadata(key_arg):
     try:
         global_entry = \
             microservice_db[const.GLOBAL_METADATA_COLLECTION].find_one(key_arg)
-        return True
+        return global_entry
     except Exception as identifier:
         logger.error("Invalid attribute: "+key_arg)
         return False
@@ -38,7 +40,7 @@ def is_local_metadata(key_arg):
     try:
         local_entry = \
             microservice_db[const.LOCAL_METADATA_COLLECTION].find_one(key_arg)
-        return True
+        return local_entry
     except Exception as identifier:
         logger.error("Invalid attribute: "+key_arg)
         return False
@@ -107,7 +109,7 @@ def update_global_metadata(query, document):
         global_metadata = \
             microservice_db[const.GLOBAL_METADATA_COLLECTION].update_one(
                 query, document)
-        return True
+        return global_metadata
     except Exception as identifier:
         logger.error("Invalid attributes")
         return False
@@ -190,3 +192,40 @@ def get_previous_page(request, patientId, pageNumber):
     for x in microservice_db['pages'].find({'_id': ObjectId(find_page_id)}, {'content': 1, '_id': 0}):
         resp = x
         return resp
+def is_patient(key_arg):
+    """
+    This will check if patient exist against the patient_id or not
+    :param key_arg: key value pair for patient's object id
+    :return: bool
+    """
+    patient_entry = \
+         microservice_db[const.PATIENT_COLLECTION].find_one(
+            key_arg
+         )
+
+    return patient_entry
+
+
+def get_current_page_id(pipeline):
+    """
+    This function will get the current page id from patient collection
+    :param pipeline: pipeline to execute
+    :return: objectID
+    """
+    current_page_id = microservice_db[const.PATIENT_COLLECTION].aggregate(
+        pipeline
+    )
+    return list(current_page_id)[0][PAGE_ID]
+
+
+def get_page_text(key_arg):
+    """
+    This function will return the page text for the given page ID
+    :param key_arg: key value pair for page's object id
+    :return: page text
+    """
+    page_text = microservice_db[const.PAGE_COLLECTION].find_one(
+        key_arg
+    )[CONTENT]
+    return page_text
+

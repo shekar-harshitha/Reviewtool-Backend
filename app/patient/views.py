@@ -1,11 +1,9 @@
 import json
-from datetime import datetime, timedelta
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
 from flask_api import status
 from constants import *
 from patient.constants import *
-from manage import app
 import patient.models as models
 from logger import PatientLogger as logger
 
@@ -13,7 +11,7 @@ from logger import PatientLogger as logger
 def add_patient_data(request):
     """
         Adds patient data to patient collection, local meta data collection
-        and global meta data collection. 
+        and global meta data collection.
         Creates a relation with patient status collection.
 
     Arguments:
@@ -205,3 +203,89 @@ def get_page(request, patientId, pageNumber):
     
     return models.get_previous_page(request, patientId, pageNumber)
 
+def check_patient_reference(patient_id):
+    """
+    This function will check whether patient collection have an entry against
+    provided patient object id
+    :param patient_id: value for patient's object id
+    :return: bool
+    """
+
+    try:
+        is_patient = models.is_patient(
+            {
+                MONGO_ID: patient_id
+            }
+        )
+        if is_patient:
+            return is_patient
+        else:
+            logger.error(PATIENT_ATTRIBUTES_INVALID)
+    # pylint: disable=broad-except
+    except Exception as identifier:
+        logger.error(str(identifier) + NOT_FOUND)
+
+    return False
+
+
+def get_current_page_id(patient_object_id, page_number):
+    """
+    This will get the current page id for the given page number
+    :param patient_object_id: value for patient's object id
+    :param page_number: updated page number
+    :return: current_page_id or empty string
+    """
+
+    if check_patient_reference(patient_object_id):
+        try:
+            pipeline = [
+                {AGGREGATE_UNWIND: AGGREGATE_RECORD_CONTENT},
+                {AGGREGATE_MATCH: {MONGO_ID: patient_object_id,
+                                   RECORD_CONTENT_PAGE: int(page_number)}},
+                {
+                    AGGREGATE_PROJECT: {
+                        PAGE_ID: AGGREGATE_RECORD_PAGE_ID
+                    }
+                }
+            ]
+            current_page_id = models.get_current_page_id(pipeline)
+            return current_page_id
+        # pylint: disable=broad-except
+        except Exception as identifier:
+            logger.error(str(identifier))
+
+    return EMPTY_STRING
+
+
+def get_current_page_text(patient_id, page_number):
+    """
+    This method will get the current page text for the given patient id and
+     page number
+    :param patient_id: patient's collection object id
+    :param page_number: page number for the text required
+    :return: JSON
+    """
+
+    page_id = get_current_page_id(ObjectId(patient_id), page_number)
+    if page_id:
+        try:
+            page_text = models.get_page_text(
+                {
+                    MONGO_ID: page_id
+                }
+            )
+
+            resp = {
+                PAGE_ID: str(page_id),
+                PAGE_TEXT: page_text
+            }
+
+            return jsonify(resp), status.HTTP_200_OK
+
+        # pylint: disable=broad-except
+        except Exception as identifier:
+            logger.error(str(identifier))
+    else:
+        logger.error(PAGE_NOT_FOUND)
+
+    return make_response(PAGE_NOT_FOUND, status.HTTP_404_NOT_FOUND)

@@ -111,7 +111,7 @@ def make_medical_charts(requests):
                              '$push': {
                                  '$ifNull': [const.OCR_CHARTS_STATEHISTORY_STATE, None]}
                          },
-                         const.ASSIGNED_DATE2: {
+                         const.ASSIGNED_DATE_MONGO_KEY: {
                              '$push': {
                                  '$ifNull': [const.OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE, None]}}
                      }},
@@ -119,7 +119,7 @@ def make_medical_charts(requests):
                      {const.PATIENT_ID: {const.ARRAY_ELEMENT_AT: ['$' + const.PATIENT_ID, 0]},
                       const.MONGO_ID: 1,
                       const.PDF_PAGES: {const.ARRAY_ELEMENT_AT: ['$' + const.PDF_PAGES, 0]},
-                      const.ASSIGNED_DATE: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNED_DATE2, 0]},
+                      const.ASSIGNED_DATE: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNED_DATE_MONGO_KEY, 0]},
                       const.STATE: {const.ARRAY_ELEMENT_AT: ['$' + const.STATE, 0]},
                       const.ASSIGNEED: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNEE, 0]},
                       const.COMMENT: {const.ARRAY_ELEMENT_AT: [

@@ -20,16 +20,16 @@ def add_patient():
     return add_patient_data(request)
 
 
-@patient.route("/undo/<patientId>/<pageNumber>", methods=[const.GET])
-def undo_page(patientId, pageNumber):
+@patient.route("/undo/<patient_id>/<page_number>", methods=[const.GET])
+# @jwt_required
+def undo_page(patient_id, page_number):
     """
-    This api will retrun the previous pages on the basis of  `patient_id` and `page number`
+    This api  will retrun the previous pages on the basis of  `patient_id` and `page number`
     """
-    print(type(patientId))
-    print(type(pageNumber))
 
-    
-    return get_page(request, patientId, pageNumber)
+    return get_page(request, patient_id, page_number)
+
+
 @patient.route("/get-page/<patient_id>/<page_number>", methods=[const.GET])
 @jwt_required
 def get_text(patient_id, page_number):

@@ -96,7 +96,6 @@ def get_customer_data(patient_id):
         }
         return jsonify(resp), status.HTTP_200_OK
 
-    # pylint: disable=broad-except
     except Exception as identifier:
         logger.error(str(identifier))
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)

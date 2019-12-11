@@ -26,9 +26,8 @@ def create_app(config_name):
     )
     return flask_app, mongo_client
 
-print(os.environ.get(const.ENV))
 
-app, mongo = create_app('dev')
+app, mongo = create_app(os.environ.get(const.ENV))
 
 # Initialize Database
 microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]

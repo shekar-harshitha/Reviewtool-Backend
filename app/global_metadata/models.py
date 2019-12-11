@@ -56,7 +56,6 @@ def get_globalmetadata_id(patient_id):
                 }
             )
         return patient_entry[global_metadata_const.GLOBAL_METADATA_ATTRIBUTE]
-    # pylint: disable=broad-except
     except Exception:
         return False
 
@@ -78,7 +77,6 @@ def get_customer_id(globalmetadata_id):
                 }
             )
         return globalmetadata_entry[global_metadata_const.CUSTOMER_ATTRIBUTE]
-    # pylint: disable=broad-except
     except Exception:
         return False
 
@@ -100,6 +98,5 @@ def get_customer_name(customer_id):
                 }
             )
         return patient_entry
-    # pylint: disable=broad-except
     except Exception:
         return False

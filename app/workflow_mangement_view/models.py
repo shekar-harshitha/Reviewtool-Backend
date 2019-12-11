@@ -93,19 +93,35 @@ def make_medical_charts(requests):
                     {const.GROUP:
                      {
                          const.MONGO_ID: '$' + const.MONGO_ID,
-                         const.PDF_PAGES: const.PUSH_PDF,
                          const.PATIENT_ID: const.PUSH_PATIENT_ID,
-                         const.COMMENT: {'$push': '$' +const.COMMENT},
-                         const.HISTORY: {
-                             const.PUSH: const.OCR_CHARTS_STATEHISTORY}
+                         const.PDF_PAGES: {
+                             '$push': {
+                                 '$ifNull': [const.PAGES, None]}
+                         },
+
+                         const.COMMENT: {
+                             '$push': {
+                                 '$ifNull': ['$' + const.COMMENT, None]}
+                         },
+                         const.ASSIGNEE: {
+                             '$push': {
+                                 '$ifNull': [const.OCR_CHARTS_STATEHISTORY_ASSIGNEE, None]}
+                         },
+                         const.STATE: {
+                             '$push': {
+                                 '$ifNull': [const.OCR_CHARTS_STATEHISTORY_STATE, None]}
+                         },
+                         const.ASSIGNED_DATE_MONGO_KEY: {
+                             '$push': {
+                                 '$ifNull': [const.OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE, None]}}
                      }},
                     {const.PROJECT:
                      {const.PATIENT_ID: {const.ARRAY_ELEMENT_AT: ['$' + const.PATIENT_ID, 0]},
-                         const.MONGO_ID: 1,
-                         const.PDF_PAGES: {const.ARRAY_ELEMENT_AT: ['$' + const.PDF_PAGES, 0]},
-                         const.ASSIGNED_DATE: {const.ARRAY_ELEMENT_AT: ['$' + const.HISTORY_ASSIGNED_DATE, 0]},
-                         const.STATE: {const.ARRAY_ELEMENT_AT: ['$' + const.HISTORY_STATE, 0]},
-                         const.ASSIGNEED: {const.ARRAY_ELEMENT_AT: ['$' + const.HISTORY_ASSIGNEE, 0]},
+                      const.MONGO_ID: 1,
+                      const.PDF_PAGES: {const.ARRAY_ELEMENT_AT: ['$' + const.PDF_PAGES, 0]},
+                      const.ASSIGNED_DATE: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNED_DATE_MONGO_KEY, 0]},
+                      const.STATE: {const.ARRAY_ELEMENT_AT: ['$' + const.STATE, 0]},
+                      const.ASSIGNEED: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNEE, 0]},
                       const.COMMENT: {const.ARRAY_ELEMENT_AT: [
                           '$' + const.COMMENT, 0]}
                       }

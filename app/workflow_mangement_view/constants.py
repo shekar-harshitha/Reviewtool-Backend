@@ -14,17 +14,16 @@ STATE = "state"
 ASSIGNEE = "assignee"
 ASSIGNED_DATE = "assigned_date"
 PATIENT_ID = "patientId"
-PATIENT_ID2 = "patientID"
 PATIENT_MSID = "patientMSID"
 STATEHISTORY_STATE = "stateHistory.state"
 STATEHISTORY_TIMESTAMP = "stateHistory.timestamp"
 STATEHISTORY_SET_ASSIGNEE = "stateHistory.$.assignee"
 STATEHISTORY_SET_ASSIGNED_DATE = "stateHistory.$.assignedDate"
-ASSIGNED_DATE2 = "assignedDate"
+ASSIGNED_DATE_MONGO_KEY = "assignedDate"
 STATEHISTORY_SET_TIMESTAMP = "stateHistory.$.timestamp"
 # YEAR = "patients"
 TIME_STAMP = "time_stamp"
-TIME_STAMP2 = "timestamp"
+TIME_STAMP_MONGO_KEY = "timestamp"
 MESSAGE = "message"
 STATEHISTORY = "stateHistory"
 COMMENT = "comment"
@@ -65,9 +64,15 @@ PUSH = '$push'
 PROJECT = '$project'
 ARRAY_ELEMENT_AT = '$arrayElemAt'
 
-HISTORY_ASSIGNED_DATE = 'history.assignedDate'
-HISTORY_STATE = 'history.state'
-HISTORY_TIMESTAMP = 'history.timestamp'
-HISTORY_ASSIGNEE = 'history.assignee'
 
-ASSIGNED_TIMESTAMP = 'assignedTimeStamp'
+
+TIMESTAMP = 'timestamp'
+
+
+
+
+OCR_CHARTS_STATEHISTORY_ASSIGNEE = '$ocr_charts.stateHistory.assignee'
+OCR_CHARTS_STATEHISTORY_STATE = '$ocr_charts.stateHistory.state'
+
+OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE = '$ocr_charts.stateHistory.assignedDate'
+PAGES = '$pdfPages'

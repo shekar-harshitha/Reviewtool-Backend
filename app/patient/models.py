@@ -134,8 +134,42 @@ def add_patient_record_data(data):
     except Exception as e:
         logger.error("Invalid attributes")
         return None
+def get_ids():
+    get_ids_pipeline = [
+    {'$unwind': '$' + patients_const.RECORDCONTENT},
+    {'$match': {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number)}},
+    {'$unwind': '$' + patients_const.RECORDCONTENT_EDITHISTORY},
+    {'$match': {patients_const.RECORDCONTENT_EDITHISTORY_DELETED: {'$ne': True}}},
+    {'$sort': {patients_const.RECORDCONTENT_EDITHISTORY_TIMESTAMP: -1}},
+    {'$project': {
+        patients_const._ID: 0,
+        patients_const.CURRENT_PAGE_ID: '$'+ patients_const.RECORDCONTENT_PAGEID,
+        patients_const.HISTORY_PAGE_ID: '$' + patients_const.RECORDCONTENT_EDITHISTORY_VALUE,
+        patients_const.SERVICE: '$'+ patients_const.RECORDCONTENT_EDITHISTORY_SERVICE
+    }}
+]
+    result = list(microservice_db[const.PATIENT_COLLECTION].aggregate(get_ids_pipeline))
+    return result
 
 
+def update_ids(result):
+    if len(result) != 0:
+        current_page_id = result[0][patients_const.CURRENT_PAGE_ID]
+        history_page_id = result[0][patients_const.HISTORY_PAGE_ID]
+        service = result[0][patients_const.SERVICE]
+        microservice_db[const.PATIENT_COLLECTION].update_one(
+            {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number),
+            patients_const.RECORDCONTENT_EDITHISTORY_VALUE: ObjectId(history_page_id)},
+            {"$set": {patients_const.RECORDCONTENT + '.$.' + patients_const.PAGEID: ObjectId(history_page_id),
+                    patients_const.RECORDCONTENT_EDITHISTORY_ELE2_VALUE: ObjectId(current_page_id),
+                    patients_const.RECORDCONTENT_EDITHISTORY_ELE2_SERVICE: service,
+                    patients_const.RECORDCONTENT_EDITHISTORY_ELE2_TIMESTAMP: datetime.datetime.now(),
+                    patients_const.RECORDCONTENT_EDITHISTORY_ELE2_DELETED: True
+                    }},
+            upsert=False,
+            array_filters=[{patients_const.ELE2_VALUE: ObjectId(history_page_id)}]
+        )
+    
 def get_previous_page(request, patient_id, page_number):
     """[summary]
 
@@ -144,37 +178,10 @@ def get_previous_page(request, patient_id, page_number):
         page_number {[type]} -- The page_number at which the user currently present
     """
     try:
-        get_ids_pipeline = [
-            {'$unwind': '$' + patients_const.RECORDCONTENT},
-            {'$match': {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number)}},
-            {'$unwind': '$' + patients_const.RECORDCONTENT_EDITHISTORY},
-            {'$match': {patients_const.RECORDCONTENT_EDITHISTORY_DELETED: {'$ne': True}}},
-            {'$sort': {patients_const.RECORDCONTENT_EDITHISTORY_TIMESTAMP: -1}},
-            {'$project': {
-                patients_const._ID: 0,
-                patients_const.CURRENT_PAGE_ID: '$'+ patients_const.RECORDCONTENT_PAGEID,
-                patients_const.HISTORY_PAGE_ID: '$' + patients_const.RECORDCONTENT_EDITHISTORY_VALUE,
-                patients_const.SERVICE: '$'+ patients_const.RECORDCONTENT_EDITHISTORY_SERVICE
-            }}
-        ]
-        result = list(microservice_db[const.PATIENT_COLLECTION].aggregate(get_ids_pipeline))
-        if len(result) != 0:
-            current_page_id = result[0][patients_const.CURRENT_PAGE_ID]
-            history_page_id = result[0][patients_const.HISTORY_PAGE_ID]
-            service = result[0][patients_const.SERVICE]
-            microservice_db[const.PATIENT_COLLECTION].update_one(
-                {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number),
-                patients_const.RECORDCONTENT_EDITHISTORY_VALUE: ObjectId(history_page_id)},
-                {"$set": {patients_const.RECORDCONTENT + '.$.' + patients_const.PAGEID: ObjectId(history_page_id),
-                        patients_const.RECORDCONTENT_EDITHISTORY_ELE2_VALUE: ObjectId(current_page_id),
-                        patients_const.RECORDCONTENT_EDITHISTORY_ELE2_SERVICE: service,
-                        patients_const.RECORDCONTENT_EDITHISTORY_ELE2_TIMESTAMP: datetime.datetime.now(),
-                        patients_const.RECORDCONTENT_EDITHISTORY_ELE2_DELETED: True
-                        }},
-                upsert=False,
-                array_filters=[{patients_const.ELE2_VALUE: ObjectId(history_page_id)}]
-            )
-        pipeline2 = [
+        result = get_ids()
+        update_ids(result)
+
+        get_updated_page = [
             {'$unwind': '$'+patients_const.RECORDCONTENT},
             {'$match': {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number)}},
             {'$project': {
@@ -182,7 +189,7 @@ def get_previous_page(request, patient_id, page_number):
                 patients_const.FIND_PAGE_ID: '$'+ patients_const.RECORDCONTENT_PAGEID,
             }}
         ]
-        result = list(microservice_db[const.PATIENT_COLLECTION].aggregate(pipeline2))
+        result = list(microservice_db[const.PATIENT_COLLECTION].aggregate(get_updated_page))
         find_page_id = result[0][patients_const.FIND_PAGE_ID]
         for x in microservice_db[const.PAGE_COLLECTION].find({patients_const._ID: ObjectId(find_page_id)}, {patients_const.CONTENT: 1, patients_const._ID: 0}):
             resp = x

@@ -31,7 +31,11 @@ PROVIDER_AWS = 'AWS'
 PROVIDER_AZURE = 'AZURE'
 SIGNED_URL_KEY = "s3Url"
 INVALID_PARAMETERS = "Parameter is not valid."
-S3_STORAGE_URL_PREFIX_TO_REMOVE = "s3://"
+FILE_NOT_FOUND = "File not found against given parameters."
+SIGNED_URL_NOT_FOUND = "Unable to get signed URL."
+INTERNAL_ERROR_FOUND = "Internal error occured."
+REGULAR_EXPRESSION_TO_FIND_S3_BUCKET = "https://(.*).s3.amazonaws.com"
+REGULAR_EXPRESSION_TO_FIND_S3_KEY = "s3.amazonaws.com/(.*)"
 
 ERROR = "error"
 NOT_FOUND = " not found"

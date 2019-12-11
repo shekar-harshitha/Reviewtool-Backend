@@ -178,17 +178,14 @@ def get_s3_url(patient_id):
     :param patient_id: value for patient's object id
     :return: bool
     """
-    try:
-        patient_entry = \
-            microservice_db[const.PATIENT_COLLECTION].find_one(
-                {
-                    const.MONGO_ID: ObjectId(patient_id)
-                },
-                {
-                    const.MONGO_ID: 0, SIGNED_URL_KEY: 1
-                }
-            )
-        return patient_entry[SIGNED_URL_KEY]
-    # pylint: disable=broad-except
-    except Exception:
-        return False
+    patient_entry = \
+        microservice_db[const.PATIENT_COLLECTION].find_one(
+            {
+                const.MONGO_ID: ObjectId(patient_id)
+            },
+            {
+                const.MONGO_ID: 0, SIGNED_URL_KEY: 1
+            }
+        )
+    return patient_entry[SIGNED_URL_KEY]
+

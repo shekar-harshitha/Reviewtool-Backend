@@ -1,4 +1,6 @@
 import constants as const
+from patient.constants import PAGE_ID
+from patient.constants import CONTENT
 from manage import microservice_db, reviewtool_db
 from logger import PatientLogger as logger
 
@@ -63,6 +65,7 @@ def add_patient_data(data):
         logger.error("Invalid attributes")
         return None
 
+
 def update_local_metadata(spec, document, upsert, projection):
     """
     This function updates the patient id in local metadata
@@ -89,6 +92,7 @@ def update_local_metadata(spec, document, upsert, projection):
         logger.error("Invalid attributes")
         return None
 
+
 def update_global_metadata(query, document):
     """
     This function adds the patient id in global metadata collection's
@@ -109,6 +113,7 @@ def update_global_metadata(query, document):
         logger.error("Invalid attributes")
         return False
 
+
 def add_patient_record_data(data):
     """
     This function adds a patient record entry in patient record
@@ -126,3 +131,42 @@ def add_patient_record_data(data):
     except Exception as e:
         logger.error("Invalid attributes")
         return None
+
+
+def is_patient(key_arg):
+    """
+    This will check if patient exist against the patient_id or not
+    :param key_arg: key value pair for patient's object id
+    :return: bool
+    """
+    patient_entry = \
+         microservice_db[const.PATIENT_COLLECTION].find_one(
+            key_arg
+         )
+
+    return patient_entry
+
+
+def get_current_page_id(pipeline):
+    """
+    This function will get the current page id from patient collection
+    :param pipeline: pipeline to execute
+    :return: objectID
+    """
+    current_page_id = microservice_db[const.PATIENT_COLLECTION].aggregate(
+        pipeline
+    )
+    return list(current_page_id)[0][PAGE_ID]
+
+
+def get_page_text(key_arg):
+    """
+    This function will return the page text for the given page ID
+    :param key_arg: key value pair for page's object id
+    :return: page text
+    """
+    page_text = microservice_db[const.PAGE_COLLECTION].find_one(
+        key_arg
+    )[CONTENT]
+    return page_text
+

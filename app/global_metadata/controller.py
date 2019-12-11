@@ -17,12 +17,12 @@ def add_global_metadata():
     return upsert_global_metadata(request)
 
 
-@global_metadata.route("/customer/<patiend_id>", methods=[const.GET])
+@global_metadata.route("/customer/<patient_id>", methods=[const.GET])
 @jwt_required
-def get_customer(patiend_id):
+def get_customer(patient_id):
     """
     API Call to get the global metadata collection
-    :param patiend_id: value for patient collection object id
+    :param patient_id: value for patient collection object id
     """
-    return get_customer_data(patiend_id)
+    return get_customer_data(patient_id)
 

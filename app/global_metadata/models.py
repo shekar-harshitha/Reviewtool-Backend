@@ -1,8 +1,9 @@
+from bson.objectid import ObjectId
+
 import constants as const
 import global_metadata.constants as global_metadata_const
 from manage import microservice_db
 from logger import GlobalMetadataLogger as logger
-from bson.objectid import ObjectId
 
 
 def get_customer(key_arg):
@@ -48,14 +49,15 @@ def get_globalmetadata_id(patient_id):
         patient_entry = \
             microservice_db[const.PATIENT_COLLECTION].find_one(
                 {
-                    MONGO_ID: ObjectId(patient_id)
+                    const.MONGO_ID: ObjectId(patient_id)
                 },
                 {
-                    MONGO_ID: 0, global_metadata_const.GLOBAL_METADATA_ATTRIBUTE: 1
+                    const.MONGO_ID: 0, global_metadata_const.GLOBAL_METADATA_ATTRIBUTE: 1
                 }
             )
         return patient_entry[global_metadata_const.GLOBAL_METADATA_ATTRIBUTE]
-    except Exception as identifier:
+    # pylint: disable=broad-except
+    except Exception:
         return False
 
 
@@ -69,14 +71,15 @@ def get_customer_id(globalmetadata_id):
         globalmetadata_entry = \
             microservice_db[const.GLOBAL_METADATA_COLLECTION].find_one(
                 {
-                    MONGO_ID: ObjectId(globalmetadata_id)
+                    const.MONGO_ID: ObjectId(globalmetadata_id)
                 },
                 {
-                    MONGO_ID: 0, global_metadata_const.CUSTOMER_ATTRIBUTE: 1
+                    const.MONGO_ID: 0, global_metadata_const.CUSTOMER_ATTRIBUTE: 1
                 }
             )
         return globalmetadata_entry[global_metadata_const.CUSTOMER_ATTRIBUTE]
-    except Exception as identifier:
+    # pylint: disable=broad-except
+    except Exception:
         return False
 
 
@@ -90,13 +93,13 @@ def get_customer_name(customer_id):
         patient_entry = \
             microservice_db[const.CUSTOMERS_COLLECTION].find_one(
                 {
-                    MONGO_ID: ObjectId(customer_id)
+                    const.MONGO_ID: ObjectId(customer_id)
                 },
                 {
-                    MONGO_ID: 1, global_metadata_const.CUSTOMER_NAME_ATTRIBUTE: 1
+                    const.MONGO_ID: 1, global_metadata_const.CUSTOMER_NAME_ATTRIBUTE: 1
                 }
             )
         return patient_entry
-    except Exception as identifier:
+    # pylint: disable=broad-except
+    except Exception:
         return False
-

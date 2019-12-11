@@ -33,7 +33,6 @@ SIGNED_URL_KEY = "s3Url"
 INVALID_PARAMETERS = "Parameter is not valid."
 S3_STORAGE_URL_PREFIX_TO_REMOVE = "s3://"
 
-
 ERROR = "error"
 NOT_FOUND = " not found"
 MONGO_ID = '_id'

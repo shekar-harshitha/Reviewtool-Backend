@@ -73,10 +73,10 @@ def get_customer_id(globalmetadata_id):
                     const.MONGO_ID: ObjectId(globalmetadata_id)
                 },
                 {
-                    const.MONGO_ID: 0, global_metadata_const.CUSTOMER_ATTRIBUTE: 1
+                    const.MONGO_ID: 0, global_metadata_const.CUST_ID: 1
                 }
             )
-        return globalmetadata_entry[global_metadata_const.CUSTOMER_ATTRIBUTE]
+        return globalmetadata_entry[global_metadata_const.CUST_ID]
     except Exception:
         return False
 
@@ -94,7 +94,7 @@ def get_customer_name(customer_id):
                     const.MONGO_ID: ObjectId(customer_id)
                 },
                 {
-                    const.MONGO_ID: 1, global_metadata_const.CUSTOMER_NAME_ATTRIBUTE: 1
+                    const.MONGO_ID: 1, global_metadata_const.CUSTOMER_NAME: 1
                 }
             )
         return patient_entry

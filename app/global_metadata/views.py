@@ -92,7 +92,7 @@ def get_customer_data(patient_id):
     try:
         resp = {
             MONGO_ID: str(customer_object[MONGO_ID]),
-            const.CUSTOMER_NAME: customer_object[const.CUSTOMER_NAME_ATTRIBUTE],
+            const.CUSTOMER_NAME: customer_object[const.CUSTOMER_NAME],
         }
         return jsonify(resp), status.HTTP_200_OK
 

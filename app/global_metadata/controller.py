@@ -4,7 +4,7 @@ from flask_jwt_extended import jwt_required
 import constants as const
 from manage import app
 from global_metadata.views import upsert_global_metadata
-
+from global_metadata.views import get_customer_data
 global_metadata = Blueprint("global_metadata", __name__)
 
 
@@ -15,3 +15,14 @@ def add_global_metadata():
     API Call to upsert the global metadata collection
     """
     return upsert_global_metadata(request)
+
+
+@global_metadata.route("/customer/<patient_id>", methods=[const.GET])
+@jwt_required
+def get_customer(patient_id):
+    """
+    API Call to get the global metadata collection
+    :param patient_id: value for patient collection object id
+    """
+    return get_customer_data(patient_id)
+

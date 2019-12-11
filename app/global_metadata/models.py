@@ -1,4 +1,7 @@
+from bson.objectid import ObjectId
+
 import constants as const
+import global_metadata.constants as global_metadata_const
 from manage import microservice_db
 from logger import GlobalMetadataLogger as logger
 
@@ -34,3 +37,66 @@ def modify_global_metadata(spec, document, upsert, projection):
     except AttributeError:
         logger.error("Invalid attributes")
         return None
+
+
+def get_globalmetadata_id(patient_id):
+    """
+    This will return the globalmetadata_id
+    :param patient_id: value for patient's object id
+    :return: object id
+    """
+    try:
+        patient_entry = \
+            microservice_db[const.PATIENT_COLLECTION].find_one(
+                {
+                    const.MONGO_ID: ObjectId(patient_id)
+                },
+                {
+                    const.MONGO_ID: 0, global_metadata_const.GLOBAL_METADATA_ATTRIBUTE: 1
+                }
+            )
+        return patient_entry[global_metadata_const.GLOBAL_METADATA_ATTRIBUTE]
+    except Exception:
+        return False
+
+
+def get_customer_id(globalmetadata_id):
+    """
+    This will return the customer_id
+    :param globalmetadata_id: value for globalmetadata_id's object id
+    :return: object id
+    """
+    try:
+        globalmetadata_entry = \
+            microservice_db[const.GLOBAL_METADATA_COLLECTION].find_one(
+                {
+                    const.MONGO_ID: ObjectId(globalmetadata_id)
+                },
+                {
+                    const.MONGO_ID: 0, global_metadata_const.CUST_ID: 1
+                }
+            )
+        return globalmetadata_entry[global_metadata_const.CUST_ID]
+    except Exception:
+        return False
+
+
+def get_customer_name(customer_id):
+    """
+    This will return the customerName
+    :param customer_id: value for customer_id's object id
+    :return: Object
+    """
+    try:
+        patient_entry = \
+            microservice_db[const.CUSTOMERS_COLLECTION].find_one(
+                {
+                    const.MONGO_ID: ObjectId(customer_id)
+                },
+                {
+                    const.MONGO_ID: 1, global_metadata_const.CUSTOMER_NAME: 1
+                }
+            )
+        return patient_entry
+    except Exception:
+        return False

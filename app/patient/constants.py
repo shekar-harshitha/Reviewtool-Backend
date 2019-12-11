@@ -15,7 +15,6 @@ PATIENT_STATUS_FAILED = {"error": "patient record status update failed"}
 GLOBAL_PATIENT_LIST = 'Patients'
 PATIENT_OBJECT_ID = 'PatientObjectId'
 
-BUCKET_NAME = 'test-iquartic-signedurl'
 EMPTY_STRING = ''
 ERROR_SIGNING_URL = 'Unable to generate signed url'
 ERROR_INVALID_PATIENT_ID = 'Invalid Patient ID'
@@ -32,5 +31,25 @@ PROVIDER_AWS = 'AWS'
 PROVIDER_AZURE = 'AZURE'
 SIGNED_URL_KEY = "s3Url"
 INVALID_PARAMETERS = "Parameter is not valid."
-S3_URL_PREFIX = "s3://"
+S3_STORAGE_URL_PREFIX_TO_REMOVE = "s3://"
 
+
+ERROR = "error"
+NOT_FOUND = " not found"
+MONGO_ID = '_id'
+PAGE_NOT_FOUND = {'error': 'page not found'}
+
+PAGE_NUMBER = 'pageNumber'
+
+PAGE_TEXT = 'pageText'
+PAGE_ID = 'pageId'
+CONTENT = 'content'
+PATIENT_RECORD_LIST = 'recordContent'
+
+AGGREGATE_UNWIND = '$unwind'
+AGGREGATE_RECORD_CONTENT = '$recordContent'
+AGGREGATE_MATCH = '$match'
+RECORD_CONTENT_PAGE = 'recordContent.page'
+AGGREGATE_PROJECT = '$project'
+
+AGGREGATE_RECORD_PAGE_ID = '$recordContent.pageId'

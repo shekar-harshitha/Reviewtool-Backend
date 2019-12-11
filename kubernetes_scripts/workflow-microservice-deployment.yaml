@@ -1,0 +1,20 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: workflow-microservice-deployment
+spec:
+  revisionHistoryLimit: 2
+  replicas: 1
+  selector:
+    matchLabels:
+      component: workflow-microservice-pod
+  template:
+    metadata:
+      labels:
+        component: workflow-microservice-pod
+    spec:
+      containers:
+      - name: workflow-microservice-container
+        image: ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPO:TAG
+        ports:
+          - containerPort: 5000

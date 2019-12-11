@@ -13,13 +13,11 @@ OCR_PAGE_DATA_ADDED = {'message': "patient page data added"}
 ERROR = "error"
 NOT_FOUND = " not found"
 MONGO_ID = '_id'
-PATIENT_COLLECTION = 'patients'
 
 PAGE_TEXT = 'pageText'
 UNFOUND_WORDS = 'unfoundWords'
 FOUND_WORDS = 'foundWords'
 TOTAL_WORDS = 'totalWords'
-PAGE_COLLECTION = 'pages'
 TIME_STAMP = 'timeStamp'
 CONTENT = 'content'
 PAGE = 'page'

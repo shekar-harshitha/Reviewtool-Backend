@@ -20,6 +20,7 @@ class Config:
     MAIL_USERNAME = '<WORKFLOW_MAIL_USERNAME>'
     MAIL_SENDER = '<WORKFLOW_MAIL_SENDER>'
     MAIL_PASSWORD = '<WORKFLOW_MAIL_PASSWORD>'
+    S3_STORAGE_BUCKET_NAME = 'test-iquartic-signedurl'
 
 
 class DevelopmentConfig(Config):
@@ -33,6 +34,7 @@ class DevelopmentConfig(Config):
     API_GATEWAY_STAGE = '<API_GATEWAY_STAGE>'
     RESET_PASSWORD_LINK = API_GATEWAY_URL+API_GATEWAY_STAGE+"/auth/reset-password"
     HOMEPAGE_URL = '<HOMEPAGE_URL>'
+
 
 class TestingConfig(Config):
     """

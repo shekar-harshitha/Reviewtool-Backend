@@ -89,7 +89,8 @@ class PatientLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - Patient - {msg}")
-    
+
+
 class LocalMetadataLogger:
     @classmethod
     def info(cls, msg):
@@ -106,6 +107,7 @@ class LocalMetadataLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - LocalMetadata - {msg}")
+
 
 class WorkflowManagementViewLogger:
     @classmethod
@@ -158,3 +160,4 @@ class SavePageLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - SavePage - {msg}")
+

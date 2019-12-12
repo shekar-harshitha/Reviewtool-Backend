@@ -134,7 +134,7 @@ def add_patient_record_data(data):
     except Exception as e:
         logger.error("Invalid attributes")
         return None
-def get_ids():
+def get_ids(patient_id, page_number):
     get_ids_pipeline = [
     {'$unwind': '$' + patients_const.RECORDCONTENT},
     {'$match': {patients_const._ID: ObjectId(patient_id), patients_const.RECORDCONTENT_PAGE: int(page_number)}},
@@ -152,7 +152,7 @@ def get_ids():
     return result
 
 
-def update_ids(result):
+def update_ids(result, patient_id, page_number):
     if len(result) != 0:
         current_page_id = result[0][patients_const.CURRENT_PAGE_ID]
         history_page_id = result[0][patients_const.HISTORY_PAGE_ID]
@@ -182,9 +182,9 @@ def get_previous_page(request, patient_id, page_number):
     """
     try:
         ## Fetch id's
-        result = get_ids()
+        result = get_ids(patient_id, page_number)
         ## Update id's
-        update_ids(result)
+        update_ids(result, patient_id, page_number)
         
         ## This pipeline filter the `patients collection` and get the updated or the previous id on the basis of 
         ## `edithistory` of page

@@ -22,7 +22,7 @@ def add_patient():
 
 
 @patient.route("/undo/<patient_id>/<page_number>", methods=[const.GET])
-# @jwt_required
+@jwt_required
 def undo_page(patient_id, page_number):
     """
     This api  will retrun the previous pages on the basis of  `patient_id` and `page number`

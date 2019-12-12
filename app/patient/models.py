@@ -1,7 +1,7 @@
 from bson.objectid import ObjectId
 import constants as const
 import patient.constants as patients_const
-from manage import microservice_db, reviewtool_db
+from manage import microservice_db
 from patient.constants import SIGNED_URL_KEY
 from manage import microservice_db
 from logger import PatientLogger as logger

@@ -14,7 +14,7 @@ pipeline {
                 sh "sed -i 's@<WORKFLOW_RESET_PASSWORD_KEY>@$WORKFLOW_RESET_PASSWORD_KEY@g' app/config.py"
                 sh "sed -i \"s@'<WORKFLOW_MONGO_PORT>'@$WORKFLOW_MONGO_PORT@g\" app/config.py"
                 sh "sed -i 's@<WORKFLOW_MICROSERVICE_DB_NAME>@$WORKFLOW_MICROSERVICE_DB_NAME@g' app/config.py"
-                sh "sed -i 's@<WORKFLOW_REVIEWTOOL_DB_NAME>@$WORKFLOW_REVIEWTOOL_DB_NAME@g' app/config.py"
+                // sh "sed -i 's@<WORKFLOW_REVIEWTOOL_DB_NAME>@$WORKFLOW_REVIEWTOOL_DB_NAME@g' app/config.py"
                 sh "sed -i \"s@'<WORKFLOW_HOST_PORT>'@$WORKFLOW_HOST_PORT@g\" app/config.py"
                 sh "sed -i \"s@'<WORKFLOW_TOKEN_EXPIRY_TIME>'@$WORKFLOW_TOKEN_EXPIRY_TIME@g\" app/config.py"
                 sh "sed -i 's@<WORKFLOW_MAIL_SERVER>@$WORKFLOW_MAIL_SERVER@g' app/config.py"

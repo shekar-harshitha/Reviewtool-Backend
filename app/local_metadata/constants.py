@@ -17,3 +17,4 @@ TIMESTAMP = "timestamp"
 CONFIGURATIONS = "configurations"
 
 MONGO_ID = "_id"
+INVALID_OBJECT_ID = {"message": "Invalid ObjectId provided"}

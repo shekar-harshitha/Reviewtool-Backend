@@ -10,7 +10,8 @@ import datetime
 import local_metadata.constants as const
 from constants import *
 from manage import app
-from local_metadata.models import get_global_metadata, add_local_metadata, update_global_metadata, get_local_metadata, update_local_metadata
+from local_metadata.models import get_global_metadata, add_local_metadata, \
+    update_global_metadata, get_local_metadata, update_local_metadata
 from login_configurations.models import get_service_configurations
 from logger import LocalMetadataLogger as logger
 
@@ -37,20 +38,32 @@ def insert_local_metadata(request):
 
     if globalMetadataID == "" or year == "":
         logger.error("Invalid parameter values.")
-        return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
+        return make_response(const.INVALID_PARAMETERS,
+                             status.HTTP_404_NOT_FOUND)
 
-    globalmetadata = get_global_metadata({const.MONGO_ID: ObjectId(globalMetadataID)})
+    try:
+        global_metadata_object_id = ObjectId(globalMetadataID)
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            const.INVALID_OBJECT_ID), status.HTTP_400_BAD_REQUEST
+
+    globalmetadata = \
+        get_global_metadata(
+            {const.MONGO_ID: ObjectId(global_metadata_object_id)})
     if not globalmetadata:
-        logger.error("Invalid GlobalMetadata ID provided.")
-        return make_response(const.GLOBAL_METADATA_ID_INVALID, status.HTTP_404_NOT_FOUND)
+        return make_response(const.GLOBAL_METADATA_ID_INVALID,
+                             status.HTTP_404_NOT_FOUND)
 
-    result = add_local_metadata({const.GLOBAL_MATADATA_OBJECT_ID: ObjectId(globalMetadataID),
-    const.CREATED_DATE: datetime.datetime.today(), const.YEAR: year})
+    result = \
+        add_local_metadata(
+            {const.GLOBAL_MATADATA_OBJECT_ID: global_metadata_object_id,
+             const.CREATED_DATE: datetime.datetime.today(), const.YEAR: year})
 
-    update_global_metadata_with_local(result, globalMetadataID)
+    update_global_metadata_with_local(result, global_metadata_object_id)
 
-    #if we have service in query params, update with service
-    #in request, add local metadata id and service
+    # if we have service in query params, update with service
+    # in request, add local metadata id and service
     service = request.args.get(const.SERVICE)
     if service:
         payload = json.loads(request.data)
@@ -73,13 +86,15 @@ def update_global_metadata_with_local(result, globalMetadataID):
     if result.acknowledged:
         logger.info("Local metadata added successfully.")
 
-        update_global_metadata({const.MONGO_ID: ObjectId(globalMetadataID)},
-        {
-            "$push": {const.LOCAL_METADATA: {const.LOCAL_MATADATA_OBJECT_ID: result.inserted_id}}
-        }
-        )
+        update_global_metadata({const.MONGO_ID: globalMetadataID},
+                               {
+                                   "$push": {const.LOCAL_METADATA: {
+                                       const.LOCAL_MATADATA_OBJECT_ID: result.inserted_id}}
+                               }
+                               )
 
-        logger.info("Global metadata updated successfully with local metadata information")
+        logger.info(
+            "Global metadata updated successfully with local metadata information")
 
 
 def update_local_metadata_service(request):
@@ -104,16 +119,25 @@ def update_local_metadata_service(request):
 
     if localMetadataID == "" or service == "":
         logger.error("Invalid parameter values.")
-        return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
-    
-    localmetadata = get_local_metadata({const.MONGO_ID: ObjectId(localMetadataID)})
+        return make_response(const.INVALID_PARAMETERS,
+                             status.HTTP_404_NOT_FOUND)
+    try:
+        local_metadata_object_id = ObjectId(localMetadataID)
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            const.INVALID_OBJECT_ID), status.HTTP_400_BAD_REQUEST
+
+    localmetadata = get_local_metadata(
+        {const.MONGO_ID: local_metadata_object_id})
     if not localmetadata:
-        logger.error("Invalid LocalMetadata ID provided.")
-        return make_response(const.LOCAL_METADATA_ID_INVALID, status.HTTP_404_NOT_FOUND)
+        return make_response(const.LOCAL_METADATA_ID_INVALID,
+                             status.HTTP_404_NOT_FOUND)
 
     configs, version = getConfigurations(service)
 
-    update_local_metadata_with_service(service, configs, localMetadataID, version)
+    update_local_metadata_with_service(service, configs, localMetadataID,
+                                       version)
 
     logger.info("Local metadata updated successfully with service information")
 
@@ -124,29 +148,34 @@ def update_local_metadata_service(request):
     return jsonify(resp), status.HTTP_200_OK
 
 
-def update_local_metadata_with_service(service, configs, localMetadataID, version):
+def update_local_metadata_with_service(service, configs, localMetadataID,
+                                       version):
     """
     This function updates the local metadata collection with the service
     :param: service, config list, localmetadata ID, version
     """
     stages_dict = {const.MONGO_ID: ObjectId(),
-            const.SERVICE: service,
-            const.VERSION: version,
-            const.TIMESTAMP: datetime.datetime.today(),
-            const.CONFIGURATIONS: configs}
+                   const.SERVICE: service,
+                   const.VERSION: version,
+                   const.TIMESTAMP: datetime.datetime.today(),
+                   const.CONFIGURATIONS: configs}
 
-    result = update_local_metadata({const.MONGO_ID: ObjectId(localMetadataID), const.STAGES+'.'+const.SERVICE: {"$ne" : service}},
-        {
-            "$push": {const.STAGES: stages_dict}
-        }
-        )
+    result = update_local_metadata({const.MONGO_ID: ObjectId(localMetadataID),
+                                    const.STAGES + '.' + const.SERVICE: {
+                                        "$ne": service}},
+                                   {
+                                       "$push": {const.STAGES: stages_dict}
+                                   }
+                                   )
 
     if result.matched_count == 0:
-        update_local_metadata({const.MONGO_ID: ObjectId(localMetadataID), const.STAGES+'.'+const.SERVICE: service},
-        {
-            "$set": {const.STAGES+'.$.'+const.TIMESTAMP: datetime.datetime.today()}
-        }
-        )
+        update_local_metadata({const.MONGO_ID: ObjectId(localMetadataID),
+                               const.STAGES + '.' + const.SERVICE: service},
+                              {
+                                  "$set": {
+                                      const.STAGES + '.$.' + const.TIMESTAMP: datetime.datetime.today()}
+                              }
+                              )
 
 
 def getConfigurations(service):
@@ -161,4 +190,5 @@ def getConfigurations(service):
         logger.info("No configurations found against service: " + service)
         return [], version
     else:
-        return [configurations[const.CONFIGURATIONS]], configurations[const.VERSION] if const.VERSION in configurations else version
+        return [configurations[const.CONFIGURATIONS]], configurations[
+            const.VERSION] if const.VERSION in configurations else version

@@ -1,11 +1,14 @@
-REQUEST_BODY_EMPTY = {"error": "Request Body is empty"}
-CUSTOMER_ID_NOT_FOUND = {"error": "Request body does not contain customer ID."}
-UPLOAD_DATE_NOT_FOUND = {"error": "Request body does not contain Upload Date."}
-YEAR_NOT_FOUND = {"error": "Request body does not contain Year."}
-INVALID_PARAMETERS = {"error": "Parameter values are invalid"}
-PATIENT_ID_NOT_FOUND = {"error": "patiend_id does not exist in the system"}
-CUSTOMER_NOT_FOUND = {"error": "Customer not found against given patiend_id"}
-CUSTOMER_NAME_NOT_FOUND = {"error": "Customer name not found against given patiend_id"}
+REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
+CUSTOMER_ID_NOT_FOUND = {"message": "Request body does not contain customer ID."}
+UPLOAD_DATE_NOT_FOUND = {"message": "Request body does not contain Upload Date."}
+YEAR_NOT_FOUND = {"message": "Request body does not contain Year."}
+INVALID_PARAMETERS = {"message": "Parameter values are invalid"}
+PATIENT_ID_NOT_FOUND = {"message": "patiend_id does not exist in the system"}
+CUSTOMER_NOT_FOUND = {"message": "Customer not found against given patiend_id"}
+
+CUSTOMER_NAME_NOT_FOUND = \
+    {"message": "Customer name not found against given patiend_id"}
+INVALID_OBJECT_ID = {"message": "Invalid ObjectId provided"}
 ERROR = "error"
 NOT_FOUND = " not found"
 
@@ -21,4 +24,6 @@ GLOBAL_METADATA_ATTRIBUTE = "globalMetadataID"
 
 MONGO_ID = "_id"
 
-CUSTOMER_INVALID = {"error": "Invalid Customer ID."}
+CUSTOMER_INVALID = {"message": "Invalid Customer ID."}
+LOGGER_INVALID_PARAMS = "Invalid parameter values."
+LOGGER_GLOBAL_UPSERTED = 'Global metadata upserted successfully'

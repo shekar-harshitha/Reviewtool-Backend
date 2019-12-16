@@ -34,7 +34,7 @@ def update_assignee_view(request, patientId):
     try:
         userId = payload[const.USER_ID]
         state = payload[const.STATE]
-        assigned_date = payload[const.ASSIGNED_DATE]
+        assigned_date = datetime.datetime.today().strftime('%Y-%m-%d')
 
     except Exception as e:
         logger.error(str(e) + const.NOT_FOUND)
@@ -105,7 +105,13 @@ def update_state_view(request, patientId):
 
     try:
         state = payload[const.STATE]
-        time_stamp = payload[const.TIME_STAMP]
+        time_stamp = datetime.datetime.today()
+        assigned_date = datetime.datetime.today().strftime('%Y-%m-%d')
+        if const.ASSIGNEE in payload:
+           assignee = payload[const.ASSIGNEE] 
+        else:
+            assignee = -1
+
 
     except Exception as e:
         logger.error(str(e) + const.NOT_FOUND)
@@ -113,28 +119,52 @@ def update_state_view(request, patientId):
             {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
 
-    if state == "" or time_stamp == "" or patientId == "":
+    if state == "" or patientId == "":
         logger.error("Invalid parameter values.")
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
 
-    result = update_state_model(
-        {const.PATIENT_MSID: ObjectId(patientId), const.STATEHISTORY_STATE: {
-            "$ne": ObjectId(state)}},
-        {
-            "$push": {const.STATEHISTORY: {
-                const.STATE: ObjectId(state),
-                const.TIME_STAMP_MONGO_KEY: time_stamp
+    if assignee == -1:
+        result = update_state_model(
+            {const.PATIENT_MSID: ObjectId(patientId), const.STATEHISTORY_STATE: {
+                "$ne": ObjectId(state)}},
+            {
+                "$push": {const.STATEHISTORY: {
+                    const.STATE: ObjectId(state),
+                    const.TIME_STAMP_MONGO_KEY: time_stamp
+                }
+                }
             }
-            }
-        }
-    )
-
-    if result.matched_count == 0:
-        updated_state = update_state_model(
-            {const.PATIENT_MSID: ObjectId(
-                patientId), const.STATEHISTORY_STATE: ObjectId(state)},
-            {"$set": {const.STATEHISTORY_SET_TIMESTAMP: time_stamp}}
         )
+
+        if result.matched_count == 0:
+            updated_state = update_state_model(
+                {const.PATIENT_MSID: ObjectId(
+                    patientId), const.STATEHISTORY_STATE: ObjectId(state)},
+                {"$set": {const.STATEHISTORY_SET_TIMESTAMP: time_stamp}}
+            )
+    else:
+        result = update_state_model(
+            {const.PATIENT_MSID: ObjectId(patientId), const.STATEHISTORY_STATE: {
+                "$ne": ObjectId(state)}},
+            {
+                "$push": {const.STATEHISTORY: {
+                    const.STATE: ObjectId(state),
+                    const.TIME_STAMP_MONGO_KEY: time_stamp,
+                    const.ASSIGNED_DATE: assigned_date,
+                    const.ASSIGNEE: assignee
+                }
+                }
+            }
+        )
+
+        if result.matched_count == 0:
+            updated_state = update_state_model(
+                {const.PATIENT_MSID: ObjectId(
+                    patientId), const.STATEHISTORY_STATE: ObjectId(state)},
+                {"$set": {const.STATEHISTORY_SET_TIMESTAMP: time_stamp,
+                const.STATEHISTORY_SET_ASSIGNED_DATE: assigned_date,
+                const.STATEHISTORY_SET_ASSIGNEE: assignee}}
+            )
 
     return (
         jsonify({"message": "state updated successfully"}),

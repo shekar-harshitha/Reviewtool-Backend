@@ -49,3 +49,13 @@ def medical_charts():
     API Call to upsert the global metadata collection
     """
     return get_all_medical_charts(request)
+
+
+#UPDTAE STATE FOR OCR WITHOUT TOKEN
+@update_workflow.route("/update-state-ocr/<patientId>", methods=[const.PUT])
+def update_state_ocr(patientId):
+    """
+    API Call to update state for specific patient during OCR process which does not require token
+    """
+
+    return update_state_view(request, patientId)

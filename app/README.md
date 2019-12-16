@@ -1,35 +1,39 @@
 # Workflow MicroService
+
 Workflow MicroService provides authentication module for login so to get tokens to make request to other API's. It provides following API Call.
 
 - http://<host_ip>:<port>/auth/login
+- http://<host_ip>:<port>/auth/forgot_password
+- http://<host_ip>:<port>/auth/reset_password
 
+# Deployment
+You will need python3.7 to run this Project. Following are the steps which you need to execute for running Workflow MicroService.
 
-### How to make Login Request via Postman
-Select Basic Auth from Authorization and provide the credentials i.e. username and password.
-Use following URL to make request.
-
-http://<host_ip>:<port>/auth/login
-
-You will see a response like this if your account credentials are valid
-
+- git clone "\<GIT PROJECT URL\>"
+- Then change directory and move to \<ProjectDir\>/app folder using cd command. So if your directory name is Workflow_Microservice, you will do
 ```javascript
-{
-    "email": "<email>",
-    "name": "<full name>",
-    "token": "<token>",
-    "token_expiration": <expiry_time>>,
-    "user_id": "<user_id>",
-    "username": "<username>>"
-}
+cd Workflow_Microservice/app
 ```
+- Here you will run following command to install all the dependencies of this Project.
+```javascript
+pip3 install -r requirements.txt
+```
+- Then you need to copy your local config.py file and replace it with the Projects config.py file in the \<ProjectDir\>/app directory.
+- Also you will need to copy app_secrets.py file in the \<ProjectDir\>.
+- The app_secrets.py file will look like below.
+```javascript
+SECRET_KEY = "<secret_key>"
+RESET_PASSWORD_KEY = "<reset_password_key>"
 
-Once a user is logged in successfully, a call is made from front-end to get the configurations, colors, users and stages. This API call is:
+MICROSERVICE_DB_NAME = "<db_name>"
+REVIEWTOOL_DB_NAME = "<db_name>"
+TOKEN_EXPIRY_TIME = "<expiry_time>"
 
-- http://<host_ip>:<port>/user-config/get-login-configurations/<user_id>
+MONGO_DB_IP = "<database_ip>"
+RESET_PASSWORD_LINK = "<reset_password_link>"
+MAIL_PASSWORD = "<mail_password>"
+MAIL_USERNAME = "<mail_username>"
+MAIL_SENDER = "<mail_sender>"
 
-Here, user_id is the id of the logged in user. This user also requires a valid token to be present in the request.
-
-
-### Important Note:
-This project's config file reads from a secrets.py file which should pe placed in your local app directory like app/secrets.py
-From this secrets.py file, some sensitive variables are pulled and set in Flask Config.
+```
+- After everything is done, you need to run python3 manage.py run, and this will start the MicroService Flask Server.

@@ -107,8 +107,8 @@ def update_state_view(request, patientId):
         state = payload[const.STATE]
         time_stamp = datetime.datetime.today()
         assigned_date = datetime.datetime.today().strftime('%Y-%m-%d')
-        if 'assignee' in payload:
-           assignee = payload['assignee'] 
+        if const.ASSIGNEE in payload:
+           assignee = payload[const.ASSIGNEE] 
         else:
             assignee = -1
 
@@ -130,8 +130,7 @@ def update_state_view(request, patientId):
             {
                 "$push": {const.STATEHISTORY: {
                     const.STATE: ObjectId(state),
-                    const.TIME_STAMP_MONGO_KEY: time_stamp,
-                    const.ASSIGNED_DATE: assigned_date
+                    const.TIME_STAMP_MONGO_KEY: time_stamp
                 }
                 }
             }
@@ -141,8 +140,7 @@ def update_state_view(request, patientId):
             updated_state = update_state_model(
                 {const.PATIENT_MSID: ObjectId(
                     patientId), const.STATEHISTORY_STATE: ObjectId(state)},
-                {"$set": {const.STATEHISTORY_SET_TIMESTAMP: time_stamp,
-                const.ASSIGNED_DATE: assigned_date}}
+                {"$set": {const.STATEHISTORY_SET_TIMESTAMP: time_stamp}}
             )
     else:
         result = update_state_model(

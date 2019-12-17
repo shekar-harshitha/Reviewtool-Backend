@@ -132,9 +132,11 @@ if __name__ == "__main__":
         workflow_mangement_view_controller
     from ocr import controller as ocr_controller
     from customer import controller as customer_controller
+    from workflow import controller as workflow_controller
 
     # Initialize Routes
     app.register_blueprint(customer_controller.customer, url_prefix="/customer")
+    app.register_blueprint(workflow_controller.workflow, url_prefix="/workflow")
     app.register_blueprint(authentication_contoller.auth,
                            url_prefix="/"+app.config.get(
                                const.API_GATEWAY_STAGE)+"/auth")

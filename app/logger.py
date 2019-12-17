@@ -179,3 +179,21 @@ class CustomerLogger:
     def exception(cls, msg):
         app.logger.exception(f"Workflow - Customer - {msg}")
 
+
+class WorkflowLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - {msg}")
+

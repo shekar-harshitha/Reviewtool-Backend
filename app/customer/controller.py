@@ -14,4 +14,4 @@ def get_customer(customer_object_id):
     Returns:
         JSON -- Customer data
     """
-    return get_customer_data(request, customer_object_id)
+    return get_customer_data(customer_object_id)

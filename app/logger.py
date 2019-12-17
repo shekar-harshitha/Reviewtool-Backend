@@ -162,6 +162,24 @@ class SavePageLogger:
         app.logger.exception(f"Workflow - SavePage - {msg}")
 
 
+class CustomerLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - Customer - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - Customer - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - Customer - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - Customer - {msg}")
+
+
 class EncounterLogger:
     @classmethod
     def info(cls, msg):

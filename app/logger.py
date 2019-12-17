@@ -161,3 +161,21 @@ class SavePageLogger:
     def exception(cls, msg):
         app.logger.exception(f"Workflow - SavePage - {msg}")
 
+
+class EncounterLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - Encounter - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - Encounter - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - Encounter - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - Encounter - {msg}")
+

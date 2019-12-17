@@ -131,6 +131,7 @@ if __name__ == "__main__":
     from workflow_mangement_view import controller as  \
         workflow_mangement_view_controller
     from ocr import controller as ocr_controller
+    from encounter import controller as encounter_controller
 
     # Initialize Routes
     app.register_blueprint(authentication_contoller.auth,
@@ -158,5 +159,5 @@ if __name__ == "__main__":
     app.register_blueprint(
         ocr_controller.ocr, url_prefix="/ocr"
     )
-
+    app.register_blueprint(encounter_controller, url_prefix="/encounter")
     manager.run()

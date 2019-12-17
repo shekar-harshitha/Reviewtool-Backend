@@ -6,7 +6,7 @@ from constants import *
 from customer.constants import *
 import customer.models as models
 from logger import CustomerLogger as logger
-from config import Config as config
+
 
 
 def get_customer_data(customer_object_id):

@@ -1,11 +1,11 @@
 from flask import request, Blueprint
 import constants as microservice_constants
 import encounter.constants as app_constants
-from encounter.models import initialize_encounter
+from encounter.views import initialize_encounter
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 
-@encounter.route('/encounter/add/<patient_object_id>',
+@encounter.route('/add/<patient_object_id>',
                  methods=[microservice_constants.PUT])
 def add_encounter(patient_object_id):
     """

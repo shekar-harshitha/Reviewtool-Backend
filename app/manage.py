@@ -159,5 +159,6 @@ if __name__ == "__main__":
     app.register_blueprint(
         ocr_controller.ocr, url_prefix="/ocr"
     )
-    app.register_blueprint(encounter_controller, url_prefix="/encounter")
+    app.register_blueprint(encounter_controller.encounter,
+                           url_prefix="/encounter")
     manager.run()

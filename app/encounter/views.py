@@ -25,7 +25,7 @@ def initialize_encounter(request, patient_object_id):
 
     payload = json.loads(request.data)
     try:
-        dos_boundary = payload[app_constants.DOS_BOUNDARY_ID]
+        dos_boundary = int(payload[app_constants.DOS_BOUNDARY_ID])
         start_page_id = payload[app_constants.START_PAGE_ID]
     except Exception as identifier:
         logger.error(str(identifier))
@@ -45,14 +45,55 @@ def initialize_encounter(request, patient_object_id):
         )
 
     # check if patient entry exist
-    is_patient_exist = check_patient_reference(patient_collection_id)
+    is_patient_exist = \
+        check_entity_reference(patient_collection_id,
+                               microservice_constants.PATIENT_COLLECTION)
     if not is_patient_exist:
         logger.error(
             app_constants.PATIENT_DATA_NOT_EXIST[microservice_constants.MESSAGE]
         )
-        make_response(
+        return make_response(
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
+
+    # check if start_page_id is valid
+    page_object_id = make_object_id(start_page_id)
+    if not page_object_id:
+        return make_response(
+            app_constants.INVALID_PAGE_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    # check if page entry exist
+    is_page_exist = \
+        check_entity_reference(page_object_id,
+                               microservice_constants.PAGE_COLLECTION)
+    if not is_page_exist:
+        logger.error(
+            app_constants.PAGE_ENTRY_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            jsonify(app_constants.PAGE_ENTRY_NOT_EXIST),
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    # update/insert encounter collection
+    encounter_entry = add_encounter_entry(
+        patient_collection_id, dos_boundary, page_object_id
+    )
+    if not encounter_entry:
+        logger.error(
+            app_constants.ENCOUNTER_ENTRY_NOT_CREATED[
+                microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.ENCOUNTER_ENTRY_NOT_CREATED,
+            status.HTTP_400_BAD_REQUEST
+        )
+    return make_response(
+        app_constants.ENCOUNTER_ENTRY_CREATED,
+        status.HTTP_200_OK
+    )
 
 
 def make_object_id(str_id):
@@ -65,20 +106,50 @@ def make_object_id(str_id):
         object_id = ObjectId(str_id)
         return object_id
     except Exception as identifier:
-        logger.error(identifier)
+        logger.error(str(identifier))
         return None
 
 
-def check_patient_reference(patient_object_id):
+def check_entity_reference(patient_object_id, collection_name):
     """
     This function will check whether patient collection have an entry against
     provided patient object id
 
+    :param collection_name: collection to check
     :param patient_object_id: patient collection object id
     :return: bool
     """
 
-    is_patient = models.is_patient(
-        {microservice_constants.MONGO_ID: patient_object_id}
+    is_entry = models.is_entry_exist(
+        query={microservice_constants.MONGO_ID: patient_object_id},
+        collection_name=collection_name
     )
-    return is_patient
+    return is_entry
+
+
+def add_encounter_entry(patient_collection_id, dos_boundary, start_page_id):
+    """
+    This function will upsert encounter collection entry
+    :param patient_collection_id: patient collection object id
+    :param dos_boundary: dos boundary id
+    :param start_page_id: start page id for dos boundary
+    :return:
+    """
+    query = {
+        microservice_constants.PATIENT_MSID: patient_collection_id,
+        app_constants.DOS_BOUNDARY_ID: dos_boundary
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.PATIENT_MSID: patient_collection_id,
+            app_constants.DOS_BOUNDARY_ID: dos_boundary,
+            app_constants.POSITIONS_LIST: {
+                app_constants.START_PAGE_ID: start_page_id
+            }
+        }
+    }
+    upsert = True
+    encounter_entry = models.add_encounter(
+        query=query, update=update, upsert=upsert
+    )
+    return encounter_entry

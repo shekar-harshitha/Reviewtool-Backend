@@ -1,6 +1,7 @@
 import logging as log
 import logging.handlers as handlers
 import os
+import sys
 import unittest
 from datetime import datetime
 from typing import Dict
@@ -43,6 +44,7 @@ bcrypt = Bcrypt(app)
 manager = Manager(app)
 
 # Initialize Flask Mail
+mail = Mail(app)
 app.app_context().push()
 current_date = datetime.now().strftime("%m_%d_%Y")
 file_handler = handlers.RotatingFileHandler(

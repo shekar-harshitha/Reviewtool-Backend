@@ -12,7 +12,11 @@ def data_from_customer_collection(customer_object_id):
     Arguments:
         customer_object_id  -- Object id
     """
-    customer_data = microservice_db[CUSTOMERS_COLLECTION].find({MONGO_ID:
-                                                    ObjectId(customer_object_id)}, {MONGO_ID: 0})
-    for data in customer_data:
-        return data
+    try:
+        customer_data = microservice_db[CUSTOMERS_COLLECTION].find({MONGO_ID:
+                                                        ObjectId(customer_object_id)}, {MONGO_ID: 0})
+        for data in customer_data:
+            return data
+    except AttributeError as identifier:
+        logger.error(str(identifier))
+        return None

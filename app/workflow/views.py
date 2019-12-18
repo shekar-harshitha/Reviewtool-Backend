@@ -7,24 +7,23 @@ from workflow.constants import *
 import workflow.models as models
 from bson.objectid import ObjectId
 from logger import WorkflowLogger as logger
-from flask import abort
 
 def get_workflow_id(label):
     """
-        Get customers object id against label
+        Get workflow object id against label
     """
     try:
-        customer_id = models.customer_id_from_workflow_collection(label)
-        if customer_id:
+        workflow_id = models.workflow_id_from_workflow_collection(label)
+        if workflow_id:
             return_dict = {
-                "workflow_object_id": str(customer_id["_id"])
+                WORKFLOW_OBJECT_ID: str(workflow_id[MONGO_ID])
             }
             return jsonify(return_dict), status.HTTP_200_OK
 
         return make_response(
             {
                 ERROR: LABEL_NOT_FOUND
-            }, status.HTTP_200_OK
+            }, status.HTTP_404_NOT_FOUND
         )
     except Exception as identifier:
         logger.error(str(identifier))

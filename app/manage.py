@@ -55,7 +55,7 @@ stdout_handler = log.StreamHandler(stream=sys.stdout)
 stdout_handler.setFormatter(
     log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [file_handler, stdout_handler]
-app.logger.setLevel(log.INFO)
+app.logger.setLevel(app.config.get(const.LOG_LEVEL))
 
 
 @jwt.invalid_token_loader

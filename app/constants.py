@@ -52,3 +52,6 @@ NOT_FOUND = " not found"
 
 MONGO_ID = '_id'
 PATIENT_MSID = 'patientMSID'
+
+# Log level
+LOG_LEVEL = "LOG_LEVEL"

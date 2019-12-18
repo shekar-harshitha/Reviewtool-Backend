@@ -52,3 +52,4 @@ NOT_FOUND = " not found"
 
 MONGO_ID = '_id'
 PATIENT_MSID = 'patientMSID'
+INTERNAL_ERROR = 'internal error'

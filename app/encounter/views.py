@@ -27,14 +27,14 @@ def get_patient_encounters(patient_id):
         logger.error(str(identifier))
         return make_response(INVALID_OBJECT_ID, status.HTTP_400_BAD_REQUEST)
 
-    is_patient = check_patient_reference(patient_object_id)
-    if not is_patient:
+    patient = get_patient_information(patient_object_id)
+    if not patient:
         logger.error(encounter_const.LOGGER_PATIENT_ID_NOT_FOUND)
         return make_response(encounter_const.PATIENT_ID_NOT_FOUND,
                              status.HTTP_404_NOT_FOUND)
 
-    get_encounters({PATIENT_MSID: patient_object_id})
+    encounters = get_encounters(patient_object_id, patient)
 
-    resp = {}
-    logger.info("const.LOGGER_GLOBAL_UPSERTED")
+    resp = encounters
+    logger.info('successfully retrieved patient encounters')
     return jsonify(resp), status.HTTP_200_OK

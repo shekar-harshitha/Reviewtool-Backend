@@ -90,8 +90,11 @@ def initialize_encounter(request, patient_object_id):
             app_constants.ENCOUNTER_ENTRY_NOT_CREATED,
             status.HTTP_400_BAD_REQUEST
         )
+    encounter_dict = {
+        app_constants.ENCOUNTER_ID:
+            str(encounter_entry[microservice_constants.MONGO_ID])}
     return make_response(
-        app_constants.ENCOUNTER_ENTRY_CREATED,
+        encounter_dict,
         status.HTTP_200_OK
     )
 

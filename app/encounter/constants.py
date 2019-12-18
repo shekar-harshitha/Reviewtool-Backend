@@ -21,4 +21,5 @@ START_PAGE_ID = 'startPageId'
 PATIENT_MSID = 'patientMSID'
 POSITIONS_LIST = 'Positions'
 SET_FUNCTION = '$set'
+ENCOUNTER_ID = 'encounterId'
 # models

@@ -16,10 +16,19 @@ ENCOUNTER_ENTRY_NOT_CREATED = {
 ENCOUNTER_ENTRY_CREATED = {
     'message': 'Encounter entry upserted'
 }
+INVALID_ENCOUNTER_OBJECT_ID = {'message': 'Invalid encounter object id is '
+                                          'provided'}
+ENCOUNTER_DATA_NOT_EXIST = {'message': 'Encounter entry does not exist against '
+                                       'provided encounter object id '}
+ENCOUNTER_END_PAGE_NOT_ADDED = {
+    'message': 'Encounter end page entry is not created'
+}
 DOS_BOUNDARY_ID = 'dosBoundaryId'
 START_PAGE_ID = 'startPageId'
 PATIENT_MSID = 'patientMSID'
 POSITIONS_LIST = 'positions'
 SET_FUNCTION = '$set'
 ENCOUNTER_ID = 'encounterId'
+END_PAGE_ID = 'endPageId'
+POSITION_END_PAGE = 'positions.endPageId'
 # models

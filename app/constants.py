@@ -52,10 +52,8 @@ NOT_FOUND = " not found"
 
 MONGO_ID = '_id'
 PATIENT_MSID = 'patientMSID'
-<<<<<<< HEAD
+
+INTERNAL_ERROR = 'internal error'
 
 # Log level
 LOG_LEVEL = "LOG_LEVEL"
-=======
-INTERNAL_ERROR = 'internal error'
->>>>>>> 3f5ff23908136abe648d86ddb0656ad79978bd86

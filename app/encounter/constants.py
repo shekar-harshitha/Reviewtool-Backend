@@ -16,10 +16,10 @@ ENCOUNTER_ENTRY_NOT_CREATED = {
 ENCOUNTER_ENTRY_CREATED = {
     'message': 'Encounter entry upserted'
 }
-DOS_BOUNDARY_ID = 'DOSBoundaryID'
+DOS_BOUNDARY_ID = 'dosBoundaryId'
 START_PAGE_ID = 'startPageId'
-PATIENT_MSID = 'patientMSID'
-POSITIONS_LIST = 'Positions'
+PATIENT_MSID = 'patientObjectId'
+POSITIONS_LIST = 'positions'
 SET_FUNCTION = '$set'
 ENCOUNTER_ID = 'encounterId'
 # models

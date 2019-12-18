@@ -93,10 +93,7 @@ def initialize_encounter(request, patient_object_id):
     encounter_dict = {
         app_constants.ENCOUNTER_ID:
             str(encounter_entry[microservice_constants.MONGO_ID])}
-    return make_response(
-        encounter_dict,
-        status.HTTP_200_OK
-    )
+    return jsonify(encounter_dict), status.HTTP_200_OK
 
 
 def make_object_id(str_id):
@@ -144,8 +141,6 @@ def add_encounter_entry(patient_collection_id, dos_boundary, start_page_id):
     }
     update = {
         app_constants.SET_FUNCTION: {
-            app_constants.PATIENT_MSID: patient_collection_id,
-            app_constants.DOS_BOUNDARY_ID: dos_boundary,
             app_constants.POSITIONS_LIST: {
                 app_constants.START_PAGE_ID: start_page_id
             }

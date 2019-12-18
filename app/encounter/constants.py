@@ -18,7 +18,7 @@ ENCOUNTER_ENTRY_CREATED = {
 }
 DOS_BOUNDARY_ID = 'dosBoundaryId'
 START_PAGE_ID = 'startPageId'
-PATIENT_MSID = 'patientObjectId'
+PATIENT_MSID = 'patientMSID'
 POSITIONS_LIST = 'positions'
 SET_FUNCTION = '$set'
 ENCOUNTER_ID = 'encounterId'

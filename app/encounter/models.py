@@ -5,16 +5,16 @@ from logger import EncounterLogger as logger
 
 def is_entry_exist(query, collection_name):
     """
-    This will check if patient exist against the patient_id or not
+    This will check if collection exist against the given object id or not
     :param collection_name: collection to check
     :param query: query to check
     :return: object
     """
     try:
-        patient_entry = \
+        collection_entry = \
             microservice_db[collection_name].find_one(
                 query)
-        return patient_entry
+        return collection_entry
     except Exception as identifier:
         logger.error(str(identifier))
         return None

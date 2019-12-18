@@ -162,7 +162,6 @@ class SavePageLogger:
         app.logger.exception(f"Workflow - SavePage - {msg}")
 
 
-<<<<<<< HEAD
 class EncounterLogger:
     @classmethod
     def info(cls, msg):
@@ -179,7 +178,6 @@ class EncounterLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - Encounter - {msg}")
-=======
 class CustomerLogger:
     @classmethod
     def info(cls, msg):
@@ -214,5 +212,4 @@ class WorkflowLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - state-workflow - {msg}")
->>>>>>> 5a44d3baaf0d479dce34d8352028e55001de6675
 

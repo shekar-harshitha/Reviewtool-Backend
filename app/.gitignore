@@ -107,3 +107,6 @@ config.py
 app_secrets.py
 app/app_secrets.py
 app/config.py
+
+# idea
+.idea/

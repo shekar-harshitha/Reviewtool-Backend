@@ -1,4 +1,4 @@
-PATIENT_ID_NOT_FOUND = {"message": "patiend_id does not exist in the system"}
+PATIENT_ID_NOT_FOUND = {"message": "patient_id does not exist in the system"}
 
 CUSTOMER_ID = "customerId"
 CUSTOMER_NAME = "customerName"

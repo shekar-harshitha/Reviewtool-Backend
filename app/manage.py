@@ -1,6 +1,7 @@
 import logging as log
 import logging.handlers as handlers
 import os
+import sys
 import unittest
 from datetime import datetime
 from typing import Dict
@@ -46,11 +47,15 @@ manager = Manager(app)
 mail = Mail(app)
 app.app_context().push()
 current_date = datetime.now().strftime("%m_%d_%Y")
-handler = handlers.RotatingFileHandler(
+file_handler = handlers.RotatingFileHandler(
     f"{const.LOG_FILENAME}_{current_date}.log")
-handler.setFormatter(
+file_handler.setFormatter(
     log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
-app.logger.handlers = [handler]
+stdout_handler = log.StreamHandler(stream=sys.stdout)
+stdout_handler.setFormatter(
+    log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+app.logger.handlers = [file_handler, stdout_handler]
+app.logger.setLevel(log.INFO)
 
 
 @jwt.invalid_token_loader

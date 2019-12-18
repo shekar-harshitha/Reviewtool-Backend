@@ -1,2 +1,3 @@
 *.log
 app/app_secrets.py
+app/config.py

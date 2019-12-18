@@ -1,6 +1,7 @@
 import logging as log
 import logging.handlers as handlers
 import os
+import sys
 import unittest
 from datetime import datetime
 from typing import Dict
@@ -46,11 +47,15 @@ manager = Manager(app)
 mail = Mail(app)
 app.app_context().push()
 current_date = datetime.now().strftime("%m_%d_%Y")
-handler = handlers.RotatingFileHandler(
+file_handler = handlers.RotatingFileHandler(
     f"{const.LOG_FILENAME}_{current_date}.log")
-handler.setFormatter(
+file_handler.setFormatter(
     log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
-app.logger.handlers = [handler]
+stdout_handler = log.StreamHandler(stream=sys.stdout)
+stdout_handler.setFormatter(
+    log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+app.logger.handlers = [file_handler, stdout_handler]
+app.logger.setLevel(app.config.get(const.LOG_LEVEL))
 
 
 @jwt.invalid_token_loader
@@ -132,10 +137,12 @@ if __name__ == "__main__":
         workflow_mangement_view_controller
     from ocr import controller as ocr_controller
     from customer import controller as customer_controller
+    from workflow import controller as workflow_controller
     from encounter import controller as encounter_controller
 
     # Initialize Routes
     app.register_blueprint(customer_controller.customer, url_prefix="/customer")
+    app.register_blueprint(workflow_controller.workflow, url_prefix="/workflow")
     app.register_blueprint(authentication_contoller.auth,
                            url_prefix="/"+app.config.get(
                                const.API_GATEWAY_STAGE)+"/auth")

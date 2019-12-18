@@ -54,3 +54,8 @@ MONGO_ID = '_id'
 PATIENT_MSID = 'patientMSID'
 MESSAGE = 'message'
 ENCOUNTER_COLLECTION = 'encounters'
+
+INTERNAL_ERROR = 'internal error'
+
+# Log level
+LOG_LEVEL = "LOG_LEVEL"

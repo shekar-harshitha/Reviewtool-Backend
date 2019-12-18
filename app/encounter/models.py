@@ -5,7 +5,7 @@ from logger import EncounterLogger as logger
 
 def is_entry_exist(query, collection_name):
     """
-    This will check if collection exist against the given object id or not
+    This will check if collection entry exist against the given object id or not
     :param collection_name: collection to check
     :param query: query to check
     :return: object

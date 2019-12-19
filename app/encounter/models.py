@@ -34,6 +34,8 @@ def add_encounter(query, update, upsert):
             microservice_constants.ENCOUNTER_COLLECTION]. \
                 find_one_and_update(query, update, upsert=upsert,
                                     return_document=True)
+        print('-------------------------------------')
+        print(encounter_entry)
         return encounter_entry
     except Exception as identifier:
         logger.error(str(identifier))

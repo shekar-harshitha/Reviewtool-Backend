@@ -1,4 +1,5 @@
 import constants as microservice_constants
+import encounter.constants as app_constants
 from manage import microservice_db
 from logger import EncounterLogger as logger
 
@@ -11,9 +12,7 @@ def is_entry_exist(query, collection_name):
     :return: object
     """
     try:
-        collection_entry = \
-            microservice_db[collection_name].find_one(
-                query)
+        collection_entry = microservice_db[collection_name].find_one(query)
         return collection_entry
     except Exception as identifier:
         logger.error(str(identifier))
@@ -31,10 +30,28 @@ def add_encounter(query, update, upsert):
     """
     try:
         encounter_entry = microservice_db[
-            microservice_constants.ENCOUNTER_COLLECTION]. \
-                find_one_and_update(query, update, upsert=upsert,
-                                    return_document=True)
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].find_one_and_update(query, update, upsert=upsert, return_document=True)
         return encounter_entry
     except Exception as identifier:
         logger.error(str(identifier))
         return None
+
+
+def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:
+    """
+    This function gets the max_dos_boundary number against a patient's object id provided.
+    :param query:
+    :param sort_query:
+    :return max_dos_boundary number:
+    """
+    try:
+        encounter_record = (
+            microservice_db[microservice_constants.ENCOUNTER_COLLECTION]
+            .find(query)
+            .sort(sort_query)[0]
+        )
+        return encounter_record[app_constants.DOS_BOUNDARY_ID]
+    except IndexError as e:
+        logger.error(str(e))
+        return 0

@@ -123,18 +123,18 @@ def make_object_id(str_id):
         return None
 
 
-def check_entity_reference(patient_object_id, collection_name):
+def check_entity_reference(object_id, collection_name):
     """
     This function will check whether collection has an entry against
     provided patient object id
 
     :param collection_name: collection to check
-    :param patient_object_id: patient collection object id
+    :param object_id: collection object id
     :return: bool
     """
 
     is_entry = models.is_entry_exist(
-        query={microservice_constants.MONGO_ID: patient_object_id},
+        query={microservice_constants.MONGO_ID: object_id},
         collection_name=collection_name
     )
     return is_entry

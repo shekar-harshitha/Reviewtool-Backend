@@ -8,6 +8,7 @@ import encounter.constants as app_constants
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 
+
 @encounter.route('/add/<patient_object_id>',
                  methods=[microservice_constants.PUT])
 def add_encounter(patient_object_id):

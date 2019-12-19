@@ -9,7 +9,7 @@ from logger import EncounterLogger as logger
 def get_patient_information(patient_object_id):
     """
     This will return the customer_id
-    :param globalmetadata_id: value for globalmetadata_id's object id
+    :param patient_object_id: value for patient's object id
     :return: object id
     """
     try:
@@ -18,7 +18,8 @@ def get_patient_information(patient_object_id):
         patients_response = microservice_db[microservice_constants.PATIENT_COLLECTION] \
             .find_one({microservice_constants.MONGO_ID: patient_object_id})
         customer_id = get_customer_id(patients_response[encounter_const.GLOBAL_METADATA_ID])
-        customers_response = get_customer_name(customer_id)
+        if customer_id:
+            customers_response = get_customer_name(customer_id)
 
         patient_mapping = {
             encounter_const.PATIENT_NAME: encounter_const.PATIENT_NAME,
@@ -35,9 +36,10 @@ def get_patient_information(patient_object_id):
             if key in patients_response:
                 patient_dict[patient_mapping[key]] = patients_response[key]
 
-        for key in customer_mapping.keys():
-            if key in customers_response:
-                patient_dict[customer_mapping[key]] = customers_response[key]
+        if customer_id:
+            for key in customer_mapping.keys():
+                if key in customers_response:
+                    patient_dict[customer_mapping[key]] = customers_response[key]
 
         return patient_dict
 
@@ -45,16 +47,21 @@ def get_patient_information(patient_object_id):
         logger.error(str(attribute))
         return None
 
+
 def get_encounters(patient_msid, patient_information):
     """
     This function queries the customer collection in db to get a particular customer which matches the key_arg
-    :param key_arg: the filter criteria
+    :param patient_msid: Patient Object Id
+    :param patient_information: Patient Information including provider name.
     :return: dict object
     """
     try:
         encounters_list = []
 
-        for encounter in microservice_db[microservice_constants.ENCOUNTER_COLLECTION].find({microservice_constants.PATIENT_MSID: patient_msid}):
+        encounters = microservice_db[microservice_constants.ENCOUNTER_COLLECTION] \
+            .find({microservice_constants.PATIENT_MSID: patient_msid})
+
+        for encounter in encounters:
             encounter_mapping = {
                 microservice_constants.MONGO_ID: encounter_const.ENCOUNTER_OBJECT_ID,
                 encounter_const.DOS: encounter_const.DATE_OF_SERVICE
@@ -68,15 +75,15 @@ def get_encounters(patient_msid, patient_information):
                 elif key in encounter:
                     encounter_dict[encounter_mapping[key]] = encounter[key]
 
-            encounter_dict.update(patient_information)
-            encounters_list.append(encounter_dict)
+            if encounter_dict:
+                encounter_dict.update(patient_information)
+                encounters_list.append(encounter_dict)
 
         return encounters_list
 
     except Exception as identifier:
         logger.error(str(identifier))
         return None
-
 
 
 def is_entry_exist(query, collection_name):
@@ -108,8 +115,8 @@ def add_encounter(query, update, upsert):
     try:
         encounter_entry = microservice_db[
             microservice_constants.ENCOUNTER_COLLECTION]. \
-                find_one_and_update(query, update, upsert=upsert,
-                                    return_document=True)
+            find_one_and_update(query, update, upsert=upsert,
+                                return_document=True)
         return encounter_entry
     except Exception as identifier:
         logger.error(str(identifier))

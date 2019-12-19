@@ -127,7 +127,6 @@ def make_medical_charts(requests):
                       }
                      },
                     ]
-        # logger.info(pipeline)
         result = list(db[constant.PATIENT_COLLECTION].aggregate(pipeline))
         return result
     except Exception as e:

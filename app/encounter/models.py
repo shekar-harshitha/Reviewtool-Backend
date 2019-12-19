@@ -1,6 +1,7 @@
 from bson.objectid import ObjectId
 import constants as microservice_constants
 import encounter.constants as encounter_const
+from global_metadata.models import get_customer_id, get_customer_name
 from manage import microservice_db
 from logger import EncounterLogger as logger
 

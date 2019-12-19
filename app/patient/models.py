@@ -262,3 +262,27 @@ def get_s3_url(patient_id):
         )
     return patient_entry[SIGNED_URL_KEY]
 
+
+def check_ocr_status_patients(file_name, year):
+    """ This function hit `patient`
+        and check whether file is exist for the
+        given year.
+    
+    Arguments:
+        file_name {[String]} -- [Name of file]
+        year {[String]} -- [year]
+    """
+    try:
+        result = microservice_db[const.PATIENT_COLLECTION].find_one(
+            {
+                patients_const.PATIENT_ID: file_name,
+                patients_const.YEAR : year
+            },
+            {
+                patients_const.MONGO_ID: 1
+            }
+        )
+        return result
+    except AttributeError as identifier:
+        logger.error(str(identifier))
+        return None

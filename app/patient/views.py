@@ -372,3 +372,32 @@ def signed_url(patient_id):
     except Exception as identifier:
         logger.error(str(identifier))
         return make_response(INTERNAL_ERROR_FOUND, status.HTTP_404_NOT_FOUND)
+
+
+def ocr_status(file_name, year):
+    """ This function will check the `file_name` and
+        `year` in the `patients` collection
+    
+    Arguments:
+        file_name {[String]} -- [Name of the file]
+        year {[String]} -- [year of file]
+    """
+    try:
+        result = models.check_ocr_status_patients(file_name, year)
+        if result:
+            return_dict = {
+                IS_OCR_PERFORMED: True
+            }
+            return jsonify(return_dict), status.HTTP_200_OK
+        return make_response(
+            {
+                IS_OCR_PERFORMED: False
+            }, status.HTTP_200_OK
+        )
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            {
+                ERROR: INTERNAL_ERROR
+            }, status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

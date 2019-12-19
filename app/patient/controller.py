@@ -5,6 +5,7 @@ from patient.views import add_patient_data
 from patient.views import get_current_page_text
 from patient.views import signed_url
 import constants as const
+from patient.views import ocr_status
 
 patient = Blueprint("patient", __name__)
 
@@ -53,3 +54,11 @@ def get_signed_url(patient_id):
     """
     return signed_url(patient_id)
 
+@patient.route('/ocr-status/<file_name>/<year>', methods=['GET'])
+def check_ocr_status(file_name, year):
+    """
+    API Call to check if file with the given year exist
+    in `patient` collection
+    :return: response in JSON
+    """
+    return ocr_status(file_name, year)

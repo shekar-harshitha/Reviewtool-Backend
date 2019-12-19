@@ -23,6 +23,9 @@ ENCOUNTER_DATA_NOT_EXIST = {'message': 'Encounter entry does not exist against '
 ENCOUNTER_END_PAGE_NOT_ADDED = {
     'message': 'Encounter end page entry is not created'
 }
+ENCOUNTER_END_PAGE_UPDATED = {
+    'message': 'Encounter end page entry is updated'
+}
 DOS_BOUNDARY_ID = 'dosBoundaryId'
 START_PAGE_ID = 'startPageId'
 PATIENT_MSID = 'patientMSID'
@@ -31,4 +34,8 @@ SET_FUNCTION = '$set'
 ENCOUNTER_ID = 'encounterId'
 END_PAGE_ID = 'endPageId'
 POSITION_END_PAGE = 'positions.endPageId'
+
+INVALID_OBJECT_ID = 'Invalid object id'
+ENTRY_NOT_EXIST = 'Entry does not exist in collection'
+
 # models

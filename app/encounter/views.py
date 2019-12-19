@@ -36,19 +36,16 @@ def initialize_encounter(request, patient_object_id):
             status.HTTP_400_BAD_REQUEST
         )
 
-    # check if patient_object_id is valid
-    patient_collection_id = make_object_id(patient_object_id)
-    if not patient_collection_id:
+    # check if patient_object_id is valid and entry exists
+    patient_collection_id = check_mongo_entry(
+        microservice_constants.PATIENT_COLLECTION, patient_object_id
+    )
+    if patient_collection_id == app_constants.INVALID_OBJECT_ID:
         return make_response(
             app_constants.INVALID_PATIENT_OBJECT_ID,
             status.HTTP_400_BAD_REQUEST
         )
-
-    # check if patient entry exist
-    is_patient_exist = \
-        check_entity_reference(patient_collection_id,
-                               microservice_constants.PATIENT_COLLECTION)
-    if not is_patient_exist:
+    elif patient_collection_id == app_constants.ENTRY_NOT_EXIST:
         logger.error(
             app_constants.PATIENT_DATA_NOT_EXIST[microservice_constants.MESSAGE]
         )
@@ -56,19 +53,15 @@ def initialize_encounter(request, patient_object_id):
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
-    # check if start_page_id is valid
-    page_object_id = make_object_id(start_page_id)
-    if not page_object_id:
+    # check if start_page_id is valid and entry exist in page collection
+    page_object_id = check_mongo_entry(microservice_constants.PAGE_COLLECTION,
+                                       start_page_id)
+    if page_object_id == app_constants.INVALID_OBJECT_ID:
         return make_response(
             app_constants.INVALID_PAGE_OBJECT_ID,
             status.HTTP_400_BAD_REQUEST
         )
-
-    # check if page entry exist
-    is_page_exist = \
-        check_entity_reference(page_object_id,
-                               microservice_constants.PAGE_COLLECTION)
-    if not is_page_exist:
+    elif page_object_id == app_constants.ENTRY_NOT_EXIST:
         logger.error(
             app_constants.PAGE_ENTRY_NOT_EXIST[microservice_constants.MESSAGE]
         )
@@ -96,6 +89,26 @@ def initialize_encounter(request, patient_object_id):
     return jsonify(encounter_dict), status.HTTP_200_OK
 
 
+def check_mongo_entry(collection_name, object_id):
+    """
+    This API will make mongo id and then check for collection entry
+    :param collection_name: collection to check against
+    :param object_id: object id of entry
+    :return: str or collection_id
+    """
+    # check if object_id is valid
+    collection_id = make_object_id(object_id)
+    if not collection_id:
+        return app_constants.INVALID_OBJECT_ID
+
+    # check if patient entry exist
+    is_entry_exist = \
+        check_entity_reference(collection_id, collection_name)
+    if not is_entry_exist:
+        return app_constants.ENTRY_NOT_EXIST
+    return collection_id
+
+
 def make_object_id(str_id):
     """
     This function converts string to an object id
@@ -112,7 +125,7 @@ def make_object_id(str_id):
 
 def check_entity_reference(patient_object_id, collection_name):
     """
-    This function will check whether patient collection have an entry against
+    This function will check whether collection has an entry against
     provided patient object id
 
     :param collection_name: collection to check
@@ -180,20 +193,16 @@ def update_encounter_end_position(request, patient_object_id,
             },
             status.HTTP_400_BAD_REQUEST
         )
-
-    # check if patient_object_id is valid
-    patient_collection_id = make_object_id(patient_object_id)
-    if not patient_collection_id:
+    # check if patient_object_id is valid and entry exists
+    patient_collection_id = check_mongo_entry(
+        microservice_constants.PATIENT_COLLECTION, patient_object_id
+    )
+    if patient_collection_id == app_constants.INVALID_OBJECT_ID:
         return make_response(
             app_constants.INVALID_PATIENT_OBJECT_ID,
             status.HTTP_400_BAD_REQUEST
         )
-
-    # check if patient entry exist
-    is_patient_exist = \
-        check_entity_reference(patient_collection_id,
-                               microservice_constants.PATIENT_COLLECTION)
-    if not is_patient_exist:
+    elif patient_collection_id == app_constants.ENTRY_NOT_EXIST:
         logger.error(
             app_constants.PATIENT_DATA_NOT_EXIST[microservice_constants.MESSAGE]
         )
@@ -201,19 +210,16 @@ def update_encounter_end_position(request, patient_object_id,
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
-    # check if encounter_object_id is valid
-    encounter_collection_id = make_object_id(encounter_object_id)
-    if not encounter_collection_id:
+    # check if encounter_object_id is valid and encounter entry exist
+    encounter_collection_id = check_mongo_entry(
+        microservice_constants.ENCOUNTER_COLLECTION, encounter_object_id
+    )
+    if encounter_collection_id == app_constants.INVALID_OBJECT_ID:
         return make_response(
             app_constants.INVALID_ENCOUNTER_OBJECT_ID,
             status.HTTP_400_BAD_REQUEST
         )
-
-    # check if encounter entry exist
-    is_encounter_exist = \
-        check_entity_reference(encounter_collection_id,
-                               microservice_constants.ENCOUNTER_COLLECTION)
-    if not is_encounter_exist:
+    elif encounter_collection_id == app_constants.ENTRY_NOT_EXIST:
         logger.error(
             app_constants.ENCOUNTER_DATA_NOT_EXIST[
                 microservice_constants.MESSAGE]
@@ -222,19 +228,15 @@ def update_encounter_end_position(request, patient_object_id,
             app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
-    # check if end_page_id is valid
-    page_object_id = make_object_id(end_page_id)
-    if not page_object_id:
+    # check if end_page_id is valid and entry exist in page collection
+    page_object_id = check_mongo_entry(microservice_constants.PAGE_COLLECTION,
+                                       end_page_id)
+    if page_object_id == app_constants.INVALID_OBJECT_ID:
         return make_response(
             app_constants.INVALID_PAGE_OBJECT_ID,
             status.HTTP_400_BAD_REQUEST
         )
-
-    # check if page entry exist
-    is_page_exist = \
-        check_entity_reference(page_object_id,
-                               microservice_constants.PAGE_COLLECTION)
-    if not is_page_exist:
+    elif page_object_id == app_constants.ENTRY_NOT_EXIST:
         logger.error(
             app_constants.PAGE_ENTRY_NOT_EXIST[microservice_constants.MESSAGE]
         )
@@ -252,17 +254,12 @@ def update_encounter_end_position(request, patient_object_id,
             app_constants.ENCOUNTER_END_PAGE_NOT_ADDED[
                 microservice_constants.MESSAGE]
         )
+
         return make_response(
             app_constants.ENCOUNTER_END_PAGE_NOT_ADDED,
             status.HTTP_400_BAD_REQUEST
         )
-    encounter_dict = {
-        app_constants.END_PAGE_ID:
-            str(
-                encounter_entry[app_constants.POSITIONS_LIST]
-                [app_constants.END_PAGE_ID]
-            )}
-    return jsonify(encounter_dict), status.HTTP_200_OK
+    return jsonify(app_constants.ENCOUNTER_END_PAGE_UPDATED), status.HTTP_200_OK
 
 
 def add_end_page_entry(patient_collection_id, encounter_collection_id,

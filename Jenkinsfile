@@ -36,7 +36,7 @@ pipeline {
         stage('Build') {
             steps {
                 echo "Building Docker"
-                sh 'ECR=$(aws ecr get-login --no-include-email --region us-east-1) && $ECR'
+                sh 'ECR=$(aws ecr get-login --no-include-email --region $AWS_REGION) && $ECR'
                 sh 'docker build -t $AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG .'
                 sh 'docker push $AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG'
             }

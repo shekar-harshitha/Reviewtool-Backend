@@ -129,12 +129,15 @@ def add_encounter_entry(patient_collection_id, dos_boundary, start_page_id):
     return encounter_entry
 
 
-def get_patient_collection_id(patient_object_id: str) -> (ObjectId, Response or None):
+def get_patient_collection_id(patient_object_id: str):
     # check if patient_object_id is valid
     patient_collection_id = make_object_id(patient_object_id)
     if not patient_collection_id:
-        return make_response(
-            app_constants.INVALID_PATIENT_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+        return (
+            patient_collection_id,
+            make_response(
+                app_constants.INVALID_PATIENT_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+            ),
         )
 
     # check if patient entry exist
@@ -145,8 +148,11 @@ def get_patient_collection_id(patient_object_id: str) -> (ObjectId, Response or 
         logger.error(
             app_constants.PATIENT_DATA_NOT_EXIST[microservice_constants.MESSAGE]
         )
-        return make_response(
-            app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        return (
+            patient_collection_id,
+            make_response(
+                app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+            ),
         )
     return patient_collection_id, None
 

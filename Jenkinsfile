@@ -12,7 +12,7 @@ pipeline {
             	echo "Updating Configs"
                 sh "sed -i 's@<WORKFLOW_SECRET_KEY>@$WORKFLOW_SECRET_KEY@g' app/config.py"
                 sh "sed -i 's@<WORKFLOW_RESET_PASSWORD_KEY>@$WORKFLOW_RESET_PASSWORD_KEY@g' app/config.py"
-                sh "sed -i \"s@'<WORKFLOW_MONGO_PORT>'@$WORKFLOW_MONGO_PORT@g\" app/config.py"
+                sh "sed -i \"s@'<WORKFLOW_MONGO_PORT>'@$MICROSERVICE_PORT_MONGODB@g\" app/config.py"
                 sh "sed -i 's@<WORKFLOW_MICROSERVICE_DB_NAME>@$WORKFLOW_MICROSERVICE_DB_NAME@g' app/config.py"
                 // sh "sed -i 's@<WORKFLOW_REVIEWTOOL_DB_NAME>@$WORKFLOW_REVIEWTOOL_DB_NAME@g' app/config.py"
                 sh "sed -i \"s@'<WORKFLOW_HOST_PORT>'@$WORKFLOW_HOST_PORT@g\" app/config.py"
@@ -22,7 +22,7 @@ pipeline {
                 sh "sed -i 's+<WORKFLOW_MAIL_USERNAME>+$WORKFLOW_MAIL_USERNAME+g' app/config.py"
                 sh "sed -i 's+<WORKFLOW_MAIL_SENDER>+$WORKFLOW_MAIL_SENDER+g' app/config.py"
                 sh "sed -i 's+<WORKFLOW_MAIL_PASSWORD>+$WORKFLOW_MAIL_PASSWORD+g' app/config.py"
-                sh "sed -i 's@<MONGO_DB_IP>@$MONGO_DB_IP@g' app/config.py"
+                sh "sed -i 's@<MONGO_DB_IP>@$MICROSERVICE_HOSTNAME_MONGODB@g' app/config.py"
                 sh "sed -i 's@<API_GATEWAY_URL>@$API_GATEWAY_URL@g' app/config.py"
                 sh "sed -i 's@<API_GATEWAY_STAGE>@$ENV@g' app/config.py"        //Need to check
                 sh "sed -i 's@<HOMEPAGE_URL>@$HOMEPAGE_URL@g' app/config.py"

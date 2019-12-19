@@ -29,6 +29,7 @@ pipeline {
                 sh "sed -i 's@<CLOUD_PLATFORM>@$WORKFLOW_CLOUD_PLATFORM@g' app/config.py"
                 sh "sed -i \"s@'<S3_SIGNED_URL_EXPIRATION>'@$WORKFLOW_S3_SIGNED_URL_EXPIRATION@g\" app/config.py"
                 sh "sed -i 's@<ENV>@$ENV@g' Dockerfile"
+                sh "sed -i 's@<LOG_LEVEL>@$LOG_LEVEL@g' app/config.py"
                 
             }
         }

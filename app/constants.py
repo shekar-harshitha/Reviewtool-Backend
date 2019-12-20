@@ -17,12 +17,16 @@ LOG_FILENAME = "worklowMicroservice"
 
 REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
 
+INVALID_ENCOUNTER_ID = "Invalid encounter_id"
+INVALID_ICD_ID = "Invalid icd_id"
+
 # Database Constants
 MONGO_IP = "MONGO_IP"
 MONGO_PORT = "MONGO_PORT"
 MICROSERVICE_DB = "MICROSERVICE_DB"
 SET = "$set"
 INC = "$inc"
+POSITIONAL_OPERATOR = "$"
 USERS_COLLECTION = "users"
 COLORS_COLLECTION = "colors"
 STAGES_COLLECTION = "workflows"
@@ -45,13 +49,17 @@ MONGO_ID = "_id"
 PATIENT_MSID = "patientMSID"
 DESCENDING_ORDER = -1
 ADD_TO_SET = "$addToSet"
-INVALID_ENCOUNTER_ID = "Given encounter_id does not exist in the database"
-
+ENCOUNTER_ID = "encounterId"
+ICD_ID = "icdId"
+NOT_EXIST_ENCOUNTER_ID = "Given encounter_id does not exist in the database"
+NOT_EXIST_ICD_ID = "Given icd_id does not exist in the database"
+DELETED = "deleted"
 # METHODS
 GET = "GET"
 POST = "POST"
 PUT = "PUT"
 PATCH = "PATCH"
+DELETE = "DELETE"
 
 # FLAGS
 ZERO = 0

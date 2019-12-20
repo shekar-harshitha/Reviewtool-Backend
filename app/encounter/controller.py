@@ -2,7 +2,9 @@ from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 import constants as microservice_constants
 from manage import app
-from encounter.views import get_patient_encounters, initialize_encounter, update_encounter_end_position, get_encounter_attestations
+from encounter.views import get_patient_encounters, initialize_encounter, \
+    update_encounter_end_position, get_encounter_attestations, \
+    add_dos_encounters
 import encounter.constants as app_constants
 from encounter.views import update_attestation_view
 from encounter.views import get_last_dos_boundary
@@ -80,3 +82,13 @@ def update_attestation(encounter_id):
     """
     
     return update_attestation_view(request, encounter_id)
+
+@encounter.route("dos/<encounter_object_id>", methods=[
+    microservice_constants.PUT])
+def add_dos(encounter_object_id):
+    """
+    This API will add dos to encounter collection
+    :param encounter_object_id: encounter collection object id
+    :return: JSON
+    """
+    return add_dos_encounters(request, encounter_object_id)

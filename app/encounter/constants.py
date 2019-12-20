@@ -64,6 +64,12 @@ BOUNDARY_NUMBER = "BoundaryNumber"
 ENCOUNTER_END_PAGE_NOT_ADDED = {
     'message': 'Encounter end page entry is not created'
 }
+ENCOUNTER_DOS_NOT_ADDED = {
+    'message': 'Encounter dos entry is not created'
+}
+ENCOUNTER_DOS_ADDED = {
+    'message': 'Encounter dos entry is updated'
+}
 ENCOUNTER_END_PAGE_UPDATED = {
     'message': 'Encounter end page entry is updated'
 }

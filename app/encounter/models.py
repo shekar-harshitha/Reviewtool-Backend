@@ -4,6 +4,7 @@ import encounter.constants as encounter_const
 from global_metadata.models import get_customer_id, get_customer_name
 from manage import microservice_db
 from logger import EncounterLogger as logger
+import encounter.constants as encounter_const
 
 
 def get_patient_information(patient_object_id):
@@ -118,6 +119,28 @@ def add_encounter(query, update, upsert):
             find_one_and_update(query, update, upsert=upsert,
                                 return_document=True)
         return encounter_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+def get_attestations(encounter_id):
+    """
+    This function queries the encounter collection in db to get a particular customer which matches the encounter id
+    and returns attestations.
+    :param encounter_id: Encounters Object Id
+    :return: dict object
+    """
+    try:
+        encounter_response = microservice_db[microservice_constants.ENCOUNTER_COLLECTION] \
+            .find_one({microservice_constants.MONGO_ID: encounter_id})
+
+        if encounter_const.ENCOUNTER_ATTESTATION in encounter_response:
+            attestations = encounter_response[encounter_const.ENCOUNTER_ATTESTATION]
+            return {encounter_const.ENCOUNTER_ATTESTATION: attestations}
+        else:
+            return {encounter_const.ENCOUNTER_ATTESTATION: {}}
+
     except Exception as identifier:
         logger.error(str(identifier))
         return None

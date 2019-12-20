@@ -2,7 +2,7 @@ from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 import constants as microservice_constants
 from manage import app
-from encounter.views import get_patient_encounters, initialize_encounter, update_encounter_end_position
+from encounter.views import get_patient_encounters, initialize_encounter, update_encounter_end_position, get_encounter_attestations
 import encounter.constants as app_constants
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
@@ -21,6 +21,19 @@ def add_encounter(patient_object_id):
     return initialize_encounter(request, patient_object_id)
 
 
+@encounter.route('/attestations/<encounter_id>',
+                 methods=[microservice_constants.GET])
+@jwt_required
+def get_attestations(encounter_id):
+    """
+    This API will retrieve encounter attestations
+    :param encounter_id: this is encounter object id of a document
+    in encounter collection
+    :return: JSON
+    """
+    return get_encounter_attestations(encounter_id)
+
+    
 @encounter.route("/get/<patient_id>", methods=[microservice_constants.GET])
 @jwt_required
 def get_encounters(patient_id):

@@ -46,6 +46,41 @@ def get_patient_encounters(patient_id):
     return jsonify(resp), status.HTTP_200_OK
 
 
+def get_encounter_attestations(encounter_object_id):
+    """
+    This function will retrieve attestations from encounter collection.
+    :param encounter_object_id: encounter collection document id
+    :return: JSON
+    """
+    if not encounter_object_id or encounter_object_id == "":
+        logger.error(app_constants.LOGGER_ENCOUNTER_ID_NOT_FOUND)
+        return make_response(microservice_constants.PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
+
+    encounter_object_id = make_object_id(encounter_object_id)
+    if not encounter_object_id:
+        return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_encounter_exist = \
+        check_entity_reference(encounter_object_id,
+                               microservice_constants.ENCOUNTER_COLLECTION)
+    if not is_encounter_exist:
+        logger.error(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
+
+    attestations = models.get_attestations(encounter_object_id)
+
+    resp = attestations
+    logger.info(app_constants.LOG_ATTESTATION_RETRIEVED)
+    return jsonify(resp), status.HTTP_200_OK
+
+
 def initialize_encounter(request, patient_object_id):
     """
     This function will initialize the encounter with DOS number, patient

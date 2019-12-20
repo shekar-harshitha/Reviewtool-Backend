@@ -133,3 +133,43 @@ def make_medical_charts(requests):
     except Exception as e:
         logger.exception("Exception Occured: ")
         return e
+
+
+# UPDTAE ATTESTATION
+def update_attestation_model(query, values):
+    """
+    This function updates the comment with reference to particular patientID
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating attestation against patient"
+        )
+        return None
+
+
+# ADD TIME TO REVIEW
+def update_time_to_review_model(query, values):
+    """
+    This function updates the comment with reference to particular patientID
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating attestation against patient"
+        )
+        return None

@@ -1,11 +1,14 @@
 import json
-from flask import jsonify, make_response
-from flask_api import status
+from datetime import datetime
+from typing import Dict
+
 from bson.objectid import ObjectId
-import encounter.constants as app_constants
-from logger import EncounterLogger as logger
+from flask import jsonify, make_response, Request, Response
+from flask_api import status
 import constants as microservice_constants
 import encounter.models as models
+from logger import EncounterLogger as logger
+import encounter.constants as app_constants
 
 
 def get_patient_encounters(patient_id):
@@ -266,6 +269,60 @@ def add_encounter_entry(patient_collection_id, dos_boundary, start_page_id):
         query=query, update=update, upsert=upsert
     )
     return encounter_entry
+
+
+def get_patient_collection_id(patient_object_id: str):
+    # check if patient_object_id is valid
+    patient_collection_id = make_object_id(patient_object_id)
+    if not patient_collection_id:
+        return (
+            patient_collection_id,
+            make_response(
+                app_constants.INVALID_PATIENT_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+            ),
+        )
+
+    # check if patient entry exist
+    is_patient_exist = check_entity_reference(
+        patient_collection_id, microservice_constants.PATIENT_COLLECTION
+    )
+    if not is_patient_exist:
+        logger.error(
+            app_constants.PATIENT_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return (
+            patient_collection_id,
+            make_response(
+                app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+            ),
+        )
+    return patient_collection_id, None
+
+
+def get_last_dos_boundary(patient_object_id: str) -> (Response, Dict[str, str]):
+    """
+    :param patient_object_id:
+
+    This function gets the patient_object_id and then does the following steps.
+        1) Check if patient_object_id provided is a valid ObjectId. if it is not,
+           response with 400 status code will be sent
+        2) If it is valid, then check if the patient record exist in db against
+           the provided objectId. if not exists, then return 404 status code.
+        3) If object exists, then get all the encounters against that patient and
+           return the dosBoundaryId (If no encounter then 0 will be returned).
+    :return Response:
+    """
+    patient_collection_id, response = get_patient_collection_id(patient_object_id)
+    if isinstance(response, Response):
+        return response
+    query = {microservice_constants.PATIENT_MSID: patient_collection_id}
+    sort_query = [
+        (app_constants.DOS_BOUNDARY_ID, microservice_constants.DESCENDING_ORDER)
+    ]
+    max_dos_boundary_id = models.get_last_dos_boundary_of_patient(query, sort_query)
+    response = app_constants.GET_MAX_DOS_BOUNDARY_RESPONSE
+    response[app_constants.BOUNDARY_NUMBER] = max_dos_boundary_id
+    return make_response(response, status.HTTP_200_OK)
 
 
 def update_encounter_end_position(request, encounter_object_id):

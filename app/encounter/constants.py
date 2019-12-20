@@ -21,43 +21,40 @@ LOGGER_INVALID_PARAMS = "Invalid parameter values."
 LOGGER_PATIENT_ID_NOT_FOUND = "Patient ID is not found."
 LOGGER_ENCOUNTER_ID_NOT_FOUND = "Encounter ID not found."
 # controller
-BLUEPRINT_NAME = 'encounter'
+BLUEPRINT_NAME = "encounter"
 
 # views
-REQUEST_BODY_EMPTY = {'message': 'Request body is empty'}
-INVALID_PATIENT_OBJECT_ID = {'message': 'Invalid patient object id is provided'}
-INVALID_PAGE_OBJECT_ID = {'message': 'Invalid page object id is provided'}
+REQUEST_BODY_EMPTY = {"message": "Request body is empty"}
+INVALID_PATIENT_OBJECT_ID = {"message": "Invalid patient object id is provided"}
+INVALID_PAGE_OBJECT_ID = {"message": "Invalid page object id is provided"}
+PATIENT_DATA_NOT_EXIST = {
+    "message": "Patient entry does not exist against provided patient object id "
+}
 INVALID_ENCOUNTER_OBJECT_ID = {
     'message': 'Invalid encounter object id is provided'}
-PATIENT_DATA_NOT_EXIST = {'message': 'Patient entry does not exist against '
-                                     'provided patient object id '}
-ENCOUNTER_DATA_NOT_EXIST = {'message': 'Encounter entry does not exist against '
-                                          'provided patient object id '}
+ENCOUNTER_DATA_NOT_EXIST = {'message': 'Encounter entry does not exist against provided patient object id '}
 
-PAGE_ENTRY_NOT_EXIST = {'message': 'Page entry does not exist against '
-                                   'provided page object id '}
-ENCOUNTER_ENTRY_NOT_CREATED = {
-    'message': 'Encounter entry is not created'
+PAGE_ENTRY_NOT_EXIST = {
+    "message": "Page entry does not exist against " "provided page object id "
 }
-ENCOUNTER_ENTRY_CREATED = {
-    'message': 'Encounter entry upserted'
+ENCOUNTER_ENTRY_NOT_CREATED = {"message": "Encounter entry is not created"}
+ENCOUNTER_ENTRY_CREATED = {"message": "Encounter entry upserted"}
+GET_MAX_DOS_BOUNDARY_RESPONSE = {
+    "message": "Last DOS boundary number returned successfully."
 }
-INVALID_ENCOUNTER_OBJECT_ID = {'message': 'Invalid encounter object id is '
-                                          'provided'}
-ENCOUNTER_DATA_NOT_EXIST = {'message': 'Encounter entry does not exist against '
-                                       'provided encounter object id '}
+DOS_BOUNDARY_ID = "dosBoundaryId"
+START_PAGE_ID = "startPageId"
+PATIENT_MSID = "patientMSID"
+POSITIONS_LIST = "positions"
+SET_FUNCTION = "$set"
+ENCOUNTER_ID = "encounterId"
+BOUNDARY_NUMBER = "BoundaryNumber"
 ENCOUNTER_END_PAGE_NOT_ADDED = {
     'message': 'Encounter end page entry is not created'
 }
 ENCOUNTER_END_PAGE_UPDATED = {
     'message': 'Encounter end page entry is updated'
 }
-DOS_BOUNDARY_ID = 'dosBoundaryId'
-START_PAGE_ID = 'startPageId'
-PATIENT_MSID = 'patientMSID'
-POSITIONS_LIST = 'positions'
-SET_FUNCTION = '$set'
-ENCOUNTER_ID = 'encounterId'
 END_PAGE_ID = 'endPageId'
 POSITION_END_PAGE = 'positions.endPageId'
 

@@ -93,3 +93,5 @@ OCR_CHARTS_STATEHISTORY_STATE = '$ocr_charts.stateHistory.state'
 
 OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE = '$ocr_charts.stateHistory.assignedDate'
 PAGES = '$pdfPages'
+LABEL = 'label'
+IGNORE_STATES = ['Accepted']

@@ -38,3 +38,5 @@ SERVICE_REVIEW_TOOL = 'Review Tool'
 VALUE_KEY = 'value'
 TIME_STAMP = 'timeStamp'
 INDEX = 0
+
+PATIENT_NAME = 'patientName'

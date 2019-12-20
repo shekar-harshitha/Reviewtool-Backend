@@ -45,7 +45,7 @@ def parse_codes(tree) -> dict:
                     child.text.strip()
                 ).group()
 
-                dos_boundary_dict[child.tag] = dos_text
+                dos_boundary_dict[app_constants.DOS_TAG] = dos_text
 
         dos_boundaries_dict[dos_boundary_id] = dos_boundary_dict
     
@@ -77,7 +77,7 @@ def parse_name_dob(tree) -> dict:
     return patient_info_dict
 
 
-def parse_xml_codes(xml_str: str) -> dict:
+def parse_xml_codes(xml_str: str) -> tuple:
     """
     """
 

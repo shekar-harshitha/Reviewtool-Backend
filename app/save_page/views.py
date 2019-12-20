@@ -7,6 +7,13 @@ from constants import *
 from save_page.constants import *
 from manage import app
 import save_page.models as models
+from nlp.parser import parse_xml_codes
+import nlp.constants as nlp_constants
+from encounter.views import add_encounter_entry
+# from encounter.views import add_date_of_service
+# from icd.views import add_page_codes
+# from patient.views import add_patient_name
+# from patient.views import add_dob
 from logger import SavePageLogger as logger
 
 
@@ -65,6 +72,41 @@ def save_page_data(request):
 
     query_update_page_id = update_page_id(patient_object_id, current_page_id,
                                           page_object_id, time_stamp)
+
+    # Parsing XML page text.
+    if PAGE_TEXT:
+        dos_boundary_dict, patient_info_dict = parse_xml_codes(page_text)
+    else:
+        logger.warning("Page " + str(page_number) + " is empty.")
+
+    for dos_boundary_id in dos_boundary_dict.keys():
+        encounter_object_id = add_encounter_entry(
+            patient_object_id,
+            dos_boundary_id,
+            page_object_id
+        )
+        if not encounter_object_id:
+            continue
+
+        # dos_dict = {
+        #     'dos': dos_boundary_dict[dos_boundary_id]
+        #     .pop([nlp_constants.DOS_TAG])
+        # }
+        # add_date_of_service(
+        #     patient_object_id,
+        #     page_object_id,
+        #     dos_dict
+        # )
+        # add_page_codes(encounter_oject_id, dos_boundary_dict[dos_boundary_id])
+        # pat_name_dict = {
+        #     PATIENT_NAME: patient_info_dict[nlp_constants.PATIENT_NAME_TAG]
+        # }
+        # add_patient_name(patient_object_id, pat_name_dict)
+        # dob_dict = {
+        #     nlp_constants.DOB_TAG: patient_info_dict[nlp_constants.DOB_TAG]
+        # }
+        # add_dob(patient_object_id, dob_dict)
+
     if not query_update_page_id:
         logger.error("Update Error")
         return make_response(PATIENT_ATTRIBUTES_INVALID,

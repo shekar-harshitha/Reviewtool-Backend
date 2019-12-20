@@ -1,12 +1,49 @@
 import json
-from datetime import datetime
-from bson.objectid import ObjectId
 from flask import jsonify, make_response
 from flask_api import status
-import constants as microservice_constants
+from bson.objectid import ObjectId
 import encounter.constants as app_constants
-import encounter.models as models
 from logger import EncounterLogger as logger
+import constants as microservice_constants
+import encounter.models as models
+
+
+def get_patient_encounters(patient_id):
+    """
+    This function checks if the document exists in globalmetadata collection with the spec,
+    it updates the upload date and patient count; else it inserts a new record
+    :param: request body
+    :return: globalmetadata collection object ID
+    """
+    if not patient_id or patient_id == "":
+        logger.error(app_constants.LOGGER_PATIENT_ID_NOT_FOUND)
+        return make_response(microservice_constants.PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
+
+    patient_object_id = make_object_id(patient_id)
+    if not patient_object_id:
+        return make_response(
+            app_constants.INVALID_PAGE_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_patient_exist = \
+        check_entity_reference(patient_object_id,
+                               microservice_constants.PATIENT_COLLECTION)
+    if not is_patient_exist:
+        logger.error(
+            app_constants.PATIENT_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
+
+    patient = models.get_patient_information(patient_object_id)
+
+    encounters = models.get_encounters(patient_object_id, patient)
+
+    resp = encounters
+    logger.info(app_constants.LOG_ENCOUNTER_RETRIEVED)
+    return jsonify(resp), status.HTTP_200_OK
 
 
 def initialize_encounter(request, patient_object_id):

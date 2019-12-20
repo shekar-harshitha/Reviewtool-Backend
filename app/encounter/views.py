@@ -434,6 +434,24 @@ def update_attestation_view(request, encounter_id):
     :return: success or failure message
     """
 
+    encounter_object_id = make_object_id(encounter_id)
+    if not encounter_object_id:
+        return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_encounter_exist = \
+        check_entity_reference(encounter_object_id,
+                               microservice_constants.ENCOUNTER_COLLECTION)
+    if not is_encounter_exist:
+        logger.error(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
+
     if request.data == b"" or request.data == b"{}":
         logger.error("Request body is empty.")
         return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
@@ -448,6 +466,24 @@ def update_attestation_view(request, encounter_id):
         logger.error(str(e) + app_constants.NOT_FOUND)
         return make_response(
             {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+        )
+
+    user_object_id = make_object_id(user_id)
+    if not user_object_id:
+        return make_response(
+            app_constants.INVALID_USER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_user_existing = \
+        check_entity_reference(user_object_id,
+                               microservice_constants.USERS_COLLECTION)
+    if not is_user_existing:
+        logger.error(
+            app_constants.USER_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.USER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
     if attestations == "" or user_id == "" or encounter_id == "":

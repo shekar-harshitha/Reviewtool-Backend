@@ -77,6 +77,15 @@ ARRAY_ELEMENT_AT = '$arrayElemAt'
 TIMESTAMP = 'timestamp'
 
 
+LOGGER_PATIENT_ID_NOT_FOUND = "Patient ID not found."
+PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
+INVALID_OBJECT_ID = {"message": "Invalid object id is provided"}
+DATA_NOT_EXISTS = {
+    "message": " entry does not exist against provided object id "
+}
+COLLECTION = "collection" 
+
+
 
 
 OCR_CHARTS_STATEHISTORY_ASSIGNEE = '$ocr_charts.stateHistory.assignee'

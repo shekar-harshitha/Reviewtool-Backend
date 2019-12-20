@@ -36,6 +36,9 @@ ENV = "ENV"
 DEV_ENV = "dev"
 SECRET_KEY = "SECRET_KEY"
 API_GATEWAY_STAGE = "API_GATEWAY_STAGE"
+ENCOUNTER_COLLECTION = 'encounters'
+MONGO_ID = '_id'
+PATIENT_MSID = 'patientMSID'
 
 # METHODS
 GET = "GET"
@@ -50,5 +53,11 @@ TEST_LOGIN_USER_PASSWORD = "testuser1234"
 ERROR = "error"
 NOT_FOUND = " not found"
 
-MONGO_ID = '_id'
-PATIENT_MSID = 'patientMSID'
+
+MESSAGE = 'message'
+
+
+INTERNAL_ERROR = 'internal error'
+
+# Log level
+LOG_LEVEL = "LOG_LEVEL"

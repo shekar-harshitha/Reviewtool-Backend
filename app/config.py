@@ -1,4 +1,5 @@
 import os
+import logging as log
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
@@ -21,6 +22,7 @@ class Config:
     MAIL_PASSWORD = '<WORKFLOW_MAIL_PASSWORD>'
     PROVIDER = '<CLOUD_PLATFORM>'
     S3_SIGNED_URL_EXPIRATION = '<S3_SIGNED_URL_EXPIRATION>'
+    LOG_LEVEL = '<LOG_LEVEL>'
 
 
 class DevelopmentConfig(Config):

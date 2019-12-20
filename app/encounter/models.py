@@ -1,7 +1,7 @@
 import constants as microservice_constants
 from manage import microservice_db
 from logger import EncounterLogger as logger
-
+import encounter.constants as app_constants
 
 def is_entry_exist(query, collection_name):
     """
@@ -55,8 +55,9 @@ def delete_encounter(query, update, upsert):
             microservice_constants.ENCOUNTER_COLLECTION].\
                 update_one(query, update, upsert=upsert)
         if encounter_deleted:
-            encounter_deleted = {'Encounter_id':'deleted'}
+            encounter_deleted = app_constants.ENCOUNTER_ID_DELETED
             return encounter_deleted
+    
     except Exception as identifier:
         logger.error(str(identifier))
         return None

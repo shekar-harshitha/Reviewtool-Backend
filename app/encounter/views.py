@@ -318,7 +318,9 @@ def deletion_encounter(encounter_id, encounter_icd_id):
         encounter_deleted = models.delete_encounter(
             query=filters, update=update, upsert=upsert
         )
-        return jsonify(encounter_deleted), status.HTTP_200_OK
+        if encounter_deleted:
+            return jsonify(encounter_deleted), status.HTTP_200_OK
+        return app_constants.ENCOUNTER_ID_NOT_EXIST, status.HTTP_404_NOT_FOUND
     except Exception as identifier:
         logger.error(str(identifier))
         return None 

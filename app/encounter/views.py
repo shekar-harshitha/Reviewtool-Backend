@@ -1,12 +1,15 @@
 import json
-from flask import jsonify, make_response
-from flask_api import status
+from datetime import datetime
+from typing import Dict
+
 from bson.objectid import ObjectId
-import encounter.constants as app_constants
-from logger import EncounterLogger as logger
+from flask import jsonify, make_response, Request, Response
+from flask_api import status
 import constants as microservice_constants
 import encounter.models as models
 import datetime
+from logger import EncounterLogger as logger
+import encounter.constants as app_constants
 
 
 def get_patient_encounters(patient_id):
@@ -18,7 +21,8 @@ def get_patient_encounters(patient_id):
     """
     if not patient_id or patient_id == "":
         logger.error(app_constants.LOGGER_PATIENT_ID_NOT_FOUND)
-        return make_response(microservice_constants.PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
+        return make_response(microservice_constants.PARAM_UNAVAILABLE,
+                             status.HTTP_404_NOT_FOUND)
 
     patient_object_id = make_object_id(patient_id)
     if not patient_object_id:
@@ -55,7 +59,8 @@ def get_encounter_attestations(encounter_object_id):
     """
     if not encounter_object_id or encounter_object_id == "":
         logger.error(app_constants.LOGGER_ENCOUNTER_ID_NOT_FOUND)
-        return make_response(microservice_constants.PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
+        return make_response(microservice_constants.PARAM_UNAVAILABLE,
+                             status.HTTP_404_NOT_FOUND)
 
     encounter_object_id = make_object_id(encounter_object_id)
     if not encounter_object_id:
@@ -69,7 +74,8 @@ def get_encounter_attestations(encounter_object_id):
                                microservice_constants.ENCOUNTER_COLLECTION)
     if not is_encounter_exist:
         logger.error(
-            app_constants.ENCOUNTER_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+            app_constants.ENCOUNTER_DATA_NOT_EXIST[
+                microservice_constants.MESSAGE]
         )
         return make_response(
             app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
@@ -126,6 +132,17 @@ def initialize_encounter(request, patient_object_id):
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
+    # check if encounter already exist then return object id
+    encounter_reference = check_encounter_reference(dos_boundary,
+                                                    patient_collection_id)
+    if encounter_reference:
+        return jsonify(
+            {
+                app_constants.ENCOUNTER_ID:
+                    str(encounter_reference[microservice_constants.MONGO_ID])
+            }
+        ), status.HTTP_200_OK
+
     # check if start_page_id is valid and entry exist in page collection
     page_object_id = check_mongo_entry(microservice_constants.PAGE_COLLECTION,
                                        start_page_id)
@@ -160,6 +177,22 @@ def initialize_encounter(request, patient_object_id):
         app_constants.ENCOUNTER_ID:
             str(encounter_entry[microservice_constants.MONGO_ID])}
     return jsonify(encounter_dict), status.HTTP_200_OK
+
+
+def check_encounter_reference(dos_boundary_id, patient_collection_id):
+    """
+    This function will check if we already have the encounter_entry then just
+    return the encounter_object_id
+    :param dos_boundary_id: dos boundary id
+    :param patient_collection_id: patient collection object id
+    :return:
+    """
+    is_entry = models.is_entry_exist(
+        query={microservice_constants.PATIENT_MSID: patient_collection_id,
+               app_constants.DOS_BOUNDARY_ID: dos_boundary_id},
+        collection_name=microservice_constants.ENCOUNTER_COLLECTION
+    )
+    return is_entry
 
 
 def check_mongo_entry(collection_name, object_id):
@@ -239,13 +272,65 @@ def add_encounter_entry(patient_collection_id, dos_boundary, start_page_id):
     return encounter_entry
 
 
-def update_encounter_end_position(request, patient_object_id,
-                                  encounter_object_id):
+def get_patient_collection_id(patient_object_id: str):
+    # check if patient_object_id is valid
+    patient_collection_id = make_object_id(patient_object_id)
+    if not patient_collection_id:
+        return (
+            patient_collection_id,
+            make_response(
+                app_constants.INVALID_PATIENT_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+            ),
+        )
+
+    # check if patient entry exist
+    is_patient_exist = check_entity_reference(
+        patient_collection_id, microservice_constants.PATIENT_COLLECTION
+    )
+    if not is_patient_exist:
+        logger.error(
+            app_constants.PATIENT_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return (
+            patient_collection_id,
+            make_response(
+                app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+            ),
+        )
+    return patient_collection_id, None
+
+
+def get_last_dos_boundary(patient_object_id: str) -> (Response, Dict[str, str]):
+    """
+    :param patient_object_id:
+
+    This function gets the patient_object_id and then does the following steps.
+        1) Check if patient_object_id provided is a valid ObjectId. if it is not,
+           response with 400 status code will be sent
+        2) If it is valid, then check if the patient record exist in db against
+           the provided objectId. if not exists, then return 404 status code.
+        3) If object exists, then get all the encounters against that patient and
+           return the dosBoundaryId (If no encounter then 0 will be returned).
+    :return Response:
+    """
+    patient_collection_id, response = get_patient_collection_id(patient_object_id)
+    if isinstance(response, Response):
+        return response
+    query = {microservice_constants.PATIENT_MSID: patient_collection_id}
+    sort_query = [
+        (app_constants.DOS_BOUNDARY_ID, microservice_constants.DESCENDING_ORDER)
+    ]
+    max_dos_boundary_id = models.get_last_dos_boundary_of_patient(query, sort_query)
+    response = app_constants.GET_MAX_DOS_BOUNDARY_RESPONSE
+    response[app_constants.BOUNDARY_NUMBER] = max_dos_boundary_id
+    return make_response(response, status.HTTP_200_OK)
+
+
+def update_encounter_end_position(request, encounter_object_id):
     """
     This function will upsert the endPageId in the positions list of
     encounter collection
     :param request: endPageId
-    :param patient_object_id: patient collection object id
     :param encounter_object_id: encounter collection object id
     :return: JSON
     """
@@ -265,22 +350,6 @@ def update_encounter_end_position(request, patient_object_id,
                 microservice_constants.MESSAGE: str(identifier)
             },
             status.HTTP_400_BAD_REQUEST
-        )
-    # check if patient_object_id is valid and entry exists
-    patient_collection_id = check_mongo_entry(
-        microservice_constants.PATIENT_COLLECTION, patient_object_id
-    )
-    if patient_collection_id == app_constants.INVALID_OBJECT_ID:
-        return make_response(
-            app_constants.INVALID_PATIENT_OBJECT_ID,
-            status.HTTP_400_BAD_REQUEST
-        )
-    elif patient_collection_id == app_constants.ENTRY_NOT_EXIST:
-        logger.error(
-            app_constants.PATIENT_DATA_NOT_EXIST[microservice_constants.MESSAGE]
-        )
-        return make_response(
-            app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
     # check if encounter_object_id is valid and encounter entry exist
@@ -320,7 +389,7 @@ def update_encounter_end_position(request, patient_object_id,
 
     # update/insert encounter collection end page id
     encounter_entry = add_end_page_entry(
-        patient_collection_id, encounter_collection_id, page_object_id
+        encounter_collection_id, page_object_id
     )
     if not encounter_entry:
         logger.error(
@@ -335,17 +404,14 @@ def update_encounter_end_position(request, patient_object_id,
     return jsonify(app_constants.ENCOUNTER_END_PAGE_UPDATED), status.HTTP_200_OK
 
 
-def add_end_page_entry(patient_collection_id, encounter_collection_id,
-                       end_page_id):
+def add_end_page_entry(encounter_collection_id, end_page_id):
     """
     This function will upsert end page id to encounter collection
-    :param patient_collection_id: patient collection's object id
     :param encounter_collection_id: encounter collection object id
     :param end_page_id: end page id for dos boundary
     :return:
     """
     query = {
-        microservice_constants.PATIENT_MSID: patient_collection_id,
         microservice_constants.MONGO_ID: encounter_collection_id
     }
     update = {

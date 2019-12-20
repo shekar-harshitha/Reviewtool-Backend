@@ -127,12 +127,20 @@ def make_medical_charts(requests):
                       }
                      },
                     ]
-        # logger.info(pipeline)
-        result = list(db[constant.PATIENT_COLLECTION].aggregate(pipeline))
-        return result
-    except Exception as e:
-        logger.exception("Exception Occured: ")
-        return e
+        charts = list(db[constant.PATIENT_COLLECTION].aggregate(pipeline))
+        return_charts = []
+        worlflow_ids = db.workflows.find(
+            {const.LABEL : {'$in': const.IGNORE_STATES}}, {const.MONGO_ID: 1})
+        worlflow_id = []
+        for _id in worlflow_ids:
+            worlflow_id.append(_id[const.MONGO_ID])
+        for state in charts:
+            if state[const.STATE] not in worlflow_id:
+                return_charts.append(state)
+        return return_charts
+    except AttributeError as identifier:
+        logger.error(str(identifier))
+        return None
 
 
 # UPDTAE ATTESTATION

@@ -2,10 +2,10 @@ from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 import constants as microservice_constants
 import encounter.constants as app_constants
-from encounter.views import initialize_encounter
-from encounter.views import get_encounter_attestations
+from encounter.views import initialize_encounter, update_encounter_end_position, get_encounter_attestations
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
+
 
 @encounter.route('/add/<patient_object_id>',
                  methods=[microservice_constants.PUT])
@@ -31,3 +31,16 @@ def get_attestations(encounter_id):
     :return: JSON
     """
     return get_encounter_attestations(encounter_id)
+
+    
+@encounter.route('/update/<patient_object_id>/<encounter_object_id>',
+                 methods=[microservice_constants.PUT])
+def update_encounter_end_page(patient_object_id, encounter_object_id):
+    """
+    This API will upsert the end page id to encounter collection's position list
+    :param patient_object_id: patient collection object id
+    :param encounter_object_id: encounter collection object id
+    :return: JSON
+    """
+    return update_encounter_end_position(request, patient_object_id,
+                                         encounter_object_id)

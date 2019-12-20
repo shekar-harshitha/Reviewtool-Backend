@@ -57,14 +57,12 @@ def get_encounters(patient_id):
     return get_patient_encounters(patient_id)
 
 
-@encounter.route('/update/<patient_object_id>/<encounter_object_id>',
+@encounter.route('/update/<encounter_object_id>',
                  methods=[microservice_constants.PUT])
-def update_encounter_end_page(patient_object_id, encounter_object_id):
+def update_encounter_end_page(encounter_object_id):
     """
     This API will upsert the end page id to encounter collection's position list
-    :param patient_object_id: patient collection object id
     :param encounter_object_id: encounter collection object id
     :return: JSON
     """
-    return update_encounter_end_position(request, patient_object_id,
-                                         encounter_object_id)
+    return update_encounter_end_position(request, encounter_object_id)

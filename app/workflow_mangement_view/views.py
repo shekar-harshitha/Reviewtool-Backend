@@ -9,6 +9,8 @@ from workflow_mangement_view.models import update_assignee_model
 from workflow_mangement_view.models import update_state_model
 from workflow_mangement_view.models import update_comment_model
 from workflow_mangement_view.models import make_medical_charts
+from workflow_mangement_view.models import update_attestation_model
+from workflow_mangement_view.models import update_time_to_review_model
 from constants import *
 from manage import app
 from manage import bcrypt
@@ -234,3 +236,101 @@ def get_all_medical_charts(request):
 
     # logger.info(resp)
     return resp, status.HTTP_200_OK
+
+
+# UPDTAE ATTESTATION
+def update_attestation_view(request, patient_id):
+    """
+    This function updtaes comment in the document in workflow-management-view collection based on given patientID.
+    :param: request body, patientId to filter
+    :return: success or failure message
+    """
+
+    if request.data == b"" or request.data == b"{}":
+        logger.error("Request body is empty.")
+        return make_response(REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
+
+    payload = json.loads(request.data)
+
+    try:
+        attestor = payload[const.ATTESTOR]
+        attestation_state =payload[const.ATTESTATION_STATE]
+        time_stamp = datetime.datetime.today()
+
+    except Exception as e:
+        logger.error(str(e) + const.NOT_FOUND)
+        return make_response(
+            {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+        )
+
+    if attestor == "" or attestation_state == "" or patient_id == "":
+        logger.error("Invalid parameter values.")
+        return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
+
+    attestation = {
+        const.ATTESTATION_STATE: ObjectId(attestation_state),
+        const.ATTESTOR: ObjectId(attestor),
+        const.TIME_STAMP_MONGO_KEY: time_stamp
+    }
+
+    updated_attestation = update_attestation_model(
+        {const.PATIENT_MSID: ObjectId(patient_id)},
+        {"$set": {const.ATTESTATION: attestation}}
+    )
+    if updated_attestation.raw_result['n'] == 0:
+        logger.error("Invalid Patient ID provided.")
+        return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
+
+    return (
+        jsonify({"message": "attestation updated successfully"}),
+        status.HTTP_200_OK,
+    )
+    logger.info('attestation updated successfully')
+
+
+# ADD TIME TO REVIEW
+def update_time_to_review_view(request, patient_id):
+    """
+    This function updtaes comment in the document in workflow-management-view collection based on given patientID.
+    :param: request body, patientId to filter
+    :return: success or failure message
+    """
+
+    if request.data == b"" or request.data == b"{}":
+        logger.error("Request body is empty.")
+        return make_response(REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
+
+    payload = json.loads(request.data)
+
+    try:
+        reviewer = payload[const.USER_ID]
+        time =payload[const.TIME]
+    
+    except Exception as e:
+        logger.error(str(e) + const.NOT_FOUND)
+        return make_response(
+            {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_400_BAD_REQUEST
+        )
+
+    if reviewer == "" or time == "" or patient_id == "":
+        logger.error("Invalid parameter values.")
+        return make_response(const.INVALID_PARAMETERS, status.HTTP_400_BAD_REQUEST)
+
+    time_to_review = {
+        const.REVIEWER: ObjectId(reviewer),
+        const.TIME: time
+    }
+
+    updated_time_to_review = update_time_to_review_model(
+        {const.PATIENT_MSID: ObjectId(patient_id)},
+        {"$set": {const.TIME_TO_REVIEW: time_to_review}}
+    )
+    if updated_time_to_review.raw_result['n'] == 0:
+        logger.error("Invalid Patient ID provided.")
+        return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
+
+    return (
+        jsonify({"message": "time to review added successfully"}),
+        status.HTTP_200_OK,
+    )
+    logger.info('time to review added successfully')

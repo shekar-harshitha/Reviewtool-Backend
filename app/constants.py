@@ -6,6 +6,7 @@ NOT_VERIFIED = {
 }
 LOGOUT_MSG = {"message": "Logged Out Successfully!"}
 PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
+INVALID_OBJECT_ID = {"message": "Invalid ObjectId provided"}
 
 PARAM_INVALID = {"message": "Invalid parameter"}
 EMAIL_SENT_RESPONSE = {"message": "Email has been sent to the user."}
@@ -29,6 +30,7 @@ LOCAL_METADATA_COLLECTION = "localmetadata"
 PATIENT_COLLECTION = "patients"
 PAGE_COLLECTION = "pages"
 PATIENT_RECORD_COLLECTION = "patientRecordStatus"
+ENCOUNTER_COLLECTION = "encounters"
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"

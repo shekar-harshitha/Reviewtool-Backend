@@ -40,3 +40,23 @@ def add_encounter(query, update, upsert):
     except Exception as identifier:
         logger.error(str(identifier))
         return None
+
+
+def delete_encounter(query, update, upsert):
+    """
+    This delete an entry from encounter collection 
+    :param query: query to check against
+    :param update: what key value pair needs to be updated
+    :param upsert: upsert flag
+    :return: json
+    """
+    try:
+        encounter_deleted = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION].\
+                update_one(query, update, upsert=upsert)
+        if encounter_deleted:
+            encounter_deleted = {'Encounter_id':'deleted'}
+            return encounter_deleted
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None

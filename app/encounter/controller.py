@@ -1,7 +1,8 @@
 from flask import request, Blueprint
 import constants as microservice_constants
 import encounter.constants as app_constants
-from encounter.views import initialize_encounter, update_encounter_end_position
+from flask_jwt_extended import jwt_required
+from encounter.views import initialize_encounter, update_encounter_end_position, deletion_encounter
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 
@@ -30,3 +31,18 @@ def update_encounter_end_page(patient_object_id, encounter_object_id):
     """
     return update_encounter_end_position(request, patient_object_id,
                                          encounter_object_id)
+
+@encounter.route('/delete/<encounter_id>/<encounter_icd_id>',
+                 methods=[microservice_constants.PATCH])
+@jwt_required
+def delete_encounter(encounter_id, encounter_icd_id):
+    """
+    This API will Soft delete encounter_icd_id entry from encounter collection.
+    :param encounter_id: this is encounter object id which is referenced
+    in encounter collection
+    :param encounter_icd_id: this is encounter icd object id which is referenced
+    in encounter collection
+    :return: JSON
+    """
+    
+    return deletion_encounter(encounter_id, encounter_icd_id)

@@ -9,6 +9,7 @@ import encounter.models as models
 from logger import EncounterLogger as logger
 
 
+
 def initialize_encounter(request, patient_object_id):
     """
     This function will initialize the encounter with DOS number, patient
@@ -19,7 +20,7 @@ def initialize_encounter(request, patient_object_id):
     """
     if not request.data:
         logger.error(app_constants.REQUEST_BODY_EMPTY[
-                         microservice_constants.MESSAGE])
+            microservice_constants.MESSAGE])
         return make_response(app_constants.REQUEST_BODY_EMPTY,
                              status.HTTP_400_BAD_REQUEST)
 
@@ -178,7 +179,7 @@ def update_encounter_end_position(request, patient_object_id,
     """
     if not request.data:
         logger.error(app_constants.REQUEST_BODY_EMPTY[
-                         microservice_constants.MESSAGE])
+            microservice_constants.MESSAGE])
         return make_response(app_constants.REQUEST_BODY_EMPTY,
                              status.HTTP_400_BAD_REQUEST)
 
@@ -285,3 +286,39 @@ def add_end_page_entry(patient_collection_id, encounter_collection_id,
         query=query, update=update, upsert=upsert
     )
     return encounter_entry
+
+
+def deletion_encounter(encounter_id, encounter_icd_id):
+    """
+    This function will delete encounter_id from encounter collection
+    :param encounter_id: encounter_id object id
+    :param encounter_icd_id: encounter_icd_id  object id
+    :return: json
+    """
+    try:
+        encounter_id = make_object_id(encounter_id)
+        if encounter_id is None:
+            return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+        encounter_icd_id = make_object_id(encounter_icd_id)
+        if encounter_icd_id is None:
+            return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+        filters = {
+            microservice_constants.MONGO_ID: encounter_id,
+            app_constants.ICDS_ID: encounter_icd_id
+        }
+        update = {"$set": {app_constants.ICDS_DELETED: True}}   
+        upsert = True
+        encounter_deleted = models.delete_encounter(
+            query=filters, update=update, upsert=upsert
+        )
+        return jsonify(encounter_deleted), status.HTTP_200_OK
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None 

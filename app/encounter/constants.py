@@ -37,5 +37,6 @@ POSITION_END_PAGE = 'positions.endPageId'
 
 INVALID_OBJECT_ID = 'Invalid object id'
 ENTRY_NOT_EXIST = 'Entry does not exist in collection'
-
+ICDS_ID = 'icds._id'
+ICDS_DELETED = 'icds.$.deleted'
 # models

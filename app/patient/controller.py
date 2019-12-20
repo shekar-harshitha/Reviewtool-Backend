@@ -29,7 +29,7 @@ def undo_page(patient_id, page_number):
     This api  will retrun the previous pages on the basis of  `patient_id` and `page number`
     """
 
-    return get_page(request, patient_id, page_number)
+    return get_page(request, patient_id, int(page_number))
 
 
 @patient.route("/get-page/<patient_id>/<page_number>", methods=[const.GET])
@@ -41,7 +41,7 @@ def get_text(patient_id, page_number):
     :param page_number:
     :return: JSON
     """
-    return get_current_page_text(patient_id, page_number)
+    return get_current_page_text(patient_id, int(page_number))
 
 
 @patient.route('/getPdf/<patient_id>', methods=['GET'])
@@ -54,6 +54,7 @@ def get_signed_url(patient_id):
     """
     return signed_url(patient_id)
 
+
 @patient.route('/ocr-status/<file_name>/<year>', methods=['GET'])
 def check_ocr_status(file_name, year):
     """
@@ -61,4 +62,4 @@ def check_ocr_status(file_name, year):
     in `patient` collection
     :return: response in JSON
     """
-    return ocr_status(file_name, year)
+    return ocr_status(file_name, int(year))

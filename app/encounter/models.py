@@ -144,3 +144,23 @@ def get_attestations(encounter_id):
     except Exception as identifier:
         logger.error(str(identifier))
         return None
+
+
+# UPDTAE ATTESTATION
+def update_attestation_model(query, values):
+    """
+    This function updates the comment with reference to particular patientID
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating attestation against encounter"
+        )
+        return None

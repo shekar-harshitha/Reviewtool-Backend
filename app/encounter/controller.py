@@ -4,6 +4,7 @@ import constants as microservice_constants
 from manage import app
 from encounter.views import get_patient_encounters, initialize_encounter, update_encounter_end_position, get_encounter_attestations
 import encounter.constants as app_constants
+from encounter.views import update_attestation_view
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 
@@ -54,3 +55,15 @@ def update_encounter_end_page(patient_object_id, encounter_object_id):
     """
     return update_encounter_end_position(request, patient_object_id,
                                          encounter_object_id)
+
+
+#UPDTAE ATTESTATION
+
+@encounter.route("update-attestation/<encounter_id>", methods=[microservice_constants.PATCH])
+@jwt_required
+def update_attestation(encounter_id):
+    """
+    API Call to update assignee for specific patient
+    """
+    
+    return update_attestation_view(request, encounter_id)

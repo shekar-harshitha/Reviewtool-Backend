@@ -6,6 +6,7 @@ import encounter.constants as app_constants
 from logger import EncounterLogger as logger
 import constants as microservice_constants
 import encounter.models as models
+import datetime
 
 
 def get_patient_encounters(patient_id):
@@ -357,3 +358,50 @@ def add_end_page_entry(patient_collection_id, encounter_collection_id,
         query=query, update=update, upsert=upsert
     )
     return encounter_entry
+
+
+# UPDTAE ATTESTATION
+def update_attestation_view(request, encounter_id):
+    """
+    This function updtaes comment in the document in workflow-management-view collection based on given patientID.
+    :param: request body, patientId to filter
+    :return: success or failure message
+    """
+
+    if request.data == b"" or request.data == b"{}":
+        logger.error("Request body is empty.")
+        return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
+
+    payload = json.loads(request.data)
+
+    try:
+        attestations = payload[app_constants.ATTESTATIONS]
+        user_id = payload[app_constants.USER_ID]
+
+    except Exception as e:
+        logger.error(str(e) + app_constants.NOT_FOUND)
+        return make_response(
+            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+        )
+
+    if attestations == "" or user_id == "" or encounter_id == "":
+        logger.error("Invalid parameter values.")
+        return make_response(app_constants.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
+
+    attestations[app_constants.USER_ID] = ObjectId(user_id)
+    attestations[app_constants.TIME_STAMP_MONGO_KEY] = datetime.datetime.today()
+
+    updated_attestation = models.update_attestation_model(
+        {microservice_constants.MONGO_ID: ObjectId(encounter_id)},
+        {"$set": {app_constants.ATTESTATION: attestations}}
+    )
+
+    if updated_attestation.raw_result['n'] == 0:
+        logger.error("Invalid Encounter ID provided.")
+        return make_response(app_constants.ENCOUNTER_INVALID, status.HTTP_404_NOT_FOUND)
+
+    return (
+        jsonify({"message": "attestation updated successfully"}),
+        status.HTTP_200_OK,
+    )
+    logger.info('attestation updated successfully')

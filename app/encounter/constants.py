@@ -1,5 +1,17 @@
 PATIENT_ID_NOT_FOUND = {"message": "patient_id does not exist in the system"}
 
+ATTRIBUTE = "attribute"
+VALUE = "value"
+ATTESTATION = "attestation"
+ATTESTATIONS = "attestations"
+USER_ID = "userId"
+NOT_FOUND = " not found"
+ERROR = 'Error'
+INVALID_PARAMETERS = {"error": "Parameter values are invalid"}
+TIME_STAMP_MONGO_KEY = "timestamp"
+ENCOUNTER_INVALID = {"error": "Invalid Encounter ID."}
+
+
 CUSTOMER_ID = "customerId"
 CUSTOMER_NAME = "customerName"
 UPLOAD_DATE = "uploadDate"

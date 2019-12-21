@@ -44,7 +44,7 @@ def get_text(patient_id, page_number):
     return get_current_page_text(patient_id, int(page_number))
 
 
-@patient.route('/getPdf/<patient_id>', methods=['GET'])
+@patient.route('/get-pdf/<patient_id>', methods=['GET'])
 @jwt_required
 def get_signed_url(patient_id):
     """

@@ -1,5 +1,4 @@
 import json
-from datetime import datetime
 from typing import Dict
 
 from bson.objectid import ObjectId
@@ -72,6 +71,7 @@ def get_encounter_attestations(encounter_object_id):
     is_encounter_exist = \
         check_entity_reference(encounter_object_id,
                                microservice_constants.ENCOUNTER_COLLECTION)
+
     if not is_encounter_exist:
         logger.error(
             app_constants.ENCOUNTER_DATA_NOT_EXIST[
@@ -83,9 +83,21 @@ def get_encounter_attestations(encounter_object_id):
 
     attestations = models.get_attestations(encounter_object_id)
 
-    resp = attestations
+    resp = JSONEncoder().encode(attestations)
     logger.info(app_constants.LOG_ATTESTATION_RETRIEVED)
-    return jsonify(resp), status.HTTP_200_OK
+    return resp, status.HTTP_200_OK
+
+
+class JSONEncoder(json.JSONEncoder):
+    def default(self, o):
+        if isinstance(o, ObjectId):
+            return str(o)
+
+        if isinstance(o, datetime.datetime):
+            if o.utcoffset() is not None:
+                o = o - o.utcoffset()
+            return o.strftime('%Y-%m-%d %H:%M:%S.%f')
+        return json.JSONEncoder.default(self, o)
 
 
 def initialize_encounter(request, patient_object_id):

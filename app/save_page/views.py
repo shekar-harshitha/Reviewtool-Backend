@@ -9,8 +9,9 @@ from manage import app
 import save_page.models as models
 from nlp.parser import parse_xml_codes
 import nlp.constants as nlp_constants
-from encounter.views import add_encounter_entry
+from encounter.views import initialize_encounter
 # from encounter.views import add_date_of_service
+import encounter.constants as encounter_constants
 # from icd.views import add_page_codes
 # from patient.views import add_patient_name
 # from patient.views import add_dob
@@ -73,20 +74,39 @@ def save_page_data(request):
     query_update_page_id = update_page_id(patient_object_id, current_page_id,
                                           page_object_id, time_stamp)
 
+    invoke_parser(patient_object_id, page_object_id, page_number, page_text)
+
+    if not query_update_page_id:
+        logger.error("Update Error")
+        return make_response(PATIENT_ATTRIBUTES_INVALID,
+                             status.HTTP_400_BAD_REQUEST)
+    return jsonify(SUCCESS_MESSAGE), status.HTTP_200_OK
+
+
+def invoke_parser(patient_object_id, page_object_id, page_number, page_text):
     # Parsing XML page text.
     if PAGE_TEXT:
         dos_boundary_dict, patient_info_dict = parse_xml_codes(page_text)
     else:
         logger.warning("Page " + str(page_number) + " is empty.")
 
+    class MockRequest:
+        def __init__(self, dos_boundary_id, start_page_id):
+            self.data = json.dumps({
+                encounter_constants.DOS_BOUNDARY_ID: dos_boundary_id,
+                encounter_constants.START_PAGE_ID: start_page_id
+            })
+
+
     for dos_boundary_id in dos_boundary_dict.keys():
-        encounter_object_id = add_encounter_entry(
-            patient_object_id,
-            dos_boundary_id,
-            page_object_id
+        mock_request  = MockRequest(dos_boundary_id, page_object_id)
+        encounter_object_id = initialize_encounter(
+            mock_request,
+            patient_object_id
         )
+        print(encounter_object_id)
         if not encounter_object_id:
-            continue
+            logger.error("Initialize enconter failed")
 
         # dos_dict = {
         #     'dos': dos_boundary_dict[dos_boundary_id]
@@ -107,11 +127,7 @@ def save_page_data(request):
         # }
         # add_dob(patient_object_id, dob_dict)
 
-    if not query_update_page_id:
-        logger.error("Update Error")
-        return make_response(PATIENT_ATTRIBUTES_INVALID,
-                             status.HTTP_400_BAD_REQUEST)
-    return jsonify(SUCCESS_MESSAGE), status.HTTP_200_OK
+    return 'Tags parsing operation successful.'
 
 
 def check_patient_reference(patient_id):

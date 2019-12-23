@@ -1,4 +1,5 @@
 import os
+import logging as log
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
@@ -7,11 +8,10 @@ class Config:
     """
     Base Config that is used by Production, Development and Testing Environments.
     """
-    SECRET_KEY = '<WORKFlOW_SECRET_KEY>'
+    SECRET_KEY = '<WORKFLOW_SECRET_KEY>'
     RESET_PASSWORD_KEY = '<WORKFLOW_RESET_PASSWORD_KEY>'
     MONGO_PORT = '<WORKFLOW_MONGO_PORT>'
     MICROSERVICE_DB = '<WORKFLOW_MICROSERVICE_DB_NAME>'
-    REVIEWTOOL_DB = '<WORKFLOW_REVIEWTOOL_DB_NAME>'
     HOST_PORT = '<WORKFLOW_HOST_PORT>'
     TOKEN_EXPIRE_DELTA = '<WORKFLOW_TOKEN_EXPIRY_TIME>'
     MAIL_SERVER = '<WORKFLOW_MAIL_SERVER>'
@@ -20,6 +20,9 @@ class Config:
     MAIL_USERNAME = '<WORKFLOW_MAIL_USERNAME>'
     MAIL_SENDER = '<WORKFLOW_MAIL_SENDER>'
     MAIL_PASSWORD = '<WORKFLOW_MAIL_PASSWORD>'
+    PROVIDER = '<CLOUD_PLATFORM>'
+    S3_SIGNED_URL_EXPIRATION = '<S3_SIGNED_URL_EXPIRATION>'
+    LOG_LEVEL = '<LOG_LEVEL>'
 
 
 class DevelopmentConfig(Config):
@@ -32,6 +35,7 @@ class DevelopmentConfig(Config):
     API_GATEWAY_URL = '<API_GATEWAY_URL>'
     API_GATEWAY_STAGE = '<API_GATEWAY_STAGE>'
     RESET_PASSWORD_LINK = API_GATEWAY_URL+API_GATEWAY_STAGE+"/auth/reset-password"
+    FORGOT_PASSWORD_LINK = API_GATEWAY_URL+API_GATEWAY_STAGE+"/auth/forgot-password"
     HOMEPAGE_URL = '<HOMEPAGE_URL>'
 
 

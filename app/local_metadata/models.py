@@ -12,8 +12,8 @@ def get_global_metadata(key_arg):
     try:
         globalmetadata = microservice_db[const.GLOBAL_METADATA_COLLECTION].find_one(key_arg)
         return globalmetadata
-    except AttributeError:
-        logger.error("Invalid attribute: " + key_arg)
+    except AttributeError as identifier:
+        logger.error(str(identifier))
         return None
 
 
@@ -26,8 +26,8 @@ def add_local_metadata(document):
     try:
         localmetadata = microservice_db[const.LOCAL_METADATA_COLLECTION].insert_one(document)
         return localmetadata
-    except AttributeError:
-        logger.error("Invalid attributes")
+    except AttributeError as identifier:
+        logger.error(str(identifier))
         return None
 
     
@@ -40,8 +40,8 @@ def update_global_metadata(document, update):
     try:
         globalmetadata = microservice_db[const.GLOBAL_METADATA_COLLECTION].update_one(document, update)
         return globalmetadata
-    except AttributeError:
-        logger.error("Invalid attributes")
+    except AttributeError as identifier:
+        logger.error(str(identifier))
         return None
 
 
@@ -54,8 +54,8 @@ def get_local_metadata(key_arg):
     try:
         globalmetadata = microservice_db[const.LOCAL_METADATA_COLLECTION].find_one(key_arg)
         return globalmetadata
-    except AttributeError:
-        logger.error("Invalid attribute: " + key_arg)
+    except AttributeError as identifier:
+        logger.error(str(identifier))
         return None
 
 
@@ -68,6 +68,6 @@ def update_local_metadata(document, update):
     try:
         localmetadata = microservice_db[const.LOCAL_METADATA_COLLECTION].update_one(document, update)
         return localmetadata
-    except AttributeError:
-        logger.error("Invalid attributes")
+    except AttributeError as identifier:
+        logger.error(str(identifier))
         return None

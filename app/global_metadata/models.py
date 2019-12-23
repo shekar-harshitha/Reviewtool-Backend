@@ -15,8 +15,8 @@ def get_customer(key_arg):
     try:
         user = microservice_db[const.CUSTOMERS_COLLECTION].find_one(key_arg)
         return user
-    except AttributeError:
-        logger.error("Invalid attribute: " + key_arg)
+    except Exception as identifier:
+        logger.error(str(identifier))
         return None
 
 
@@ -28,14 +28,15 @@ def modify_global_metadata(spec, document, upsert, projection):
     :return: document object
     """
     try:
-        globalmetadata = microservice_db[
-            const.GLOBAL_METADATA_COLLECTION
-        ].find_one_and_update(
-            spec, document, projection=projection, upsert=upsert, return_document=True
-        )
+        globalmetadata = \
+            microservice_db[
+                const.GLOBAL_METADATA_COLLECTION].find_one_and_update(
+                spec, document, projection=projection, upsert=upsert,
+                return_document=True
+            )
         return globalmetadata
-    except AttributeError:
-        logger.error("Invalid attributes")
+    except Exception as identifier:
+        logger.error(str(identifier))
         return None
 
 
@@ -49,14 +50,16 @@ def get_globalmetadata_id(patient_id):
         patient_entry = \
             microservice_db[const.PATIENT_COLLECTION].find_one(
                 {
-                    const.MONGO_ID: ObjectId(patient_id)
+                    const.MONGO_ID: patient_id
                 },
                 {
-                    const.MONGO_ID: 0, global_metadata_const.GLOBAL_METADATA_ATTRIBUTE: 1
+                    const.MONGO_ID: 0,
+                    global_metadata_const.GLOBAL_METADATA_ATTRIBUTE: 1
                 }
             )
         return patient_entry[global_metadata_const.GLOBAL_METADATA_ATTRIBUTE]
-    except Exception:
+    except Exception as identifier:
+        logger.error(str(identifier))
         return False
 
 
@@ -77,7 +80,8 @@ def get_customer_id(globalmetadata_id):
                 }
             )
         return globalmetadata_entry[global_metadata_const.CUST_ID]
-    except Exception:
+    except Exception as attribute:
+        logger.error(str(attribute))
         return False
 
 
@@ -98,5 +102,6 @@ def get_customer_name(customer_id):
                 }
             )
         return patient_entry
-    except Exception:
+    except Exception as identifier:
+        logger.error(identifier)
         return False

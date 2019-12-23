@@ -12,22 +12,24 @@ pipeline {
             	echo "Updating Configs"
                 sh "sed -i 's@<WORKFLOW_SECRET_KEY>@$WORKFLOW_SECRET_KEY@g' app/config.py"
                 sh "sed -i 's@<WORKFLOW_RESET_PASSWORD_KEY>@$WORKFLOW_RESET_PASSWORD_KEY@g' app/config.py"
-                sh "sed -i 's@\\x27<WORKFLOW_MONGO_PORT>\\x27@$WORKFLOW_MONGO_PORT@g' app/config.py"
+                sh "sed -i \"s@'<WORKFLOW_MONGO_PORT>'@$WORKFLOW_MONGO_PORT@g\" app/config.py"
                 sh "sed -i 's@<WORKFLOW_MICROSERVICE_DB_NAME>@$WORKFLOW_MICROSERVICE_DB_NAME@g' app/config.py"
-                sh "sed -i 's@<WORKFLOW_REVIEWTOOL_DB_NAME>@$WORKFLOW_REVIEWTOOL_DB_NAME@g' app/config.py"
-                sh "sed -i 's@\\x27<WORKFLOW_HOST_PORT>\\x27@$WORKFLOW_HOST_PORT@g' app/config.py"
+                // sh "sed -i 's@<WORKFLOW_REVIEWTOOL_DB_NAME>@$WORKFLOW_REVIEWTOOL_DB_NAME@g' app/config.py"
+                sh "sed -i \"s@'<WORKFLOW_HOST_PORT>'@$WORKFLOW_HOST_PORT@g\" app/config.py"
                 sh "sed -i \"s@'<WORKFLOW_TOKEN_EXPIRY_TIME>'@$WORKFLOW_TOKEN_EXPIRY_TIME@g\" app/config.py"
                 sh "sed -i 's@<WORKFLOW_MAIL_SERVER>@$WORKFLOW_MAIL_SERVER@g' app/config.py"
-                sh "sed -i 's@\\x27<WORKFLOW_MAIL_PORT>\\x27@$WORKFLOW_MAIL_PORT@g' app/config.py"
+                sh "sed -i \"s@'<WORKFLOW_MAIL_PORT>'@$WORKFLOW_MAIL_PORT@g\" app/config.py"
                 sh "sed -i 's+<WORKFLOW_MAIL_USERNAME>+$WORKFLOW_MAIL_USERNAME+g' app/config.py"
                 sh "sed -i 's+<WORKFLOW_MAIL_SENDER>+$WORKFLOW_MAIL_SENDER+g' app/config.py"
                 sh "sed -i 's+<WORKFLOW_MAIL_PASSWORD>+$WORKFLOW_MAIL_PASSWORD+g' app/config.py"
                 sh "sed -i 's@<MONGO_DB_IP>@$MONGO_DB_IP@g' app/config.py"
                 sh "sed -i 's@<API_GATEWAY_URL>@$API_GATEWAY_URL@g' app/config.py"
                 sh "sed -i 's@<API_GATEWAY_STAGE>@$ENV@g' app/config.py"        //Need to check
-                sh "sed -i 's@\\x27<HOMEPAGE_URL>\\x27@$HOMEPAGE_URL@g' app/config.py"
+                sh "sed -i 's@<HOMEPAGE_URL>@$HOMEPAGE_URL@g' app/config.py"
+                sh "sed -i 's@<CLOUD_PLATFORM>@$WORKFLOW_CLOUD_PLATFORM@g' app/config.py"
+                sh "sed -i \"s@'<S3_SIGNED_URL_EXPIRATION>'@$WORKFLOW_S3_SIGNED_URL_EXPIRATION@g\" app/config.py"
                 sh "sed -i 's@<ENV>@$ENV@g' Dockerfile"
-                sh "cat app/config.py"    
+                
             }
         }
         stage('Build') {
@@ -42,7 +44,6 @@ pipeline {
         stage('Deploy') {
             steps {
             	echo "Deploying"
-                sh "sed -i 's@ACCOUNT@$AWS_ACCOUNT@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
                 sh "sed -i 's@ACCOUNT@$AWS_ACCOUNT@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
                 sh "sed -i 's@REGION@$AWS_REGION@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
                 sh "sed -i 's@REPO@$ECR_REPO@g' kubernetes_scripts/workflow-microservice-deployment.yaml"

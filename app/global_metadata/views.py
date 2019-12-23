@@ -8,7 +8,8 @@ from bson.objectid import ObjectId
 
 from constants import REQUEST_BODY_EMPTY, MONGO_ID
 import global_metadata.constants as const
-from global_metadata.models import get_customer, modify_global_metadata, get_globalmetadata_id, \
+from global_metadata.models import get_customer, modify_global_metadata, \
+    get_globalmetadata_id, \
     get_customer_id, get_customer_name
 from logger import GlobalMetadataLogger as logger
 
@@ -22,7 +23,7 @@ def upsert_global_metadata(request):
     """
     if request.data == b"" or request.data == b"{}":
         logger.error("Request body is empty.")
-        return make_response(REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
+        return make_response(REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
 
     payload = json.loads(request.data)
     try:
@@ -32,20 +33,28 @@ def upsert_global_metadata(request):
     except Exception as e:
         logger.error(str(e) + const.NOT_FOUND)
         return make_response(
-            {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+            {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_400_BAD_REQUEST
         )
 
     if customerID == "" or uploadDate == "" or year == "":
-        logger.error("Invalid parameter values.")
-        return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
+        logger.error(const.LOGGER_INVALID_PARAMS)
+        return make_response(const.INVALID_PARAMETERS,
+                             status.HTTP_400_BAD_REQUEST)
 
-    customer_data = get_customer({const.MONGO_ID: ObjectId(customerID)})
+    try:
+        customer_object_id = ObjectId(customerID)
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            const.INVALID_OBJECT_ID), status.HTTP_400_BAD_REQUEST
+
+    customer_data = get_customer({const.MONGO_ID: customer_object_id})
     if not customer_data:
-        logger.error("Invalid Customer ID provided.")
-        return make_response(const.CUSTOMER_INVALID, status.HTTP_404_NOT_FOUND)
+        return make_response(
+            const.CUSTOMER_INVALID, status.HTTP_400_BAD_REQUEST)
 
     result = modify_global_metadata(
-        {const.CUST_ID: ObjectId(customerID), const.YEAR: year},
+        {const.CUST_ID: customer_object_id, const.YEAR: int(year)},
         {
             "$set": {const.UPLOAD_DATE: uploadDate},
             "$inc": {const.PATIENTS: 1},
@@ -56,7 +65,7 @@ def upsert_global_metadata(request):
     )
 
     resp = {const.GLOBAL_MATADATA_OBJECT_ID: str(result[const.MONGO_ID])}
-    logger.info('Global metadata upserted successfully')
+    logger.info(const.LOGGER_GLOBAL_UPSERTED)
     return jsonify(resp), status.HTTP_200_OK
 
 
@@ -66,28 +75,34 @@ def get_customer_data(patient_id):
     :param patient_id: value for patient's object id
     :return: customer name in JSON response if exists else error
     """
+    try:
+        patient_object_id = ObjectId(patient_id)
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            const.INVALID_OBJECT_ID), status.HTTP_400_BAD_REQUEST
 
-    globalmetadata_id = get_globalmetadata_id(patient_id)
+    globalmetadata_id = get_globalmetadata_id(patient_object_id)
 
     # Check if globalmetadata_id is found
     # if yes: get the customer_id
     if not globalmetadata_id:
-        logger.error(const.PATIENT_ID_NOT_FOUND)
-        return make_response(const.PATIENT_ID_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+        return make_response(const.PATIENT_ID_NOT_FOUND,
+                             status.HTTP_404_NOT_FOUND)
     customer_id = get_customer_id(globalmetadata_id)
 
     # Check if customer_id is found
     # if yes: get the customer name
     if not customer_id:
-        logger.error(const.CUSTOMER_NOT_FOUND)
-        return make_response(const.CUSTOMER_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+        return make_response(const.CUSTOMER_NOT_FOUND,
+                             status.HTTP_404_NOT_FOUND)
     customer_object = get_customer_name(customer_id)
 
     # Check if customer_name is found
     # if yes: return the customer name in json response
     if not customer_object:
-        logger.error(const.CUSTOMER_NAME_NOT_FOUND)
-        return make_response(const.CUSTOMER_NAME_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+        return make_response(const.CUSTOMER_NAME_NOT_FOUND,
+                             status.HTTP_404_NOT_FOUND)
 
     try:
         resp = {
@@ -98,4 +113,5 @@ def get_customer_data(patient_id):
 
     except Exception as identifier:
         logger.error(str(identifier))
-        return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
+        return make_response(const.INVALID_PARAMETERS,
+                             status.HTTP_404_NOT_FOUND)

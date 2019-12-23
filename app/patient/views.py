@@ -412,12 +412,12 @@ def ocr_status(file_name, year):
         result = models.check_ocr_status_patients(file_name, year)
         if result:
             return_dict = {
-                IS_OCR_PERFORMED: True
+                IS_OCR_PERFORMED: "true"
             }
             return jsonify(return_dict), status.HTTP_200_OK
         return make_response(
             {
-                IS_OCR_PERFORMED: False
+                IS_OCR_PERFORMED: "false"
             }, status.HTTP_200_OK
         )
     except Exception as identifier:

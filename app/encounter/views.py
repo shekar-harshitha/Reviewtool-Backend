@@ -100,6 +100,7 @@ class JSONEncoder(json.JSONEncoder):
         return json.JSONEncoder.default(self, o)
 
 
+
 def initialize_encounter(request, patient_object_id):
     """
     This function will initialize the encounter with DOS number, patient
@@ -110,7 +111,7 @@ def initialize_encounter(request, patient_object_id):
     """
     if not request.data:
         logger.error(app_constants.REQUEST_BODY_EMPTY[
-                         microservice_constants.MESSAGE])
+            microservice_constants.MESSAGE])
         return make_response(app_constants.REQUEST_BODY_EMPTY,
                              status.HTTP_400_BAD_REQUEST)
 
@@ -348,7 +349,7 @@ def update_encounter_end_position(request, encounter_object_id):
     """
     if not request.data:
         logger.error(app_constants.REQUEST_BODY_EMPTY[
-                         microservice_constants.MESSAGE])
+            microservice_constants.MESSAGE])
         return make_response(app_constants.REQUEST_BODY_EMPTY,
                              status.HTTP_400_BAD_REQUEST)
 
@@ -438,6 +439,38 @@ def add_end_page_entry(encounter_collection_id, end_page_id):
     return encounter_entry
 
 
+def deletion_encounter(encounter_id):
+    """
+    This function will delete encounter_id from encounter collection
+    :param encounter_id: encounter_id object id
+    :return: json
+    """
+    try:
+        encounter_id = make_object_id(encounter_id)
+        if encounter_id is None:
+            return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+        filters = {
+            microservice_constants.MONGO_ID: encounter_id
+        }
+        encounter_deleted = models.delete_encounter(
+            query=filters
+        )
+        if encounter_deleted:
+            return make_response(
+                encounter_deleted,
+                status.HTTP_200_OK
+            )
+        logger.error(app_constants.ENCOUNTER_ID_NOT_EXIST)
+        return make_response(
+            app_constants.ENCOUNTER_ID_NOT_EXIST,
+            status.HTTP_404_NOT_FOUND
+        )
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
 # UPDTAE ATTESTATION
 def update_attestation_view(request, encounter_id):
     """
@@ -602,3 +635,4 @@ def add_dos_value(dos, encounter_collection_id):
         query=query, update=update, upsert=upsert
     )
     return encounter_entry
+

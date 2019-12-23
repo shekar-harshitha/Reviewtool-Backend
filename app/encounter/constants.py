@@ -32,6 +32,9 @@ DATE_OF_SERVICE = 'dateOfService'
 LOGGER_INVALID_PARAMS = "Invalid parameter values."
 LOGGER_PATIENT_ID_NOT_FOUND = "Patient ID is not found."
 LOGGER_ENCOUNTER_ID_NOT_FOUND = "Encounter ID not found."
+
+ATTESTATION_UPDATED_SUCCESSFULLY = "attestation updated successfully"
+
 # controller
 BLUEPRINT_NAME = "encounter"
 

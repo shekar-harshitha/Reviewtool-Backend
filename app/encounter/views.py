@@ -465,7 +465,7 @@ def update_attestation_view(request, encounter_id):
         )
 
     if request.data == b"" or request.data == b"{}":
-        logger.error("Request body is empty.")
+        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
         return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
 
     payload = json.loads(request.data)
@@ -499,7 +499,7 @@ def update_attestation_view(request, encounter_id):
         )
 
     if attestations == "" or user_id == "" or encounter_id == "":
-        logger.error("Invalid parameter values.")
+        logger.error(microservice_constants.INVALID_PARAMETER_VALUES)
         return make_response(app_constants.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
 
     attestations[app_constants.USER_ID] = ObjectId(user_id)
@@ -511,11 +511,11 @@ def update_attestation_view(request, encounter_id):
     )
 
     if updated_attestation.raw_result['n'] == 0:
-        logger.error("Invalid Encounter ID provided.")
+        logger.error(app_constants.INVALID_ENCOUNTER_OBJECT_ID[microservice_constants.MESSAGE])
         return make_response(app_constants.ENCOUNTER_INVALID, status.HTTP_404_NOT_FOUND)
 
     return (
-        jsonify({"message": "attestation updated successfully"}),
+        jsonify({microservice_constants.MESSAGE: app_constants.ATTESTATION_UPDATED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
-    logger.info('attestation updated successfully')
+    logger.info(app_constants.ATTESTATION_UPDATED_SUCCESSFULLY)

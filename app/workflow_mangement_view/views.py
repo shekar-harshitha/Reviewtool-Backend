@@ -249,11 +249,11 @@ def update_attestation_view(request, patient_id):
 
     validate_object_id_response = validate_object_id(patient_id, PATIENT_COLLECTION)
 
-    if (validate_object_id_response != "valid"):
+    if (validate_object_id_response != const.VALID):
         return validate_object_id_response
 
     if request.data == b"" or request.data == b"{}":
-        logger.error("Request body is empty.")
+        logger.error(const.REQUEST_BODY_EMPTY[const.ERROR])
         return make_response(REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
 
     payload = json.loads(request.data)
@@ -270,15 +270,15 @@ def update_attestation_view(request, patient_id):
         )
 
     validate_object_id_response = validate_object_id(attestor, USERS_COLLECTION)
-    if (validate_object_id_response != "valid"):
+    if (validate_object_id_response != const.VALID):
         return validate_object_id_response
 
     validate_object_id_response = validate_object_id(attestation_state, STAGES_COLLECTION)
-    if (validate_object_id_response != "valid"):
+    if (validate_object_id_response != const.VALID):
         return validate_object_id_response
 
     if attestor == "" or attestation_state == "" or patient_id == "":
-        logger.error("Invalid parameter values.")
+        logger.error(const.INVALID_PARAMETER_VALUES)
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
 
     attestation = {
@@ -292,14 +292,14 @@ def update_attestation_view(request, patient_id):
         {"$set": {const.ATTESTATION: attestation}}
     )
     if updated_attestation.raw_result['n'] == 0:
-        logger.error("Invalid Patient ID provided.")
+        logger.error(const.PATIENT_INVALID)
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
     return (
-        jsonify({"message": "attestation updated successfully"}),
+        jsonify({const.MESSAGE: const.ATTESTATION_UPDATED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
-    logger.info('attestation updated successfully')
+    logger.info(const.ATTESTATION_UPDATED_SUCCESSFULLY)
 
 
 # ADD TIME TO REVIEW
@@ -311,11 +311,11 @@ def update_time_to_review_view(request, patient_id):
     """
 
     validate_object_id_response = validate_object_id(patient_id, PATIENT_COLLECTION)
-    if (validate_object_id_response != "valid"):
+    if (validate_object_id_response != const.VALID):
         return validate_object_id_response
 
     if request.data == b"" or request.data == b"{}":
-        logger.error("Request body is empty.")
+        logger.error(const.REQUEST_BODY_EMPTY[const.ERROR])
         return make_response(REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
 
     payload = json.loads(request.data)
@@ -331,11 +331,11 @@ def update_time_to_review_view(request, patient_id):
         )
 
     validate_object_id_response = validate_object_id(reviewer, USERS_COLLECTION)
-    if (validate_object_id_response != "valid"):
+    if (validate_object_id_response != const.VALID):
         return validate_object_id_response
 
     if reviewer == "" or time == "" or patient_id == "":
-        logger.error("Invalid parameter values.")
+        logger.error(const.INVALID_PARAMETER_VALUES)
         return make_response(const.INVALID_PARAMETERS, status.HTTP_400_BAD_REQUEST)
 
     time_to_review = {
@@ -348,14 +348,14 @@ def update_time_to_review_view(request, patient_id):
         {"$set": {const.TIME_TO_REVIEW: time_to_review}}
     )
     if updated_time_to_review.raw_result['n'] == 0:
-        logger.error("Invalid Patient ID provided.")
+        logger.error(const.PATIENT_INVALID)
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
     return (
-        jsonify({"message": "time to review added successfully"}),
+        jsonify({const.MESSAGE: const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
-    logger.info('time to review added successfully')
+    logger.info(const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY)
 
 
 
@@ -386,7 +386,7 @@ def validate_object_id(str_id, collection):
             status.HTTP_404_NOT_FOUND
         )
 
-    return "valid"
+    return const.VALID
 
 
 # STANDARD FUNCTION

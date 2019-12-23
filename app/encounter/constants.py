@@ -80,6 +80,12 @@ BOUNDARY_NUMBER = "boundaryNumber"
 ENCOUNTER_END_PAGE_NOT_ADDED = {
     'message': 'Encounter end page entry is not created'
 }
+ENCOUNTER_DOS_NOT_ADDED = {
+    'message': 'Encounter dos entry is not created'
+}
+ENCOUNTER_DOS_ADDED = {
+    'message': 'Encounter dos entry is updated'
+}
 ENCOUNTER_END_PAGE_UPDATED = {
     'message': 'Encounter end page entry is updated'
 }
@@ -88,7 +94,9 @@ POSITION_END_PAGE = 'positions.endPageId'
 
 INVALID_OBJECT_ID = 'Invalid object id'
 ENTRY_NOT_EXIST = 'Entry does not exist in collection'
-
+ICDS_ID = 'icds._id'
+ENCOUNTER_ID_DELETED = {'Encounter_id':'deleted'}
+ENCOUNTER_ID_NOT_EXIST = {'Error':'Encounter_id or Encounter_icd_id does not exist'}
 # models
 ENCOUNTER_ATTESTATION = 'attestation'
 

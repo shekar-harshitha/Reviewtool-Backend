@@ -5,7 +5,7 @@ import encounter.constants as encounter_const
 from global_metadata.models import get_customer_id, get_customer_name
 from manage import microservice_db
 from logger import EncounterLogger as logger
-
+import encounter.constants as app_constants
 
 def get_provider_information(patient_object_id):
     """
@@ -119,6 +119,24 @@ def add_encounter(query, update, upsert):
         return None
 
 
+def delete_encounter(query):
+    """
+    This delete an entry from encounter collection 
+    :param query: query to check against
+    :param update: what key value pair needs to be updated
+    :param upsert: upsert flag
+    :return: json
+    """
+    try:
+        encounter_deleted = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION].\
+                delete_one(query)
+        if encounter_deleted.deleted_count == 1:
+            encounter_deleted = app_constants.ENCOUNTER_ID_DELETED
+            return encounter_deleted
+        return None
+    except Exception as identifier:
+        logger.error(str(identifier))
 def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:
     """
     This function gets the max_dos_boundary number against a patient's object

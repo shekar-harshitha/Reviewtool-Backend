@@ -101,6 +101,7 @@ class JSONEncoder(json.JSONEncoder):
         return json.JSONEncoder.default(self, o)
 
 
+
 def initialize_encounter(request, patient_object_id):
     """
     This function will initialize the encounter with DOS number, patient
@@ -441,6 +442,38 @@ def add_end_page_entry(encounter_collection_id, end_page_id):
     return encounter_entry
 
 
+def deletion_encounter(encounter_id):
+    """
+    This function will delete encounter_id from encounter collection
+    :param encounter_id: encounter_id object id
+    :return: json
+    """
+    try:
+        encounter_id = make_object_id(encounter_id)
+        if encounter_id is None:
+            return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+        filters = {
+            microservice_constants.MONGO_ID: encounter_id
+        }
+        encounter_deleted = models.delete_encounter(
+            query=filters
+        )
+        if encounter_deleted:
+            return make_response(
+                encounter_deleted,
+                status.HTTP_200_OK
+            )
+        logger.error(app_constants.ENCOUNTER_ID_NOT_EXIST)
+        return make_response(
+            app_constants.ENCOUNTER_ID_NOT_EXIST,
+            status.HTTP_404_NOT_FOUND
+        )
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
 # UPDTAE ATTESTATION
 def update_attestation_view(request, encounter_id):
     """
@@ -526,3 +559,90 @@ def update_attestation_view(request, encounter_id):
         status.HTTP_200_OK,
     )
     logger.info(app_constants.ATTESTATION_UPDATED_SUCCESSFULLY)
+<<<<<<< HEAD
+=======
+
+
+def add_dos_encounters(request, encounter_object_id):
+    """
+    This function will verify encounter_object_id and then add a key value
+    pair to encounter collection
+    :param request: key_value for dos
+    :param encounter_object_id: encounter collection object id
+    :return: JSON and status code
+    """
+    if not request.data:
+        logger.error(app_constants.REQUEST_BODY_EMPTY[
+                         microservice_constants.MESSAGE])
+        return make_response(app_constants.REQUEST_BODY_EMPTY,
+                             status.HTTP_400_BAD_REQUEST)
+
+    payload = json.loads(request.data)
+    try:
+        dos = payload[app_constants.DOS]
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            {
+                microservice_constants.MESSAGE: str(identifier)
+            },
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    # check if encounter_object_id is valid and encounter entry exist
+    encounter_collection_id = check_mongo_entry(
+        microservice_constants.ENCOUNTER_COLLECTION, encounter_object_id
+    )
+    if encounter_collection_id == app_constants.INVALID_OBJECT_ID:
+        return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+    elif encounter_collection_id == app_constants.ENTRY_NOT_EXIST:
+        logger.error(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST[
+                microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
+
+    # update/insert encounter collection end page id
+    encounter_entry = add_dos_value(
+        dos, encounter_collection_id
+    )
+    if not encounter_entry:
+        logger.error(
+            app_constants.ENCOUNTER_DOS_NOT_ADDED[
+                microservice_constants.MESSAGE]
+        )
+
+        return make_response(
+            app_constants.ENCOUNTER_DOS_NOT_ADDED,
+            status.HTTP_400_BAD_REQUEST
+        )
+    return jsonify(app_constants.ENCOUNTER_DOS_ADDED), status.HTTP_200_OK
+
+
+def add_dos_value(dos, encounter_collection_id):
+    """
+    This function will upsert dos value to encounter document
+    :param dos: dos value
+    :param encounter_collection_id: encounter collection object id
+    :return:
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.DOS: dos
+        }
+    }
+    upsert = False
+    encounter_entry = models.add_encounter(
+        query=query, update=update, upsert=upsert
+    )
+    return encounter_entry
+
+>>>>>>> d3963557083a7bb08f02c9fcd8f3a5c81c821acc

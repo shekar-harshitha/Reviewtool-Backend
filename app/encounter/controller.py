@@ -4,6 +4,8 @@ import constants as microservice_constants
 from manage import app
 from encounter.views import get_patient_encounters, initialize_encounter, update_encounter_end_position, get_encounter_attestations
 import encounter.constants as app_constants
+from flask_jwt_extended import jwt_required
+from encounter.views import initialize_encounter, update_encounter_end_position, deletion_encounter
 from encounter.views import update_attestation_view
 from encounter.views import get_last_dos_boundary
 
@@ -68,6 +70,18 @@ def update_encounter_end_page(encounter_object_id):
     """
     return update_encounter_end_position(request, encounter_object_id)
 
+@encounter.route('/delete/<encounter_id>',
+                 methods=[microservice_constants.PATCH])
+@jwt_required
+def delete_encounter(encounter_id):
+    """
+    This API will Soft delete encounter_id entry from encounter collection.
+    :param encounter_id: this is encounter object id which is referenced
+    in encounter collection
+    :return: JSON
+    """
+    
+    return deletion_encounter(encounter_id)
 
 #UPDTAE ATTESTATION
 

@@ -82,7 +82,9 @@ POSITION_END_PAGE = 'positions.endPageId'
 
 INVALID_OBJECT_ID = 'Invalid object id'
 ENTRY_NOT_EXIST = 'Entry does not exist in collection'
-
+ICDS_ID = 'icds._id'
+ENCOUNTER_ID_DELETED = {'Encounter_id':'deleted'}
+ENCOUNTER_ID_NOT_EXIST = {'Error':'Encounter_id or Encounter_icd_id does not exist'}
 # models
 ENCOUNTER_ATTESTATION = 'attestation'
 

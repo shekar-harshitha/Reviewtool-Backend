@@ -1,6 +1,8 @@
 """
 This model is for ICD related APIs
 """
+from bson import ObjectId
+
 from manage import microservice_db
 import constants as microservice_constants
 import icd.constants as app_constants
@@ -82,17 +84,18 @@ def encounter_id_exists(object_id):
 def get_icd_codes(object_id):
     """
     This method interacts with the database and retrieves the ICD codes for
-    the given encounter_id
+    the given encounter_id.
+    That icd dict must not have deleted true in it and
+    the statusId that it is related to must also not be Rejected
     :param object_id: ObjectId for encounter
     :return: list of ICD code objects
     """
     icd_codes_list = list()
     try:
-        cursor = microservice_db[
+        encounter_collection_cursor = microservice_db[
             microservice_constants.ENCOUNTER_COLLECTION].find_one(
                 {
-                    microservice_constants.MONGO_ID: object_id,
-                    f"{app_constants.ICDS}.{microservice_constants.DELETED}": False
+                    microservice_constants.MONGO_ID: object_id
                 },
                 {
                     microservice_constants.MONGO_ID: 0,
@@ -100,10 +103,42 @@ def get_icd_codes(object_id):
                 }
             )
 
-        for item in cursor[app_constants.ICDS]:
+        for item in encounter_collection_cursor[app_constants.ICDS]:
             item[microservice_constants.ICD_ID] = str(item[microservice_constants.MONGO_ID])
+
+            # delete the _id from dict because its not JSON serializable
             if item[microservice_constants.MONGO_ID]:
                 del item[microservice_constants.MONGO_ID]
+
+            # if deleted key is in the dict, make sure its value is not true
+            if microservice_constants.DELETED in item:
+                # if deleted is true: continue to next iteration because
+                # its not required in icds list
+                if item[microservice_constants.DELETED]:
+                    continue
+                # if its value is false: remove the deleted key from icds list
+                del item[microservice_constants.DELETED]
+            # if status key is in the dict:
+            # make sure its value in workflow collection is not Rejected
+            if item.get(microservice_constants.STATUS):
+                stages_collection_cursor = microservice_db[
+                    microservice_constants.STAGES_COLLECTION].find_one(
+                        {
+                            microservice_constants.MONGO_ID:
+                                ObjectId(item[microservice_constants.STATUS]),
+                            microservice_constants.LABEL:
+                                microservice_constants.REJECTED
+                        }
+                    )
+                # if status is Rejected: continue to next iteration
+                # because its not required in icds list
+                if stages_collection_cursor:
+                    continue
+
+                # if its value is not Rejected: remove the status key from icds list
+                del item[microservice_constants.STATUS]
+
+            # append the current dict to icds list which would be used in response
             icd_codes_list.append(item)
 
     except Exception as identifier:

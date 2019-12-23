@@ -15,12 +15,12 @@ from logger import ICDLogger as logger
 
 def payload_validation(payload):
     """
-    This method validates the presence of confidence and icd in payload
+    This method validates the presence of icd in payload
     :param payload: dict contains the request data
     :return: bool
     """
     try:
-        if payload[app_constants.ICD] and payload[app_constants.CONFIDENCE]:
+        if payload[app_constants.ICD]:
             return True
     except Exception as identifier:
         logger.error(str(identifier))

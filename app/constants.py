@@ -58,6 +58,8 @@ ICD_ID = "icdId"
 NOT_EXIST_ENCOUNTER_ID = "Given encounterId does not exist in the database"
 NOT_EXIST_ICD_ID = "Given icdId does not exist in the database"
 DELETED = "deleted"
+LABEL = "label"
+REJECTED = "Rejected"
 # METHODS
 GET = "GET"
 POST = "POST"

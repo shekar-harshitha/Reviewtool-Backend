@@ -122,7 +122,7 @@ def add_encounter(query, update, upsert):
         return None
 
 
-def delete_encounter(query, update, upsert):
+def delete_encounter(query):
     """
     This delete an entry from encounter collection 
     :param query: query to check against
@@ -133,11 +133,11 @@ def delete_encounter(query, update, upsert):
     try:
         encounter_deleted = microservice_db[
             microservice_constants.ENCOUNTER_COLLECTION].\
-                update_one(query, update, upsert=upsert)
-        if encounter_deleted:
+                delete_one(query)
+        if encounter_deleted.deleted_count == 1:
             encounter_deleted = app_constants.ENCOUNTER_ID_DELETED
             return encounter_deleted
-    
+        return None
     except Exception as identifier:
         logger.error(str(identifier))
 def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:

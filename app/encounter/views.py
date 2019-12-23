@@ -439,11 +439,10 @@ def add_end_page_entry(encounter_collection_id, end_page_id):
     return encounter_entry
 
 
-def deletion_encounter(encounter_id, encounter_icd_id):
+def deletion_encounter(encounter_id):
     """
     This function will delete encounter_id from encounter collection
     :param encounter_id: encounter_id object id
-    :param encounter_icd_id: encounter_icd_id  object id
     :return: json
     """
     try:
@@ -453,24 +452,15 @@ def deletion_encounter(encounter_id, encounter_icd_id):
             app_constants.INVALID_ENCOUNTER_OBJECT_ID,
             status.HTTP_400_BAD_REQUEST
         )
-
-        encounter_icd_id = make_object_id(encounter_icd_id)
-        if encounter_icd_id is None:
-            return make_response(
-            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
-            status.HTTP_400_BAD_REQUEST
-        )
         filters = {
-            microservice_constants.MONGO_ID: encounter_id,
-            app_constants.ICDS_ID: encounter_icd_id
+            microservice_constants.MONGO_ID: encounter_id
         }
-        update = {"$set": {app_constants.ICDS_DELETED: True}}   
-        upsert = True
         encounter_deleted = models.delete_encounter(
-            query=filters, update=update, upsert=upsert
+            query=filters
         )
         if encounter_deleted:
             return jsonify(encounter_deleted), status.HTTP_200_OK
+        logger.error(app_constants.ENCOUNTER_ID_NOT_EXIST)
         return app_constants.ENCOUNTER_ID_NOT_EXIST, status.HTTP_404_NOT_FOUND
     except Exception as identifier:
         logger.error(str(identifier))

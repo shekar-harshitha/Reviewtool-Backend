@@ -13,7 +13,8 @@ import encounter.constants as app_constants
 
 def get_patient_encounters(patient_id):
     """
-    This function checks if the document exists in globalmetadata collection with the spec,
+    This function checks if the document exists in globalmetadata collection
+    with the spec,
     it updates the upload date and patient count; else it inserts a new record
     :param: request body
     :return: globalmetadata collection object ID
@@ -41,7 +42,7 @@ def get_patient_encounters(patient_id):
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
-    patient = models.get_patient_information(patient_object_id)
+    patient = models.get_provider_information(patient_object_id)
 
     encounters = models.get_encounters(patient_object_id, patient)
 
@@ -110,7 +111,7 @@ def initialize_encounter(request, patient_object_id):
     """
     if not request.data:
         logger.error(app_constants.REQUEST_BODY_EMPTY[
-                         microservice_constants.MESSAGE])
+                     microservice_constants.MESSAGE])
         return make_response(app_constants.REQUEST_BODY_EMPTY,
                              status.HTTP_400_BAD_REQUEST)
 
@@ -325,14 +326,16 @@ def get_last_dos_boundary(patient_object_id: str) -> (Response, Dict[str, str]):
            return the dosBoundaryId (If no encounter then 0 will be returned).
     :return Response:
     """
-    patient_collection_id, response = get_patient_collection_id(patient_object_id)
+    patient_collection_id, response = get_patient_collection_id(
+        patient_object_id)
     if isinstance(response, Response):
         return response
     query = {microservice_constants.PATIENT_MSID: patient_collection_id}
     sort_query = [
         (app_constants.DOS_BOUNDARY_ID, microservice_constants.DESCENDING_ORDER)
     ]
-    max_dos_boundary_id = models.get_last_dos_boundary_of_patient(query, sort_query)
+    max_dos_boundary_id = models.get_last_dos_boundary_of_patient(
+        query, sort_query)
     response = app_constants.GET_MAX_DOS_BOUNDARY_RESPONSE
     response[app_constants.BOUNDARY_NUMBER] = max_dos_boundary_id
     return make_response(response, status.HTTP_200_OK)
@@ -348,7 +351,7 @@ def update_encounter_end_position(request, encounter_object_id):
     """
     if not request.data:
         logger.error(app_constants.REQUEST_BODY_EMPTY[
-                         microservice_constants.MESSAGE])
+            microservice_constants.MESSAGE])
         return make_response(app_constants.REQUEST_BODY_EMPTY,
                              status.HTTP_400_BAD_REQUEST)
 
@@ -465,7 +468,8 @@ def update_attestation_view(request, encounter_id):
         )
 
     if request.data == b"" or request.data == b"{}":
-        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
+        logger.error(
+            microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
         return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
 
     payload = json.loads(request.data)
@@ -477,7 +481,8 @@ def update_attestation_view(request, encounter_id):
     except Exception as e:
         logger.error(str(e) + app_constants.NOT_FOUND)
         return make_response(
-            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+            {app_constants.ERROR: str(
+                e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
 
     user_object_id = make_object_id(user_id)
@@ -511,11 +516,13 @@ def update_attestation_view(request, encounter_id):
     )
 
     if updated_attestation.raw_result['n'] == 0:
-        logger.error(app_constants.INVALID_ENCOUNTER_OBJECT_ID[microservice_constants.MESSAGE])
+        logger.error(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID[microservice_constants.MESSAGE])
         return make_response(app_constants.ENCOUNTER_INVALID, status.HTTP_404_NOT_FOUND)
 
     return (
-        jsonify({microservice_constants.MESSAGE: app_constants.ATTESTATION_UPDATED_SUCCESSFULLY}),
+        jsonify(
+            {microservice_constants.MESSAGE: app_constants.ATTESTATION_UPDATED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
     logger.info(app_constants.ATTESTATION_UPDATED_SUCCESSFULLY)

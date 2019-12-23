@@ -48,7 +48,7 @@ def icd_id_exists(encounter_object_id, icd_code_object_id):
         icd_code = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].find_one(
             {
                 microservice_constants.MONGO_ID: encounter_object_id,
-                f"{app_constants.ICDS}.{microservice_constants.ICD_ID}": icd_code_object_id
+                f"{app_constants.ICDS}.{microservice_constants.MONGO_ID}": icd_code_object_id
             }
         )
         return icd_code
@@ -91,7 +91,8 @@ def get_icd_codes(object_id):
         cursor = microservice_db[
             microservice_constants.ENCOUNTER_COLLECTION].find_one(
                 {
-                    microservice_constants.MONGO_ID: object_id
+                    microservice_constants.MONGO_ID: object_id,
+                    f"{app_constants.ICDS}.{microservice_constants.DELETED}": False
                 },
                 {
                     microservice_constants.MONGO_ID: 0,

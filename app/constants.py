@@ -16,9 +16,10 @@ REQUEST_DATA_INVALID = "Request JSON object must be str, bytes or bytearray"
 LOG_FILENAME = "worklowMicroservice"
 
 REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
+INVALID_PARAMETER_VALUES = "Invalid parameter values."
 
 INVALID_ENCOUNTER_ID = "Invalid encounter_id"
-INVALID_ICD_ID = "Invalid icd_id"
+INVALID_ICD_ID = "Invalid icdId"
 
 # Database Constants
 MONGO_IP = "MONGO_IP"
@@ -45,14 +46,17 @@ ENV = "ENV"
 DEV_ENV = "dev"
 SECRET_KEY = "SECRET_KEY"
 API_GATEWAY_STAGE = "API_GATEWAY_STAGE"
+RESET_PASSWORD_LINK = "RESET_PASSWORD_LINK"
+FORGOT_PASSWORD_LINK = "FORGOT_PASSWORD_LINK"
+URL = "URL"
 MONGO_ID = "_id"
 PATIENT_MSID = "patientMSID"
 DESCENDING_ORDER = -1
 ADD_TO_SET = "$addToSet"
 ENCOUNTER_ID = "encounterId"
 ICD_ID = "icdId"
-NOT_EXIST_ENCOUNTER_ID = "Given encounter_id does not exist in the database"
-NOT_EXIST_ICD_ID = "Given icd_id does not exist in the database"
+NOT_EXIST_ENCOUNTER_ID = "Given encounterId does not exist in the database"
+NOT_EXIST_ICD_ID = "Given icdId does not exist in the database"
 DELETED = "deleted"
 # METHODS
 GET = "GET"

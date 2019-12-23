@@ -90,7 +90,7 @@ def make_request_data_json(request):
         return None, api_response
 
 
-def create_response(payload, encounter_id):
+def add_icd_code_create_response(payload, encounter_id):
     """
     This method receives the request data and encounter_id to put into db
     and returns the appropriate response
@@ -139,7 +139,7 @@ def add_icd_codes(encounter_id, request):
         if payload:
             request_true, api_response = check_add_icd_request_error(encounter_id, payload)
             if request_true:
-                api_response = create_response(payload, encounter_id)
+                api_response = add_icd_code_create_response(payload, encounter_id)
 
         return api_response
     except Exception as identifier:

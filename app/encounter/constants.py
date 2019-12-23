@@ -60,7 +60,7 @@ PATIENT_MSID = "patientMSID"
 POSITIONS_LIST = "positions"
 SET_FUNCTION = "$set"
 ENCOUNTER_ID = "encounterId"
-BOUNDARY_NUMBER = "BoundaryNumber"
+BOUNDARY_NUMBER = "boundaryNumber"
 ENCOUNTER_END_PAGE_NOT_ADDED = {
     'message': 'Encounter end page entry is not created'
 }

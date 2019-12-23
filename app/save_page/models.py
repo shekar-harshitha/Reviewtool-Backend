@@ -42,8 +42,6 @@ def get_current_page_id(pipeline):
     :param pipeline: pipeline to execute
     :return: objectID or False
     """
-    # print(patient_object_id)
-    # print(page_number)
     try:
         current_page_id = microservice_db[const.PATIENT_COLLECTION].aggregate(
             pipeline)

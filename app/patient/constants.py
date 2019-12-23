@@ -79,5 +79,6 @@ RECORD_CONTENT_PAGE = 'recordContent.page'
 AGGREGATE_PROJECT = '$project'
 
 AGGREGATE_RECORD_PAGE_ID = '$recordContent.pageId'
+IS_OCR_PERFORMED = 'is_ocr_performed'
 
 PATIENT_ALREADY_EXIST = 'patient record already exist'

@@ -13,6 +13,7 @@ EMAIL_SENT_RESPONSE = {"message": "Email has been sent to the user."}
 LOG_FILENAME = "worklowMicroservice"
 
 REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
+INVALID_PARAMETER_VALUES = "Invalid parameter values."
 
 # Database Constants
 MONGO_IP = "MONGO_IP"

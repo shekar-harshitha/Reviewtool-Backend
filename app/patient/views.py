@@ -60,7 +60,7 @@ def add_patient_data(request):
                              status.HTTP_400_BAD_REQUEST)
 
     # check if patient already exist
-    is_patient = check_patient_entry(patient_id, year)
+    is_patient = check_patient_entry(patient_id, int(year))
     if not is_patient:
         logger.error(PATIENT_ALREADY_EXIST)
         return make_response({MESSAGE: PATIENT_ALREADY_EXIST},
@@ -68,7 +68,7 @@ def add_patient_data(request):
 
     # add patient entry in patient collection
     patient_object_id = add_patients(patient_id, ObjectId(global_metadata_id),
-                                     ObjectId(local_metadata_id), year, s3_url)
+                                     ObjectId(local_metadata_id), int(year), s3_url)
     if not patient_object_id:
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
@@ -218,6 +218,7 @@ def add_patient_record_status(patient_object_id):
         return False
     return True
 from ocr.views import check_patient_reference
+
 
 def get_page(request, patient_id, page_number):
     """[summary]
@@ -397,3 +398,32 @@ def signed_url(patient_id):
     except Exception as identifier:
         logger.error(str(identifier))
         return make_response(INTERNAL_ERROR_FOUND, status.HTTP_404_NOT_FOUND)
+
+
+def ocr_status(file_name, year):
+    """ This function will check the `file_name` and
+        `year` in the `patients` collection
+    
+    Arguments:
+        file_name {[String]} -- [Name of the file]
+        year {[String]} -- [year of file]
+    """
+    try:
+        result = models.check_ocr_status_patients(file_name, year)
+        if result:
+            return_dict = {
+                IS_OCR_PERFORMED: True
+            }
+            return jsonify(return_dict), status.HTTP_200_OK
+        return make_response(
+            {
+                IS_OCR_PERFORMED: False
+            }, status.HTTP_200_OK
+        )
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            {
+                ERROR: INTERNAL_ERROR
+            }, status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

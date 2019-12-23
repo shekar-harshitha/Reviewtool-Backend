@@ -58,7 +58,7 @@ def insert_local_metadata(request):
     result = \
         add_local_metadata(
             {const.GLOBAL_MATADATA_OBJECT_ID: global_metadata_object_id,
-             const.CREATED_DATE: datetime.datetime.today(), const.YEAR: year})
+             const.CREATED_DATE: datetime.datetime.today(), const.YEAR: int(year)})
 
     update_global_metadata_with_local(result, global_metadata_object_id)
 

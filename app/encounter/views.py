@@ -1,5 +1,4 @@
 import json
-from datetime import datetime
 from typing import Dict
 
 from bson.objectid import ObjectId
@@ -72,6 +71,7 @@ def get_encounter_attestations(encounter_object_id):
     is_encounter_exist = \
         check_entity_reference(encounter_object_id,
                                microservice_constants.ENCOUNTER_COLLECTION)
+
     if not is_encounter_exist:
         logger.error(
             app_constants.ENCOUNTER_DATA_NOT_EXIST[
@@ -83,9 +83,21 @@ def get_encounter_attestations(encounter_object_id):
 
     attestations = models.get_attestations(encounter_object_id)
 
-    resp = attestations
+    resp = JSONEncoder().encode(attestations)
     logger.info(app_constants.LOG_ATTESTATION_RETRIEVED)
-    return jsonify(resp), status.HTTP_200_OK
+    return resp, status.HTTP_200_OK
+
+
+class JSONEncoder(json.JSONEncoder):
+    def default(self, o):
+        if isinstance(o, ObjectId):
+            return str(o)
+
+        if isinstance(o, datetime.datetime):
+            if o.utcoffset() is not None:
+                o = o - o.utcoffset()
+            return o.strftime('%Y-%m-%d %H:%M:%S.%f')
+        return json.JSONEncoder.default(self, o)
 
 
 def initialize_encounter(request, patient_object_id):
@@ -434,8 +446,26 @@ def update_attestation_view(request, encounter_id):
     :return: success or failure message
     """
 
+    encounter_object_id = make_object_id(encounter_id)
+    if not encounter_object_id:
+        return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_encounter_exist = \
+        check_entity_reference(encounter_object_id,
+                               microservice_constants.ENCOUNTER_COLLECTION)
+    if not is_encounter_exist:
+        logger.error(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
+
     if request.data == b"" or request.data == b"{}":
-        logger.error("Request body is empty.")
+        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
         return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
 
     payload = json.loads(request.data)
@@ -450,8 +480,26 @@ def update_attestation_view(request, encounter_id):
             {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
 
+    user_object_id = make_object_id(user_id)
+    if not user_object_id:
+        return make_response(
+            app_constants.INVALID_USER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_user_existing = \
+        check_entity_reference(user_object_id,
+                               microservice_constants.USERS_COLLECTION)
+    if not is_user_existing:
+        logger.error(
+            app_constants.USER_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.USER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
+
     if attestations == "" or user_id == "" or encounter_id == "":
-        logger.error("Invalid parameter values.")
+        logger.error(microservice_constants.INVALID_PARAMETER_VALUES)
         return make_response(app_constants.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
 
     attestations[app_constants.USER_ID] = ObjectId(user_id)
@@ -463,14 +511,14 @@ def update_attestation_view(request, encounter_id):
     )
 
     if updated_attestation.raw_result['n'] == 0:
-        logger.error("Invalid Encounter ID provided.")
+        logger.error(app_constants.INVALID_ENCOUNTER_OBJECT_ID[microservice_constants.MESSAGE])
         return make_response(app_constants.ENCOUNTER_INVALID, status.HTTP_404_NOT_FOUND)
 
     return (
-        jsonify({"message": "attestation updated successfully"}),
+        jsonify({microservice_constants.MESSAGE: app_constants.ATTESTATION_UPDATED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
-    logger.info('attestation updated successfully')
+    logger.info(app_constants.ATTESTATION_UPDATED_SUCCESSFULLY)
 
 
 def add_dos_encounters(request, encounter_object_id):

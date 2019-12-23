@@ -68,8 +68,7 @@ def update_encounter_end_page(encounter_object_id):
     :param encounter_object_id: encounter collection object id
     :return: JSON
     """
-    return update_encounter_end_position(request, patient_object_id,
-                                         encounter_object_id)
+    return update_encounter_end_position(request, encounter_object_id)
 
 
 #UPDTAE ATTESTATION

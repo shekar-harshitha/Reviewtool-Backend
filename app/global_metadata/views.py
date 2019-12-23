@@ -54,7 +54,7 @@ def upsert_global_metadata(request):
             const.CUSTOMER_INVALID, status.HTTP_400_BAD_REQUEST)
 
     result = modify_global_metadata(
-        {const.CUST_ID: customer_object_id, const.YEAR: year},
+        {const.CUST_ID: customer_object_id, const.YEAR: int(year)},
         {
             "$set": {const.UPLOAD_DATE: uploadDate},
             "$inc": {const.PATIENTS: 1},

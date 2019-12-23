@@ -13,6 +13,7 @@ EMAIL_SENT_RESPONSE = {"message": "Email has been sent to the user."}
 LOG_FILENAME = "worklowMicroservice"
 
 REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
+INVALID_PARAMETER_VALUES = "Invalid parameter values."
 
 # Database Constants
 MONGO_IP = "MONGO_IP"
@@ -38,7 +39,9 @@ ENV = "ENV"
 DEV_ENV = "dev"
 SECRET_KEY = "SECRET_KEY"
 API_GATEWAY_STAGE = "API_GATEWAY_STAGE"
-ENCOUNTER_COLLECTION = "encounters"
+RESET_PASSWORD_LINK = "RESET_PASSWORD_LINK"
+FORGOT_PASSWORD_LINK = "FORGOT_PASSWORD_LINK"
+URL = "URL"
 MONGO_ID = "_id"
 PATIENT_MSID = "patientMSID"
 DESCENDING_ORDER = -1

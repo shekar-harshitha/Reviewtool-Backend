@@ -6,6 +6,7 @@ NOT_VERIFIED = {
 }
 LOGOUT_MSG = {"message": "Logged Out Successfully!"}
 PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
+INVALID_OBJECT_ID = {"message": "Invalid ObjectId provided"}
 
 PARAM_INVALID = {"message": "Invalid parameter"}
 EMAIL_SENT_RESPONSE = {"message": "Email has been sent to the user."}
@@ -28,7 +29,8 @@ GLOBAL_METADATA_COLLECTION = "globalmetadata"
 LOCAL_METADATA_COLLECTION = "localmetadata"
 PATIENT_COLLECTION = "patients"
 PAGE_COLLECTION = "pages"
-PATIENT_RECORD_COLLECTION = 'patientRecordStatus'
+PATIENT_RECORD_COLLECTION = "patientRecordStatus"
+ENCOUNTER_COLLECTION = "encounters"
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
@@ -36,9 +38,12 @@ ENV = "ENV"
 DEV_ENV = "dev"
 SECRET_KEY = "SECRET_KEY"
 API_GATEWAY_STAGE = "API_GATEWAY_STAGE"
-ENCOUNTER_COLLECTION = 'encounters'
-MONGO_ID = '_id'
-PATIENT_MSID = 'patientMSID'
+RESET_PASSWORD_LINK = "RESET_PASSWORD_LINK"
+FORGOT_PASSWORD_LINK = "FORGOT_PASSWORD_LINK"
+URL = "URL"
+MONGO_ID = "_id"
+PATIENT_MSID = "patientMSID"
+DESCENDING_ORDER = -1
 
 # METHODS
 GET = "GET"
@@ -54,10 +59,11 @@ ERROR = "error"
 NOT_FOUND = " not found"
 
 
-MESSAGE = 'message'
+MESSAGE = "message"
+STATUS = "status"
 
 
-INTERNAL_ERROR = 'internal error'
+INTERNAL_ERROR = "internal error"
 
 # Log level
 LOG_LEVEL = "LOG_LEVEL"

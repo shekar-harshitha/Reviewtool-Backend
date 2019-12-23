@@ -29,6 +29,14 @@ STATEHISTORY = "stateHistory"
 COMMENT = "comment"
 COMMENTS = "comments"
 
+ATTESTOR = "attestor"
+ATTESTATION_STATE = "attestationState"
+ATTESTATION = "attestation"
+
+TIME = "time"
+REVIEWER = "reviewer"
+TIME_TO_REVIEW = "timeToReview"
+
 MONGO_ID = "_id"
 
 PATIENT_OR_STATE_INVALID = {"error": "Invalid Patient ID or State."}
@@ -76,3 +84,5 @@ OCR_CHARTS_STATEHISTORY_STATE = '$ocr_charts.stateHistory.state'
 
 OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE = '$ocr_charts.stateHistory.assignedDate'
 PAGES = '$pdfPages'
+LABEL = 'label'
+IGNORE_STATES = ['Accepted']

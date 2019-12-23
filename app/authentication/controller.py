@@ -31,7 +31,7 @@ def forgot_password() -> (str, int):
     """
     if request.method == "GET":
         return render_template(auth_const.FORGOT_PASSWORD_HTML, result={
-            const.API_GATEWAY_STAGE: app.config.get(const.API_GATEWAY_STAGE, const.DEV_ENV)})
+            const.URL: app.config.get(const.FORGOT_PASSWORD_LINK)})
 
     response = forgot_password_response(request)
     return render_template(auth_const.FORGOT_PASSWORD_HTML, result=response)
@@ -44,7 +44,7 @@ def reset_password() -> (str, int):
     """
     if request.method == "GET":
         html_page, response = reset_password_view(request)
-        response[const.API_GATEWAY_STAGE] = app.config.get(const.API_GATEWAY_STAGE, const.DEV_ENV)
+        response[const.URL] = app.config.get(const.RESET_PASSWORD_LINK)
         return render_template(html_page, result=response)
 
     return reset_password_response(request)

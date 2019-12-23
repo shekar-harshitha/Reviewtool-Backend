@@ -478,7 +478,7 @@ def deletion_encounter(encounter_id):
 # UPDATE ATTESTATION
 def update_attestation_view(request, encounter_id):
     """
-    This function updtaes comment in the document in workflow-management-view
+    This function updates comment in the document in workflow-management-view
     collection based on given patientID.
     :param: request body, patientId to filter
     :return: success or failure message

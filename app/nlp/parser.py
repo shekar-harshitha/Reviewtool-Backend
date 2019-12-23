@@ -28,7 +28,9 @@ def parse_codes(tree) -> dict:
     # Finding DOS Boundaries.
     for dos_boundary in tree.iter(app_constants.DOS_BOUNDARY_TAG):
         dos_boundary_dict = {}
-        dos_boundary_id = dos_boundary.attrib[app_constants.DOS_BOUNDARY_ID_ATTRIB]
+        dos_boundary_id = dos_boundary.attrib[
+            app_constants.DOS_BOUNDARY_ID_ATTRIB
+        ]
 
         # Looking for interesting children of DOS Boundary.
         for child in dos_boundary.iter():
@@ -48,7 +50,7 @@ def parse_codes(tree) -> dict:
                 dos_boundary_dict[app_constants.DOS_TAG] = dos_text
 
         dos_boundaries_dict[dos_boundary_id] = dos_boundary_dict
-    
+
     return dos_boundaries_dict
 
 
@@ -57,21 +59,27 @@ def parse_name_dob(tree) -> dict:
     """
     patient_info_dict = {}
 
-    # Finding out patient name (assuming first instance of patient name is 
+    # Finding out patient name (assuming first instance of patient name is
     # the correct one)
-    for patient_name_tags in tree.iter(app_constants.PATIENT_NAME_TAG):
-        patient_name = patient_name_tags.text
-        patient_info_dict[app_constants.PATIENT_NAME_TAG] = patient_name
-        break
+    for dos_boundary in tree.iter(app_constants.DOS_BOUNDARY_TAG):
+        patient_info_dict[app_constants.DOS_BOUNDARY_TAG] = dos_boundary \
+                                                            .attrib['id']
 
-    # Finding out patient dob (assuming first instance of patient name is 
-    # the correct one)
-    for dob_tags in tree.iter(app_constants.DOS_TAG):
-        dob_text = re.search(
-                    app_constants.DATE_REGEX,
-                    dob_tags.text.strip()
-                ).group()
-        patient_info_dict[app_constants.DOB_TAG] = dob_text
+        for patient_name_tags in dos_boundary.iter(app_constants
+                                                   .PATIENT_NAME_TAG):
+            patient_name = patient_name_tags.text
+            patient_info_dict[app_constants.PATIENT_NAME_TAG] = patient_name
+            break
+
+        # Finding out patient dob (assuming first instance of patient name is
+        # the correct one)
+        for dob_tags in dos_boundary.iter(app_constants.DOS_TAG):
+            dob_text = re.search(
+                app_constants.DATE_REGEX,
+                dob_tags.text.strip()
+            ).group()
+            patient_info_dict[app_constants.DOB_TAG] = dob_text
+            break
         break
 
     return patient_info_dict
@@ -94,5 +102,5 @@ def parse_xml_codes(xml_str: str) -> tuple:
 
     dos_boundary_dict = parse_codes(tree)
     patient_info_dict = parse_name_dob(tree)
-    
+
     return dos_boundary_dict, patient_info_dict

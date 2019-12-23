@@ -13,7 +13,8 @@ import encounter.constants as app_constants
 
 def get_patient_encounters(patient_id):
     """
-    This function checks if the document exists in globalmetadata collection with the spec,
+    This function checks if the document exists in globalmetadata collection
+    with the spec,
     it updates the upload date and patient count; else it inserts a new record
     :param: request body
     :return: globalmetadata collection object ID
@@ -41,7 +42,7 @@ def get_patient_encounters(patient_id):
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
-    patient = models.get_patient_information(patient_object_id)
+    patient = models.get_provider_information(patient_object_id)
 
     encounters = models.get_encounters(patient_object_id, patient)
 

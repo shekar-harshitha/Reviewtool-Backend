@@ -7,7 +7,7 @@ from manage import microservice_db
 from logger import EncounterLogger as logger
 import encounter.constants as app_constants
 
-def get_patient_information(patient_object_id):
+def get_provider_information(patient_object_id):
     """
     This will return the customer_id
     :param patient_object_id: value for patient's object id
@@ -18,14 +18,10 @@ def get_patient_information(patient_object_id):
 
         patients_response = microservice_db[microservice_constants.PATIENT_COLLECTION] \
             .find_one({microservice_constants.MONGO_ID: patient_object_id})
-        customer_id = get_customer_id(patients_response[encounter_const.GLOBAL_METADATA_ID])
+        customer_id = get_customer_id(
+            patients_response[encounter_const.GLOBAL_METADATA_ID])
         if customer_id:
             customers_response = get_customer_name(customer_id)
-
-        patient_mapping = {
-            encounter_const.PATIENT_NAME: encounter_const.PATIENT_NAME,
-            encounter_const.DOB: encounter_const.DATE_OF_BIRTH
-        }
 
         customer_mapping = {
             encounter_const.CUSTOMER_NAME: encounter_const.PROVIDER
@@ -33,14 +29,11 @@ def get_patient_information(patient_object_id):
 
         patient_dict = {}
 
-        for key in patient_mapping.keys():
-            if key in patients_response:
-                patient_dict[patient_mapping[key]] = patients_response[key]
-
         if customer_id:
             for key in customer_mapping.keys():
                 if key in customers_response:
-                    patient_dict[customer_mapping[key]] = customers_response[key]
+                    patient_dict[customer_mapping[key]
+                                 ] = customers_response[key]
 
         return patient_dict
 
@@ -51,7 +44,8 @@ def get_patient_information(patient_object_id):
 
 def get_encounters(patient_msid, patient_information):
     """
-    This function queries the customer collection in db to get a particular customer which matches the key_arg
+    This function queries the customer collection in db to get a particular
+    customer which matches the key_arg
     :param patient_msid: Patient Object Id
     :param patient_information: Patient Information including provider name.
     :return: dict object
@@ -64,6 +58,8 @@ def get_encounters(patient_msid, patient_information):
 
         for encounter in encounters:
             encounter_mapping = {
+                encounter_const.PATIENT_NAME: encounter_const.PATIENT_NAME,
+                encounter_const.DOB: encounter_const.DATE_OF_BIRTH,
                 microservice_constants.MONGO_ID: encounter_const.ENCOUNTER_OBJECT_ID,
                 encounter_const.DOS: encounter_const.DATE_OF_SERVICE
             }
@@ -72,7 +68,8 @@ def get_encounters(patient_msid, patient_information):
 
             for key in encounter_mapping.keys():
                 if key == microservice_constants.MONGO_ID:
-                    encounter_dict[encounter_mapping[key]] = str(encounter[key])
+                    encounter_dict[encounter_mapping[key]] = str(
+                        encounter[key])
                 elif key in encounter:
                     encounter_dict[encounter_mapping[key]] = encounter[key]
 
@@ -142,7 +139,8 @@ def delete_encounter(query):
         logger.error(str(identifier))
 def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:
     """
-    This function gets the max_dos_boundary number against a patient's object id provided.
+    This function gets the max_dos_boundary number against a patient's object
+     id provided.
     :param query:
     :param sort_query:
     :return max_dos_boundary number:
@@ -158,10 +156,11 @@ def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:
         logger.error(str(e))
         return 0
 
-        
+
 def get_attestations(encounter_id):
     """
-    This function queries the encounter collection in db to get a particular customer which matches the encounter id
+    This function queries the encounter collection in db to get a particular
+     customer which matches the encounter id
     and returns attestations.
     :param encounter_id: Encounters Object Id
     :return: dict object
@@ -171,7 +170,8 @@ def get_attestations(encounter_id):
             .find_one({microservice_constants.MONGO_ID: encounter_id})
 
         if encounter_const.ENCOUNTER_ATTESTATION in encounter_response:
-            attestations = encounter_response[encounter_const.ENCOUNTER_ATTESTATION]
+            attestations = encounter_response[encounter_const
+                                              .ENCOUNTER_ATTESTATION]
             return {encounter_const.ENCOUNTER_ATTESTATION: attestations}
         else:
             return {encounter_const.ENCOUNTER_ATTESTATION: {}}
@@ -190,8 +190,9 @@ def update_attestation_model(query, values):
     """
 
     try:
-        updateResult = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update_one(
-            query, values)
+        updateResult = microservice_db[microservice_constants
+                                       .ENCOUNTER_COLLECTION].update_one(query,
+                                                                         values)
 
         return updateResult
     except Exception:

@@ -6,7 +6,7 @@ import icd.constants as app_constants
 import icd.tests.test_icd_constants as test_constants 
 
 
-class IcdTestCase(unittest.TestCase):
+class UpdateIcdCodeStatusTestCase(unittest.TestCase):
     def test_attestation_invalid_encounter_id(self):
         test_request = request.Request
         test_request.data = json.dumps(test_constants.TEST_INVALID_REQUEST_EMPTY)

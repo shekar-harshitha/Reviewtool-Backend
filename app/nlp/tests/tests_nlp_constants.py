@@ -63,9 +63,9 @@ TEST_XML_STRING_LITERAL = """
 
 TEST_PARSE_XML_CODE = (
     {
-        'text': ' kewl ',
         '2': {
             'DOS': '01/01/1900',
+            'text': ' kewl ',
             'code': {
                 'icd': 'very',
                 'hcc': 'cool',
@@ -88,14 +88,14 @@ TEST_PARSE_NAME_DOB = {
 }
 
 TEST_PARSE_CODES = {
-    'text': ' kewl ',
     '2': {
-            'DOS': '01/01/1900',
-            'code': {
+        'text': ' kewl ',
+        'DOS': '01/01/1900',
+        'code': {
                 'icd': 'very',
                 'hcc': 'cool',
                 'rxhcc': 'code',
                 'confidence': '100'
-            }
+        }
     }
 }

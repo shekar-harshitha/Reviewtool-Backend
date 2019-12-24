@@ -85,11 +85,12 @@ def update_assignee_view(request, patientId):
         logger.error("Invalid Patient ID provided.")
         return make_response(const.PATIENT_OR_STATE_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info('assignee updated successfully')
     return (
         jsonify({"message": "assignee updated successfully"}),
         status.HTTP_200_OK,
     )
-    logger.info('assignee updated successfully')
+    
 
 
 # UPDTAE STATE
@@ -169,11 +170,12 @@ def update_state_view(request, patientId):
                 const.STATEHISTORY_SET_ASSIGNEE: assignee}}
             )
 
+    logger.info('state updated successfully')
     return (
         jsonify({"message": "state updated successfully"}),
         status.HTTP_200_OK,
     )
-    logger.info('state updated successfully')
+    
 
 
 # UPDTAE COMMENT
@@ -211,11 +213,12 @@ def update_comment_view(request, patientId):
         logger.error("Invalid Patient ID provided.")
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info('comment updated successfully')
     return (
         jsonify({"message": "comment updated successfully"}),
         status.HTTP_200_OK,
     )
-    logger.info('comment updated successfully')
+    
 
 
 #GetAllMedicalCharts
@@ -295,11 +298,12 @@ def update_attestation_view(request, patient_id):
         logger.error(const.PATIENT_INVALID)
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info(const.ATTESTATION_UPDATED_SUCCESSFULLY)
     return (
         jsonify({const.MESSAGE: const.ATTESTATION_UPDATED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
-    logger.info(const.ATTESTATION_UPDATED_SUCCESSFULLY)
+    
 
 
 # ADD TIME TO REVIEW
@@ -351,11 +355,12 @@ def update_time_to_review_view(request, patient_id):
         logger.error(const.PATIENT_INVALID)
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info(const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY)
     return (
         jsonify({const.MESSAGE: const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
-    logger.info(const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY)
+    
 
 
 

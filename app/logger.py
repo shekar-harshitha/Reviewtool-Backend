@@ -231,3 +231,20 @@ class WorkflowLogger:
     def exception(cls, msg):
         app.logger.exception(f"Workflow - state-workflow - {msg}")
 
+
+class ICDLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - ICD - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - ICD - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - ICD - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - ICD - {msg}")

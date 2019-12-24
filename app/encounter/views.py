@@ -13,7 +13,8 @@ import encounter.constants as app_constants
 
 def get_patient_encounters(patient_id):
     """
-    This function checks if the document exists in globalmetadata collection with the spec,
+    This function checks if the document exists in globalmetadata collection
+    with the spec,
     it updates the upload date and patient count; else it inserts a new record
     :param: request body
     :return: globalmetadata collection object ID
@@ -41,7 +42,7 @@ def get_patient_encounters(patient_id):
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
-    patient = models.get_patient_information(patient_object_id)
+    patient = models.get_provider_information(patient_object_id)
 
     encounters = models.get_encounters(patient_object_id, patient)
 
@@ -291,7 +292,8 @@ def get_patient_collection_id(patient_object_id: str):
         return (
             patient_collection_id,
             make_response(
-                app_constants.INVALID_PATIENT_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+                app_constants.INVALID_PATIENT_OBJECT_ID,
+                status.HTTP_400_BAD_REQUEST
             ),
         )
 
@@ -325,14 +327,16 @@ def get_last_dos_boundary(patient_object_id: str) -> (Response, Dict[str, str]):
            return the dosBoundaryId (If no encounter then 0 will be returned).
     :return Response:
     """
-    patient_collection_id, response = get_patient_collection_id(patient_object_id)
+    patient_collection_id, response = get_patient_collection_id(
+        patient_object_id)
     if isinstance(response, Response):
         return response
     query = {microservice_constants.PATIENT_MSID: patient_collection_id}
     sort_query = [
         (app_constants.DOS_BOUNDARY_ID, microservice_constants.DESCENDING_ORDER)
     ]
-    max_dos_boundary_id = models.get_last_dos_boundary_of_patient(query, sort_query)
+    max_dos_boundary_id = models.get_last_dos_boundary_of_patient(query,
+                                                                  sort_query)
     response = app_constants.GET_MAX_DOS_BOUNDARY_RESPONSE
     response[app_constants.BOUNDARY_NUMBER] = max_dos_boundary_id
     return make_response(response, status.HTTP_200_OK)
@@ -438,11 +442,46 @@ def add_end_page_entry(encounter_collection_id, end_page_id):
     return encounter_entry
 
 
-# UPDTAE ATTESTATION
+def deletion_encounter(encounter_id):
+    """
+    This function will delete encounter_id from encounter collection
+    :param encounter_id: encounter_id object id
+    :return: json
+    """
+    try:
+        encounter_id = make_object_id(encounter_id)
+        if encounter_id is None:
+            return make_response(
+                app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+                status.HTTP_400_BAD_REQUEST
+            )
+        filters = {
+            microservice_constants.MONGO_ID: encounter_id
+        }
+        encounter_deleted = models.delete_encounter(
+            query=filters
+        )
+        if encounter_deleted:
+            return make_response(
+                encounter_deleted,
+                status.HTTP_200_OK
+            )
+        logger.error(app_constants.ENCOUNTER_ID_NOT_EXIST)
+        return make_response(
+            app_constants.ENCOUNTER_ID_NOT_EXIST,
+            status.HTTP_404_NOT_FOUND
+        )
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+# UPDATE ATTESTATION
 def update_attestation_view(request, encounter_id):
     """
-    This function updtaes comment in the document in workflow-management-view collection based on given patientID.
-    :param: request body, patientId to filter
+    This function updates attestation in the document in encounter
+    collection based on given encounterID.
+    :param: request body, encounterId to filter
     :return: success or failure message
     """
 
@@ -458,15 +497,18 @@ def update_attestation_view(request, encounter_id):
                                microservice_constants.ENCOUNTER_COLLECTION)
     if not is_encounter_exist:
         logger.error(
-            app_constants.ENCOUNTER_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+            app_constants.ENCOUNTER_DATA_NOT_EXIST[
+                microservice_constants.MESSAGE]
         )
         return make_response(
             app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
     if request.data == b"" or request.data == b"{}":
-        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
-        return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
+        logger.error(microservice_constants.REQUEST_BODY_EMPTY[
+                         microservice_constants.MESSAGE])
+        return make_response(microservice_constants.REQUEST_BODY_EMPTY,
+                             status.HTTP_404_NOT_FOUND)
 
     payload = json.loads(request.data)
 
@@ -477,7 +519,8 @@ def update_attestation_view(request, encounter_id):
     except Exception as e:
         logger.error(str(e) + app_constants.NOT_FOUND)
         return make_response(
-            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND},
+            status.HTTP_404_NOT_FOUND
         )
 
     user_object_id = make_object_id(user_id)
@@ -500,7 +543,8 @@ def update_attestation_view(request, encounter_id):
 
     if attestations == "" or user_id == "" or encounter_id == "":
         logger.error(microservice_constants.INVALID_PARAMETER_VALUES)
-        return make_response(app_constants.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
+        return make_response(app_constants.INVALID_PARAMETERS,
+                             status.HTTP_404_NOT_FOUND)
 
     attestations[app_constants.USER_ID] = ObjectId(user_id)
     attestations[app_constants.TIME_STAMP_MONGO_KEY] = datetime.datetime.today()
@@ -511,11 +555,100 @@ def update_attestation_view(request, encounter_id):
     )
 
     if updated_attestation.raw_result['n'] == 0:
-        logger.error(app_constants.INVALID_ENCOUNTER_OBJECT_ID[microservice_constants.MESSAGE])
-        return make_response(app_constants.ENCOUNTER_INVALID, status.HTTP_404_NOT_FOUND)
+        logger.error(app_constants.INVALID_ENCOUNTER_OBJECT_ID[
+                         microservice_constants.MESSAGE])
+        return make_response(app_constants.ENCOUNTER_INVALID,
+                             status.HTTP_404_NOT_FOUND)
 
-    return (
-        jsonify({microservice_constants.MESSAGE: app_constants.ATTESTATION_UPDATED_SUCCESSFULLY}),
-        status.HTTP_200_OK,
-    )
     logger.info(app_constants.ATTESTATION_UPDATED_SUCCESSFULLY)
+    return make_response(
+        {
+            microservice_constants.MESSAGE:
+                app_constants.ATTESTATION_UPDATED_SUCCESSFULLY
+            
+        },
+        status.HTTP_200_OK
+    )
+
+
+def add_dos_encounters(request, encounter_object_id):
+    """
+    This function will verify encounter_object_id and then add a key value
+    pair to encounter collection
+    :param request: key_value for dos
+    :param encounter_object_id: encounter collection object id
+    :return: JSON and status code
+    """
+    if not request.data:
+        logger.error(app_constants.REQUEST_BODY_EMPTY[
+                         microservice_constants.MESSAGE])
+        return make_response(app_constants.REQUEST_BODY_EMPTY,
+                             status.HTTP_400_BAD_REQUEST)
+
+    payload = json.loads(request.data)
+    try:
+        dos = payload[app_constants.DOS]
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            {
+                microservice_constants.MESSAGE: str(identifier)
+            },
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    # check if encounter_object_id is valid and encounter entry exist
+    encounter_collection_id = check_mongo_entry(
+        microservice_constants.ENCOUNTER_COLLECTION, encounter_object_id
+    )
+    if encounter_collection_id == app_constants.INVALID_OBJECT_ID:
+        return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+    elif encounter_collection_id == app_constants.ENTRY_NOT_EXIST:
+        logger.error(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST[
+                microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
+
+    # update/insert encounter collection end page id
+    encounter_entry = add_dos_value(
+        dos, encounter_collection_id
+    )
+    if not encounter_entry:
+        logger.error(
+            app_constants.ENCOUNTER_DOS_NOT_ADDED[
+                microservice_constants.MESSAGE]
+        )
+
+        return make_response(
+            app_constants.ENCOUNTER_DOS_NOT_ADDED,
+            status.HTTP_400_BAD_REQUEST
+        )
+    return jsonify(app_constants.ENCOUNTER_DOS_ADDED), status.HTTP_200_OK
+
+
+def add_dos_value(dos, encounter_collection_id):
+    """
+    This function will upsert dos value to encounter document
+    :param dos: dos value
+    :param encounter_collection_id: encounter collection object id
+    :return:
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.DOS: dos
+        }
+    }
+    upsert = False
+    encounter_entry = models.add_encounter(
+        query=query, update=update, upsert=upsert
+    )
+    return encounter_entry

@@ -50,7 +50,7 @@ def parse_codes(tree) -> dict:
             # DOS Boundary children that exist in codes list e.g. ICD Code.
             if child.tag == app_constants.CODE_TAG:
                 dos_boundary_dict[app_constants.CODE_TAG] = child.attrib
-                dos_boundaries_dict[app_constants.TEXT] = child.text
+                dos_boundary_dict[app_constants.TEXT] = child.text
 
             # DOS Boundary that matches specified DOS tag.
             if child.tag == app_constants.DOS_TAG:

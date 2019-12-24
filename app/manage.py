@@ -113,7 +113,7 @@ def test():
     """
     Runs all test Cases with this manager command
     """
-    tests = unittest.TestLoader().discover("tests", pattern="test*.py")
+    tests = unittest.TestLoader().discover("workflow_mangement_view/tests", pattern="test*.py")
     result = unittest.TextTestRunner(verbosity=2).run(tests)
     if result.wasSuccessful():
         return 0

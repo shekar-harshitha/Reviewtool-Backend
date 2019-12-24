@@ -1,5 +1,5 @@
 import unittest
-import tests.tests_nlp_constants as test_constants
+import nlp.tests.tests_nlp_constants as test_constants
 from nlp.parser import parse_xml_codes
 
 

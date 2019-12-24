@@ -14,11 +14,15 @@ DOS_TAG = 'DOS'
 CODES_LIST = [
     'icd'
 ]
-CODE_ATTRIB = 'code'
+CODE_TAG = 'code'
 
 # Patient basic information tag.
 DOB_TAG = 'dob'
 PATIENT_NAME_TAG = 'patname'
+
+# General
+TEXT = 'text'
+DATETIME = 'datetime'
 
 # Regex
 DOS_BOUNDARY_ATTRIB_REGEX = r' ' + DOS_BOUNDARY_ID_ATTRIB + r'=\d*'

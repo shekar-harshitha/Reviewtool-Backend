@@ -20,6 +20,8 @@ def payload_validation(payload):
     :return: bool
     """
     try:
+        if app_constants.CONFIDENCE not in payload:
+            payload[app_constants.CONFIDENCE] = 95
         if payload[app_constants.ICD]:
             return True
     except Exception as identifier:

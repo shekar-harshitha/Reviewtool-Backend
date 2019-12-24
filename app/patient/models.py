@@ -293,7 +293,10 @@ def get_s3_url(patient_id):
                 const.MONGO_ID: 0, SIGNED_URL_KEY: 1
             }
         )
-    return patient_entry[SIGNED_URL_KEY]
+    if patient_entry and SIGNED_URL_KEY in patient_entry:
+        return patient_entry[SIGNED_URL_KEY]
+
+    return False
 
 
 def check_ocr_status_patients(file_name, year):

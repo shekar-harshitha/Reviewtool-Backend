@@ -6,7 +6,7 @@ import encounter.constants as app_constants
 import encounter.tests.test_encounter_constants as test_constants 
 
 
-class EncounterTestCase(unittest.TestCase):
+class UpdateAttestationTestCase(unittest.TestCase):
     def test_attestation_invalid_encounter_id(self):
         test_request = request.Request
         test_request.data = json.dumps(test_constants.TEST_INVALID_REQUEST_EMPTY)
@@ -49,4 +49,4 @@ class EncounterTestCase(unittest.TestCase):
             app_constants.USER_ID: test_constants.TEST_GET_ATTESTATIONS_VALID_USER_ID})
         response = views.update_attestation_view(test_request,
             test_constants.TEST_GET_ATTESTATIONS_VALID_ENCOUNTER_ID)
-        self.assertEqual(response[1], status.HTTP_200_OK)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)

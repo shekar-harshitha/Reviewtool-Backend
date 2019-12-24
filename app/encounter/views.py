@@ -561,12 +561,14 @@ def update_attestation_view(request, encounter_id):
                              status.HTTP_404_NOT_FOUND)
 
     logger.info(app_constants.ATTESTATION_UPDATED_SUCCESSFULLY)
-    return jsonify(
+    return make_response(
         {
             microservice_constants.MESSAGE:
                 app_constants.ATTESTATION_UPDATED_SUCCESSFULLY
-        }
-    ), status.HTTP_200_OK
+            
+        },
+        status.HTTP_200_OK
+    )
 
 
 def add_dos_encounters(request, encounter_object_id):

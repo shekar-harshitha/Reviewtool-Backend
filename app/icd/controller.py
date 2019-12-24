@@ -12,8 +12,8 @@ import icd.constants as app_constants
 icd = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 
 
-@jwt_required
 @icd.route("/add/<encounter_id>", methods=[microservice_constants.POST])
+@jwt_required
 def add_icd(encounter_id):
     """
     This method adds an ICD code object in the specified encounter object
@@ -23,8 +23,8 @@ def add_icd(encounter_id):
     return add_icd_codes(encounter_id, request)
 
 
+@icd.route("/get/<encounter_id>", methods=[microservice_constants.GET])
 @jwt_required
-@icd.route("/encounter/<encounter_id>", methods=[microservice_constants.GET])
 def get_icd(encounter_id):
     """
     This endpoint retrieves all the ICD codes for the given encounter_id
@@ -34,8 +34,8 @@ def get_icd(encounter_id):
     return get_icd_codes(encounter_id)
 
 
-@jwt_required
 @icd.route("/delete/<encounter_id>/<icd_code_object_id>", methods=[microservice_constants.DELETE])
+@jwt_required
 def delete_icd(encounter_id, icd_code_object_id):
     """
     This endpoint deletes the specified ICD object from the specified encounter object

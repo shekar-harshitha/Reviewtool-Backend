@@ -5,7 +5,7 @@ This script contains the route for ICD related APIs
 from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 
-from icd.views import add_icd_codes, get_icd_codes, delete_icd_code
+from icd.views import add_icd_codes, get_icd_codes, delete_icd_code, update_icd_code_status_view
 import constants as microservice_constants
 import icd.constants as app_constants
 
@@ -44,3 +44,14 @@ def delete_icd(encounter_id, icd_code_object_id):
     :return: json, status_code
     """
     return delete_icd_code(encounter_id, icd_code_object_id)
+
+
+#UPDATE ICD CODE STATUS
+@icd.route("/update-status/<encounter_id>/<icd_object_id>", methods=[microservice_constants.PATCH])
+@jwt_required
+def update_icd_code_status(encounter_id, icd_object_id):
+    """
+    API Call to update icd code status for specific encounter and icd id
+    """
+    
+    return update_icd_code_status_view(request, encounter_id, icd_object_id)

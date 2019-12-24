@@ -5,7 +5,7 @@ import encounter.constants as encounter_const
 from global_metadata.models import get_customer_id, get_customer_name
 from manage import microservice_db
 from logger import EncounterLogger as logger
-import encounter.constants as app_constants
+
 
 def get_provider_information(patient_object_id):
     """

@@ -110,3 +110,6 @@ app/config.py
 
 # idea
 .idea/
+
+# vscode
+.vscode/

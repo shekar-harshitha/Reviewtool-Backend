@@ -184,7 +184,7 @@ def get_attestations(encounter_id):
 # UPDTAE ATTESTATION
 def update_attestation_model(query, values):
     """
-    This function updates the comment with reference to particular patientID
+    This function updates the attestaion with reference to particular encounterID
     :param key_arg: query to match, values to update
     :return: updateResult object
     """

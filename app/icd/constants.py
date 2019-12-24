@@ -13,5 +13,15 @@ ICD_CODE_ADDED = "ICD Code added successfully"
 ICD_CODES_GET_SUCCESS = "ICD Codes fetched successfully"
 UNABLE_TO_DELETE_ICD_CODE = "Unable to delete ICD code"
 ICD_CODE_DELETED = "ICD Code deleted successfully"
+
+ERROR = "error"
+NOT_FOUND = " not found"
+STATUS = "status"
+HCC = "hcc"
+RXHCC = "rxhcc"
+ICD_CODE_STATUS_UPDATED_SUCCESSFULLY = "icd code status updated successfully"
+ENCOUNTER_OR_ICD_INVALID = {"error": "Invalid Encounter ID or ICD Object ID."}
+ENCOUTERS_INVALID_ICD_ID = {"error": "Encouters, Invalid ICD ID."}
+ERROR_VALUE = "error"
 # view and model
 ICDS = "icds"

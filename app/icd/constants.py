@@ -25,3 +25,12 @@ ENCOUTERS_INVALID_ICD_ID = {"error": "Encouters, Invalid ICD ID."}
 ERROR_VALUE = "error"
 # view and model
 ICDS = "icds"
+
+MONGO_UPDATED = "updatedExisting"
+
+# test
+ADD_ICD_TEST_PAYLOAD = {
+    'icd': 'E09.44',
+    'hcc': 'HCC09.44',
+    'rxhcc': 'RXHCC09.44'
+}

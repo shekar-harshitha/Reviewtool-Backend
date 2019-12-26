@@ -30,7 +30,7 @@ def add_icd_code(encounter_object_id, icd_object):
                         }
                 }
             )
-        if response["updatedExisting"]:
+        if response[microservice_constants.MONGO_UPDATED]:
             return microservice_constants.ONE
         return microservice_constants.TWO
     except Exception as identifier:
@@ -158,7 +158,7 @@ def soft_delete_icd_code(encounter_object_id, icd_code_object_id):
     :return: bool for success or failure
     """
     try:
-        mongo_response = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update(
+        microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update(
             {
                 microservice_constants.MONGO_ID: encounter_object_id,
                 f"{app_constants.ICDS}.{microservice_constants.MONGO_ID}": icd_code_object_id
@@ -171,7 +171,6 @@ def soft_delete_icd_code(encounter_object_id, icd_code_object_id):
                 }
             }
         )
-        print(mongo_response)
     except Exception as identifier:
         logger.error(str(identifier))
         return False

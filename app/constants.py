@@ -90,3 +90,6 @@ INTERNAL_ERROR = "internal error"
 
 # Log level
 LOG_LEVEL = "LOG_LEVEL"
+
+
+ELEM_MATCH = "$elemMatch"

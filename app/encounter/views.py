@@ -479,9 +479,9 @@ def deletion_encounter(encounter_id):
 # UPDATE ATTESTATION
 def update_attestation_view(request, encounter_id):
     """
-    This function updates comment in the document in workflow-management-view
-    collection based on given patientID.
-    :param: request body, patientId to filter
+    This function updates attestation in the document in encounter
+    collection based on given encounterID.
+    :param: request body, encounterId to filter
     :return: success or failure message
     """
 
@@ -561,12 +561,14 @@ def update_attestation_view(request, encounter_id):
                              status.HTTP_404_NOT_FOUND)
 
     logger.info(app_constants.ATTESTATION_UPDATED_SUCCESSFULLY)
-    return jsonify(
+    return make_response(
         {
             microservice_constants.MESSAGE:
                 app_constants.ATTESTATION_UPDATED_SUCCESSFULLY
-        }
-    ), status.HTTP_200_OK
+            
+        },
+        status.HTTP_200_OK
+    )
 
 
 def add_dos_encounters(request, encounter_object_id):

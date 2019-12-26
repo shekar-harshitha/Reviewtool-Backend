@@ -9,11 +9,11 @@ import nlp.constants as app_constants
 
 def remove_text_tag(str_with_text: str) -> str:
     """
-    [summary]
+    Removes text tags from the XML string since it may cause problems.
 
-    :param str_with_text: [description]
+    :param str_with_text: XML in a string format.
     :type str_with_text: str
-    :return: [description]
+    :return: Modified XML string.
     :rtype: str
     """
 
@@ -28,11 +28,10 @@ def remove_text_tag(str_with_text: str) -> str:
 
 def parse_codes(tree) -> dict:
     """
-    [summary]
+    Extracts information about codes and dos.
 
-    :param tree: [description]
-    :type tree: [type]
-    :return: [description]
+    :param tree: Parsed XML tree.
+    :return: dict containing codes and dos.
     :rtype: dict
     """
     dos_boundaries_dict = {}
@@ -49,8 +48,13 @@ def parse_codes(tree) -> dict:
 
             # DOS Boundary children that exist in codes list e.g. ICD Code.
             if child.tag == app_constants.CODE_TAG:
-                dos_boundary_dict[app_constants.CODE_TAG] = child.attrib
-                dos_boundary_dict[app_constants.TEXT] = child.text
+                if app_constants.CODE_TAG not in dos_boundary_dict:
+                    dos_boundary_dict[app_constants.CODE_TAG] = []
+
+                code_dict = child.attrib
+                code_dict[app_constants.TEXT] = child.text
+
+                dos_boundary_dict[app_constants.CODE_TAG].append(code_dict)
 
             # DOS Boundary that matches specified DOS tag.
             if child.tag == app_constants.DOS_TAG:
@@ -68,11 +72,10 @@ def parse_codes(tree) -> dict:
 
 def parse_name_dob(tree) -> dict:
     """
-    [summary]
+    Extracts customer name and dob.
 
-    :param tree: [description]
-    :type tree: [type]
-    :return: [description]
+    :param tree: Parsed XML tree
+    :return: dict containing patient information.
     :rtype: dict
     """
     patient_info_dict = {}
@@ -105,11 +108,12 @@ def parse_name_dob(tree) -> dict:
 
 def parse_xml_codes(xml_str: str) -> tuple:
     """
-    [summary]
+    Function responsible for getting the XML string and returning the required
+    information.
 
-    :param xml_str: [description]
+    :param xml_str: A page text with XML tags.
     :type xml_str: str
-    :return: [description]
+    :return: A tuple containing XML string
     :rtype: tuple
     """
 

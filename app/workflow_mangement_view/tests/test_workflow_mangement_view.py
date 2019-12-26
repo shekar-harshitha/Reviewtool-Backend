@@ -99,4 +99,6 @@ class WorkFlowMangementView(unittest.TestCase):
             test_constants.TEST_GET_ATTESTATIONS_VALID_PATIENT_ID)
         self.assertEqual(response[1], status.HTTP_200_OK)
 
-    
+
+if __name__ == '__main__':
+    unittest.main()

@@ -9,18 +9,21 @@ from workflow_mangement_view.models import update_assignee_model
 from workflow_mangement_view.models import update_state_model
 from workflow_mangement_view.models import update_comment_model
 from workflow_mangement_view.models import make_medical_charts
+from workflow_mangement_view.models import update_attestation_model
+from workflow_mangement_view.models import update_time_to_review_model
 from constants import *
 from manage import app
 from manage import bcrypt
 from bson.objectid import ObjectId
+import workflow_mangement_view.models as models
 import json
 import datetime
 
 
-# UPDTAE ASSIGNEE
+# UPDATE ASSIGNEE
 def update_assignee_view(request, patientId):
     """
-    This function updtaes assignee in the document in workflow-management-view collection based on given patientID and state.
+    This function updates assignee in the document in workflow-management-view collection based on given patientID and state.
     :param: request body, patientId to filter, year to filter
     :return: success or failure message
     """
@@ -82,17 +85,18 @@ def update_assignee_view(request, patientId):
         logger.error("Invalid Patient ID provided.")
         return make_response(const.PATIENT_OR_STATE_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info('assignee updated successfully')
     return (
         jsonify({"message": "assignee updated successfully"}),
         status.HTTP_200_OK,
     )
-    logger.info('assignee updated successfully')
+    
 
 
-# UPDTAE STATE
+# UPDATE STATE
 def update_state_view(request, patientId):
     """
-    This function updtaes stae in the document in workflow-management-view collection by either updating the timeStamp of already existed state or by adding a new state in the array object based on given patientID and state.
+    This function updates state in the document in workflow-management-view collection by either updating the timeStamp of already existed state or by adding a new state in the array object based on given patientID and state.
     :param: request body, patientId to filter
     :return: success or failure message
     """
@@ -166,17 +170,18 @@ def update_state_view(request, patientId):
                 const.STATEHISTORY_SET_ASSIGNEE: assignee}}
             )
 
+    logger.info('state updated successfully')
     return (
         jsonify({"message": "state updated successfully"}),
         status.HTTP_200_OK,
     )
-    logger.info('state updated successfully')
+    
 
 
-# UPDTAE COMMENT
+# UPDATE COMMENT
 def update_comment_view(request, patientId):
     """
-    This function updtaes comment in the document in workflow-management-view collection based on given patientID.
+    This function updates comment in the document in workflow-management-view collection based on given patientID.
     :param: request body, patientId to filter
     :return: success or failure message
     """
@@ -208,11 +213,12 @@ def update_comment_view(request, patientId):
         logger.error("Invalid Patient ID provided.")
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info('comment updated successfully')
     return (
         jsonify({"message": "comment updated successfully"}),
         status.HTTP_200_OK,
     )
-    logger.info('comment updated successfully')
+    
 
 
 #GetAllMedicalCharts
@@ -234,3 +240,191 @@ def get_all_medical_charts(request):
 
     # logger.info(resp)
     return resp, status.HTTP_200_OK
+
+
+# UPDATE ATTESTATION
+def update_attestation_view(request, patient_id):
+    """
+    This function updates attestation in the document in workflow-management-view collection based on given patientID.
+    :param: request body, patientId to filter
+    :return: success or failure message
+    """
+
+    validate_object_id_response = validate_object_id(patient_id, PATIENT_COLLECTION)
+
+    if (validate_object_id_response != const.VALID):
+        return validate_object_id_response
+
+    if request.data == b"" or request.data == b"{}":
+        logger.error(const.REQUEST_BODY_EMPTY[const.ERROR])
+        return make_response(REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND)
+
+    payload = json.loads(request.data)
+
+    try:
+        attestor = payload[const.ATTESTOR]
+        attestation_state =payload[const.ATTESTATION_STATE]
+        time_stamp = datetime.datetime.today()
+
+    except Exception as e:
+        logger.error(str(e) + const.NOT_FOUND)
+        return make_response(
+            {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+        )
+
+    validate_object_id_response = validate_object_id(attestor, USERS_COLLECTION)
+    if (validate_object_id_response != const.VALID):
+        return validate_object_id_response
+
+    validate_object_id_response = validate_object_id(attestation_state, STAGES_COLLECTION)
+    if (validate_object_id_response != const.VALID):
+        return validate_object_id_response
+
+    if attestor == "" or attestation_state == "" or patient_id == "":
+        logger.error(const.INVALID_PARAMETER_VALUES)
+        return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
+
+    attestation = {
+        const.ATTESTATION_STATE: ObjectId(attestation_state),
+        const.ATTESTOR: ObjectId(attestor),
+        const.TIME_STAMP_MONGO_KEY: time_stamp
+    }
+
+    updated_attestation = update_attestation_model(
+        {const.PATIENT_MSID: ObjectId(patient_id)},
+        {"$set": {const.ATTESTATION: attestation}}
+    )
+    if updated_attestation.raw_result['n'] == 0:
+        logger.error(const.PATIENT_INVALID)
+        return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
+
+    logger.info(const.ATTESTATION_UPDATED_SUCCESSFULLY)
+    return (
+        jsonify({const.MESSAGE: const.ATTESTATION_UPDATED_SUCCESSFULLY}),
+        status.HTTP_200_OK,
+    )
+    
+
+
+# ADD TIME TO REVIEW
+def update_time_to_review_view(request, patient_id):
+    """
+    This function updates time to review in the document in workflow-management-view collection based on given patientID.
+    :param: request body, patientId to filter
+    :return: success or failure message
+    """
+
+    validate_object_id_response = validate_object_id(patient_id, PATIENT_COLLECTION)
+    if (validate_object_id_response != const.VALID):
+        return validate_object_id_response
+
+    if request.data == b"" or request.data == b"{}":
+        logger.error(const.REQUEST_BODY_EMPTY[const.ERROR])
+        return make_response(REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
+
+    payload = json.loads(request.data)
+
+    try:
+        reviewer = payload[const.USER_ID]
+        time =payload[const.TIME]
+    
+    except Exception as e:
+        logger.error(str(e) + const.NOT_FOUND)
+        return make_response(
+            {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_400_BAD_REQUEST
+        )
+
+    validate_object_id_response = validate_object_id(reviewer, USERS_COLLECTION)
+    if (validate_object_id_response != const.VALID):
+        return validate_object_id_response
+
+    if reviewer == "" or time == "" or patient_id == "":
+        logger.error(const.INVALID_PARAMETER_VALUES)
+        return make_response(const.INVALID_PARAMETERS, status.HTTP_400_BAD_REQUEST)
+
+    time_to_review = {
+        const.REVIEWER: ObjectId(reviewer),
+        const.TIME: time
+    }
+
+    updated_time_to_review = update_time_to_review_model(
+        {const.PATIENT_MSID: ObjectId(patient_id)},
+        {"$set": {const.TIME_TO_REVIEW: time_to_review}}
+    )
+    if updated_time_to_review.raw_result['n'] == 0:
+        logger.error(const.PATIENT_INVALID)
+        return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
+
+    logger.info(const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY)
+    return (
+        jsonify({const.MESSAGE: const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY}),
+        status.HTTP_200_OK,
+    )
+    
+
+
+
+#STANDARD FUNCTION
+
+def validate_object_id(str_id, collection):
+    if not str_id or str_id == "":
+        logger.error(const.PARAM_UNAVAILABLE)
+        return make_response(const.PARAM_UNAVAILABLE,
+                             status.HTTP_404_NOT_FOUND)
+
+    object_id = make_object_id(str_id)
+    if not object_id:
+        return make_response(
+            {const.MESSAGE: collection+": "+const.INVALID_OBJECT_ID[const.MESSAGE]},
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_object_exist = \
+        check_entity_reference(object_id, collection)
+
+    if not is_object_exist:
+        logger.error(
+            collection+const.DATA_NOT_EXISTS[const.MESSAGE]
+        )
+        return make_response(
+            {const.MESSAGE: collection+": "+const.DATA_NOT_EXISTS[const.MESSAGE]},
+            status.HTTP_404_NOT_FOUND
+        )
+
+    return const.VALID
+
+
+# STANDARD FUNCTION
+
+def make_object_id(str_id):
+    """
+    This function converts string to an object id
+    :param str_id: str to convert
+    :return: object
+    """
+    try:
+        object_id = ObjectId(str_id)
+        return object_id
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+#STANDARD FUNCTION
+
+def check_entity_reference(object_id, collection_name):
+    """
+    This function will check whether collection has an entry against
+    provided patient object id
+
+    :param collection_name: collection to check
+    :param object_id: collection object id
+    :return: bool
+    """
+
+    is_entry = models.is_entry_exist(
+        query={MONGO_ID: object_id},
+        collection_name=collection_name
+    )
+    return is_entry
+

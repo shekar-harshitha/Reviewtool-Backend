@@ -59,9 +59,16 @@ def add_patient_data(request):
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
 
+    # check if patient already exist
+    is_patient = check_patient_entry(patient_id, int(year))
+    if not is_patient:
+        logger.error(PATIENT_ALREADY_EXIST)
+        return make_response({MESSAGE: PATIENT_ALREADY_EXIST},
+                             status.HTTP_400_BAD_REQUEST)
+
     # add patient entry in patient collection
     patient_object_id = add_patients(patient_id, ObjectId(global_metadata_id),
-                                     ObjectId(local_metadata_id), year, s3_url)
+                                     ObjectId(local_metadata_id), int(year), s3_url)
     if not patient_object_id:
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
@@ -113,6 +120,24 @@ def check_metadata_references(global_metadata_id, local_metadata_id):
     if not local_entry_exist:
         return LOCAL_ENTRY_INVALID
     return True
+
+
+def check_patient_entry(patient_id, year):
+    """
+    This function will check whether patient collection have an entry against
+    provided patient id and year
+
+    :param year: year in which patient file was uploaded
+    :param patient_id: patient id (file name)
+    :return: bool
+    """
+
+    is_patient = models.is_patient(
+        {PATIENT_ID: patient_id, YEAR: year}
+    )
+    if not is_patient:
+        return True
+    return False
 
 
 def add_patients(patient_id, global_object_id, local_object_id, year, s3_url):
@@ -193,6 +218,7 @@ def add_patient_record_status(patient_object_id):
         return False
     return True
 from ocr.views import check_patient_reference
+
 
 def get_page(request, patient_id, page_number):
     """[summary]
@@ -305,15 +331,84 @@ def get_current_page_text(patient_id, page_number):
     return make_response(PAGE_NOT_FOUND, status.HTTP_404_NOT_FOUND)
 
 
+def check_if_file_exist_in_s3(s3_bucket, s3_key):
+    """
+    This method will ping the s3 bucket to check of the file actually exists there
+    :param s3_bucket: string value for s3 bucket name
+    :param s3_key: string value for s3 file path in bucket
+    :return: api_response
+    """
+    try:
+        s3 = boto3.resource(FUNCTION_PARAM_S3)
+        s3.Object(s3_bucket, s3_key).load()
+        return None
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            {
+                MESSAGE: FILE_NOT_FOUND
+            }
+        ), status.HTTP_400_BAD_REQUEST
+
+
+def get_bucket_and_key(s3_url):
+    """
+    This method will return the s3_bucket and s3_file_key if the url is correct or it will return the error response
+    :param s3_url: String value for s3 url
+    :return: s3_bucket, s3_key, api_response
+    """
+
+    try:
+        s3_url_tokens = s3_url.split("/")
+        regular_expression_to_find_s3_key_appended = "".join(
+            [
+                s3_url_tokens[0],
+                "//",
+                s3_url_tokens[1],
+                s3_url_tokens[2],
+                "/",
+                REGULAR_EXPRESSION_TO_FIND_S3_KEY
+            ]
+        )
+        s3_key = re.search(regular_expression_to_find_s3_key_appended, s3_url).group(1)
+        s3_bucket = s3_url_tokens[2]
+
+        return s3_bucket, s3_key, None
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None, None, make_response(
+            {
+                MESSAGE: FILE_NOT_FOUND
+            }
+        ), status.HTTP_400_BAD_REQUEST
+
+
+def object_id_validation(object_id):
+    """
+    This method validates the object_id passed is a valid object_id
+    :param object_id: string value of ObjectId of patient
+    :return: api response
+    """
+    try:
+        ObjectId(object_id)
+        return None
+    except Exception as identifier:
+        logger.error(str(identifier) + ERROR_INVALID_PATIENT_ID)
+        return make_response(
+            {
+                MESSAGE: ERROR_INVALID_PATIENT_ID
+            }
+        ), status.HTTP_400_BAD_REQUEST
+
+
 def get_aws_signed_url(s3_bucket, s3_key):
     """
     This function generates a signed url to get the specific object on the s3 bucket valid only
     till the specified expiration
     :param s3_bucket: s3 bucket for file in string
     :param s3_key: s3 key for file in string
-    :return: signed s3 url for chart PDF
+    :return: response with signed s3 url for chart PDF or error in response
     """
-    presigned_url = ""
     try:
         s3 = boto3.client(FUNCTION_PARAM_S3, config=botocore_config(signature_version=FUNCTION_PARAM_SIGV4))
         presigned_url = s3.generate_presigned_url(REQUEST_TYPE_GET_OBJECT,
@@ -323,10 +418,14 @@ def get_aws_signed_url(s3_bucket, s3_key):
                                                   },
                                                   ExpiresIn=config.S3_SIGNED_URL_EXPIRATION)
 
+        resp = {
+            RESP_PARAM_S3_URL: presigned_url
+        }
+        return jsonify(resp), status.HTTP_200_OK
+
     except Exception as identifier:
-        logger.error(str(identifier))
-    finally:
-        return presigned_url
+        logger.error(str(identifier) + ERROR_SIGNING_URL)
+        return make_response(ERROR_SIGNING_URL, status.HTTP_404_NOT_FOUND)
 
 
 def signed_url(patient_id):
@@ -335,40 +434,61 @@ def signed_url(patient_id):
     :param: patient id
     :return: response object with signed s3 url for chart PDF or error in case given patient_id does not exist.
     """
-    if patient_id == EMPTY_STRING:
-        logger.error(ERROR_INVALID_PATIENT_ID)
-        return make_response(jsonify({ERROR: ERROR_INVALID_PATIENT_ID}))
-
-    s3_url = ""
     try:
-        s3_url = models.get_s3_url(patient_id)
-        if not s3_url:
-            logger.error(FILE_NOT_FOUND)
-            return make_response(FILE_NOT_FOUND, status.HTTP_404_NOT_FOUND)
-    except Exception as identifier:
-        logger.error(str(identifier))
-        return make_response(FILE_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+        api_response = object_id_validation(patient_id)
+        if not api_response:
+            s3_url = models.get_s3_url(patient_id)
+            if not s3_url:
+                logger.error(FILE_NOT_FOUND)
+                return make_response(
+                    {
+                        MESSAGE: FILE_NOT_FOUND
+                    }
+                    , status.HTTP_404_NOT_FOUND
+                )
 
-    presigned_url = ""
-    try:
-        if config.PROVIDER == PROVIDER_AWS:
-            s3_bucket = re.search(REGULAR_EXPRESSION_TO_FIND_S3_BUCKET, s3_url).group(1)
-            s3_key = re.search(REGULAR_EXPRESSION_TO_FIND_S3_KEY, s3_url).group(1)
-            presigned_url = get_aws_signed_url(s3_bucket, s3_key)
+            s3_bucket, s3_key, api_response = get_bucket_and_key(s3_url)
 
-            if not presigned_url:
-                logger.error(SIGNED_URL_NOT_FOUND)
-                return make_response(SIGNED_URL_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+            if not api_response:
+                if config.PROVIDER == PROVIDER_AWS:
+                    api_response = check_if_file_exist_in_s3(s3_bucket, s3_key)
 
-            resp = {
-                RESP_PARAM_S3_URL: presigned_url
-            }
-            return jsonify(resp), status.HTTP_200_OK
-
-        """
-        elif config.PROVIDER == PROVIDER_AZURE:
-            presigned_url = get_azure_signed_url(patient_id)
-        """
+                    if not api_response:
+                        api_response = get_aws_signed_url(s3_bucket, s3_key)
+                """
+                elif config.PROVIDER == PROVIDER_AZURE:
+                    presigned_url = get_azure_signed_url(patient_id)
+                """
+        return api_response
     except Exception as identifier:
         logger.error(str(identifier))
         return make_response(INTERNAL_ERROR_FOUND, status.HTTP_404_NOT_FOUND)
+
+
+def ocr_status(file_name, year):
+    """ This function will check the `file_name` and
+        `year` in the `patients` collection
+    
+    Arguments:
+        file_name {[String]} -- [Name of the file]
+        year {[String]} -- [year of file]
+    """
+    try:
+        result = models.check_ocr_status_patients(file_name, year)
+        if result:
+            return_dict = {
+                IS_OCR_PERFORMED: "true"
+            }
+            return jsonify(return_dict), status.HTTP_200_OK
+        return make_response(
+            {
+                IS_OCR_PERFORMED: "false"
+            }, status.HTTP_200_OK
+        )
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            {
+                ERROR: INTERNAL_ERROR
+            }, status.HTTP_500_INTERNAL_SERVER_ERROR
+        )

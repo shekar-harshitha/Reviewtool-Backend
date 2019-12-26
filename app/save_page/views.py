@@ -27,8 +27,6 @@ def save_page_data(request):
     try:
         page_number = payload[PAGE_NUMBER]
         patient_id = payload[PATIENT_ID]
-        year = payload[YEAR]
-        time_stamp = payload[TIME_STAMP]
         page_text = payload[PAGE_TEXT]
     except Exception as e:
         logger.error(str(e) + NOT_FOUND)
@@ -64,7 +62,7 @@ def save_page_data(request):
                              status.HTTP_400_BAD_REQUEST)
 
     query_update_page_id = update_page_id(patient_object_id, current_page_id,
-                                          page_object_id, time_stamp)
+                                          page_object_id, datetime.now())
     if not query_update_page_id:
         logger.error("Update Error")
         return make_response(PATIENT_ATTRIBUTES_INVALID,
@@ -121,7 +119,7 @@ def get_current_page_id(patient_object_id, page_number):
     pipeline = [
         {AGGREGATE_UNWIND: AGGREGATE_RECORD_CONTENT},
         {AGGREGATE_MATCH: {MONGO_ID: patient_object_id,
-                           RECORD_CONTENT_PAGE: page_number}},
+                           RECORD_CONTENT_PAGE: int(page_number)}},
         {
             AGGREGATE_PROJECT: {
                 PAGE_ID: AGGREGATE_RECORD_PAGE_ID

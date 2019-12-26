@@ -6,6 +6,7 @@ ASSIGNED_DATE_NOT_FOUND = {"error": "Request body does not contain Assigned Date
 PATIENT_ID_NOT_FOUND = {"error": "Request body does not contain patient ID."}
 # YEAR_NOT_FOUND = {"error": "Request body does not contain Year."}
 INVALID_PARAMETERS = {"error": "Parameter values are invalid"}
+INVALID_PARAMETER_VALUES = "Invalid parameter values."
 ERROR = "error"
 NOT_FOUND = " not found"
 
@@ -28,12 +29,24 @@ MESSAGE = "message"
 STATEHISTORY = "stateHistory"
 COMMENT = "comment"
 COMMENTS = "comments"
+VALID = "valid"
+
+ATTESTOR = "attestor"
+ATTESTATION_STATE = "attestationState"
+ATTESTATION = "attestation"
+
+TIME = "time"
+REVIEWER = "reviewer"
+TIME_TO_REVIEW = "timeToReview"
 
 MONGO_ID = "_id"
 
 PATIENT_OR_STATE_INVALID = {"error": "Invalid Patient ID or State."}
 PATIENT_INVALID = {"error": "Invalid Patient ID."}
 NO_DOC_UPDATED = {"message": "Same value passed, Updated with same value as it was."}
+
+ATTESTATION_UPDATED_SUCCESSFULLY = "attestation updated successfully"
+TIME_TO_REVIEW_ADDED_SUCCESSFULLY = "time to review added successfully"
 
 
 TOKEN = "token"
@@ -69,6 +82,15 @@ ARRAY_ELEMENT_AT = '$arrayElemAt'
 TIMESTAMP = 'timestamp'
 
 
+LOGGER_PATIENT_ID_NOT_FOUND = "Patient ID not found."
+PARAM_UNAVAILABLE = {"message": "Required parameter is not available"}
+INVALID_OBJECT_ID = {"message": "Invalid object id is provided"}
+DATA_NOT_EXISTS = {
+    "message": " entry does not exist against provided object id "
+}
+COLLECTION = "collection" 
+
+
 
 
 OCR_CHARTS_STATEHISTORY_ASSIGNEE = '$ocr_charts.stateHistory.assignee'
@@ -76,3 +98,5 @@ OCR_CHARTS_STATEHISTORY_STATE = '$ocr_charts.stateHistory.state'
 
 OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE = '$ocr_charts.stateHistory.assignedDate'
 PAGES = '$pdfPages'
+LABEL = 'label'
+IGNORE_STATES = ['Accepted']

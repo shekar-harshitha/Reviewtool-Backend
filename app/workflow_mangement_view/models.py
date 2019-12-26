@@ -127,8 +127,75 @@ def make_medical_charts(requests):
                       }
                      },
                     ]
-        result = list(db[constant.PATIENT_COLLECTION].aggregate(pipeline))
-        return result
-    except Exception as e:
-        logger.exception("Exception Occured: ")
-        return e
+        charts = list(db[constant.PATIENT_COLLECTION].aggregate(pipeline))
+        return_charts = []
+        worlflow_ids = db.workflows.find(
+            {const.LABEL : {'$in': const.IGNORE_STATES}}, {const.MONGO_ID: 1})
+        worlflow_id = []
+        for _id in worlflow_ids:
+            worlflow_id.append(_id[const.MONGO_ID])
+        for state in charts:
+            if state[const.STATE] not in worlflow_id:
+                return_charts.append(state)
+        return return_charts
+    except AttributeError as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+# UPDTAE ATTESTATION
+def update_attestation_model(query, values):
+    """
+    This function updates the comment with reference to particular patientID
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating attestation against patient"
+        )
+        return None
+
+
+# ADD TIME TO REVIEW
+def update_time_to_review_model(query, values):
+    """
+    This function updates the comment with reference to particular patientID
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating attestation against patient"
+        )
+        return None
+
+
+
+#STANDARD FUNCTION
+
+def is_entry_exist(query, collection_name):
+    """
+    This will check if collection entry exist against the given object id or not
+    :param collection_name: collection to check
+    :param query: query to check
+    :return: object
+    """
+    try:
+        collection_entry = db[collection_name].find_one(query)
+        return collection_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None

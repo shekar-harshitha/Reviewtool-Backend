@@ -98,7 +98,7 @@ def login_configurations(user_id):
 
     users = get_users()
     stages = get_stages()
-    colors = get_user_colors(user_id)
+    colors = get_user_colors(ObjectId(user_id))
     configs = get_configurations(const.REVIEW_TOOL_SERVICE)
 
     resp = {const.USERS: users, const.STAGES: stages, const.COLORS: colors, const.FINAL_CONFIGURATIONS: configs}

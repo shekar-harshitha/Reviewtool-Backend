@@ -1,3 +1,6 @@
+from datetime import datetime
+import patient.constants as app_constants
+
 #UPDTAE ATTESTATION
 TEST_GET_ATTESTATIONS_INVALID_OBJECT_ID = ''
 TEST_GET_ATTESTATIONS_INVALID_ENCOUNTER_ID = ''
@@ -9,3 +12,11 @@ TEST_GET_ATTESTATIONS_VALID_USER_ID = ''
 TEST_GET_ATTESTATIONS_VALID_STATE_ID = ''
 
 TEST_INVALID_REQUEST_EMPTY = {}
+
+# Delete encounter
+YEAR = datetime.now().year
+ADD_PATIENT_TEST_PAYLOAD = {
+    app_constants.YEAR: YEAR,
+    app_constants.PATIENT_ID: "Test" + str(YEAR)
+}
+

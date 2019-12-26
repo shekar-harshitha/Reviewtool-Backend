@@ -7,6 +7,7 @@ VALUE = "value"
 ATTESTATION = "attestation"
 ATTESTATIONS = "attestations"
 USER_ID = "userId"
+STATUS = "status"
 NOT_FOUND = " not found"
 ERROR = 'Error'
 INVALID_PARAMETERS = {"error": "Parameter values are invalid"}
@@ -59,8 +60,12 @@ ENCOUNTER_DATA_NOT_EXIST = {
     'message': 'Encounter entry does not exist against provided encounter object id '}
 INVALID_USER_OBJECT_ID = {
     'message': 'Invalid user object id is provided'}
+INVALID_STATE_OBJECT_ID = {
+    'message': 'Invalid state object id is provided'}
 USER_DATA_NOT_EXIST = {
     'message': 'User entry does not exist against provided user object id '}
+STATE_DATA_NOT_EXIST = {
+    'message': 'State entry does not exist against provided state/workflow object id '}
 
 PAGE_ENTRY_NOT_EXIST = {
     "message": "Page entry does not exist against " "provided page object id "

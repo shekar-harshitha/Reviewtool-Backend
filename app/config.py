@@ -1,5 +1,4 @@
 import os
-import logging as log
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
@@ -22,7 +21,6 @@ class Config:
     MAIL_PASSWORD = '<WORKFLOW_MAIL_PASSWORD>'
     PROVIDER = '<CLOUD_PLATFORM>'
     S3_SIGNED_URL_EXPIRATION = '<S3_SIGNED_URL_EXPIRATION>'
-    LOG_LEVEL = '<LOG_LEVEL>'
 
 
 class DevelopmentConfig(Config):
@@ -35,7 +33,6 @@ class DevelopmentConfig(Config):
     API_GATEWAY_URL = '<API_GATEWAY_URL>'
     API_GATEWAY_STAGE = '<API_GATEWAY_STAGE>'
     RESET_PASSWORD_LINK = API_GATEWAY_URL+API_GATEWAY_STAGE+"/auth/reset-password"
-    FORGOT_PASSWORD_LINK = API_GATEWAY_URL+API_GATEWAY_STAGE+"/auth/forgot-password"
     HOMEPAGE_URL = '<HOMEPAGE_URL>'
 
 

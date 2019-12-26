@@ -1,5 +1,5 @@
 import unittest
-from flask_api import status
+from flask_api import status, request
 from bson import ObjectId
 import json
 
@@ -45,34 +45,25 @@ class TestAddIcd(unittest.TestCase):
         cls.encounter_object_id = encounter_ids[0]
 
     def test_add_icd_success(self):
-        raw_response = views.add_icd_codes(
-            self.encounter_object_id,
-            {
-                "data": json.dumps(app_constants.ADD_ICD_TEST_PAYLOAD)
-            }
-        )
+        request_object = request.Request
+        request_object.data = json.dumps(app_constants.ADD_ICD_TEST_PAYLOAD)
+        raw_response = views.add_icd_codes(self.encounter_object_id, request_object)
         response_data = json.loads(raw_response[0].get_data())
         response_code = raw_response[1]
         self.assertTrue(ObjectId(response_data[microservice_constants.ICD_ID]), True)
         self.assertTrue(response_code, status.HTTP_200_OK)
 
     def test_add_icd_failure_404(self):
-        raw_response = views.add_icd_codes(
-            str(ObjectId()),
-            {
-                "data": json.dumps(app_constants.ADD_ICD_TEST_PAYLOAD)
-            }
-        )
+        request_object = request.Request
+        request_object.data = json.dumps(app_constants.ADD_ICD_TEST_PAYLOAD)
+        raw_response = views.add_icd_codes(str(ObjectId()), request_object)
         response_code = raw_response[1]
         self.assertEquals(response_code, status.HTTP_404_NOT_FOUND)
 
     def test_add_icd_failure_400(self):
-        raw_response = views.add_icd_codes(
-            self.encounter_object_id[:-2],
-            {
-                "data": json.dumps(app_constants.ADD_ICD_TEST_PAYLOAD)
-            }
-        )
+        request_object = request.Request
+        request_object.data = json.dumps(app_constants.ADD_ICD_TEST_PAYLOAD)
+        raw_response = views.add_icd_codes(self.encounter_object_id[:-2], request_object)
         response_code = raw_response[1]
         self.assertEquals(response_code, status.HTTP_400_BAD_REQUEST)
 
@@ -84,12 +75,9 @@ class TestDeleteIcd(unittest.TestCase):
         cls.encounter_object_id = encounter_ids[0]
 
     def test_delete_icd_success(self):
-        raw_response_add = views.add_icd_codes(
-            self.encounter_object_id,
-            {
-                "data": json.dumps(app_constants.ADD_ICD_TEST_PAYLOAD)
-            }
-        )
+        request_object = request.Request
+        request_object.data = json.dumps(app_constants.ADD_ICD_TEST_PAYLOAD)
+        raw_response_add = views.add_icd_codes(self.encounter_object_id, request_object)
         response_data_add = json.loads(raw_response_add[0].get_data())
         icd_object_id = response_data_add[microservice_constants.ICD_ID]
 

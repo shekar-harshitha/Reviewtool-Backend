@@ -1,0 +1,5 @@
+# flake8: noqa
+
+
+TEST_GET_WORKFLOW_ID_INVALID_LABEL = 'working'
+TEST_GET_WORKFLOW_ID_VALID_LABEL = 'Working'

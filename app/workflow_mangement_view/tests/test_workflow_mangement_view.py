@@ -11,7 +11,7 @@ import workflow_mangement_view.tests.test_workflow_mangement_view_constants as t
 
 class WorkFlowMangementViewTestCase(unittest.TestCase):
     def test_get_all_medical_charts(self):
-        response  = get_all_medical_charts(None)
+        response = get_all_medical_charts(None)
         self.assertEqual(response[1], status.HTTP_200_OK)
     def test_update_attestation_invalid_patient_id(self):
         test_request = request.Request

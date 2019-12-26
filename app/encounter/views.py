@@ -515,6 +515,7 @@ def update_attestation_view(request, encounter_id):
     try:
         attestations = payload[app_constants.ATTESTATIONS]
         user_id = payload[app_constants.USER_ID]
+        status_state = payload[app_constants.STATUS]
 
     except Exception as e:
         logger.error(str(e) + app_constants.NOT_FOUND)
@@ -540,6 +541,27 @@ def update_attestation_view(request, encounter_id):
         return make_response(
             app_constants.USER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
+    
+    if status_state == "":
+        status_object_id = ""
+    else:
+        status_object_id = make_object_id(status_state)
+        if not status_object_id:
+            return make_response(
+                app_constants.INVALID_STATE_OBJECT_ID,
+                status.HTTP_400_BAD_REQUEST
+            )
+
+        is_state_existing = \
+            check_entity_reference(status_object_id,
+                                microservice_constants.STAGES_COLLECTION)
+        if not is_state_existing:
+            logger.error(
+                app_constants.STATE_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+            )
+            return make_response(
+                app_constants.STATE_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+            )
 
     if attestations == "" or user_id == "" or encounter_id == "":
         logger.error(microservice_constants.INVALID_PARAMETER_VALUES)
@@ -551,7 +573,8 @@ def update_attestation_view(request, encounter_id):
 
     updated_attestation = models.update_attestation_model(
         {microservice_constants.MONGO_ID: ObjectId(encounter_id)},
-        {"$set": {app_constants.ATTESTATION: attestations}}
+        {"$set": {app_constants.ATTESTATION: attestations,
+        app_constants.STATUS: status_object_id}}
     )
 
     if updated_attestation.raw_result['n'] == 0:

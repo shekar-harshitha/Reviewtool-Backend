@@ -10,10 +10,20 @@ INVALID_OBJECT_ID = {"message": "Invalid ObjectId provided"}
 
 PARAM_INVALID = {"message": "Invalid parameter"}
 EMAIL_SENT_RESPONSE = {"message": "Email has been sent to the user."}
+INVALID_ATTRIBUTES = "Invalid attributes"
+REQUEST_DATA_INVALID = "Request JSON object must be str, bytes or bytearray"
+
 LOG_FILENAME = "worklowMicroservice"
 
 REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
 INVALID_PARAMETER_VALUES = "Invalid parameter values."
+
+INVALID_ENCOUNTER_ID = "Invalid encounter_id"
+INVALID_ICD_ID = "Invalid icdId"
+
+DATA_NOT_EXISTS = {
+    "message": " entry does not exist against provided object id "
+}
 
 # Database Constants
 MONGO_IP = "MONGO_IP"
@@ -21,6 +31,7 @@ MONGO_PORT = "MONGO_PORT"
 MICROSERVICE_DB = "MICROSERVICE_DB"
 SET = "$set"
 INC = "$inc"
+POSITIONAL_OPERATOR = "$"
 USERS_COLLECTION = "users"
 COLORS_COLLECTION = "colors"
 STAGES_COLLECTION = "workflows"
@@ -45,12 +56,27 @@ URL = "URL"
 MONGO_ID = "_id"
 PATIENT_MSID = "patientMSID"
 DESCENDING_ORDER = -1
-
+ADD_TO_SET = "$addToSet"
+ENCOUNTER_ID = "encounterId"
+ICD_ID = "icdId"
+NOT_EXIST_ENCOUNTER_ID = "Given encounterId does not exist in the database"
+NOT_EXIST_ICD_ID = "Given icdId does not exist in the database"
+DELETED = "deleted"
+LABEL = "label"
+REJECTED = "Rejected"
 # METHODS
 GET = "GET"
 POST = "POST"
 PUT = "PUT"
 PATCH = "PATCH"
+DELETE = "DELETE"
+
+# FLAGS
+ZERO = 0
+ONE = 1
+TWO = 2
+THREE = 3
+FOUR = 4
 
 # TestCases Constants
 TEST_LOGIN_USER = "testuser"
@@ -59,9 +85,9 @@ TEST_LOGIN_USER_PASSWORD = "testuser1234"
 ERROR = "error"
 NOT_FOUND = " not found"
 
-
 MESSAGE = "message"
 STATUS = "status"
+VALID = "valid"
 
 
 INTERNAL_ERROR = "internal error"

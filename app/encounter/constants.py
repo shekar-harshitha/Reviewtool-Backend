@@ -1,3 +1,5 @@
+# nopep8
+# flake8: noqa
 PATIENT_ID_NOT_FOUND = {"message": "patient_id does not exist in the system"}
 
 ATTRIBUTE = "attribute"
@@ -40,21 +42,25 @@ BLUEPRINT_NAME = "encounter"
 
 # views
 REQUEST_BODY_EMPTY = {"message": "Request body is empty"}
-INVALID_PATIENT_OBJECT_ID = {"message": "Invalid patient object id is provided"}
+INVALID_PATIENT_OBJECT_ID = {
+    "message": "Invalid patient object id is provided"}
 INVALID_PAGE_OBJECT_ID = {"message": "Invalid page object id is provided"}
-INVALID_ENCOUNTER_OBJECT_ID = {"message": "Invalid encounter object id is provided"}
+INVALID_ENCOUNTER_OBJECT_ID = {
+    "message": "Invalid encounter object id is provided"}
 PATIENT_DATA_NOT_EXIST = {
-    "message": "Patient entry does not exist against provided patient object id "
+    "message": "Patient entry does not exist against provided patient object id"
 }
 ENCOUNTER_DATA_NOT_EXIST = {
     "message": "Encounter entry does not exist against provided encounter object id "
 }
 INVALID_ENCOUNTER_OBJECT_ID = {
     'message': 'Invalid encounter object id is provided'}
-ENCOUNTER_DATA_NOT_EXIST = {'message': 'Encounter entry does not exist against provided patient object id '}
+ENCOUNTER_DATA_NOT_EXIST = {
+    'message': 'Encounter entry does not exist against provided encounter object id '}
 INVALID_USER_OBJECT_ID = {
     'message': 'Invalid user object id is provided'}
-USER_DATA_NOT_EXIST = {'message': 'User entry does not exist against provided user object id '}
+USER_DATA_NOT_EXIST = {
+    'message': 'User entry does not exist against provided user object id '}
 
 PAGE_ENTRY_NOT_EXIST = {
     "message": "Page entry does not exist against " "provided page object id "
@@ -74,6 +80,12 @@ BOUNDARY_NUMBER = "boundaryNumber"
 ENCOUNTER_END_PAGE_NOT_ADDED = {
     'message': 'Encounter end page entry is not created'
 }
+ENCOUNTER_DOS_NOT_ADDED = {
+    'message': 'Encounter dos entry is not created'
+}
+ENCOUNTER_DOS_ADDED = {
+    'message': 'Encounter dos entry is updated'
+}
 ENCOUNTER_END_PAGE_UPDATED = {
     'message': 'Encounter end page entry is updated'
 }
@@ -82,7 +94,9 @@ POSITION_END_PAGE = 'positions.endPageId'
 
 INVALID_OBJECT_ID = 'Invalid object id'
 ENTRY_NOT_EXIST = 'Entry does not exist in collection'
-
+ICDS_ID = 'icds._id'
+ENCOUNTER_ID_DELETED = {'Encounter_id':'deleted'}
+ENCOUNTER_ID_NOT_EXIST = {'Error':'Encounter_id or Encounter_icd_id does not exist'}
 # models
 ENCOUNTER_ATTESTATION = 'attestation'
 

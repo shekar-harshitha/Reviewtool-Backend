@@ -73,7 +73,7 @@ def check_add_icd_request_error(encounter_id, payload):
     return True, None
 
 
-def make_request_data_json(request):
+def make_request_data_json_1(request):
     """
     This method receives the request and loads the json
     :param request: flask request
@@ -82,6 +82,25 @@ def make_request_data_json(request):
 
     try:
         return json.loads(request.data), None
+    except Exception as identifier:
+        logger.error(str(identifier))
+        api_response = make_response(
+            {
+                microservice_constants.MESSAGE: microservice_constants.REQUEST_DATA_INVALID
+            }
+        ), status.HTTP_400_BAD_REQUEST
+        return None, api_response
+
+
+def make_request_data_json_2(request):
+    """
+    This method receives the request and loads the json
+    :param request: flask request
+    :return: dict
+    """
+
+    try:
+        return json.loads(request["data"]), None
     except Exception as identifier:
         logger.error(str(identifier))
         api_response = make_response(
@@ -137,7 +156,11 @@ def add_icd_codes(encounter_id, request):
     """
 
     try:
-        payload, api_response = make_request_data_json(request)
+        payload, api_response = make_request_data_json_2(request)
+
+        if not payload:
+            payload, api_response = make_request_data_json_2(request)
+
         if payload:
             request_true, api_response = check_add_icd_request_error(encounter_id, payload)
             if request_true:

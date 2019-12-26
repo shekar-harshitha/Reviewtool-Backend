@@ -97,3 +97,11 @@ LOG_LEVEL = "LOG_LEVEL"
 
 
 ELEM_MATCH = "$elemMatch"
+
+MONGO_UPDATED = "updatedExisting"
+
+ADD_ICD_TEST_PAYLOAD = {
+    'icd': 'E09.44',
+    'hcc': 'HCC09.44',
+    'rxhcc': 'RXHCC09.44'
+}

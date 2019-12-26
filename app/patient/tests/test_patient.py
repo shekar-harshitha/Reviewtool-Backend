@@ -1,4 +1,3 @@
-# flake8: noqa
 import unittest
 import json
 from flask_api import status

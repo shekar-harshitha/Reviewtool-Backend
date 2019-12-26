@@ -519,3 +519,60 @@ def update_attestation_view(request, encounter_id):
         status.HTTP_200_OK,
     )
     logger.info(app_constants.ATTESTATION_UPDATED_SUCCESSFULLY)
+
+
+def add_patient_name(encounter_collection_id: ObjectId,
+                     patient_name: str) -> dict:
+    """
+    Adds Patient Name in given encounters collection's document.
+
+    :param encounter_collection_id: Encounters Document Id
+    :type encounter_collection_id: ObjectId
+    :param patient_name: Name of the Patient extracted by XML parser
+    :type patient_name: str
+    :return: Updated Encounters Document.
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.PATIENT_NAME: patient_name
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
+    return encounter_entry
+
+
+def add_dob(encounter_collection_id: ObjectId, dob: str) -> dict:
+    """
+    Adds dob in given encounters collection's document.
+
+    :param encounter_collection_id: Encounters Object Id
+    :type encounter_collection_id: ObjectId
+    :param dob: Date of Birth
+    :type dob: str
+    :return: Updated Encounters Document
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.DOB: dob
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
+    return encounter_entry

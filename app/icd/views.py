@@ -118,7 +118,7 @@ def add_icd_code_create_response(payload, encounter_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_ENCOUNTER_ID
             }
-        ), status.HTTP_400_BAD_REQUEST
+        ), status.HTTP_404_NOT_FOUND
 
     return make_response(
         {
@@ -173,7 +173,7 @@ def check_get_icd_request_error(encounter_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_ENCOUNTER_ID
             }
-        ), status.HTTP_400_BAD_REQUEST
+        ), status.HTTP_404_NOT_FOUND
 
         return False, api_response
 
@@ -238,7 +238,7 @@ def check_delete_icd_request_error(encounter_object_id, icd_code_object_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_ENCOUNTER_ID
             }
-        ), status.HTTP_400_BAD_REQUEST
+        ), status.HTTP_404_NOT_FOUND
 
         return False, api_response
 
@@ -247,7 +247,7 @@ def check_delete_icd_request_error(encounter_object_id, icd_code_object_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_ICD_ID
             }
-        ), status.HTTP_400_BAD_REQUEST
+        ), status.HTTP_404_NOT_FOUND
 
         return False, api_response
 

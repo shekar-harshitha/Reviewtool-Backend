@@ -30,7 +30,7 @@ def add_icd_code(encounter_object_id, icd_object):
                         }
                 }
             )
-        if response["updatedExisting"]:
+        if response[microservice_constants.MONGO_UPDATED]:
             return microservice_constants.ONE
         return microservice_constants.TWO
     except Exception as identifier:
@@ -158,7 +158,7 @@ def soft_delete_icd_code(encounter_object_id, icd_code_object_id):
     :return: bool for success or failure
     """
     try:
-        mongo_response = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update(
+        microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update(
             {
                 microservice_constants.MONGO_ID: encounter_object_id,
                 f"{app_constants.ICDS}.{microservice_constants.MONGO_ID}": icd_code_object_id
@@ -171,8 +171,43 @@ def soft_delete_icd_code(encounter_object_id, icd_code_object_id):
                 }
             }
         )
-        print(mongo_response)
     except Exception as identifier:
         logger.error(str(identifier))
         return False
     return True
+
+
+# UPDATE ICD CODE STATUS
+def update_icd_code_status_model(query, values):
+    """
+    This function updates the comment with reference to particular patientID
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating icd code status against encounter and icd id"
+        )
+        return None
+
+
+#STANDARD FUNCTION
+def is_entry_exist(query, collection_name):
+    """
+    This will check if collection entry exist against the given object id or not
+    :param collection_name: collection to check
+    :param query: query to check
+    :return: object
+    """
+    try:
+        collection_entry = microservice_db[collection_name].find_one(query)
+        return collection_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None

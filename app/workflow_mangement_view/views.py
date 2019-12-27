@@ -20,10 +20,10 @@ import json
 import datetime
 
 
-# UPDTAE ASSIGNEE
+# UPDATE ASSIGNEE
 def update_assignee_view(request, patientId):
     """
-    This function updtaes assignee in the document in workflow-management-view collection based on given patientID and state.
+    This function updates assignee in the document in workflow-management-view collection based on given patientID and state.
     :param: request body, patientId to filter, year to filter
     :return: success or failure message
     """
@@ -85,17 +85,18 @@ def update_assignee_view(request, patientId):
         logger.error("Invalid Patient ID provided.")
         return make_response(const.PATIENT_OR_STATE_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info('assignee updated successfully')
     return (
         jsonify({"message": "assignee updated successfully"}),
         status.HTTP_200_OK,
     )
-    logger.info('assignee updated successfully')
+    
 
 
-# UPDTAE STATE
+# UPDATE STATE
 def update_state_view(request, patientId):
     """
-    This function updtaes stae in the document in workflow-management-view collection by either updating the timeStamp of already existed state or by adding a new state in the array object based on given patientID and state.
+    This function updates state in the document in workflow-management-view collection by either updating the timeStamp of already existed state or by adding a new state in the array object based on given patientID and state.
     :param: request body, patientId to filter
     :return: success or failure message
     """
@@ -169,17 +170,18 @@ def update_state_view(request, patientId):
                 const.STATEHISTORY_SET_ASSIGNEE: assignee}}
             )
 
+    logger.info('state updated successfully')
     return (
         jsonify({"message": "state updated successfully"}),
         status.HTTP_200_OK,
     )
-    logger.info('state updated successfully')
+    
 
 
-# UPDTAE COMMENT
+# UPDATE COMMENT
 def update_comment_view(request, patientId):
     """
-    This function updtaes comment in the document in workflow-management-view collection based on given patientID.
+    This function updates comment in the document in workflow-management-view collection based on given patientID.
     :param: request body, patientId to filter
     :return: success or failure message
     """
@@ -211,11 +213,12 @@ def update_comment_view(request, patientId):
         logger.error("Invalid Patient ID provided.")
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info('comment updated successfully')
     return (
         jsonify({"message": "comment updated successfully"}),
         status.HTTP_200_OK,
     )
-    logger.info('comment updated successfully')
+    
 
 
 #GetAllMedicalCharts
@@ -239,10 +242,10 @@ def get_all_medical_charts(request):
     return resp, status.HTTP_200_OK
 
 
-# UPDTAE ATTESTATION
+# UPDATE ATTESTATION
 def update_attestation_view(request, patient_id):
     """
-    This function updtaes comment in the document in workflow-management-view collection based on given patientID.
+    This function updates attestation in the document in workflow-management-view collection based on given patientID.
     :param: request body, patientId to filter
     :return: success or failure message
     """
@@ -295,17 +298,18 @@ def update_attestation_view(request, patient_id):
         logger.error(const.PATIENT_INVALID)
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info(const.ATTESTATION_UPDATED_SUCCESSFULLY)
     return (
         jsonify({const.MESSAGE: const.ATTESTATION_UPDATED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
-    logger.info(const.ATTESTATION_UPDATED_SUCCESSFULLY)
+    
 
 
 # ADD TIME TO REVIEW
 def update_time_to_review_view(request, patient_id):
     """
-    This function updtaes comment in the document in workflow-management-view collection based on given patientID.
+    This function updates time to review in the document in workflow-management-view collection based on given patientID.
     :param: request body, patientId to filter
     :return: success or failure message
     """
@@ -351,11 +355,12 @@ def update_time_to_review_view(request, patient_id):
         logger.error(const.PATIENT_INVALID)
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
+    logger.info(const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY)
     return (
         jsonify({const.MESSAGE: const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
-    logger.info(const.TIME_TO_REVIEW_ADDED_SUCCESSFULLY)
+    
 
 
 

@@ -4,7 +4,7 @@ This view is for ICD related APIs
 
 import json
 from flask_api import status
-from flask import make_response
+from flask import make_response, jsonify
 from bson import ObjectId
 
 import icd.constants as app_constants
@@ -118,7 +118,7 @@ def add_icd_code_create_response(payload, encounter_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_ENCOUNTER_ID
             }
-        ), status.HTTP_400_BAD_REQUEST
+        ), status.HTTP_404_NOT_FOUND
 
     return make_response(
         {
@@ -173,7 +173,7 @@ def check_get_icd_request_error(encounter_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_ENCOUNTER_ID
             }
-        ), status.HTTP_400_BAD_REQUEST
+        ), status.HTTP_404_NOT_FOUND
 
         return False, api_response
 
@@ -238,7 +238,7 @@ def check_delete_icd_request_error(encounter_object_id, icd_code_object_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_ENCOUNTER_ID
             }
-        ), status.HTTP_400_BAD_REQUEST
+        ), status.HTTP_404_NOT_FOUND
 
         return False, api_response
 
@@ -247,7 +247,7 @@ def check_delete_icd_request_error(encounter_object_id, icd_code_object_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_ICD_ID
             }
-        ), status.HTTP_400_BAD_REQUEST
+        ), status.HTTP_404_NOT_FOUND
 
         return False, api_response
 
@@ -290,3 +290,174 @@ def delete_icd_code(encounter_object_id, icd_code_object_id):
                 microservice_constants.MESSAGE: microservice_constants.INTERNAL_ERROR
             }
         ), status.HTTP_500_INTERNAL_SERVER_ERROR
+
+
+# UPDATE ICD CODE STATUS
+def update_icd_code_status_view(request, encounter_id, icd_object_id):
+    """
+    This function updates icd code status in the document in encounters collection based on given encunterID and icdID.
+    :param: request body, encounter_id, icd_object_id to filter
+    :return: success or failure message
+    """
+
+    validate_object_id_response = validate_object_id(encounter_id, microservice_constants.ENCOUNTER_COLLECTION)
+    if (validate_object_id_response != microservice_constants.VALID):
+        return validate_object_id_response
+
+    validate_object_id_response = validate_encounter_icd_object_id(encounter_id, icd_object_id, microservice_constants.ENCOUNTER_COLLECTION)
+    if (validate_object_id_response != microservice_constants.VALID):
+        return validate_object_id_response
+
+
+    if request.data == b"" or request.data == b"{}":
+        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
+        return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
+
+    payload = json.loads(request.data)
+
+    try:
+        status_to_update = payload[app_constants.STATUS]
+
+    except Exception as e:
+        logger.error(str(e) + app_constants.NOT_FOUND)
+        return make_response(
+            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+        )
+
+    validate_object_id_response = validate_object_id(status_to_update, microservice_constants.STAGES_COLLECTION)
+    if (validate_object_id_response != microservice_constants.VALID):
+        return validate_object_id_response
+
+    if encounter_id == "" or icd_object_id == "" or status_to_update == "":
+        logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
+        return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
+
+    updated_status = models.update_icd_code_status_model(
+        {
+            microservice_constants.MONGO_ID: ObjectId(encounter_id),
+            app_constants.ICDS+"."+microservice_constants.MONGO_ID: ObjectId(icd_object_id)
+        },
+        {"$set": {app_constants.ICDS+".$."+app_constants.STATUS: ObjectId(status_to_update)}}
+    )
+
+    if updated_status.raw_result['n'] == 0:
+        logger.error(app_constants.ENCOUNTER_OR_ICD_INVALID[app_constants.ERROR_VALUE])
+        return make_response(app_constants.ENCOUNTER_OR_ICD_INVALID, status.HTTP_404_NOT_FOUND)
+
+    logger.info(app_constants.ICD_CODE_STATUS_UPDATED_SUCCESSFULLY)
+
+    return (
+        jsonify({microservice_constants.MESSAGE: app_constants.ICD_CODE_STATUS_UPDATED_SUCCESSFULLY}),
+        status.HTTP_200_OK,
+    )
+
+
+#STANDARD FUNCTION
+def validate_object_id(str_id, collection):
+    if not str_id or str_id == "":
+        logger.error(microservice_constants.PARAM_UNAVAILABLE[microservice_constants.MESSAGE])
+        return make_response(microservice_constants.PARAM_UNAVAILABLE,
+                             status.HTTP_404_NOT_FOUND)
+
+    object_id = make_object_id(str_id)
+    if not object_id:
+        return make_response(
+            {microservice_constants.MESSAGE: collection+": "+microservice_constants.INVALID_OBJECT_ID[microservice_constants.MESSAGE]},
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_object_exist = \
+        check_entity_reference(object_id, collection)
+
+    if not is_object_exist:
+        logger.error(
+            collection+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            {microservice_constants.MESSAGE: collection+": "+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]},
+            status.HTTP_404_NOT_FOUND
+        )
+
+    return microservice_constants.VALID
+
+
+# STANDARD FUNCTION
+def make_object_id(str_id):
+    """
+    This function converts string to an object id
+    :param str_id: str to convert
+    :return: object
+    """
+    try:
+        object_id = ObjectId(str_id)
+        return object_id
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+#STANDARD FUNCTION
+def check_entity_reference(object_id, collection_name):
+    """
+    This function will check whether collection has an entry against
+    provided patient object id
+
+    :param collection_name: collection to check
+    :param object_id: collection object id
+    :return: bool
+    """
+
+    is_entry = models.is_entry_exist(
+        query={microservice_constants.MONGO_ID: object_id},
+        collection_name=collection_name
+    )
+    return is_entry
+
+
+#STANDARD FUNCTION
+def validate_encounter_icd_object_id(encounter_id, str_id, collection):
+    if not str_id or str_id == "":
+        logger.error(microservice_constants.PARAM_UNAVAILABLE[app_constants.MESSAGE])
+        return make_response(microservice_constants.PARAM_UNAVAILABLE,
+                             status.HTTP_404_NOT_FOUND)
+
+    object_id = make_object_id(str_id)
+    if not object_id:
+        return make_response(
+            {microservice_constants.MESSAGE: collection+": "+app_constants.ICD+" "+microservice_constants.INVALID_OBJECT_ID[microservice_constants.MESSAGE]},
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_object_exist = \
+        check_encounter_icd_reference(ObjectId(encounter_id), object_id, collection)
+
+    if not is_object_exist:
+        logger.error(
+            collection+": "+app_constants.ICD+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            {microservice_constants.MESSAGE: collection+": "+app_constants.ICD+" "+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]},
+            status.HTTP_404_NOT_FOUND
+        )
+
+    return microservice_constants.VALID
+
+#STANDARD FUNCTION
+def check_encounter_icd_reference(encounter_id, object_id, collection_name):
+    """
+    This function will check whether collection has an entry against
+    provided patient object id
+
+    :param collection_name: collection to check
+    :param object_id: collection object id
+    :return: bool
+    """
+
+    is_entry = models.is_entry_exist(
+        query={
+            microservice_constants.MONGO_ID: encounter_id,
+            app_constants.ICDS+"."+microservice_constants.MONGO_ID: object_id
+            },
+        collection_name=collection_name
+    )
+    return is_entry

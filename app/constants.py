@@ -21,6 +21,10 @@ INVALID_PARAMETER_VALUES = "Invalid parameter values."
 INVALID_ENCOUNTER_ID = "Invalid encounter_id"
 INVALID_ICD_ID = "Invalid icdId"
 
+DATA_NOT_EXISTS = {
+    "message": " entry does not exist against provided object id "
+}
+
 # Database Constants
 MONGO_IP = "MONGO_IP"
 MONGO_PORT = "MONGO_PORT"
@@ -81,12 +85,23 @@ TEST_LOGIN_USER_PASSWORD = "testuser1234"
 ERROR = "error"
 NOT_FOUND = " not found"
 
-
 MESSAGE = "message"
 STATUS = "status"
+VALID = "valid"
 
 
 INTERNAL_ERROR = "internal error"
 
 # Log level
 LOG_LEVEL = "LOG_LEVEL"
+
+
+ELEM_MATCH = "$elemMatch"
+
+MONGO_UPDATED = "updatedExisting"
+
+ADD_ICD_TEST_PAYLOAD = {
+    'icd': 'E09.44',
+    'hcc': 'HCC09.44',
+    'rxhcc': 'RXHCC09.44'
+}

@@ -85,13 +85,13 @@ def delete_encounter(encounter_id):
     
     return deletion_encounter(encounter_id)
 
-#UPDTAE ATTESTATION
 
+#UPDTAE ATTESTATION
 @encounter.route("update-attestation/<encounter_id>", methods=[microservice_constants.PATCH])
 @jwt_required
 def update_attestation(encounter_id):
     """
-    API Call to update assignee for specific patient
+    API Call to update attestation for specific encounterID
     """
     
     return update_attestation_view(request, encounter_id)

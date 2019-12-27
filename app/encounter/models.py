@@ -57,31 +57,19 @@ def get_encounters(patient_msid):
 
         for encounter in encounters:
             encounter_mapping = {
-                app_constants.PATIENT_NAME: app_constants.PATIENT_NAME,
-                app_constants.DOB: app_constants.DATE_OF_BIRTH,
                 microservice_constants.MONGO_ID: app_constants.ENCOUNTER_OBJECT_ID,
                 app_constants.DOS: app_constants.DATE_OF_SERVICE,
-                app_constants.DOS_BOUNDARY_ID: app_constants.DOS_BOUNDARY_ID,
-                app_constants.PATIENT_MSID: app_constants.PATIENT_MSID,
+                app_constants.PATIENT_NAME: app_constants.PATIENT_NAME,
                 app_constants.PROVIDER_CRED: app_constants.PROVIDER,
-                app_constants.POSITIONS_LIST: app_constants.POSITIONS_LIST,
-                icd_constants.ICDS: icd_constants.ICDS,
-                app_constants.ATTESTATIONS: app_constants.ATTESTATIONS,
-                microservice_constants.STATUS: microservice_constants.STATUS
+                app_constants.DOB: app_constants.DATE_OF_BIRTH
             }
 
             encounter_dict = {
-                app_constants.PATIENT_NAME: '',
-                app_constants.DATE_OF_BIRTH: '',
                 app_constants.ENCOUNTER_OBJECT_ID: '',
                 app_constants.DATE_OF_SERVICE: '',
-                app_constants.DOS_BOUNDARY_ID: '',
-                app_constants.PATIENT_MSID: '',
+                app_constants.PATIENT_NAME: '',
                 app_constants.PROVIDER: '',
-                app_constants.POSITIONS_LIST: {},
-                icd_constants.ICDS: [],
-                app_constants.ATTESTATIONS: {},
-                microservice_constants.STATUS: ''
+                app_constants.DATE_OF_BIRTH: ''
             }
 
             for key in encounter_mapping.keys():
@@ -90,59 +78,6 @@ def get_encounters(patient_msid):
                         encounter_dict[encounter_mapping[key]] = str(
                             encounter[key]
                         )
-
-                elif key == microservice_constants.PATIENT_MSID:
-                    if key in encounter:
-                        encounter_dict[encounter_mapping[key]] = str(
-                            encounter[key]
-                        )
-
-                elif key == microservice_constants.STATUS:
-                    if key in encounter:
-                        encounter_dict[encounter_mapping[key]] = str(
-                            encounter[key]
-                        )
-
-                        encounter_dict[encounter_mapping[key]] = str(
-                            encounter[key])
-
-                elif key == icd_constants.ICDS:
-                    if key in encounter:
-                        for _icd in encounter[key]:
-                            if microservice_constants.MONGO_ID in _icd:
-                                _icd[microservice_constants.MONGO_ID] = str(
-                                    _icd[microservice_constants.MONGO_ID]
-                                )
-
-                            if microservice_constants.STATUS in _icd:
-                                _icd[microservice_constants.STATUS] = str(
-                                    _icd[microservice_constants.STATUS]
-                                )
-
-                            encounter_dict[encounter_mapping[key]
-                                           ] = encounter[key]
-
-                elif key == app_constants.POSITIONS_LIST:
-                    if key in encounter:
-                        if app_constants.START_PAGE_ID in encounter[key]:
-                            encounter[key][app_constants.START_PAGE_ID] = str(
-                                encounter[key][app_constants.START_PAGE_ID]
-                            )
-
-                        if app_constants.END_PAGE_ID in encounter[key]:
-                            encounter[key][app_constants.END_PAGE_ID] = str(
-                                encounter[key][app_constants.END_PAGE_ID]
-                            )
-
-                        encounter_dict[encounter_mapping[key]] = encounter[key]
-
-                elif key == app_constants.ATTESTATIONS:
-                    if key in encounter:
-                        if app_constants.USER_ID in encounter[key]:
-                            encounter[key][app_constants.USER_ID] = str(
-                                encounter[key][app_constants.USER_ID])
-
-                        encounter_dict[encounter_mapping[key]] = encounter[key]
 
                 elif key in encounter:
                     encounter_dict[encounter_mapping[key]] = encounter[key]

@@ -709,3 +709,31 @@ def add_dob(encounter_collection_id: ObjectId, dob: str) -> dict:
     )
 
     return encounter_entry
+
+
+def add_provider(encounter_collection_id: ObjectId, provider: str) -> dict:
+    """
+    Adds provider in given encounters collection's document.
+
+    :param encounter_collection_id: Encounters Object Id
+    :type encounter_collection_id: ObjectId
+    :param provider: Provider name
+    :type provider: str
+    :return: Updated Encounters Document
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.PROVIDER_CRED: provider
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
+    return encounter_entry

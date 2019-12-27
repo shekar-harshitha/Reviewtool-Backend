@@ -15,6 +15,7 @@ from icd.views import add_icd_codes
 from encounter.views import add_dob
 from encounter.views import add_dos_value
 from encounter.views import add_patient_name
+from encounter.views import add_provider
 from encounter.views import update_encounter_end_position
 from logger import SavePageLogger as logger
 
@@ -86,7 +87,8 @@ def save_page_data(request):
 def invoke_parser(patient_object_id, page_object_id, page_number, page_text):
     # Parsing XML page text.
     if PAGE_TEXT:
-        dos_boundary_dict, patient_info_dict = parse_xml_codes(page_text)
+        dos_boundary_dict, patient_info_dict, providers_dict = parse_xml_codes(
+            page_text)
     else:
         logger.warning("Page " + str(page_number) + " is empty.")
 
@@ -162,7 +164,13 @@ def invoke_parser(patient_object_id, page_object_id, page_number, page_text):
             )
 
         # Add proivder.
-        # TODO: Add provider information.
+        if nlp_constants.PROVIDER_TAG in providers_dict[dos_boundary_id]:
+            provder_in_dos_boundary = providers_dict[dos_boundary_id]
+            provider = provder_in_dos_boundary[nlp_constants.PROVIDER_TAG]
+            response = add_provider(
+                ObjectId(encounter_object_id),
+                provider
+            )
 
     return encounters_list
 

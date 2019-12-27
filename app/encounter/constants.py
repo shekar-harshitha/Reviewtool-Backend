@@ -26,6 +26,7 @@ PATIENT_NAME = 'patientName'
 DOB = 'dob'
 DATE_OF_BIRTH = 'dateOfBirth'
 PROVIDER = 'provider'
+PROVIDER_CRED = 'providerCred'
 
 ENCOUNTER_OBJECT_ID = 'encounterObjectId'
 DOS = 'dos'

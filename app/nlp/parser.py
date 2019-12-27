@@ -115,7 +115,7 @@ def parse_provider(tree) -> dict:
     """
     providers_dict = {}
 
-    for dos_boundary in tree.iter(app_constants.DOS_BOUNDARY_TAG)::
+    for dos_boundary in tree.iter(app_constants.DOS_BOUNDARY_TAG):
         dos_boundary_id = dos_boundary.attrib[
             app_constants.DOS_BOUNDARY_ID_ATTRIB
         ]
@@ -125,8 +125,7 @@ def parse_provider(tree) -> dict:
             provider_name = provider_tag.text
             provider_dict[app_constants.PROVIDER_TAG] = provider_name
 
-        
-        providers_dict[dos_boundary_id] = providers_dict
+        providers_dict[dos_boundary_id] = provider_dict
         
     return providers_dict
     
@@ -156,5 +155,6 @@ def parse_xml_codes(xml_str: str) -> tuple:
 
     dos_boundary_dict = parse_codes(tree)
     patient_info_dict = parse_name_dob(tree)
+    providers_dict = parse_provider(tree)
 
-    return dos_boundary_dict, patient_info_dict
+    return dos_boundary_dict, patient_info_dict, providers_dict

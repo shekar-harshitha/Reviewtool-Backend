@@ -84,7 +84,7 @@ def parse_name_dob(tree) -> dict:
     # the correct one)
     for dos_boundary in tree.iter(app_constants.DOS_BOUNDARY_TAG):
         patient_info_dict[app_constants.DOS_BOUNDARY_TAG] = dos_boundary \
-            .attrib['id']
+            .attrib[app_constants.DOS_BOUNDARY_ID_ATTRIB]
 
         for patient_name_tags in dos_boundary.iter(app_constants
                                                    .PATIENT_NAME_TAG):
@@ -104,6 +104,32 @@ def parse_name_dob(tree) -> dict:
         break
 
     return patient_info_dict
+
+def parse_provider(tree) -> dict:
+    """
+    Extracts provider infomration
+    
+    :param tree: Parsed XML tree
+    :return: dict containing provider information
+    :rtype: dict
+    """
+    providers_dict = {}
+
+    for dos_boundary in tree.iter(app_constants.DOS_BOUNDARY_TAG)::
+        dos_boundary_id = dos_boundary.attrib[
+            app_constants.DOS_BOUNDARY_ID_ATTRIB
+        ]
+
+        provider_dict = {}
+        for provider_tag in dos_boundary.iter(app_constants.PROVIDER_TAG):
+            provider_name = provider_tag.text
+            provider_dict[app_constants.PROVIDER_TAG] = provider_name
+
+        
+        providers_dict[dos_boundary_id] = providers_dict
+        
+    return providers_dict
+    
 
 
 def parse_xml_codes(xml_str: str) -> tuple:

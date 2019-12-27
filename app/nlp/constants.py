@@ -20,6 +20,9 @@ CODE_TAG = 'code'
 DOB_TAG = 'dob'
 PATIENT_NAME_TAG = 'patname'
 
+# Provider information
+PROVIDER_TAG = 'procred'
+
 # General
 TEXT = 'text'
 DATETIME = 'datetime'

@@ -44,7 +44,7 @@ TEST_XML_STRING_LITERAL = """
     Personal goal is Less than 100
     HDL Goal:
     Personal Goal is Greater than 50
-    General:
+    General:<procred>Joseph J Meli, MD</procred>
     c/o Need for wellness examination Medicare Annual Wellness Visit.
     Concern about family history of diabetes.
     Also discussed review of medical history, review of specialists and suppliers regularly involved in the patient's

@@ -42,9 +42,7 @@ def get_patient_encounters(patient_id):
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
-    print('=' * 20, patient_object_id)
     encounters = models.get_encounters(patient_object_id)
-    print('=' * 20, encounters)
     resp = encounters
     logger.info(app_constants.LOG_ENCOUNTER_RETRIEVED)
     return jsonify(resp), status.HTTP_200_OK

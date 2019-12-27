@@ -5,7 +5,7 @@ This script contains the route for ICD related APIs
 from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 
-from icd.views import add_icd_codes, get_icd_codes, delete_icd_code, update_icd_code_status_view
+from icd.views import add_icd_codes, get_icd_codes, delete_icd_code, update_icd_code_status_view, get_hcc_and_rxhcc_view
 import constants as microservice_constants
 import icd.constants as app_constants
 
@@ -55,3 +55,12 @@ def update_icd_code_status(encounter_id, icd_object_id):
     """
     
     return update_icd_code_status_view(request, encounter_id, icd_object_id)
+
+
+#GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
+@icd.route("/get-categories", methods=[microservice_constants.GET])
+def get_hcc_and_rxhcc():
+    """
+    API Call to get hcc and rxhcc against provided icd code and dos.
+    """
+    return get_hcc_and_rxhcc_view(request)

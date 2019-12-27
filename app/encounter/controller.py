@@ -2,20 +2,28 @@ from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 import constants as microservice_constants
 from manage import app
-from encounter.views import get_patient_encounters, initialize_encounter, \
-    update_encounter_end_position, get_encounter_attestations, \
-    add_dos_encounters
+from encounter.views import (
+    get_patient_encounters,
+    initialize_encounter,
+    initialize_encounter_finalreviewtool,
+    update_encounter_end_position,
+    get_encounter_attestations,
+    add_dos_encounters,
+)
 import encounter.constants as app_constants
 from flask_jwt_extended import jwt_required
-from encounter.views import initialize_encounter, update_encounter_end_position, deletion_encounter
+from encounter.views import (
+    initialize_encounter,
+    update_encounter_end_position,
+    deletion_encounter,
+)
 from encounter.views import update_attestation_view
 from encounter.views import get_last_dos_boundary
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 
 
-@encounter.route('/add/<patient_object_id>',
-                 methods=[microservice_constants.PUT])
+@encounter.route("/add/<patient_object_id>", methods=[microservice_constants.PUT])
 def add_encounter(patient_object_id):
     """
     This API will add encounter in encounter collection with the given dos
@@ -25,6 +33,20 @@ def add_encounter(patient_object_id):
     :return: JSON
     """
     return initialize_encounter(request, patient_object_id)
+
+
+@encounter.route(
+    "/final-review-tool/add/<patient_object_id>", methods=[microservice_constants.PUT]
+)
+def add_encounter_finalreviewtool(patient_object_id):
+    """
+    This API will add encounter in encounter collection with the given dos, dob,
+    patient_name and provider.
+    :param patient_object_id: this is patient object id which is referenced
+    in encounter collection
+    :return: JSON
+    """
+    return initialize_encounter_finalreviewtool(request, patient_object_id)
 
 
 @encounter.route("/last/<patient_object_id>", methods=[microservice_constants.GET])
@@ -40,8 +62,7 @@ def get_encounters_last_dos_boundary(patient_object_id):
     return get_last_dos_boundary(patient_object_id)
 
 
-@encounter.route('/attestations/<encounter_id>',
-                 methods=[microservice_constants.GET])
+@encounter.route("/attestations/<encounter_id>", methods=[microservice_constants.GET])
 @jwt_required
 def get_attestations(encounter_id):
     """
@@ -52,7 +73,7 @@ def get_attestations(encounter_id):
     """
     return get_encounter_attestations(encounter_id)
 
-    
+
 @encounter.route("/get/<patient_id>", methods=[microservice_constants.GET])
 @jwt_required
 def get_encounters(patient_id):
@@ -62,8 +83,7 @@ def get_encounters(patient_id):
     return get_patient_encounters(patient_id)
 
 
-@encounter.route('/update/<encounter_object_id>',
-                 methods=[microservice_constants.PUT])
+@encounter.route("/update/<encounter_object_id>", methods=[microservice_constants.PUT])
 def update_encounter_end_page(encounter_object_id):
     """
     This API will upsert the end page id to encounter collection's position list
@@ -72,8 +92,8 @@ def update_encounter_end_page(encounter_object_id):
     """
     return update_encounter_end_position(request, encounter_object_id)
 
-@encounter.route('/delete/<encounter_id>',
-                 methods=[microservice_constants.PATCH])
+
+@encounter.route("/delete/<encounter_id>", methods=[microservice_constants.PATCH])
 @jwt_required
 def delete_encounter(encounter_id):
     """
@@ -82,22 +102,24 @@ def delete_encounter(encounter_id):
     in encounter collection
     :return: JSON
     """
-    
+
     return deletion_encounter(encounter_id)
 
 
-#UPDTAE ATTESTATION
-@encounter.route("update-attestation/<encounter_id>", methods=[microservice_constants.PATCH])
+# UPDTAE ATTESTATION
+@encounter.route(
+    "update-attestation/<encounter_id>", methods=[microservice_constants.PATCH]
+)
 @jwt_required
 def update_attestation(encounter_id):
     """
     API Call to update attestation for specific encounterID
     """
-    
+
     return update_attestation_view(request, encounter_id)
 
-@encounter.route("dos/<encounter_object_id>", methods=[
-    microservice_constants.PUT])
+
+@encounter.route("dos/<encounter_object_id>", methods=[microservice_constants.PUT])
 def add_dos(encounter_object_id):
     """
     This API will add dos to encounter collection

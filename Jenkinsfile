@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment { 
-        ECR_REPO    = "${env.ENV}-${env.TEAM}-${env.ECR_WORKFLOW}"
+        ECR_REPO    = "${env.ENV}-${env.TEAM}-${env.TF_ECR_WORKFLOW}"
         IMAGE_TAG   = "${env.BUILD_NUMBER}"
     }
     
@@ -13,7 +13,7 @@ pipeline {
                 sh "sed -i 's@<WORKFLOW_SECRET_KEY>@$APP_WORKFLOW_SECRET_KEY@g' app/config.py"
                 sh "sed -i 's@<WORKFLOW_RESET_PASSWORD_KEY>@$APP_WORKFLOW_RESET_PASSWORD_KEY@g' app/config.py"
                 sh "sed -i \"s@'<WORKFLOW_MONGO_PORT>'@$MICROSERVICE_PORT_MONGODB@g\" app/config.py"
-                sh "sed -i 's@<WORKFLOW_MICROSERVICE_DB_NAME>@$APP_WORKFLOW_MONGO_DB_NAME@g' app/config.py"
+                sh "sed -i 's@<WORKFLOW_MICROSERVICE_DB_NAME>@$APP_MONGODB_DB_NAME@g' app/config.py"
                 // sh "sed -i 's@<WORKFLOW_REVIEWTOOL_DB_NAME>@$WORKFLOW_REVIEWTOOL_DB_NAME@g' app/config.py"
                 sh "sed -i \"s@'<WORKFLOW_HOST_PORT>'@$APP_WORKFLOW_HOST_PORT@g\" app/config.py"
                 sh "sed -i \"s@'<WORKFLOW_TOKEN_EXPIRY_TIME>'@$APP_WORKFLOW_TOKEN_EXPIRY_TIME@g\" app/config.py"
@@ -23,7 +23,7 @@ pipeline {
                 sh "sed -i 's+<WORKFLOW_MAIL_SENDER>+$APP_WORKFLOW_MAIL_SENDER+g' app/config.py"
                 sh "sed -i 's+<WORKFLOW_MAIL_PASSWORD>+$APP_WORKFLOW_MAIL_PASSWORD+g' app/config.py"
                 sh "sed -i 's@<MONGO_DB_IP>@$MICROSERVICE_HOSTNAME_MONGODB@g' app/config.py"
-                sh "sed -i 's@<API_GATEWAY_URL>@$API_GATEWAY_URL@g' app/config.py"
+                sh "sed -i 's@<API_GATEWAY_URL>@$TF_API_GATEWAY_URL_WORKFLOW@g' app/config.py"
                 sh "sed -i 's@<API_GATEWAY_STAGE>@$ENV@g' app/config.py"        //Need to check
                 sh "sed -i 's@<HOMEPAGE_URL>@$APP_WORKFLOW_HOMEPAGE_URL@g' app/config.py"
                 sh "sed -i 's@<CLOUD_PLATFORM>@$APP_WORKFLOW_CLOUD_PLATFORM@g' app/config.py"
@@ -45,10 +45,11 @@ pipeline {
         stage('Deploy') {
             steps {
             	echo "Deploying"
-                sh "sed -i 's@ACCOUNT@$AWS_ACCOUNT@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
-                sh "sed -i 's@REGION@$AWS_REGION@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
-                sh "sed -i 's@REPO@$ECR_REPO@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
-                sh "sed -i 's@TAG@$IMAGE_TAG@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
+                sh "sed -i 's@<ACCOUNT>@$AWS_ACCOUNT@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
+                sh "sed -i 's@<REGION>@$AWS_REGION@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
+                sh "sed -i 's@<REPO>@$ECR_REPO@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
+                sh "sed -i 's@<TAG>@$IMAGE_TAG@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
+                sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW>@$MICROSERVICE_PORT_WORKFLOW@g' kubernetes_scripts/workflow-microservice-service.yaml"
                 sh 'kubectl apply -f kubernetes_scripts/ -n $ENV'          }
         }
     }

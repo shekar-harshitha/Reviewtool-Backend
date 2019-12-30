@@ -455,10 +455,28 @@ def deletion_encounter(encounter_id):
         filters = {
             microservice_constants.MONGO_ID: encounter_id
         }
+        projection = {
+            app_constants.PATIENT_MSID: 1,
+            app_constants.POSITIONS_LIST: 1,
+            microservice_constants.MONGO_ID: 0
+        }
+        encounter_properties = models.find_encounter(filters, projection)
+        if not encounter_properties:
+            logger.error(app_constants.ENCOUNTER_ID_NOT_EXIST)
+            return make_response(
+                app_constants.ENCOUNTER_ID_NOT_EXIST,
+                status.HTTP_404_NOT_FOUND
+            )
+        # print("="*50, encounter_properties)
+        # return make_response(
+        #     "encounter found",
+        #     status.HTTP_200_OK
+        # )
         encounter_deleted = models.delete_encounter(
             query=filters
         )
         if encounter_deleted:
+            # delete from text if the encounter is deleted
             return make_response(
                 encounter_deleted,
                 status.HTTP_200_OK
@@ -472,6 +490,19 @@ def deletion_encounter(encounter_id):
         logger.error(str(identifier))
         return None
 
+
+def delete_encounter_text(properties):
+    """
+    This will delete dosboundary tags from text
+    :param properties: patientMSID, positions list
+    :return: bool
+    """
+    patient_object_id = properties[app_constants.PATIENT_MSID]
+    start_page_id = properties[app_constants.POSITIONS_LIST][
+        app_constants.START_PAGE_ID]
+    end_page_id = properties[app_constants.POSITIONS_LIST][
+        app_constants.END_PAGE_ID]
+    start_page_number
 
 # UPDATE ATTESTATION
 def update_attestation_view(request, encounter_id):
@@ -538,7 +569,7 @@ def update_attestation_view(request, encounter_id):
         return make_response(
             app_constants.USER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
-    
+
     if status_state == "":
         status_object_id = ""
     else:
@@ -551,10 +582,11 @@ def update_attestation_view(request, encounter_id):
 
         is_state_existing = \
             check_entity_reference(status_object_id,
-                                microservice_constants.STAGES_COLLECTION)
+                                   microservice_constants.STAGES_COLLECTION)
         if not is_state_existing:
             logger.error(
-                app_constants.STATE_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+                app_constants.STATE_DATA_NOT_EXIST[
+                    microservice_constants.MESSAGE]
             )
             return make_response(
                 app_constants.STATE_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
@@ -571,7 +603,7 @@ def update_attestation_view(request, encounter_id):
     updated_attestation = models.update_attestation_model(
         {microservice_constants.MONGO_ID: ObjectId(encounter_id)},
         {"$set": {app_constants.ATTESTATION: attestations,
-        app_constants.STATUS: status_object_id}}
+                  app_constants.STATUS: status_object_id}}
     )
 
     if updated_attestation.raw_result['n'] == 0:
@@ -585,7 +617,7 @@ def update_attestation_view(request, encounter_id):
         {
             microservice_constants.MESSAGE:
                 app_constants.ATTESTATION_UPDATED_SUCCESSFULLY
-            
+
         },
         status.HTTP_200_OK
     )

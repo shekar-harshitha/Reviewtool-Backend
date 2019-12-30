@@ -94,8 +94,6 @@ def delete_encounter(query):
     """
     This delete an entry from encounter collection 
     :param query: query to check against
-    :param update: what key value pair needs to be updated
-    :param upsert: upsert flag
     :return: json
     """
     try:
@@ -173,3 +171,20 @@ def update_attestation_model(query, values):
             f"Exception occurred while updating attestation against encounter"
         )
         return None
+
+
+def find_encounter(query, projection):
+    """
+    Find an encounter against encounter collection id
+    :param projection: values to return
+    :param query: filter to apply to query
+    :return: patientMSID, startPageId, endPageId
+    """
+    try:
+        encounter_properties = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION].\
+            find_one(query, projection)
+
+        return encounter_properties
+    except Exception as identifier:
+        logger.error(str(identifier))

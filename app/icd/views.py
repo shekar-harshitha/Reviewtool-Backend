@@ -369,7 +369,7 @@ def get_hcc_and_rxhcc_view(request):
             {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
 
-    if icd is None or dos is None:
+    if icd is None or dos is None or icd == "" or dos == "":
         logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
         return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
 

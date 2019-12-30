@@ -197,6 +197,26 @@ def update_icd_code_status_model(query, values):
         return None
 
 
+#GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
+def get_hcc_and_rxhcc_model(query, projection):
+    """
+    This function gets the hcc and rxhcc with reference to particular icd code and dos.
+    :param: query to filter
+    :return: Found object with required attributes
+    """
+
+    try:
+        result = microservice_db[microservice_constants.ICD_MAPPING_COLLECTION].find_one(
+            query, projection)
+
+        return result
+    except Exception:
+        logger.exception(
+            f"Exception occurred while getting the hcc and rxhcc with reference to particular icd code and dos."
+        )
+        return None
+
+
 #STANDARD FUNCTION
 def is_entry_exist(query, collection_name):
     """

@@ -6,7 +6,7 @@ spec:
   type: LoadBalancer
   ports:
     - name: workflow-microservice
-      port: 80
+      port: <MICROSERVICE_PORT_WORKFLOW>
       targetPort: 5000
   selector:
     component: workflow-microservice-pod

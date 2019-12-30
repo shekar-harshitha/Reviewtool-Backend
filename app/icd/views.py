@@ -359,15 +359,9 @@ def get_hcc_and_rxhcc_view(request):
     :param: request body, encounter_id, icd_object_id to filter
     :return: json and status code
     """
-
-    if request.data == b"" or request.data == b"{}":
-        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
-        return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
-
-    payload = json.loads(request.data)
     try:
-        icd = payload[app_constants.ICD]
-        dos = payload[app_constants.DOS]
+        icd = request.args.get('icd')
+        dos = request.args.get('dos')
 
     except Exception as e:
         logger.error(str(e) + app_constants.NOT_FOUND)
@@ -410,7 +404,6 @@ def get_hcc_and_rxhcc_view(request):
         jsonify(required_data),
         status.HTTP_200_OK,
     )
-
 
 #STANDARD FUNCTION
 def validate_object_id(str_id, collection):

@@ -1,45 +1,9 @@
 from bson.objectid import ObjectId
 import constants as microservice_constants
 import encounter.constants as app_constants
-import icd.constants as icd_constants
 from global_metadata.models import get_customer_id, get_customer_name
 from manage import microservice_db
 from logger import EncounterLogger as logger
-
-
-def get_provider_information(patient_object_id):
-    """
-    This will return the customer_id
-    :param patient_object_id: value for patient's object id
-    :return: object id
-    """
-    try:
-        patient_object_id = ObjectId(patient_object_id)
-
-        patients_response = microservice_db[microservice_constants.PATIENT_COLLECTION] \
-            .find_one({microservice_constants.MONGO_ID: patient_object_id})
-        customer_id = get_customer_id(
-            patients_response[app_constants.GLOBAL_METADATA_ID])
-        if customer_id:
-            customers_response = get_customer_name(customer_id)
-
-        customer_mapping = {
-            app_constants.CUSTOMER_NAME: app_constants.PROVIDER
-        }
-
-        patient_dict = {}
-
-        if customer_id:
-            for key in customer_mapping.keys():
-                if key in customers_response:
-                    patient_dict[customer_mapping[key]
-                                 ] = customers_response[key]
-
-        return patient_dict
-
-    except Exception as attribute:
-        logger.error(str(attribute))
-        return None
 
 
 def get_encounters(patient_msid):

@@ -1,53 +1,16 @@
 from bson.objectid import ObjectId
 import constants as microservice_constants
 import encounter.constants as app_constants
-import encounter.constants as encounter_const
 from global_metadata.models import get_customer_id, get_customer_name
 from manage import microservice_db
 from logger import EncounterLogger as logger
-import encounter.constants as app_constants
-
-def get_provider_information(patient_object_id):
-    """
-    This will return the customer_id
-    :param patient_object_id: value for patient's object id
-    :return: object id
-    """
-    try:
-        patient_object_id = ObjectId(patient_object_id)
-
-        patients_response = microservice_db[microservice_constants.PATIENT_COLLECTION] \
-            .find_one({microservice_constants.MONGO_ID: patient_object_id})
-        customer_id = get_customer_id(
-            patients_response[encounter_const.GLOBAL_METADATA_ID])
-        if customer_id:
-            customers_response = get_customer_name(customer_id)
-
-        customer_mapping = {
-            encounter_const.CUSTOMER_NAME: encounter_const.PROVIDER
-        }
-
-        patient_dict = {}
-
-        if customer_id:
-            for key in customer_mapping.keys():
-                if key in customers_response:
-                    patient_dict[customer_mapping[key]
-                                 ] = customers_response[key]
-
-        return patient_dict
-
-    except Exception as attribute:
-        logger.error(str(attribute))
-        return None
 
 
-def get_encounters(patient_msid, patient_information):
+def get_encounters(patient_msid):
     """
     This function queries the customer collection in db to get a particular
     customer which matches the key_arg
     :param patient_msid: Patient Object Id
-    :param patient_information: Patient Information including provider name.
     :return: dict object
     """
     try:
@@ -58,29 +21,37 @@ def get_encounters(patient_msid, patient_information):
 
         for encounter in encounters:
             encounter_mapping = {
-                encounter_const.PATIENT_NAME: encounter_const.PATIENT_NAME,
-                encounter_const.DOB: encounter_const.DATE_OF_BIRTH,
-                microservice_constants.MONGO_ID: encounter_const.ENCOUNTER_OBJECT_ID,
-                encounter_const.DOS: encounter_const.DATE_OF_SERVICE
+                microservice_constants.MONGO_ID: app_constants.ENCOUNTER_OBJECT_ID,
+                app_constants.DOS: app_constants.DATE_OF_SERVICE,
+                app_constants.PATIENT_NAME: app_constants.PATIENT_NAME,
+                app_constants.PROVIDER_CRED: app_constants.PROVIDER,
+                app_constants.DOB: app_constants.DATE_OF_BIRTH
             }
 
-            encounter_dict = {}
+            encounter_dict = {
+                app_constants.ENCOUNTER_OBJECT_ID: '',
+                app_constants.DATE_OF_SERVICE: '',
+                app_constants.PATIENT_NAME: '',
+                app_constants.PROVIDER: '',
+                app_constants.DATE_OF_BIRTH: ''
+            }
 
             for key in encounter_mapping.keys():
                 if key == microservice_constants.MONGO_ID:
-                    encounter_dict[encounter_mapping[key]] = str(
-                        encounter[key])
+                    if key in encounter:
+                        encounter_dict[encounter_mapping[key]] = str(
+                            encounter[key]
+                        )
+
                 elif key in encounter:
                     encounter_dict[encounter_mapping[key]] = encounter[key]
 
-            if encounter_dict:
-                encounter_dict.update(patient_information)
-                encounters_list.append(encounter_dict)
-
+            encounters_list.append(encounter_dict)
         return encounters_list
 
     except Exception as identifier:
         logger.error(str(identifier))
+        raise identifier
         return None
 
 
@@ -130,13 +101,15 @@ def delete_encounter(query):
     try:
         encounter_deleted = microservice_db[
             microservice_constants.ENCOUNTER_COLLECTION].\
-                delete_one(query)
+            delete_one(query)
         if encounter_deleted.deleted_count == 1:
             encounter_deleted = app_constants.ENCOUNTER_ID_DELETED
             return encounter_deleted
         return None
     except Exception as identifier:
         logger.error(str(identifier))
+
+
 def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:
     """
     This function gets the max_dos_boundary number against a patient's object
@@ -169,12 +142,12 @@ def get_attestations(encounter_id):
         encounter_response = microservice_db[microservice_constants.ENCOUNTER_COLLECTION] \
             .find_one({microservice_constants.MONGO_ID: encounter_id})
 
-        if encounter_const.ENCOUNTER_ATTESTATION in encounter_response:
-            attestations = encounter_response[encounter_const
+        if app_constants.ENCOUNTER_ATTESTATION in encounter_response:
+            attestations = encounter_response[app_constants
                                               .ENCOUNTER_ATTESTATION]
-            return {encounter_const.ENCOUNTER_ATTESTATION: attestations}
+            return {app_constants.ENCOUNTER_ATTESTATION: attestations}
         else:
-            return {encounter_const.ENCOUNTER_ATTESTATION: {}}
+            return {app_constants.ENCOUNTER_ATTESTATION: {}}
 
     except Exception as identifier:
         logger.error(str(identifier))

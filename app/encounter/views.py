@@ -97,6 +97,63 @@ class JSONEncoder(json.JSONEncoder):
         return json.JSONEncoder.default(self, o)
 
 
+def update_encounter_finalreviewtool(request, encounter_object_id):
+    """
+    This function will update an existing encounter with DOS, DOB, Provider, PatientName and
+    upon request from finalreviewtool.
+    :param request: DOS, DOB, Provider, PatientName
+    :param encounter_object_id: encounter_object_id from encounter collection
+    :return: JSON
+    """
+    if not request.data:
+        logger.error(app_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
+        return make_response(
+            app_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST
+        )
+
+    # check if patient_object_id is valid and entry exists
+    encounter_collection_id = check_mongo_entry(
+        microservice_constants.ENCOUNTER_COLLECTION, encounter_object_id
+    )
+    if encounter_collection_id == app_constants.INVALID_OBJECT_ID:
+        return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+        )
+    elif encounter_collection_id == app_constants.ENTRY_NOT_EXIST:
+        logger.error(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
+
+    payload = json.loads(request.data)
+    try:
+        dos = payload[app_constants.DOS]
+        dob = payload[app_constants.DOB]
+        provider = payload[app_constants.PROVIDER]
+        patient_name = payload[app_constants.PATIENT_NAME]
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            {microservice_constants.MESSAGE: str(identifier)},
+            status.HTTP_400_BAD_REQUEST,
+        )
+
+    query = {microservice_constants.MONGO_ID: encounter_collection_id}
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.DOS: dos,
+            app_constants.DOB: dob,
+            app_constants.PROVIDER: provider,
+            app_constants.PATIENT_NAME: patient_name,
+        }
+    }
+    encounter_entry = models.add_encounter(query=query, update=update, upsert=False)
+    resp = JSONEncoder().encode(encounter_entry)
+    return make_response(resp, status.HTTP_200_OK)
+
+
 def initialize_encounter_finalreviewtool(request, patient_object_id):
     """
     This function will add a new encounter with DOS, DOB, Provider, PatientName and patient
@@ -111,9 +168,21 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
             app_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST
         )
 
-    patient_object_id, response = get_patient_collection_id(patient_object_id)
-    if isinstance(response, Response):
-        return response
+    # check if patient_object_id is valid and entry exists
+    patient_collection_id = check_mongo_entry(
+        microservice_constants.PATIENT_COLLECTION, patient_object_id
+    )
+    if patient_collection_id == app_constants.INVALID_OBJECT_ID:
+        return make_response(
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+        )
+    elif patient_collection_id == app_constants.ENTRY_NOT_EXIST:
+        logger.error(
+            app_constants.PATIENT_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
 
     payload = json.loads(request.data)
     try:

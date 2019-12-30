@@ -1,5 +1,5 @@
-
 # Test Add/Edit Encounter for FinalReviewTool
+ENCOUNTER_OBJECT_ID = ""
 PATIENT_OBJECT_ID = ""
 TEST_ENCOUNTER_DOS = ""
 TEST_ENCOUNTER_DOB = ""

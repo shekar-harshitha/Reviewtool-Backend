@@ -359,6 +359,11 @@ def get_hcc_and_rxhcc_view(request):
     :param: request body, encounter_id, icd_object_id to filter
     :return: json and status code
     """
+
+    if request.data == b"" or request.data == b"{}":
+        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
+        return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
+
     payload = json.loads(request.data)
     try:
         icd = payload[app_constants.ICD]
@@ -370,7 +375,17 @@ def get_hcc_and_rxhcc_view(request):
             {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
 
-    month, day, year = dos.split("/")
+    if icd == "" or dos == "":
+        logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
+        return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
+
+    try:
+        month, day, year = dos.split("/")
+    except Exception as e:
+        logger.error(str(e) + app_constants.INVALID_DOS_FORMAT)
+        return make_response(
+            {app_constants.ERROR: app_constants.INVALID_DOS_FORMAT}, status.HTTP_404_NOT_FOUND
+        )
 
     if int(month) > 9:
         duration_to_filter = app_constants.FY + str(int(year) + 1)[2:] + app_constants.FY_OCT + year + app_constants.FY_SEP + str(int(year) + 1)

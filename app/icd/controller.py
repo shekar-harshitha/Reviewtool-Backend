@@ -59,6 +59,7 @@ def update_icd_code_status(encounter_id, icd_object_id):
 
 #GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
 @icd.route("/get-categories", methods=[microservice_constants.GET])
+@jwt_required
 def get_hcc_and_rxhcc():
     """
     API Call to get hcc and rxhcc against provided icd code and dos.

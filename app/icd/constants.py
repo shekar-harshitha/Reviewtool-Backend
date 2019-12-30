@@ -24,6 +24,7 @@ ICD_CODE_DELETED = "ICD Code deleted successfully"
 
 ERROR = "error"
 NOT_FOUND = " not found"
+INVALID_DOS_FORMAT = " invalid DOS format provided."
 STATUS = "status"
 HCC = "hcc"
 RXHCC = "rxhcc"

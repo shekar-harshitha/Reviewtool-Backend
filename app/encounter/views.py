@@ -597,6 +597,10 @@ def update_attestation_view(request, encounter_id):
 
     try:
         attestations = payload[app_constants.ATTESTATIONS]
+        clinician_signature = attestations[app_constants.CLINICIAN_SIGNATURE]
+        credentials = attestations[app_constants.CREDENTIALS]
+        patient_dob = attestations[app_constants.PATIENT_DOB]
+        patient_name = attestations[app_constants.PATIENT_NAME]
         user_id = payload[app_constants.USER_ID]
         status_state = payload[app_constants.STATUS]
 
@@ -642,11 +646,19 @@ def update_attestation_view(request, encounter_id):
                 app_constants.STATE_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
             )
 
-    if attestations == "" or user_id == "" or encounter_id == "":
+    if attestations == "" or user_id == "" or encounter_id == "" or clinician_signature == "" or credentials == "" or patient_dob == "" or patient_name == "":
         logger.error(microservice_constants.INVALID_PARAMETER_VALUES)
         return make_response(
             app_constants.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND
         )
+    
+    attestation_no = []
+
+    for attestation in attestations:
+        if attestations[attestation] == "no":
+            id = models.get_id_of_attribute_with_value_no_model({app_constants.ATTESTATION_ATTRIBUTE: attestation})
+            if id is not None:
+                attestation_no.append(id[microservice_constants.MONGO_ID])
 
     attestations[app_constants.USER_ID] = ObjectId(user_id)
     attestations[app_constants.TIME_STAMP_MONGO_KEY] = datetime.datetime.today()
@@ -657,6 +669,7 @@ def update_attestation_view(request, encounter_id):
             "$set": {
                 app_constants.ATTESTATION: attestations,
                 app_constants.STATUS: status_object_id,
+                app_constants.ATTESTATION_NO: attestation_no
             }
         },
     )

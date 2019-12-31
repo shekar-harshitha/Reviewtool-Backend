@@ -1,11 +1,16 @@
 # flake8: noqa
+import json
 import unittest
+
+from flask import request
 from flask_api import status
 from bson import ObjectId
 from encounter.views import get_patient_encounters
 from encounter.models import get_provider_information
 import encounter.constants as app_constants
 import encounter.tests.test_encounter_constants as test_constants
+
+from app.encounter import views
 
 
 class EncounterTestCase(unittest.TestCase):
@@ -134,5 +139,32 @@ class EncounterTestCase(unittest.TestCase):
         response = views.get_last_dos_boundary(test_constants.PATIENT_OBJECT_ID)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-if __name__ == '__main__':
-    unittest.main()
+    def test_add_encounter_from_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            {
+                app_constants.DOS: test_constants.TEST_ENCOUNTER_DOS,
+                app_constants.DOB: test_constants.TEST_ENCOUNTER_DOB,
+                app_constants.PROVIDER: test_constants.TEST_ENCOUNTER_PROVIDER,
+                app_constants.PATIENT_NAME: test_constants.TEST_ENCOUNTER_PATIENT_NAME,
+            }
+        )
+        response = views.initialize_encounter_finalreviewtool(
+            test_request, test_constants.PATIENT_OBJECT_ID
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_update_encounter_from_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            {
+                app_constants.DOS: test_constants.TEST_ENCOUNTER_DOS,
+                app_constants.DOB: test_constants.TEST_ENCOUNTER_DOB,
+                app_constants.PROVIDER: test_constants.TEST_ENCOUNTER_PROVIDER,
+                app_constants.PATIENT_NAME: test_constants.TEST_ENCOUNTER_PATIENT_NAME,
+            }
+        )
+        response = views.update_encounter_finalreviewtool(
+            test_request, test_constants.ENCOUNTER_OBJECT_ID
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)

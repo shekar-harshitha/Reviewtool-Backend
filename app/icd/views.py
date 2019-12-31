@@ -292,6 +292,111 @@ def delete_icd_code(encounter_object_id, icd_code_object_id):
         ), status.HTTP_500_INTERNAL_SERVER_ERROR
 
 
+def check_update_icd_request_error(encounter_object_id, icd_code_object_id, payload):
+    """
+    This method receives the encounter_id, icd_id and payload to validate them via the used methods
+    :param encounter_object_id: value for objectId of encounter_id
+    :param icd_code_object_id: value for objectId of icd_id
+    :param payload: flask request data objecy
+    :return: bool, json and status_code
+    """
+    if not object_id_validation(encounter_object_id):
+        api_response = make_response(
+            {
+                microservice_constants.KEY_INVALID: microservice_constants.INVALID_ENCOUNTER_ID
+            }
+        ), status.HTTP_400_BAD_REQUEST
+
+        return False, api_response
+
+    if not object_id_validation(icd_code_object_id):
+        api_response = make_response(
+            {
+                microservice_constants.KEY_INVALID: microservice_constants.INVALID_ICD_ID
+            }
+        ), status.HTTP_400_BAD_REQUEST
+
+        return False, api_response
+
+    if not models.encounter_id_exists(ObjectId(encounter_object_id)):
+        api_response = make_response(
+            {
+                microservice_constants.KEY_NOT_FOUND: microservice_constants.NOT_EXIST_ENCOUNTER_ID
+            }
+        ), status.HTTP_404_NOT_FOUND
+
+        return False, api_response
+
+    if not models.icd_id_exists(ObjectId(encounter_object_id), ObjectId(icd_code_object_id)):
+        api_response = make_response(
+            {
+                microservice_constants.KEY_NOT_FOUND: microservice_constants.NOT_EXIST_ICD_ID
+            }
+        ), status.HTTP_404_NOT_FOUND
+
+        return False, api_response
+
+    if not payload_validation(payload):
+        api_response = make_response(
+            {
+                microservice_constants.MESSAGE: microservice_constants.INVALID_ATTRIBUTES
+            }
+        ), status.HTTP_400_BAD_REQUEST
+
+        return False, api_response
+
+    return True, None
+
+
+def update_icd_code(encounter_object_id, icd_code_object_id, request):
+    """
+    This method updates the icd code object for the icd_code_object_id
+    in the encounter object specified by the encounter_object_id
+    :param encounter_object_id: str value for ObjectID of encounter
+    :param icd_code_object_id: str value for ObjectID of icd
+    :param request: flask request object
+    :return: json and status_code
+    """
+
+    try:
+        payload, api_response = make_request_data_json(request)
+        if payload:
+            request_true, api_response = check_update_icd_request_error(
+                encounter_object_id,
+                icd_code_object_id,
+                payload
+            )
+            if request_true:
+                update_success = models.update_icd_code(
+                    ObjectId(encounter_object_id),
+                    ObjectId(icd_code_object_id),
+                    payload
+                )
+                if not update_success:
+                    return make_response(
+                        {
+                            microservice_constants.UPDATE_ERROR:
+                                app_constants.UNABLE_TO_UPDATE_ICD_CODE
+                        }
+                    ), status.HTTP_400_BAD_REQUEST
+
+                return make_response(
+                    {
+                        microservice_constants.ICD_ID: icd_code_object_id,
+                        microservice_constants.MESSAGE: app_constants.ICD_CODE_UPDATED
+                    }
+                ), status.HTTP_200_OK
+
+        return api_response
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            {
+                microservice_constants.MESSAGE: microservice_constants.INTERNAL_ERROR
+            }
+        ), status.HTTP_500_INTERNAL_SERVER_ERROR
+
+
 # UPDATE ICD CODE STATUS
 def update_icd_code_status_view(request, encounter_id, icd_object_id):
     """
@@ -352,10 +457,12 @@ def update_icd_code_status_view(request, encounter_id, icd_object_id):
     )
 
 
-#GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
+# GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
 def get_hcc_and_rxhcc_view(request):
     """
-    This function gets the hcc and rxhcc updates icd code status in the document in encounters collection based on given encunterID and icdID.
+    This function gets the hcc and rxhcc updates icd code status in the document
+    in encounters collection based on given encunterID and icdID.
+
     :param: request body, encounter_id, icd_object_id to filter
     :return: json and status code
     """
@@ -382,9 +489,19 @@ def get_hcc_and_rxhcc_view(request):
         )
 
     if int(month) > 9:
-        duration_to_filter = app_constants.FY + str(int(year) + 1)[2:] + app_constants.FY_OCT + year + app_constants.FY_SEP + str(int(year) + 1)
+        duration_to_filter = app_constants.FY +\
+                             str(int(year) + 1)[2:] +\
+                             app_constants.FY_OCT +\
+                             year +\
+                             app_constants.FY_SEP +\
+                             str(int(year) + 1)
     else:
-        duration_to_filter = app_constants.FY + year[2:] + app_constants.FY_OCT + str(int(year) -1) + app_constants.FY_SEP + year
+        duration_to_filter = app_constants.FY +\
+                             year[2:] +\
+                             app_constants.FY_OCT +\
+                             str(int(year) - 1) +\
+                             app_constants.FY_SEP +\
+                             year
 
     required_data = models.get_hcc_and_rxhcc_model(
         {
@@ -405,7 +522,8 @@ def get_hcc_and_rxhcc_view(request):
         status.HTTP_200_OK,
     )
 
-#STANDARD FUNCTION
+
+# STANDARD FUNCTION
 def validate_object_id(str_id, collection):
     if not str_id or str_id == "":
         logger.error(microservice_constants.PARAM_UNAVAILABLE[microservice_constants.MESSAGE])
@@ -415,7 +533,10 @@ def validate_object_id(str_id, collection):
     object_id = make_object_id(str_id)
     if not object_id:
         return make_response(
-            {microservice_constants.MESSAGE: collection+": "+microservice_constants.INVALID_OBJECT_ID[microservice_constants.MESSAGE]},
+            {
+                microservice_constants.MESSAGE:
+                    collection + ": " + microservice_constants.INVALID_OBJECT_ID[microservice_constants.MESSAGE]
+            },
             status.HTTP_400_BAD_REQUEST
         )
 
@@ -427,7 +548,10 @@ def validate_object_id(str_id, collection):
             collection+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
         )
         return make_response(
-            {microservice_constants.MESSAGE: collection+": "+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]},
+            {
+                microservice_constants.MESSAGE:
+                    collection + ": " + microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+            },
             status.HTTP_404_NOT_FOUND
         )
 
@@ -449,7 +573,7 @@ def make_object_id(str_id):
         return None
 
 
-#STANDARD FUNCTION
+# STANDARD FUNCTION
 def check_entity_reference(object_id, collection_name):
     """
     This function will check whether collection has an entry against
@@ -467,7 +591,7 @@ def check_entity_reference(object_id, collection_name):
     return is_entry
 
 
-#STANDARD FUNCTION
+# STANDARD FUNCTION
 def validate_encounter_icd_object_id(encounter_id, str_id, collection):
     if not str_id or str_id == "":
         logger.error(microservice_constants.PARAM_UNAVAILABLE[app_constants.MESSAGE])
@@ -477,7 +601,14 @@ def validate_encounter_icd_object_id(encounter_id, str_id, collection):
     object_id = make_object_id(str_id)
     if not object_id:
         return make_response(
-            {microservice_constants.MESSAGE: collection+": "+app_constants.ICD+" "+microservice_constants.INVALID_OBJECT_ID[microservice_constants.MESSAGE]},
+            {
+                microservice_constants.MESSAGE:
+                    collection +
+                    ": " +
+                    app_constants.ICD +
+                    " " +
+                    microservice_constants.INVALID_OBJECT_ID[microservice_constants.MESSAGE]
+            },
             status.HTTP_400_BAD_REQUEST
         )
 
@@ -489,18 +620,27 @@ def validate_encounter_icd_object_id(encounter_id, str_id, collection):
             collection+": "+app_constants.ICD+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
         )
         return make_response(
-            {microservice_constants.MESSAGE: collection+": "+app_constants.ICD+" "+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]},
+            {
+                microservice_constants.MESSAGE:
+                    collection +
+                    ": " +
+                    app_constants.ICD +
+                    " " +
+                    microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+            },
             status.HTTP_404_NOT_FOUND
         )
 
     return microservice_constants.VALID
 
-#STANDARD FUNCTION
+
+# STANDARD FUNCTION
 def check_encounter_icd_reference(encounter_id, object_id, collection_name):
     """
     This function will check whether collection has an entry against
     provided patient object id
 
+    :param encounter_id: objectId
     :param collection_name: collection to check
     :param object_id: collection object id
     :return: bool
@@ -510,7 +650,7 @@ def check_encounter_icd_reference(encounter_id, object_id, collection_name):
         query={
             microservice_constants.MONGO_ID: encounter_id,
             app_constants.ICDS+"."+microservice_constants.MONGO_ID: object_id
-            },
+        },
         collection_name=collection_name
     )
     return is_entry

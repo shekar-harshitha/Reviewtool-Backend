@@ -352,6 +352,59 @@ def update_icd_code_status_view(request, encounter_id, icd_object_id):
     )
 
 
+#GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
+def get_hcc_and_rxhcc_view(request):
+    """
+    This function gets the hcc and rxhcc updates icd code status in the document in encounters collection based on given encunterID and icdID.
+    :param: request body, encounter_id, icd_object_id to filter
+    :return: json and status code
+    """
+    try:
+        icd = request.args.get('icd')
+        dos = request.args.get('dos')
+
+    except Exception as e:
+        logger.error(str(e) + app_constants.NOT_FOUND)
+        return make_response(
+            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+        )
+
+    if icd is None or dos is None or icd == "" or dos == "":
+        logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
+        return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
+
+    try:
+        month, day, year = dos.split("/")
+    except Exception as e:
+        logger.error(str(e) + app_constants.INVALID_DOS_FORMAT)
+        return make_response(
+            {app_constants.ERROR: app_constants.INVALID_DOS_FORMAT}, status.HTTP_404_NOT_FOUND
+        )
+
+    if int(month) > 9:
+        duration_to_filter = app_constants.FY + str(int(year) + 1)[2:] + app_constants.FY_OCT + year + app_constants.FY_SEP + str(int(year) + 1)
+    else:
+        duration_to_filter = app_constants.FY + year[2:] + app_constants.FY_OCT + str(int(year) -1) + app_constants.FY_SEP + year
+
+    required_data = models.get_hcc_and_rxhcc_model(
+        {
+            app_constants.ICD_CODE: icd,
+            app_constants.DURATION: duration_to_filter
+        },
+        {app_constants.HCC_CODE: 1, app_constants.RXHCC_CODE: 1, microservice_constants.MONGO_ID: 0}
+    )
+
+    if not required_data:
+        logger.error(app_constants.ICD_CODE_OR_DURATION_INVALID[app_constants.ERROR_VALUE])
+        return make_response(app_constants.ICD_CODE_OR_DURATION_INVALID, status.HTTP_404_NOT_FOUND)
+
+    logger.info(app_constants.GET_HCC_RXHXX_SUCCESSFULL)
+
+    return (
+        jsonify(required_data),
+        status.HTTP_200_OK,
+    )
+
 #STANDARD FUNCTION
 def validate_object_id(str_id, collection):
     if not str_id or str_id == "":

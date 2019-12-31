@@ -1,4 +1,3 @@
-# flake8: noqa
 import unittest
 from flask_api import status
 from customer.views import get_customer_data

@@ -60,15 +60,20 @@ def add_patient_data(request):
                              status.HTTP_400_BAD_REQUEST)
 
     # check if patient already exist
-    is_patient = check_patient_entry(patient_id, int(year))
+    is_patient, patient_object_id = check_patient_entry(patient_id, int(year))
     if not is_patient:
         logger.error(PATIENT_ALREADY_EXIST)
-        return make_response({MESSAGE: PATIENT_ALREADY_EXIST},
-                             status.HTTP_400_BAD_REQUEST)
+        return make_response(
+            {
+                MONGO_ID: str(patient_object_id),
+                MESSAGE: PATIENT_ALREADY_EXIST
+            },
+            status.HTTP_400_BAD_REQUEST)
 
     # add patient entry in patient collection
     patient_object_id = add_patients(patient_id, ObjectId(global_metadata_id),
-                                     ObjectId(local_metadata_id), int(year), s3_url)
+                                     ObjectId(local_metadata_id), int(year),
+                                     s3_url)
     if not patient_object_id:
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
@@ -136,8 +141,8 @@ def check_patient_entry(patient_id, year):
         {PATIENT_ID: patient_id, YEAR: year}
     )
     if not is_patient:
-        return True
-    return False
+        return True, None
+    return False, is_patient[MONGO_ID]
 
 
 def add_patients(patient_id, global_object_id, local_object_id, year, s3_url):
@@ -217,6 +222,8 @@ def add_patient_record_status(patient_object_id):
     if not patient_record_object_id:
         return False
     return True
+
+
 from ocr.views import check_patient_reference
 
 
@@ -231,16 +238,17 @@ def get_page(request, patient_id, page_number):
     Returns:
         [type] -- [description]
     """
-#    is_patient = check_patient_reference(patient_id)
-#     if not is_patient:
-#         logger.error("Invalid attribute: " + patient_id)
-#         return make_response(PATIENT_ATTRIBUTES_INVALID,
-#                              status.HTTP_404_NOT_FOUND)
-    
+    #    is_patient = check_patient_reference(patient_id)
+    #     if not is_patient:
+    #         logger.error("Invalid attribute: " + patient_id)
+    #         return make_response(PATIENT_ATTRIBUTES_INVALID,
+    #                              status.HTTP_404_NOT_FOUND)
+
     result = models.get_previous_page(request, patient_id, page_number)
     if not result:
-        logger.error(PATIENT_ATTRIBUTES_INVALID)       
-        return make_response(PATIENT_ATTRIBUTES_INVALID, status.HTTP_400_BAD_REQUEST) 
+        logger.error(PATIENT_ATTRIBUTES_INVALID)
+        return make_response(PATIENT_ATTRIBUTES_INVALID,
+                             status.HTTP_400_BAD_REQUEST)
     return jsonify(result), status.HTTP_200_OK
 
 
@@ -370,7 +378,8 @@ def get_bucket_and_key(s3_url):
                 REGULAR_EXPRESSION_TO_FIND_S3_KEY
             ]
         )
-        s3_key = re.search(regular_expression_to_find_s3_key_appended, s3_url).group(1)
+        s3_key = re.search(regular_expression_to_find_s3_key_appended,
+                           s3_url).group(1)
         s3_bucket = s3_url_tokens[2]
 
         return s3_bucket, s3_key, None
@@ -410,7 +419,8 @@ def get_aws_signed_url(s3_bucket, s3_key):
     :return: response with signed s3 url for chart PDF or error in response
     """
     try:
-        s3 = boto3.client(FUNCTION_PARAM_S3, config=botocore_config(signature_version=FUNCTION_PARAM_SIGV4))
+        s3 = boto3.client(FUNCTION_PARAM_S3, config=botocore_config(
+            signature_version=FUNCTION_PARAM_SIGV4))
         presigned_url = s3.generate_presigned_url(REQUEST_TYPE_GET_OBJECT,
                                                   Params={
                                                       FUNCTION_PARAM_BUCKET: s3_bucket,

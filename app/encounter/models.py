@@ -16,8 +16,9 @@ def get_encounters(patient_msid):
     try:
         encounters_list = []
 
-        encounters = microservice_db[microservice_constants.ENCOUNTER_COLLECTION] \
-            .find({microservice_constants.PATIENT_MSID: patient_msid})
+        encounters = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].find(
+            {microservice_constants.PATIENT_MSID: patient_msid}
+        )
 
         for encounter in encounters:
             encounter_mapping = {
@@ -25,23 +26,21 @@ def get_encounters(patient_msid):
                 app_constants.DOS: app_constants.DATE_OF_SERVICE,
                 app_constants.PATIENT_NAME: app_constants.PATIENT_NAME,
                 app_constants.PROVIDER_CRED: app_constants.PROVIDER,
-                app_constants.DOB: app_constants.DATE_OF_BIRTH
+                app_constants.DOB: app_constants.DATE_OF_BIRTH,
             }
 
             encounter_dict = {
-                app_constants.ENCOUNTER_OBJECT_ID: '',
-                app_constants.DATE_OF_SERVICE: '',
-                app_constants.PATIENT_NAME: '',
-                app_constants.PROVIDER: '',
-                app_constants.DATE_OF_BIRTH: ''
+                app_constants.ENCOUNTER_OBJECT_ID: "",
+                app_constants.DATE_OF_SERVICE: "",
+                app_constants.PATIENT_NAME: "",
+                app_constants.PROVIDER: "",
+                app_constants.DATE_OF_BIRTH: "",
             }
 
             for key in encounter_mapping.keys():
                 if key == microservice_constants.MONGO_ID:
                     if key in encounter:
-                        encounter_dict[encounter_mapping[key]] = str(
-                            encounter[key]
-                        )
+                        encounter_dict[encounter_mapping[key]] = str(encounter[key])
 
                 elif key in encounter:
                     encounter_dict[encounter_mapping[key]] = encounter[key]
@@ -70,7 +69,26 @@ def is_entry_exist(query, collection_name):
         return None
 
 
-def add_encounter(query, update, upsert):
+def add_encounter(query):
+    """
+        This adds an entry into encounter collection if no entry is available for
+        the given query otherwise update it
+        :param query: query to check against
+        :param update: what key value pair needs to be updated
+        :param upsert: upsert flag
+        :return: object
+    """
+    try:
+        encounter_entry = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].insert_one(query)
+        return encounter_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+def add_or_update_encounter(query, update, upsert):
     """
     This adds an entry into encounter collection if no entry is available for
     the given query otherwise update it
@@ -81,9 +99,8 @@ def add_encounter(query, update, upsert):
     """
     try:
         encounter_entry = microservice_db[
-            microservice_constants.ENCOUNTER_COLLECTION]. \
-            find_one_and_update(query, update, upsert=upsert,
-                                return_document=True)
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].find_one_and_update(query, update, upsert=upsert, return_document=True)
         return encounter_entry
     except Exception as identifier:
         logger.error(str(identifier))
@@ -98,8 +115,8 @@ def delete_encounter(query):
     """
     try:
         encounter_deleted = microservice_db[
-            microservice_constants.ENCOUNTER_COLLECTION].\
-            delete_one(query)
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].delete_one(query)
         if encounter_deleted.deleted_count == 1:
             encounter_deleted = app_constants.ENCOUNTER_ID_DELETED
             return encounter_deleted
@@ -137,12 +154,12 @@ def get_attestations(encounter_id):
     :return: dict object
     """
     try:
-        encounter_response = microservice_db[microservice_constants.ENCOUNTER_COLLECTION] \
-            .find_one({microservice_constants.MONGO_ID: encounter_id})
+        encounter_response = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].find_one({microservice_constants.MONGO_ID: encounter_id})
 
         if app_constants.ENCOUNTER_ATTESTATION in encounter_response:
-            attestations = encounter_response[app_constants
-                                              .ENCOUNTER_ATTESTATION]
+            attestations = encounter_response[app_constants.ENCOUNTER_ATTESTATION]
             return {app_constants.ENCOUNTER_ATTESTATION: attestations}
         else:
             return {app_constants.ENCOUNTER_ATTESTATION: {}}
@@ -161,9 +178,9 @@ def update_attestation_model(query, values):
     """
 
     try:
-        updateResult = microservice_db[microservice_constants
-                                       .ENCOUNTER_COLLECTION].update_one(query,
-                                                                         values)
+        updateResult = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].update_one(query, values)
 
         return updateResult
     except Exception:

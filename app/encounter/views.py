@@ -9,6 +9,8 @@ import encounter.models as models
 import datetime
 from logger import EncounterLogger as logger
 import encounter.constants as app_constants
+from patient.views import get_current_page_text
+from save_page.views import add_page, update_page_id, get_current_page_id
 
 
 def get_patient_encounters(patient_id):
@@ -467,16 +469,17 @@ def deletion_encounter(encounter_id):
                 app_constants.ENCOUNTER_ID_NOT_EXIST,
                 status.HTTP_404_NOT_FOUND
             )
-        # print("="*50, encounter_properties)
-        # return make_response(
-        #     "encounter found",
-        #     status.HTTP_200_OK
-        # )
         encounter_deleted = models.delete_encounter(
             query=filters
         )
         if encounter_deleted:
             # delete from text if the encounter is deleted
+            is_deleted_successfully = delete_encounter_text(
+                encounter_properties)
+            if not is_deleted_successfully:
+                logger.error(app_constants.TEXT_DELETION_ERROR)
+                return make_response(app_constants.TEXT_DELETION_ERROR,
+                                     status.HTTP_400_BAD_REQUEST)
             return make_response(
                 encounter_deleted,
                 status.HTTP_200_OK
@@ -491,18 +494,119 @@ def deletion_encounter(encounter_id):
         return None
 
 
+def check_deleted_response(deleted_response):
+    """
+    This function will check the response for deleted object
+    :param deleted_response: response after removing text
+    :return:
+    """
+    deleted_invalid_responses = [app_constants.PROPERTIES_EMPTY,
+                                 app_constants.INVALID_PARAMETERS,
+                                 app_constants.INVALID_START_PAGE,
+                                 app_constants.INVALID_END_PAGE,
+                                 app_constants.PATIENT_ATTRIBUTES_INVALID,
+                                 app_constants.PAGE_ENTRY_NOT_EXIST,
+                                 app_constants.ERROR_REMOVING_BOUNDARY,
+                                 app_constants.ERROR_REMOVING_BOUNDARY,
+                                 app_constants.ERROR_ADDING_PAGE_ENTRY,
+                                 app_constants.ERROR_UPDATING_PATIENT_PAGE_ID]
+    if deleted_response in deleted_invalid_responses:
+        return None
+    return deleted_response
+
+
 def delete_encounter_text(properties):
     """
     This will delete dosboundary tags from text
     :param properties: patientMSID, positions list
     :return: bool
     """
-    patient_object_id = properties[app_constants.PATIENT_MSID]
-    start_page_id = properties[app_constants.POSITIONS_LIST][
-        app_constants.START_PAGE_ID]
-    end_page_id = properties[app_constants.POSITIONS_LIST][
-        app_constants.END_PAGE_ID]
-    start_page_number
+    if not properties:
+        logger.error(app_constants.PROPERTIES_EMPTY)
+        return app_constants.PROPERTIES_EMPTY
+    try:
+        patient_object_id = properties[app_constants.PATIENT_MSID]
+        start_page_id = properties[app_constants.POSITIONS_LIST][
+            app_constants.START_PAGE_ID]
+        end_page_id = properties[app_constants.POSITIONS_LIST][
+            app_constants.END_PAGE_ID]
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return app_constants.INVALID_PARAMETERS
+
+    # get start_page_number
+    start_page_number = models.get_page_number(patient_object_id,
+                                               start_page_id)
+    if not start_page_number:
+        logger.error(app_constants.INVALID_START_PAGE)
+        return app_constants.INVALID_START_PAGE
+
+    end_page_number = models.get_page_number(patient_object_id, end_page_id)
+    if not end_page_number:
+        logger.error(app_constants.INVALID_END_PAGE)
+        return app_constants.INVALID_END_PAGE
+
+    if start_page_number != end_page_number \
+            and end_page_number > start_page_number:
+        for index in range(start_page_number, end_page_number + 1):
+            # get current page id
+            current_page_id = get_current_page_id(patient_object_id, index)
+            if not current_page_id:
+                logger.error("Invalid attribute: " + str(index))
+                return app_constants.PATIENT_ATTRIBUTES_INVALID
+
+            # get the page text by page number
+            current_page_text = get_current_page_text(patient_object_id, index)
+            if current_page_text.status_code == status.HTTP_404_NOT_FOUND:
+                logger.error(app_constants.PAGE_ENTRY_NOT_EXIST)
+                return app_constants.PAGE_ENTRY_NOT_EXIST
+
+            # apply transformation
+            updated_text = remove_dos_boundary_tags(current_page_text, index)
+            if not updated_text:
+                return app_constants.ERROR_REMOVING_BOUNDARY
+
+            # call save edited page
+            updated_page_object_id = add_page(datetime.datetime.now(),
+                                              patient_object_id, updated_text)
+            if not updated_page_object_id:
+                logger.error("Invalid attributes")
+                return app_constants.ERROR_ADDING_PAGE_ENTRY
+            query_update_page_id = update_page_id(patient_object_id,
+                                                  current_page_id,
+                                                  updated_page_object_id,
+                                                  datetime.now())
+            if not query_update_page_id:
+                logger.error("Update Error")
+                return app_constants.ERROR_UPDATING_PATIENT_PAGE_ID
+            # increment indexer
+            index += 1
+
+
+def remove_dos_boundary_tags(page_text, index):
+    """
+    This function will remove dos boundary tags from text
+    :param page_text:
+    :param index:
+    :return:
+    """
+    try:
+        opening_tag = app_constants.DOS_BOUNDARY_OPENING_TAG_START + str(
+            index) + \
+                      app_constants.DOS_BOUNDARY_OPENING_TAG_END
+        closing_tag = app_constants.DOS_BOUNDARY_CLOSING_TAG
+        splitted_text = page_text.split(opening_tag)
+
+        splitted_text[1] = splitted_text[1].replace(closing_tag, '', 1)
+
+        result = ''
+        for element in splitted_text:
+            result += element
+        return result
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
 
 # UPDATE ATTESTATION
 def update_attestation_view(request, encounter_id):

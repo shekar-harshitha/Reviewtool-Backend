@@ -14,7 +14,6 @@ INVALID_PARAMETERS = {"error": "Parameter values are invalid"}
 TIME_STAMP_MONGO_KEY = "timestamp"
 ENCOUNTER_INVALID = {"error": "Invalid Encounter ID."}
 
-
 CUSTOMER_ID = "customerId"
 CUSTOMER_NAME = "customerName"
 UPLOAD_DATE = "uploadDate"
@@ -101,10 +100,28 @@ POSITION_END_PAGE = 'positions.endPageId'
 INVALID_OBJECT_ID = 'Invalid object id'
 ENTRY_NOT_EXIST = 'Entry does not exist in collection'
 ICDS_ID = 'icds._id'
-ENCOUNTER_ID_DELETED = {'Encounter_id':'deleted'}
-ENCOUNTER_ID_NOT_EXIST = {'Error':'Encounter_id or Encounter_icd_id does not exist'}
+ENCOUNTER_ID_DELETED = {'Encounter_id': 'deleted'}
+ENCOUNTER_ID_NOT_EXIST = {'Error': 'Encounter_id or Encounter_icd_id does not '
+                                   'exist'}
+DOS_BOUNDARY_CLOSING_TAG = '</dosboundary>'
+DOS_BOUNDARY_OPENING_TAG_START = '<dosboundary id="'
+DOS_BOUNDARY_OPENING_TAG_END = '">'
+
+PROPERTIES_EMPTY = {'message': 'properties to delete dos boundary tags from '
+                               'text is empty'}
+TEXT_DELETION_ERROR = {'message': 'unable to delete dos boundary tags from '
+                                  'text.'}
+INVALID_START_PAGE = 'invalid start page id is provided'
+INVALID_END_PAGE = 'invalid end page id is provided'
+ERROR_REMOVING_BOUNDARY = 'error occured while removing dos boundary tags'
+PATIENT_ATTRIBUTES_INVALID = "Invalid attributes"
+ERROR_ADDING_PAGE_ENTRY = 'error occured while adding page entry'
+ERROR_UPDATING_PATIENT_PAGE_ID = 'error occured while updating page id of ' \
+                                 'patient collection'
 # models
 ENCOUNTER_ATTESTATION = 'attestation'
+PATIENT_PAGE_ID = 'recordContent.pageId'
+PATIENT_PAGE_NUMBER = 'recordContent.page'
 
 # Log
 LOG_ENCOUNTER_RETRIEVED = 'successfully retrieved patient encounters'

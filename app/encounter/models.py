@@ -188,3 +188,29 @@ def find_encounter(query, projection):
         return encounter_properties
     except Exception as identifier:
         logger.error(str(identifier))
+        return None
+
+
+def get_page_number(patient_object_id, page_id):
+    """
+    This function will return page number for a given patient object id and
+    page id
+    :param patient_object_id: patient collection's object id
+    :param page_id: page collection object id
+    :return: int or None
+    """
+    try:
+        patient_entry = microservice_db[
+            microservice_constants.PATIENT_COLLECTION].find_one(
+            {
+                microservice_constants.MONGO_ID: patient_object_id,
+                app_constants.PATIENT_PAGE_ID: page_id
+            },
+            {
+                microservice_constants.MONGO_ID: 0,
+                app_constants.PATIENT_PAGE_NUMBER: 1
+            }
+        )
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None

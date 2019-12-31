@@ -39,6 +39,7 @@ def add_encounter(patient_object_id):
 @encounter.route(
     "/final-review-tool/add/<patient_object_id>", methods=[microservice_constants.PUT]
 )
+@jwt_required
 def add_encounter_finalreviewtool(patient_object_id):
     """
     This API will add encounter in encounter collection with the given dos, dob,
@@ -54,6 +55,7 @@ def add_encounter_finalreviewtool(patient_object_id):
     "/final-review-tool/update/<encounter_object_id>",
     methods=[microservice_constants.PUT],
 )
+@jwt_required
 def update_encounter_finalreviewtool_view(encounter_object_id):
     """
     This API will update encounter in encounter collection with the given dos, dob,

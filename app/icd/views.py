@@ -21,7 +21,7 @@ def payload_validation(payload):
     """
     try:
         if app_constants.CONFIDENCE not in payload:
-            payload[app_constants.CONFIDENCE] = 95
+            payload[app_constants.CONFIDENCE] = app_constants.DEFAULT_CONFIDENCE
         if payload[app_constants.ICD]:
             return True
     except Exception as identifier:

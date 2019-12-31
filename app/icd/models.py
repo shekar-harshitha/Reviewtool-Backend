@@ -150,8 +150,7 @@ def get_icd_codes(object_id):
 def soft_delete_icd_code(encounter_object_id, icd_code_object_id):
     """
     This method interacts with the database and deletes the icd code object
-    for the icd_code_object_id in the encounter
-    object specified by the
+    for the icd_code_object_id in the encounter object specified by the
     encounter_object_id
     :param encounter_object_id: ObjectId of encounter
     :param icd_code_object_id: ObjectId of icd
@@ -177,6 +176,58 @@ def soft_delete_icd_code(encounter_object_id, icd_code_object_id):
     return True
 
 
+def update_icd_code(encounter_object_id, icd_code_object_id, payload):
+    """
+    This method interacts with the database and update the icd code object
+    for the icd_code_object_id in the encounter object specified by the
+    encounter_object_id
+    :param encounter_object_id: ObjectId of encounter
+    :param icd_code_object_id: ObjectId of icd
+    :param payload:
+    :return: bool for success or failure
+    """
+    try:
+        update_query_find = {
+            microservice_constants.MONGO_ID: encounter_object_id,
+            f"{app_constants.ICDS}.{microservice_constants.MONGO_ID}":
+                icd_code_object_id
+        }
+
+        update_query_replace = {
+            microservice_constants.SET: {
+                f"{app_constants.ICDS}."
+                f"{microservice_constants.POSITIONAL_OPERATOR}."
+                f"{app_constants.ICD}": payload[app_constants.ICD],
+                f"{app_constants.ICDS}."
+                f"{microservice_constants.POSITIONAL_OPERATOR}."
+                f"{app_constants.CONFIDENCE}": payload[app_constants.CONFIDENCE]
+            }
+        }
+
+        if app_constants.HCC in payload:
+            update_query_replace[microservice_constants.SET].update({
+                f"{app_constants.ICDS}."
+                f"{microservice_constants.POSITIONAL_OPERATOR}."
+                f"{app_constants.HCC}": payload[app_constants.HCC]
+            })
+
+        if app_constants.RXHCC in payload:
+            update_query_replace[microservice_constants.SET].update({
+                f"{app_constants.ICDS}."
+                f"{microservice_constants.POSITIONAL_OPERATOR}."
+                f"{app_constants.RXHCC}": payload[app_constants.RXHCC]
+            })
+        microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update_one(
+            update_query_find,
+            update_query_replace
+        )
+
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return False
+    return True
+
+
 # UPDATE ICD CODE STATUS
 def update_icd_code_status_model(query, values):
     """
@@ -193,6 +244,26 @@ def update_icd_code_status_model(query, values):
     except Exception:
         logger.exception(
             f"Exception occurred while updating icd code status against encounter and icd id"
+        )
+        return None
+
+
+#GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
+def get_hcc_and_rxhcc_model(query, projection):
+    """
+    This function gets the hcc and rxhcc with reference to particular icd code and dos.
+    :param: query to filter
+    :return: Found object with required attributes
+    """
+
+    try:
+        result = microservice_db[microservice_constants.ICD_MAPPING_COLLECTION].find_one(
+            query, projection)
+
+        return result
+    except Exception:
+        logger.exception(
+            f"Exception occurred while getting the hcc and rxhcc with reference to particular icd code and dos."
         )
         return None
 

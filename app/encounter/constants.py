@@ -23,11 +23,11 @@ CUST_ID = "custID"
 PATIENTS = "patients"
 GLOBAL_METADATA_ID = "globalMetadataID"
 
-PATIENT_NAME = 'patientName'
-DOB = 'dob'
-DATE_OF_BIRTH = 'dateOfBirth'
-PROVIDER = 'provider'
-PROVIDER_CRED = 'providerCred'
+PATIENT_NAME = "patientName"
+DOB = "dob"
+DATE_OF_BIRTH = "dateOfBirth"
+PROVIDER = "provider"
+PROVIDER_CRED = "providerCred"
 
 ENCOUNTER_OBJECT_ID = "encounterObjectId"
 DOS = "dos"
@@ -69,6 +69,9 @@ ENCOUNTER_ENTRY_NOT_CREATED = {"message": "Encounter entry is not created"}
 ENCOUNTER_ENTRY_CREATED = {"message": "Encounter entry upserted"}
 GET_MAX_DOS_BOUNDARY_RESPONSE = {
     "message": "Last DOS boundary number returned successfully."
+}
+FAILED_TO_INSERT_IN_DB = {
+    "message": "Failed to Insert record in database. Please check the logs for more information."
 }
 DOS_BOUNDARY_ID = "dosBoundaryId"
 START_PAGE_ID = "startPageId"

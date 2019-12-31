@@ -1,14 +1,14 @@
+import datetime
 import json
 from typing import Dict
 
-from bson.objectid import ObjectId
-from flask import jsonify, make_response, Request, Response
-from flask_api import status
 import constants as microservice_constants
-import encounter.models as models
-import datetime
-from logger import EncounterLogger as logger
 import encounter.constants as app_constants
+import encounter.models as models
+from bson.objectid import ObjectId
+from flask import jsonify, make_response, Response
+from flask_api import status
+from logger import EncounterLogger as logger
 
 
 def get_patient_encounters(patient_id):
@@ -149,7 +149,9 @@ def update_encounter_finalreviewtool(request, encounter_object_id):
             app_constants.PATIENT_NAME: patient_name,
         }
     }
-    encounter_entry = models.add_encounter(query=query, update=update, upsert=False)
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=False
+    )
     resp = JSONEncoder().encode(encounter_entry)
     return make_response(resp, status.HTTP_200_OK)
 
@@ -197,18 +199,19 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
             status.HTTP_400_BAD_REQUEST,
         )
 
-    query = {app_constants.PATIENT_MSID: patient_object_id}
-    update = {
-        app_constants.SET_FUNCTION: {
-            app_constants.DOS: dos,
-            app_constants.DOB: dob,
-            app_constants.PROVIDER: provider,
-            app_constants.PATIENT_NAME: patient_name,
-            app_constants.PATIENT_MSID: patient_object_id,
-        }
+    query = {
+        app_constants.DOS: dos,
+        app_constants.DOB: dob,
+        app_constants.PROVIDER: provider,
+        app_constants.PATIENT_NAME: patient_name,
+        app_constants.PATIENT_MSID: make_object_id(patient_object_id),
     }
-    encounter_entry = models.add_encounter(query=query, update=update, upsert=True)
-    resp = JSONEncoder().encode(encounter_entry)
+    is_inserted = models.add_encounter(query=query)
+    if not is_inserted:
+        return make_response(
+            app_constants.FAILED_TO_INSERT_IN_DB, status.HTTP_400_BAD_REQUEST
+        )
+    resp = JSONEncoder().encode(query)
     return make_response(resp, status.HTTP_200_OK)
 
 
@@ -386,7 +389,9 @@ def add_encounter_entry(patient_collection_id, dos_boundary, start_page_id):
         }
     }
     upsert = True
-    encounter_entry = models.add_encounter(query=query, update=update, upsert=upsert)
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
     return encounter_entry
 
 
@@ -523,7 +528,9 @@ def add_end_page_entry(encounter_collection_id, end_page_id):
         app_constants.SET_FUNCTION: {app_constants.POSITION_END_PAGE: end_page_id}
     }
     upsert = False
-    encounter_entry = models.add_encounter(query=query, update=update, upsert=upsert)
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
     return encounter_entry
 
 
@@ -732,5 +739,7 @@ def add_dos_value(dos, encounter_collection_id):
     query = {microservice_constants.MONGO_ID: encounter_collection_id}
     update = {app_constants.SET_FUNCTION: {app_constants.DOS: dos}}
     upsert = False
-    encounter_entry = models.add_encounter(query=query, update=update, upsert=upsert)
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
     return encounter_entry

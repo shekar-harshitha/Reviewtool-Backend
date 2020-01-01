@@ -159,12 +159,21 @@ def get_attestations(encounter_id):
         encounter_response = microservice_db[
             microservice_constants.ENCOUNTER_COLLECTION
         ].find_one({microservice_constants.MONGO_ID: encounter_id})
-
+        
+        required_data = {}
         if app_constants.ENCOUNTER_ATTESTATION in encounter_response:
             attestations = encounter_response[app_constants.ENCOUNTER_ATTESTATION]
-            return {app_constants.ENCOUNTER_ATTESTATION: attestations}
+            required_data[app_constants.ENCOUNTER_ATTESTATION] = attestations
         else:
-            return {app_constants.ENCOUNTER_ATTESTATION: {}}
+            required_data[app_constants.ENCOUNTER_ATTESTATION] = {}
+
+        if app_constants.ATTESTATION_NO in encounter_response:
+            attestation_no = encounter_response[app_constants.ATTESTATION_NO]
+            required_data[app_constants.ATTESTATION_NO] = attestation_no
+        else:
+            required_data[app_constants.ATTESTATION_NO] = []
+
+        return required_data
 
     except Exception as identifier:
         logger.error(str(identifier))

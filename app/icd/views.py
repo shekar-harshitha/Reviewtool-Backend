@@ -581,9 +581,7 @@ def update_icd_code(encounter_object_id, icd_code_object_id, request):
                                 microservice_constants.MESSAGE: app_constants.ICD_CODE_UPDATED
                             }
                         ), status.HTTP_200_OK
-                        print("#########")
                         if add_page_flag:
-                            print("@@@@@@@@@")
                             page_added = add_page(payload)
                             if page_added == microservice_constants.ONE:
                                 api_response = make_response(

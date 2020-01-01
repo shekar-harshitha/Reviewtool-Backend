@@ -159,12 +159,26 @@ def get_attestations(encounter_id):
         encounter_response = microservice_db[
             microservice_constants.ENCOUNTER_COLLECTION
         ].find_one({microservice_constants.MONGO_ID: encounter_id})
-
+        
+        required_data = {}
         if app_constants.ENCOUNTER_ATTESTATION in encounter_response:
             attestations = encounter_response[app_constants.ENCOUNTER_ATTESTATION]
-            return {app_constants.ENCOUNTER_ATTESTATION: attestations}
+            required_data[app_constants.ENCOUNTER_ATTESTATION] = attestations
         else:
-            return {app_constants.ENCOUNTER_ATTESTATION: {}}
+            required_data[app_constants.ENCOUNTER_ATTESTATION] = {}
+
+        if app_constants.ATTESTATION_NO in encounter_response:
+            attestation_no = encounter_response[app_constants.ATTESTATION_NO]
+            attestation_no_tag = []
+            for id in attestation_no:
+                tag = get_tag_of_attribute_with_value_no_model({microservice_constants.MONGO_ID: id})
+                if tag is not None:
+                    attestation_no_tag.append(tag[app_constants.TAG])
+            required_data[app_constants.ATTESTATION_NO] = attestation_no_tag
+        else:
+            required_data[app_constants.ATTESTATION_NO] = []
+
+        return required_data
 
     except Exception as identifier:
         logger.error(str(identifier))
@@ -203,6 +217,27 @@ def get_id_of_attribute_with_value_no_model(query):
         required_data = microservice_db[
             microservice_constants.ATTESTATION_TAG_COLLECTION
         ].find_one(query, {microservice_constants.MONGO_ID: 1})
+
+        return required_data
+    except Exception:
+        logger.exception(
+            f"Exception occurred while getting id against attestation attribute"
+        )
+        return None
+
+
+#GET TAG AGAINST PROVIDED ID
+def get_tag_of_attribute_with_value_no_model(query):
+    """
+    This function gets the tag of the object from attestationTags collections against provided id
+    :param key_arg: query to match
+    :return: tag of the object
+    """
+
+    try:
+        required_data = microservice_db[
+            microservice_constants.ATTESTATION_TAG_COLLECTION
+        ].find_one(query, {app_constants.TAG: 1, microservice_constants.MONGO_ID: 0})
 
         return required_data
     except Exception:

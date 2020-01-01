@@ -190,3 +190,23 @@ def update_attestation_model(query, values):
             f"Exception occurred while updating attestation against encounter"
         )
         return None
+
+#GET IDS AGAINST PROVIDED ATTESTATION ATTRIBUTE
+def get_id_of_attribute_with_value_no_model(query):
+    """
+    This function gets the id of the object from attestationTags collections against provided attestation attribute
+    :param key_arg: query to match
+    :return: id of the object
+    """
+
+    try:
+        required_data = microservice_db[
+            microservice_constants.ATTESTATION_TAG_COLLECTION
+        ].find_one(query, {microservice_constants.MONGO_ID: 1})
+
+        return required_data
+    except Exception:
+        logger.exception(
+            f"Exception occurred while getting id against attestation attribute"
+        )
+        return None

@@ -111,17 +111,16 @@ def update_encounter_end_page(encounter_object_id):
     return update_encounter_end_position(request, encounter_object_id)
 
 
-@encounter.route("/delete/<encounter_id>", methods=[microservice_constants.PATCH])
-# @jwt_required
-def delete_encounter(encounter_id):
+@encounter.route("/delete/<patient_object_id>/<dos_id>", methods=[
+    microservice_constants.PATCH])
+@jwt_required
+def delete_encounter(patient_object_id, dos_id):
     """
     This API will Soft delete encounter_id entry from encounter collection.
-    :param encounter_id: this is encounter object id which is referenced
-    in encounter collection
     :return: JSON
     """
 
-    return deletion_encounter(encounter_id)
+    return deletion_encounter(patient_object_id, dos_id)
 
 
 # UPDTAE ATTESTATION

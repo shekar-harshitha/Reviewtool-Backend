@@ -536,17 +536,26 @@ def add_end_page_entry(encounter_collection_id, end_page_id):
     return encounter_entry
 
 
-def deletion_encounter(encounter_id):
+def deletion_encounter(patient_object_id, dos_id):
     """
     This function will delete encounter_id from encounter collection
-    :param encounter_id: encounter_id object id
+    :param dos_id: dos boundary id
+    :param patient_object_id: encounter_id object id
     :return: json
     """
     try:
-        encounter_id = make_object_id(encounter_id)
-        if encounter_id is None:
+
+        patient_object_id = make_object_id(patient_object_id)
+        if patient_object_id is None:
             return make_response(
-                app_constants.INVALID_ENCOUNTER_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+                app_constants.INVALID_PATIENT_OBJECT_ID,
+                status.HTTP_400_BAD_REQUEST
+            )
+        encounter_id = models.get_encounter_object_id(patient_object_id, dos_id)
+        if not encounter_id:
+            return make_response(
+                app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+                status.HTTP_400_BAD_REQUEST
             )
         filters = {
             microservice_constants.MONGO_ID: encounter_id

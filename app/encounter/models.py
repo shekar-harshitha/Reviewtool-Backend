@@ -253,3 +253,27 @@ def get_page_number(patient_object_id, page_id):
     except Exception as identifier:
         logger.error(str(identifier))
         return None
+
+
+def get_encounter_object_id(patient_object_id, dos_id):
+    """
+    This function will return encounter collection object id
+    :param patient_object_id: patient's collection object id
+    :param dos_id: dos boundary id
+    :return: object
+    """
+    try:
+        encounter_entry = microservice_db[
+            microservice_constants.PATIENT_COLLECTION].find_one(
+            {
+                microservice_constants.PATIENT_MSID: patient_object_id,
+                app_constants.DOS_BOUNDARY_ID: dos_id
+            },
+            {
+                microservice_constants.MONGO_ID: 1
+            }
+        )
+        return encounter_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None

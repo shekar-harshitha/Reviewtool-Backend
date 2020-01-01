@@ -11,7 +11,8 @@ from nlp.parser import parse_xml_codes
 import nlp.constants as nlp_constants
 from encounter.views import initialize_encounter
 import encounter.constants as encounter_constants
-from icd.views import add_icd_codes
+from icd.views import add_icd_codes, get_icd_codes, delete_icd_code
+import icd.constants as icd_constants
 from encounter.views import add_dob
 from encounter.views import add_dos_value
 from encounter.views import add_patient_name
@@ -74,8 +75,10 @@ def save_page_data(request):
     query_update_page_id = update_page_id(patient_object_id, current_page_id,
                                           page_object_id, datetime.now())
 
-    parser_response = invoke_parser(patient_object_id, page_object_id,
-                                    page_number, page_text)
+    _x = invoke_parser(patient_object_id, page_object_id,
+                       page_number, page_text)
+
+    print(_x)
 
     if not query_update_page_id:
         logger.error("Update Error")
@@ -128,7 +131,10 @@ def invoke_parser(patient_object_id, page_object_id, page_number, page_text):
             logger.error("Initialize enconter failed")
             continue
 
-        encounters_list.append(encounter_object_id)
+        encounters_list.append({
+            encounter_constants.DOS_BOUNDARY_ID: dos_boundary_id,
+            ENCOUNTER_ID: str(encounter_object_id)
+        })
 
         # Updating end position page.
         end_page_request = MockRequest()
@@ -141,11 +147,23 @@ def invoke_parser(patient_object_id, page_object_id, page_number, page_text):
             dos = dos_boundary_dict[dos_boundary_id][nlp_constants.DOS_TAG]
             add_dos_value(dos, encounter_object_id)
 
+        # Getting ICD codes.
+        get_icds_response = get_icd_codes(encounter_object_id)
+        icd_codes = get_icds_response[0].get_json()
+
+        # Looping through ICD codes for soft deletion.
+        for icd in icd_codes[icd_constants.ICDS]:
+            if PAGE_NUMBER in icd:
+                if icd[PAGE_NUMBER] == page_number:
+                    icd_object_id = icd[ICD_ID]
+                    delete_icd_code(encounter_object_id, icd_object_id)
+
         # Adding codes to the encounter.
         if nlp_constants.CODE_TAG in dos_boundary_dict[dos_boundary_id]:
             codes = dos_boundary_dict[dos_boundary_id][nlp_constants.CODE_TAG]
             for code in codes:
                 codes_mock_request = MockRequest()
+                code.update({PAGE_NUMBER: page_number})
                 codes_mock_request.codes_json(code)
                 add_icd_codes(encounter_object_id, codes_mock_request)
 

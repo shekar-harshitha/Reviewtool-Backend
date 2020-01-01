@@ -25,22 +25,13 @@ FUNCTION_PARAM_SIGV4 = 's3v4'
 FUNCTION_PARAM_BUCKET = 'Bucket'
 FUNCTION_PARAM_KEY = 'Key'
 RESP_PARAM_S3_URL = 's3SignedPDFUrl'
-RESP_PARAM_MESSAGE = 'message'
-RESP_PARAM_STATUS = 'status'
-SUCCESS_MESSAGE = 'Signed URL successfully generated'
 PROVIDER_AWS = 'AWS'
 PROVIDER_AZURE = 'AZURE'
 SIGNED_URL_KEY = "s3Url"
-INVALID_PARAMETERS = "Parameter is not valid."
 FILE_NOT_FOUND = "File not found against given parameters."
-SIGNED_URL_NOT_FOUND = "Unable to get signed URL."
 INTERNAL_ERROR_FOUND = "Internal error occured."
-REGULAR_EXPRESSION_TO_FIND_S3_BUCKET = "https://(.*).s3.amazonaws.com"
-REGULAR_EXPRESSION_TO_FIND_S3_KEY = "s3.amazonaws.com/(.*)"
+REGULAR_EXPRESSION_TO_FIND_S3_KEY = "(.*)"
 
-ERROR = "error"
-NOT_FOUND = " not found"
-MONGO_ID = '_id'
 PAGE_NOT_FOUND = {'error': 'page not found'}
 PAGE_NUMBER = 'pageNumber'
 

@@ -15,6 +15,6 @@ spec:
     spec:
       containers:
       - name: workflow-microservice-container
-        image: ACCOUNT.dkr.ecr.REGION.amazonaws.com/REPO:TAG
+        image: <ACCOUNT>.dkr.ecr.<REGION>.amazonaws.com/<REPO>:<TAG>
         ports:
           - containerPort: 5000

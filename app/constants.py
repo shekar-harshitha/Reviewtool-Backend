@@ -10,9 +10,20 @@ INVALID_OBJECT_ID = {"message": "Invalid ObjectId provided"}
 
 PARAM_INVALID = {"message": "Invalid parameter"}
 EMAIL_SENT_RESPONSE = {"message": "Email has been sent to the user."}
+INVALID_ATTRIBUTES = "Invalid attributes"
+REQUEST_DATA_INVALID = "Request JSON object must be str, bytes or bytearray"
+
 LOG_FILENAME = "worklowMicroservice"
 
 REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
+INVALID_PARAMETER_VALUES = "Invalid parameter values."
+
+INVALID_ENCOUNTER_ID = "Requested encounterId is not valid"
+INVALID_ICD_ID = "Requested icdId is not valid"
+
+DATA_NOT_EXISTS = {
+    "message": " entry does not exist against provided object id "
+}
 
 # Database Constants
 MONGO_IP = "MONGO_IP"
@@ -20,6 +31,7 @@ MONGO_PORT = "MONGO_PORT"
 MICROSERVICE_DB = "MICROSERVICE_DB"
 SET = "$set"
 INC = "$inc"
+POSITIONAL_OPERATOR = "$"
 USERS_COLLECTION = "users"
 COLORS_COLLECTION = "colors"
 STAGES_COLLECTION = "workflows"
@@ -31,6 +43,8 @@ PATIENT_COLLECTION = "patients"
 PAGE_COLLECTION = "pages"
 PATIENT_RECORD_COLLECTION = "patientRecordStatus"
 ENCOUNTER_COLLECTION = "encounters"
+ICD_MAPPING_COLLECTION = "icdMappings"
+ATTESTATION_TAG_COLLECTION = "attestationTags"
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
@@ -44,12 +58,36 @@ URL = "URL"
 MONGO_ID = "_id"
 PATIENT_MSID = "patientMSID"
 DESCENDING_ORDER = -1
+ADD_TO_SET = "$addToSet"
+ENCOUNTER_ID = "encounterId"
+ICD_ID = "icdId"
+NOT_EXIST_ENCOUNTER_ID = "Could not find any document with requested encounterId"
+NOT_EXIST_ICD_ID = "Could not find any document with requested icdId"
+DELETED = "deleted"
+LABEL = "label"
+REJECTED = "Rejected"
 
+YEAR = "year"
+PATIENT_ID = "patientID"
+DOS_BOUNDARY_ID = "DOSBoundaryID"
+PATIENT_OBJECT_ID = "patientObjectId"
+
+KEY_INVALID = "KEY_INVALID"
+KEY_NOT_FOUND = "KEY_NOT_FOUND"
+UPDATE_ERROR = "UPDATE_ERROR"
 # METHODS
 GET = "GET"
 POST = "POST"
 PUT = "PUT"
 PATCH = "PATCH"
+DELETE = "DELETE"
+
+# FLAGS
+ZERO = 0
+ONE = 1
+TWO = 2
+THREE = 3
+FOUR = 4
 
 # TestCases Constants
 TEST_LOGIN_USER = "testuser"
@@ -58,12 +96,23 @@ TEST_LOGIN_USER_PASSWORD = "testuser1234"
 ERROR = "error"
 NOT_FOUND = " not found"
 
-
 MESSAGE = "message"
 STATUS = "status"
+VALID = "valid"
 
 
 INTERNAL_ERROR = "internal error"
 
 # Log level
 LOG_LEVEL = "LOG_LEVEL"
+
+
+ELEM_MATCH = "$elemMatch"
+
+MONGO_UPDATED = "updatedExisting"
+
+ADD_ICD_TEST_PAYLOAD = {
+    'icd': 'E09.44',
+    'hcc': 'HCC09.44',
+    'rxhcc': 'RXHCC09.44'
+}

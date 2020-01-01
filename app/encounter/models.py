@@ -1,89 +1,56 @@
 from bson.objectid import ObjectId
 import constants as microservice_constants
 import encounter.constants as app_constants
-import encounter.constants as encounter_const
 from global_metadata.models import get_customer_id, get_customer_name
 from manage import microservice_db
 from logger import EncounterLogger as logger
 
 
-def get_patient_information(patient_object_id):
+def get_encounters(patient_msid):
     """
-    This will return the customer_id
-    :param patient_object_id: value for patient's object id
-    :return: object id
-    """
-    try:
-        patient_object_id = ObjectId(patient_object_id)
-
-        patients_response = microservice_db[microservice_constants.PATIENT_COLLECTION] \
-            .find_one({microservice_constants.MONGO_ID: patient_object_id})
-        customer_id = get_customer_id(patients_response[encounter_const.GLOBAL_METADATA_ID])
-        if customer_id:
-            customers_response = get_customer_name(customer_id)
-
-        patient_mapping = {
-            encounter_const.PATIENT_NAME: encounter_const.PATIENT_NAME,
-            encounter_const.DOB: encounter_const.DATE_OF_BIRTH
-        }
-
-        customer_mapping = {
-            encounter_const.CUSTOMER_NAME: encounter_const.PROVIDER
-        }
-
-        patient_dict = {}
-
-        for key in patient_mapping.keys():
-            if key in patients_response:
-                patient_dict[patient_mapping[key]] = patients_response[key]
-
-        if customer_id:
-            for key in customer_mapping.keys():
-                if key in customers_response:
-                    patient_dict[customer_mapping[key]] = customers_response[key]
-
-        return patient_dict
-
-    except Exception as attribute:
-        logger.error(str(attribute))
-        return None
-
-
-def get_encounters(patient_msid, patient_information):
-    """
-    This function queries the customer collection in db to get a particular customer which matches the key_arg
+    This function queries the customer collection in db to get a particular
+    customer which matches the key_arg
     :param patient_msid: Patient Object Id
-    :param patient_information: Patient Information including provider name.
     :return: dict object
     """
     try:
         encounters_list = []
 
-        encounters = microservice_db[microservice_constants.ENCOUNTER_COLLECTION] \
-            .find({microservice_constants.PATIENT_MSID: patient_msid})
+        encounters = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].find(
+            {microservice_constants.PATIENT_MSID: patient_msid}
+        )
 
         for encounter in encounters:
             encounter_mapping = {
-                microservice_constants.MONGO_ID: encounter_const.ENCOUNTER_OBJECT_ID,
-                encounter_const.DOS: encounter_const.DATE_OF_SERVICE
+                microservice_constants.MONGO_ID: app_constants.ENCOUNTER_OBJECT_ID,
+                app_constants.DOS: app_constants.DATE_OF_SERVICE,
+                app_constants.PATIENT_NAME: app_constants.PATIENT_NAME,
+                app_constants.PROVIDER_CRED: app_constants.PROVIDER,
+                app_constants.DOB: app_constants.DATE_OF_BIRTH,
             }
 
-            encounter_dict = {}
+            encounter_dict = {
+                app_constants.ENCOUNTER_OBJECT_ID: "",
+                app_constants.DATE_OF_SERVICE: "",
+                app_constants.PATIENT_NAME: "",
+                app_constants.PROVIDER: "",
+                app_constants.DATE_OF_BIRTH: "",
+            }
 
             for key in encounter_mapping.keys():
                 if key == microservice_constants.MONGO_ID:
-                    encounter_dict[encounter_mapping[key]] = str(encounter[key])
+                    if key in encounter:
+                        encounter_dict[encounter_mapping[key]] = str(encounter[key])
+
                 elif key in encounter:
                     encounter_dict[encounter_mapping[key]] = encounter[key]
 
-            if encounter_dict:
-                encounter_dict.update(patient_information)
-                encounters_list.append(encounter_dict)
-
+            encounters_list.append(encounter_dict)
         return encounters_list
 
     except Exception as identifier:
         logger.error(str(identifier))
+        raise identifier
         return None
 
 
@@ -102,7 +69,26 @@ def is_entry_exist(query, collection_name):
         return None
 
 
-def add_encounter(query, update, upsert):
+def add_encounter(query):
+    """
+        This adds an entry into encounter collection if no entry is available for
+        the given query otherwise update it
+        :param query: query to check against
+        :param update: what key value pair needs to be updated
+        :param upsert: upsert flag
+        :return: object
+    """
+    try:
+        encounter_entry = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].insert_one(query)
+        return encounter_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+def add_or_update_encounter(query, update, upsert):
     """
     This adds an entry into encounter collection if no entry is available for
     the given query otherwise update it
@@ -113,18 +99,38 @@ def add_encounter(query, update, upsert):
     """
     try:
         encounter_entry = microservice_db[
-            microservice_constants.ENCOUNTER_COLLECTION]. \
-            find_one_and_update(query, update, upsert=upsert,
-                                return_document=True)
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].find_one_and_update(query, update, upsert=upsert, return_document=True)
         return encounter_entry
     except Exception as identifier:
         logger.error(str(identifier))
         return None
 
 
+def delete_encounter(query):
+    """
+    This delete an entry from encounter collection 
+    :param query: query to check against
+    :param update: what key value pair needs to be updated
+    :param upsert: upsert flag
+    :return: json
+    """
+    try:
+        encounter_deleted = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].delete_one(query)
+        if encounter_deleted.deleted_count == 1:
+            encounter_deleted = app_constants.ENCOUNTER_ID_DELETED
+            return encounter_deleted
+        return None
+    except Exception as identifier:
+        logger.error(str(identifier))
+
+
 def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:
     """
-    This function gets the max_dos_boundary number against a patient's object id provided.
+    This function gets the max_dos_boundary number against a patient's object
+     id provided.
     :param query:
     :param sort_query:
     :return max_dos_boundary number:
@@ -140,23 +146,39 @@ def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:
         logger.error(str(e))
         return 0
 
-        
+
 def get_attestations(encounter_id):
     """
-    This function queries the encounter collection in db to get a particular customer which matches the encounter id
+    This function queries the encounter collection in db to get a particular
+     customer which matches the encounter id
     and returns attestations.
     :param encounter_id: Encounters Object Id
     :return: dict object
     """
     try:
-        encounter_response = microservice_db[microservice_constants.ENCOUNTER_COLLECTION] \
-            .find_one({microservice_constants.MONGO_ID: encounter_id})
-
-        if encounter_const.ENCOUNTER_ATTESTATION in encounter_response:
-            attestations = encounter_response[encounter_const.ENCOUNTER_ATTESTATION]
-            return {encounter_const.ENCOUNTER_ATTESTATION: attestations}
+        encounter_response = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].find_one({microservice_constants.MONGO_ID: encounter_id})
+        
+        required_data = {}
+        if app_constants.ENCOUNTER_ATTESTATION in encounter_response:
+            attestations = encounter_response[app_constants.ENCOUNTER_ATTESTATION]
+            required_data[app_constants.ENCOUNTER_ATTESTATION] = attestations
         else:
-            return {encounter_const.ENCOUNTER_ATTESTATION: {}}
+            required_data[app_constants.ENCOUNTER_ATTESTATION] = {}
+
+        if app_constants.ATTESTATION_NO in encounter_response:
+            attestation_no = encounter_response[app_constants.ATTESTATION_NO]
+            attestation_no_tag = []
+            for id in attestation_no:
+                tag = get_tag_of_attribute_with_value_no_model({microservice_constants.MONGO_ID: id})
+                if tag is not None:
+                    attestation_no_tag.append(tag[app_constants.TAG])
+            required_data[app_constants.ATTESTATION_NO] = attestation_no_tag
+        else:
+            required_data[app_constants.ATTESTATION_NO] = []
+
+        return required_data
 
     except Exception as identifier:
         logger.error(str(identifier))
@@ -166,18 +188,60 @@ def get_attestations(encounter_id):
 # UPDTAE ATTESTATION
 def update_attestation_model(query, values):
     """
-    This function updates the comment with reference to particular patientID
+    This function updates the attestaion with reference to particular encounterID
     :param key_arg: query to match, values to update
     :return: updateResult object
     """
 
     try:
-        updateResult = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update_one(
-            query, values)
+        updateResult = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION
+        ].update_one(query, values)
 
         return updateResult
     except Exception:
         logger.exception(
             f"Exception occurred while updating attestation against encounter"
+        )
+        return None
+
+#GET IDS AGAINST PROVIDED ATTESTATION ATTRIBUTE
+def get_id_of_attribute_with_value_no_model(query):
+    """
+    This function gets the id of the object from attestationTags collections against provided attestation attribute
+    :param key_arg: query to match
+    :return: id of the object
+    """
+
+    try:
+        required_data = microservice_db[
+            microservice_constants.ATTESTATION_TAG_COLLECTION
+        ].find_one(query, {microservice_constants.MONGO_ID: 1})
+
+        return required_data
+    except Exception:
+        logger.exception(
+            f"Exception occurred while getting id against attestation attribute"
+        )
+        return None
+
+
+#GET TAG AGAINST PROVIDED ID
+def get_tag_of_attribute_with_value_no_model(query):
+    """
+    This function gets the tag of the object from attestationTags collections against provided id
+    :param key_arg: query to match
+    :return: tag of the object
+    """
+
+    try:
+        required_data = microservice_db[
+            microservice_constants.ATTESTATION_TAG_COLLECTION
+        ].find_one(query, {app_constants.TAG: 1, microservice_constants.MONGO_ID: 0})
+
+        return required_data
+    except Exception:
+        logger.exception(
+            f"Exception occurred while getting id against attestation attribute"
         )
         return None

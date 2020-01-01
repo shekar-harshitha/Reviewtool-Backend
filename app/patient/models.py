@@ -293,7 +293,10 @@ def get_s3_url(patient_id):
                 const.MONGO_ID: 0, SIGNED_URL_KEY: 1
             }
         )
-    return patient_entry[SIGNED_URL_KEY]
+    if patient_entry and SIGNED_URL_KEY in patient_entry:
+        return patient_entry[SIGNED_URL_KEY]
+
+    return False
 
 
 def check_ocr_status_patients(file_name, year):
@@ -309,7 +312,7 @@ def check_ocr_status_patients(file_name, year):
         result = microservice_db[const.PATIENT_COLLECTION].find_one(
             {
                 patients_const.PATIENT_ID: file_name,
-                patients_const.YEAR : int(year)
+                patients_const.YEAR: int(year)
             },
             {
                 const.MONGO_ID: 1

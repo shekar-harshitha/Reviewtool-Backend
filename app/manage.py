@@ -22,8 +22,7 @@ def create_app(config_name):
     flask_app = Flask(__name__)
     flask_app.config.from_object(config_by_env[config_name])
     mongo_client = MongoClient(
-        flask_app.config.get(const.MONGO_IP),
-        flask_app.config.get(const.MONGO_PORT)
+        flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)
     )
     return flask_app, mongo_client
 
@@ -47,13 +46,10 @@ manager = Manager(app)
 mail = Mail(app)
 app.app_context().push()
 current_date = datetime.now().strftime("%m_%d_%Y")
-file_handler = handlers.RotatingFileHandler(
-    f"{const.LOG_FILENAME}_{current_date}.log")
-file_handler.setFormatter(
-    log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+file_handler = handlers.RotatingFileHandler(f"{const.LOG_FILENAME}_{current_date}.log")
+file_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 stdout_handler = log.StreamHandler(stream=sys.stdout)
-stdout_handler.setFormatter(
-    log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
 
@@ -113,9 +109,26 @@ def test():
     """
     Runs all test Cases with this manager command
     """
-    tests = unittest.TestLoader().discover("tests", pattern="test*.py")
-    result = unittest.TextTestRunner(verbosity=2).run(tests)
+    base_path = os.getcwd()
+    suite = unittest.TestSuite()
+    print("#" * 40)
+    for directory in os.listdir(base_path):
+        if os.path.isdir(directory):
+            try:
+                suite.addTests(
+                    unittest.TestLoader().discover(
+                        f"{base_path}/{directory}/tests", pattern="test*.py"
+                    )
+                )
+                print(f"Found test cases in {directory} directory")
+            except:
+                print(f"No tests in {directory} directory")
+            finally:
+                print("#" * 40)
+    print("Executing all test cases now...")
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
     if result.wasSuccessful():
+        print(f"Successfully executed all tests in all directories")
         return 0
     return 1
 
@@ -126,49 +139,46 @@ if __name__ == "__main__":
     against provided parameters.
     """
     from authentication import controller as authentication_contoller
-    from login_configurations import controller as \
-        login_configuration_controller
+    from login_configurations import controller as login_configuration_controller
     from configurations import controller as configuration_controller
     from global_metadata import controller as global_metadata_controller
     from patient import controller as patient_controller
     from local_metadata import controller as local_metadata_controller
     from save_page import controller as save_page_controller
-    from workflow_mangement_view import controller as  \
-        workflow_mangement_view_controller
+    from workflow_mangement_view import controller as workflow_mangement_view_controller
     from ocr import controller as ocr_controller
     from encounter import controller as encounter_controller
     from customer import controller as customer_controller
     from workflow import controller as workflow_controller
     from encounter import controller as encounter_controller
+    from icd import controller as icd_controller
 
     # Initialize Routes
     app.register_blueprint(customer_controller.customer, url_prefix="/customer")
     app.register_blueprint(workflow_controller.workflow, url_prefix="/workflow")
-    app.register_blueprint(authentication_contoller.auth,
-                           url_prefix="/"+app.config.get(
-                               const.API_GATEWAY_STAGE)+"/auth")
+    app.register_blueprint(
+        authentication_contoller.auth,
+        url_prefix="/" + app.config.get(const.API_GATEWAY_STAGE) + "/auth",
+    )
     app.register_blueprint(
         login_configuration_controller.login_config, url_prefix="/user-config"
     )
-    app.register_blueprint(configuration_controller.config,
-                           url_prefix="/config")
+    app.register_blueprint(configuration_controller.config, url_prefix="/config")
     app.register_blueprint(
-        global_metadata_controller.global_metadata,
-        url_prefix="/global-metadata"
+        global_metadata_controller.global_metadata, url_prefix="/global-metadata"
     )
     app.register_blueprint(patient_controller.patient, url_prefix="/patient")
     app.register_blueprint(
         local_metadata_controller.local_metadata, url_prefix="/local-metadata"
     )
-    app.register_blueprint(save_page_controller.save_page,
-                           url_prefix="/save")
+    app.register_blueprint(save_page_controller.save_page, url_prefix="/save")
     app.register_blueprint(
-        workflow_mangement_view_controller.update_workflow,
-        url_prefix="/patient-status")
-
-    app.register_blueprint(
-        ocr_controller.ocr, url_prefix="/ocr"
+        workflow_mangement_view_controller.update_workflow, url_prefix="/patient-status"
     )
-    app.register_blueprint(encounter_controller.encounter,
-                           url_prefix="/encounter")
+
+    app.register_blueprint(ocr_controller.ocr, url_prefix="/ocr")
+    app.register_blueprint(encounter_controller.encounter, url_prefix="/encounter")
+
+    app.register_blueprint(icd_controller.icd, url_prefix="/icd")
+
     manager.run()

@@ -105,10 +105,11 @@ def parse_name_dob(tree) -> dict:
 
     return patient_info_dict
 
+
 def parse_provider(tree) -> dict:
     """
     Extracts provider infomration
-    
+
     :param tree: Parsed XML tree
     :return: dict containing provider information
     :rtype: dict
@@ -126,9 +127,8 @@ def parse_provider(tree) -> dict:
             provider_dict[app_constants.PROVIDER_TAG] = provider_name
 
         providers_dict[dos_boundary_id] = provider_dict
-        
+
     return providers_dict
-    
 
 
 def parse_xml_codes(xml_str: str) -> tuple:

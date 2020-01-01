@@ -8,9 +8,9 @@ DOCUMENT_TAG = '<document>'
 DOCUMENT_CLOSE_TAG = '</document>'
 
 # DOS Boundary and its children tags.
-DOS_BOUNDARY_TAG = 'DOSBoundary'
+DOS_BOUNDARY_TAG = 'dosboundary'
 DOS_BOUNDARY_ID_ATTRIB = 'id'
-DOS_TAG = 'DOS'
+DOS_TAG = 'dos'
 CODES_LIST = [
     'icd'
 ]
@@ -25,7 +25,7 @@ PROVIDER_TAG = 'procred'
 
 # General
 TEXT = 'text'
-DATETIME = 'datetime'
+DATETIME = 'date_time'
 
 # Regex
 DOS_BOUNDARY_ATTRIB_REGEX = r' ' + DOS_BOUNDARY_ID_ATTRIB + r'=\d*'

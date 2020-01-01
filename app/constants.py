@@ -68,9 +68,36 @@ LABEL = "label"
 REJECTED = "Rejected"
 
 YEAR = "year"
-PATIENT_ID = "patientID"
+PATIENT_ID = "patientId"
 DOS_BOUNDARY_ID = "DOSBoundaryID"
 PATIENT_OBJECT_ID = "patientObjectId"
+
+############
+PAGE_NUMBER = 'pageNumber'
+PAGE_TEXT = 'pageText'
+RECORD_CONTENT_PAGE_ID_KEY = 'recordContent.pageId'
+RECORD_CONTENT_PAGE_ID_FIELD = 'recordContent.$.pageId'
+RECORD_CONTENT_EDIT_HISTORY_FIELD = 'recordContent.$.editHistory'
+SERVICE_REVIEW_TOOL = 'Review Tool'
+SERVICE_KEY = 'service'
+VALUE_KEY = 'value'
+TIME_STAMP = 'timeStamp'
+
+AGGREGATE_UNWIND = '$unwind'
+AGGREGATE_RECORD_CONTENT = '$recordContent'
+AGGREGATE_MATCH = '$match'
+RECORD_CONTENT_PAGE = 'recordContent.page'
+AGGREGATE_PROJECT = '$project'
+PAGE_ID = 'pageId'
+AGGREGATE_RECORD_PAGE_ID = '$recordContent.pageId'
+INDEX = 0
+CONTENT = 'content'
+
+PATIENT_ID_INVALID = "Given patientId is invalid"
+PATIENT_ID_NON_EXISTENT = "Given patientId does not exist"
+PAGE_NUMBER_NON_EXISTENT = "Given pageNumber does non exist"
+ICD_MISSING_PAYLOAD = "ICD is missing from the payload"
+############
 
 KEY_INVALID = "KEY_INVALID"
 KEY_NOT_FOUND = "KEY_NOT_FOUND"
@@ -100,19 +127,11 @@ MESSAGE = "message"
 STATUS = "status"
 VALID = "valid"
 
-
 INTERNAL_ERROR = "internal error"
 
 # Log level
 LOG_LEVEL = "LOG_LEVEL"
 
-
 ELEM_MATCH = "$elemMatch"
 
 MONGO_UPDATED = "updatedExisting"
-
-ADD_ICD_TEST_PAYLOAD = {
-    'icd': 'E09.44',
-    'hcc': 'HCC09.44',
-    'rxhcc': 'RXHCC09.44'
-}

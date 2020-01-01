@@ -44,7 +44,7 @@ def delete_icd(encounter_id, icd_code_object_id):
     :param icd_code_object_id:
     :return: json, status_code
     """
-    return delete_icd_code(encounter_id, icd_code_object_id)
+    return delete_icd_code(encounter_id, icd_code_object_id, request)
 
 
 @icd.route("/update/<encounter_id>/<icd_code_object_id>", methods=[microservice_constants.PUT])

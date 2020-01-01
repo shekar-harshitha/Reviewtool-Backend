@@ -225,9 +225,11 @@ def get_page_number(patient_object_id, page_id):
             },
             {
                 microservice_constants.MONGO_ID: 0,
-                app_constants.PATIENT_PAGE_NUMBER: 1
+                app_constants.PATIENT_PAGE_NUMBER: 1,
+                app_constants.PATIENT_PAGE_ID: 1
             }
         )
+        return patient_entry
     except Exception as identifier:
         logger.error(str(identifier))
         return None

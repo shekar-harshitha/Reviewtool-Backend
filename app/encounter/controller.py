@@ -112,7 +112,7 @@ def update_encounter_end_page(encounter_object_id):
 
 
 @encounter.route("/delete/<encounter_id>", methods=[microservice_constants.PATCH])
-@jwt_required
+# @jwt_required
 def delete_encounter(encounter_id):
     """
     This API will Soft delete encounter_id entry from encounter collection.

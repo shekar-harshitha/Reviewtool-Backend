@@ -597,10 +597,6 @@ def update_attestation_view(request, encounter_id):
 
     try:
         attestations = payload[app_constants.ATTESTATIONS]
-        clinician_signature = attestations[app_constants.CLINICIAN_SIGNATURE]
-        credentials = attestations[app_constants.CREDENTIALS]
-        patient_dob = attestations[app_constants.PATIENT_DOB]
-        patient_name = attestations[app_constants.PATIENT_NAME]
         user_id = payload[app_constants.USER_ID]
         status_state = payload[app_constants.STATUS]
 
@@ -646,7 +642,7 @@ def update_attestation_view(request, encounter_id):
                 app_constants.STATE_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
             )
 
-    if attestations == "" or user_id == "" or encounter_id == "" or clinician_signature == "" or credentials == "" or patient_dob == "" or patient_name == "":
+    if attestations == "" or user_id == "" or encounter_id == "":
         logger.error(microservice_constants.INVALID_PARAMETER_VALUES)
         return make_response(
             app_constants.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND

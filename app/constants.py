@@ -18,8 +18,8 @@ LOG_FILENAME = "worklowMicroservice"
 REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
 INVALID_PARAMETER_VALUES = "Invalid parameter values."
 
-INVALID_ENCOUNTER_ID = "Invalid encounter_id"
-INVALID_ICD_ID = "Invalid icdId"
+INVALID_ENCOUNTER_ID = "Requested encounterId is not valid"
+INVALID_ICD_ID = "Requested icdId is not valid"
 
 DATA_NOT_EXISTS = {
     "message": " entry does not exist against provided object id "
@@ -43,6 +43,8 @@ PATIENT_COLLECTION = "patients"
 PAGE_COLLECTION = "pages"
 PATIENT_RECORD_COLLECTION = "patientRecordStatus"
 ENCOUNTER_COLLECTION = "encounters"
+ICD_MAPPING_COLLECTION = "icdMappings"
+ATTESTATION_TAG_COLLECTION = "attestationTags"
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
@@ -59,11 +61,20 @@ DESCENDING_ORDER = -1
 ADD_TO_SET = "$addToSet"
 ENCOUNTER_ID = "encounterId"
 ICD_ID = "icdId"
-NOT_EXIST_ENCOUNTER_ID = "Given encounterId does not exist in the database"
-NOT_EXIST_ICD_ID = "Given icdId does not exist in the database"
+NOT_EXIST_ENCOUNTER_ID = "Could not find any document with requested encounterId"
+NOT_EXIST_ICD_ID = "Could not find any document with requested icdId"
 DELETED = "deleted"
 LABEL = "label"
 REJECTED = "Rejected"
+
+YEAR = "year"
+PATIENT_ID = "patientID"
+DOS_BOUNDARY_ID = "DOSBoundaryID"
+PATIENT_OBJECT_ID = "patientObjectId"
+
+KEY_INVALID = "KEY_INVALID"
+KEY_NOT_FOUND = "KEY_NOT_FOUND"
+UPDATE_ERROR = "UPDATE_ERROR"
 # METHODS
 GET = "GET"
 POST = "POST"

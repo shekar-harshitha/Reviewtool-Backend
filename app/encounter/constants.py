@@ -5,11 +5,14 @@ PATIENT_ID_NOT_FOUND = {"message": "patient_id does not exist in the system"}
 ATTRIBUTE = "attribute"
 VALUE = "value"
 ATTESTATION = "attestation"
+ATTESTATION_ATTRIBUTE = "attestationAttribute"
 ATTESTATIONS = "attestations"
+ATTESTATION_NO = "attestationNo"
 USER_ID = "userId"
 STATUS = "status"
+NO = "no"
 NOT_FOUND = " not found"
-ERROR = 'Error'
+ERROR = "Error"
 INVALID_PARAMETERS = {"error": "Parameter values are invalid"}
 TIME_STAMP_MONGO_KEY = "timestamp"
 ENCOUNTER_INVALID = {"error": "Invalid Encounter ID."}
@@ -21,16 +24,17 @@ UPLOAD_DATE = "uploadDate"
 YEAR = "year"
 CUST_ID = "custID"
 PATIENTS = "patients"
-GLOBAL_METADATA_ID = 'globalMetadataID'
+GLOBAL_METADATA_ID = "globalMetadataID"
 
-PATIENT_NAME = 'patientName'
-DOB = 'dob'
-DATE_OF_BIRTH = 'dateOfBirth'
-PROVIDER = 'provider'
+PATIENT_NAME = "patientName"
+DOB = "dob"
+DATE_OF_BIRTH = "dateOfBirth"
+PROVIDER = "provider"
+PROVIDER_CRED = "providerCred"
 
-ENCOUNTER_OBJECT_ID = 'encounterObjectId'
-DOS = 'dos'
-DATE_OF_SERVICE = 'dateOfService'
+ENCOUNTER_OBJECT_ID = "encounterObjectId"
+DOS = "dos"
+DATE_OF_SERVICE = "dateOfService"
 
 LOGGER_INVALID_PARAMS = "Invalid parameter values."
 LOGGER_PATIENT_ID_NOT_FOUND = "Patient ID is not found."
@@ -43,29 +47,23 @@ BLUEPRINT_NAME = "encounter"
 
 # views
 REQUEST_BODY_EMPTY = {"message": "Request body is empty"}
-INVALID_PATIENT_OBJECT_ID = {
-    "message": "Invalid patient object id is provided"}
+INVALID_PATIENT_OBJECT_ID = {"message": "Invalid patient object id is provided"}
 INVALID_PAGE_OBJECT_ID = {"message": "Invalid page object id is provided"}
-INVALID_ENCOUNTER_OBJECT_ID = {
-    "message": "Invalid encounter object id is provided"}
+INVALID_ENCOUNTER_OBJECT_ID = {"message": "Invalid encounter object id is provided"}
 PATIENT_DATA_NOT_EXIST = {
     "message": "Patient entry does not exist against provided patient object id"
 }
 ENCOUNTER_DATA_NOT_EXIST = {
     "message": "Encounter entry does not exist against provided encounter object id "
 }
-INVALID_ENCOUNTER_OBJECT_ID = {
-    'message': 'Invalid encounter object id is provided'}
-ENCOUNTER_DATA_NOT_EXIST = {
-    'message': 'Encounter entry does not exist against provided encounter object id '}
-INVALID_USER_OBJECT_ID = {
-    'message': 'Invalid user object id is provided'}
-INVALID_STATE_OBJECT_ID = {
-    'message': 'Invalid state object id is provided'}
+INVALID_USER_OBJECT_ID = {"message": "Invalid user object id is provided"}
+INVALID_STATE_OBJECT_ID = {"message": "Invalid state object id is provided"}
 USER_DATA_NOT_EXIST = {
-    'message': 'User entry does not exist against provided user object id '}
+    "message": "User entry does not exist against provided user object id "
+}
 STATE_DATA_NOT_EXIST = {
-    'message': 'State entry does not exist against provided state/workflow object id '}
+    "message": "State entry does not exist against provided state/workflow object id "
+}
 
 PAGE_ENTRY_NOT_EXIST = {
     "message": "Page entry does not exist against " "provided page object id "
@@ -75,6 +73,9 @@ ENCOUNTER_ENTRY_CREATED = {"message": "Encounter entry upserted"}
 GET_MAX_DOS_BOUNDARY_RESPONSE = {
     "message": "Last DOS boundary number returned successfully."
 }
+FAILED_TO_INSERT_IN_DB = {
+    "message": "Failed to Insert record in database. Please check the logs for more information."
+}
 DOS_BOUNDARY_ID = "dosBoundaryId"
 START_PAGE_ID = "startPageId"
 PATIENT_MSID = "patientMSID"
@@ -82,29 +83,21 @@ POSITIONS_LIST = "positions"
 SET_FUNCTION = "$set"
 ENCOUNTER_ID = "encounterId"
 BOUNDARY_NUMBER = "boundaryNumber"
-ENCOUNTER_END_PAGE_NOT_ADDED = {
-    'message': 'Encounter end page entry is not created'
-}
-ENCOUNTER_DOS_NOT_ADDED = {
-    'message': 'Encounter dos entry is not created'
-}
-ENCOUNTER_DOS_ADDED = {
-    'message': 'Encounter dos entry is updated'
-}
-ENCOUNTER_END_PAGE_UPDATED = {
-    'message': 'Encounter end page entry is updated'
-}
-END_PAGE_ID = 'endPageId'
-POSITION_END_PAGE = 'positions.endPageId'
+ENCOUNTER_END_PAGE_NOT_ADDED = {"message": "Encounter end page entry is not created"}
+ENCOUNTER_DOS_NOT_ADDED = {"message": "Encounter dos entry is not created"}
+ENCOUNTER_DOS_ADDED = {"message": "Encounter dos entry is updated"}
+ENCOUNTER_END_PAGE_UPDATED = {"message": "Encounter end page entry is updated"}
+END_PAGE_ID = "endPageId"
+POSITION_END_PAGE = "positions.endPageId"
 
-INVALID_OBJECT_ID = 'Invalid object id'
-ENTRY_NOT_EXIST = 'Entry does not exist in collection'
-ICDS_ID = 'icds._id'
-ENCOUNTER_ID_DELETED = {'Encounter_id':'deleted'}
-ENCOUNTER_ID_NOT_EXIST = {'Error':'Encounter_id or Encounter_icd_id does not exist'}
+INVALID_OBJECT_ID = "Invalid object id"
+ENTRY_NOT_EXIST = "Entry does not exist in collection"
+ICDS_ID = "icds._id"
+ENCOUNTER_ID_DELETED = {"Encounter_id": "deleted"}
+ENCOUNTER_ID_NOT_EXIST = {"Error": "Encounter_id or Encounter_icd_id does not exist"}
 # models
-ENCOUNTER_ATTESTATION = 'attestation'
+ENCOUNTER_ATTESTATION = "attestation"
 
 # Log
-LOG_ENCOUNTER_RETRIEVED = 'successfully retrieved patient encounters'
-LOG_ATTESTATION_RETRIEVED = 'successfully retrieved encounter attestations'
+LOG_ENCOUNTER_RETRIEVED = "successfully retrieved patient encounters"
+LOG_ATTESTATION_RETRIEVED = "successfully retrieved encounter attestations"

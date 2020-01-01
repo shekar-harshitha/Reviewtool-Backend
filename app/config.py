@@ -1,4 +1,5 @@
 import os
+import logging as log
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
@@ -15,12 +16,14 @@ class Config:
     TOKEN_EXPIRE_DELTA = '<WORKFLOW_TOKEN_EXPIRY_TIME>'
     MAIL_SERVER = '<WORKFLOW_MAIL_SERVER>'
     MAIL_PORT = '<WORKFLOW_MAIL_PORT>'
-    MAIL_USE_SSL = True
+    MAIL_USE_TLS = '<MAIL_USE_TLS>'
+    MAIL_USE_SSL = '<MAIL_USE_SSL>'
     MAIL_USERNAME = '<WORKFLOW_MAIL_USERNAME>'
     MAIL_SENDER = '<WORKFLOW_MAIL_SENDER>'
     MAIL_PASSWORD = '<WORKFLOW_MAIL_PASSWORD>'
     PROVIDER = '<CLOUD_PLATFORM>'
     S3_SIGNED_URL_EXPIRATION = '<S3_SIGNED_URL_EXPIRATION>'
+    LOG_LEVEL = '<LOG_LEVEL>'
 
 
 class DevelopmentConfig(Config):
@@ -33,6 +36,7 @@ class DevelopmentConfig(Config):
     API_GATEWAY_URL = '<API_GATEWAY_URL>'
     API_GATEWAY_STAGE = '<API_GATEWAY_STAGE>'
     RESET_PASSWORD_LINK = API_GATEWAY_URL+API_GATEWAY_STAGE+"/auth/reset-password"
+    FORGOT_PASSWORD_LINK = API_GATEWAY_URL+API_GATEWAY_STAGE+"/auth/forgot-password"
     HOMEPAGE_URL = '<HOMEPAGE_URL>'
 
 

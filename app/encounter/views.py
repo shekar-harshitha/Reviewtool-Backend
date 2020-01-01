@@ -647,6 +647,14 @@ def update_attestation_view(request, encounter_id):
         return make_response(
             app_constants.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND
         )
+    
+    attestation_no = []
+
+    for attestation in attestations:
+        if attestations[attestation] == app_constants.NO:
+            id = models.get_id_of_attribute_with_value_no_model({app_constants.ATTESTATION_ATTRIBUTE: attestation})
+            if id is not None:
+                attestation_no.append(id[microservice_constants.MONGO_ID])
 
     attestations[app_constants.USER_ID] = ObjectId(user_id)
     attestations[app_constants.TIME_STAMP_MONGO_KEY] = datetime.datetime.today()
@@ -657,6 +665,7 @@ def update_attestation_view(request, encounter_id):
             "$set": {
                 app_constants.ATTESTATION: attestations,
                 app_constants.STATUS: status_object_id,
+                app_constants.ATTESTATION_NO: attestation_no
             }
         },
     )

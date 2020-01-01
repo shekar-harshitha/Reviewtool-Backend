@@ -9,7 +9,6 @@ from bson.objectid import ObjectId
 from flask import jsonify, make_response, Response
 from flask_api import status
 from logger import EncounterLogger as logger
-import encounter.constants as app_constants
 from patient.views import get_current_page_text
 from save_page.views import add_page, update_page_id, get_current_page_id
 
@@ -826,8 +825,17 @@ def update_attestation_view(request, encounter_id):
 
     if attestations == "" or user_id == "" or encounter_id == "":
         logger.error(microservice_constants.INVALID_PARAMETER_VALUES)
-        return make_response(app_constants.INVALID_PARAMETERS,
-                             status.HTTP_404_NOT_FOUND)
+        return make_response(
+            app_constants.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND
+        )
+
+    attestation_no = []
+
+    for attestation in attestations:
+        if attestations[attestation] == app_constants.NO:
+            id = models.get_id_of_attribute_with_value_no_model({app_constants.ATTESTATION_ATTRIBUTE: attestation})
+            if id is not None:
+                attestation_no.append(id[microservice_constants.MONGO_ID])
 
     attestations[app_constants.USER_ID] = ObjectId(user_id)
     attestations[app_constants.TIME_STAMP_MONGO_KEY] = datetime.datetime.today()
@@ -838,6 +846,7 @@ def update_attestation_view(request, encounter_id):
             "$set": {
                 app_constants.ATTESTATION: attestations,
                 app_constants.STATUS: status_object_id,
+                app_constants.ATTESTATION_NO: attestation_no
             }
         },
     )

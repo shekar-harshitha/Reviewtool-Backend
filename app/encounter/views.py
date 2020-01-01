@@ -651,7 +651,7 @@ def update_attestation_view(request, encounter_id):
     attestation_no = []
 
     for attestation in attestations:
-        if attestations[attestation] == "no":
+        if attestations[attestation] == app_constants.NO:
             id = models.get_id_of_attribute_with_value_no_model({app_constants.ATTESTATION_ATTRIBUTE: attestation})
             if id is not None:
                 attestation_no.append(id[microservice_constants.MONGO_ID])

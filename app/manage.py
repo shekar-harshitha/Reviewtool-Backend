@@ -15,19 +15,19 @@ from flask_mail import Mail
 from pymongo import MongoClient
 
 import constants as const
-from config import config_by_env
+from config import Config
 
 
-def create_app(config_name):
+def create_app():
     flask_app = Flask(__name__)
-    flask_app.config.from_object(config_by_env[config_name])
+    flask_app.config.from_object(Config)
     mongo_client = MongoClient(
         flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)
     )
     return flask_app, mongo_client
 
 
-app, mongo = create_app(os.environ.get(const.ENV))
+app, mongo = create_app()
 
 # Initialize Database
 microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]
@@ -158,7 +158,7 @@ if __name__ == "__main__":
     app.register_blueprint(workflow_controller.workflow, url_prefix="/workflow")
     app.register_blueprint(
         authentication_contoller.auth,
-        url_prefix="/" + app.config.get(const.API_GATEWAY_STAGE) + "/auth",
+        url_prefix="/auth"
     )
     app.register_blueprint(
         login_configuration_controller.login_config, url_prefix="/user-config"

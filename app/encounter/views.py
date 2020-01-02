@@ -9,6 +9,9 @@ from bson.objectid import ObjectId
 from flask import jsonify, make_response, Response
 from flask_api import status
 from logger import EncounterLogger as logger
+from save_page.views import add_page, update_page_id, get_current_page_id
+from patient.views import get_current_page_text
+
 
 
 def get_patient_encounters(patient_id):
@@ -534,26 +537,222 @@ def add_end_page_entry(encounter_collection_id, end_page_id):
     return encounter_entry
 
 
-def deletion_encounter(encounter_id):
+def deletion_encounter(patient_object_id, dos_id):
     """
     This function will delete encounter_id from encounter collection
-    :param encounter_id: encounter_id object id
+    :param dos_id: dos boundary id
+    :param patient_object_id: encounter_id object id
     :return: json
     """
     try:
-        encounter_id = make_object_id(encounter_id)
-        if encounter_id is None:
+        # check if patient_object_id is valid and entry exists
+        patient_collection_id = check_mongo_entry(
+            microservice_constants.PATIENT_COLLECTION, patient_object_id
+        )
+        if patient_collection_id == app_constants.INVALID_OBJECT_ID:
             return make_response(
-                app_constants.INVALID_ENCOUNTER_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+                app_constants.INVALID_PATIENT_OBJECT_ID,
+                status.HTTP_400_BAD_REQUEST
             )
-        filters = {microservice_constants.MONGO_ID: encounter_id}
-        encounter_deleted = models.delete_encounter(query=filters)
+        elif patient_collection_id == app_constants.ENTRY_NOT_EXIST:
+            logger.error(
+                app_constants.PATIENT_DATA_NOT_EXIST[
+                    microservice_constants.MESSAGE]
+            )
+            return make_response(
+                app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+            )
+
+        encounter_id = models.get_encounter_object_id(patient_collection_id,
+                                                      dos_id)
+        if not encounter_id:
+            return make_response(
+                app_constants.ENCOUNTER_ID_NOT_FOUND,
+                status.HTTP_400_BAD_REQUEST
+            )
+        filters = encounter_id
+        projection = {
+            app_constants.PATIENT_MSID: 1,
+            app_constants.POSITIONS_LIST: 1,
+            app_constants.DOS_BOUNDARY_ID: 1,
+            microservice_constants.MONGO_ID: 0
+        }
+        encounter_properties = models.find_encounter(filters, projection)
+
+        if not encounter_properties:
+            logger.error(app_constants.ENCOUNTER_ID_NOT_EXIST)
+            return make_response(
+                app_constants.ENCOUNTER_ID_NOT_EXIST,
+                status.HTTP_404_NOT_FOUND
+            )
+        encounter_deleted = models.delete_encounter(
+            query=filters
+        )
         if encounter_deleted:
-            return make_response(encounter_deleted, status.HTTP_200_OK)
+            # delete from text if the encounter is deleted
+            is_deleted = delete_encounter_text(
+                encounter_properties)
+
+            deleted_response = check_deleted_response(is_deleted)
+            if not deleted_response:
+                logger.error(is_deleted)
+                return make_response(
+                    jsonify(
+                        {
+                            microservice_constants.MESSAGE:
+                                is_deleted
+                        }
+                    ), status.HTTP_400_BAD_REQUEST)
+            return make_response(
+                jsonify({microservice_constants.MESSAGE: is_deleted}),
+                status.HTTP_200_OK
+            )
         logger.error(app_constants.ENCOUNTER_ID_NOT_EXIST)
         return make_response(
-            app_constants.ENCOUNTER_ID_NOT_EXIST, status.HTTP_404_NOT_FOUND
+            app_constants.ENCOUNTER_ID_NOT_EXIST,
+            status.HTTP_404_NOT_FOUND
         )
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+def check_deleted_response(deleted_response):
+    """
+    This function will check the response for deleted object
+    :param deleted_response: response after removing text
+    :return:
+    """
+    deleted_invalid_responses = [app_constants.PROPERTIES_EMPTY,
+                                 app_constants.INVALID_PARAMETERS,
+                                 app_constants.INVALID_PAGE,
+                                 app_constants.PAGE_VALUE_NOT_FOUND,
+                                 app_constants.PATIENT_ATTRIBUTES_INVALID,
+                                 app_constants.PAGE_ENTRY_NOT_EXIST,
+                                 app_constants.ERROR_REMOVING_BOUNDARY,
+                                 app_constants.ERROR_REMOVING_BOUNDARY,
+                                 app_constants.ERROR_ADDING_PAGE_ENTRY,
+                                 app_constants.ERROR_UPDATING_PATIENT_PAGE_ID]
+    if deleted_response in deleted_invalid_responses:
+        return None
+    return deleted_response
+
+
+def delete_encounter_text(properties):
+    """
+    This will delete dosboundary tags from text
+    :param properties: patientMSID, positions list
+    :return: bool
+    """
+    if not properties:
+        logger.error(app_constants.PROPERTIES_EMPTY)
+        return app_constants.PROPERTIES_EMPTY
+    try:
+        patient_object_id = properties[app_constants.PATIENT_MSID]
+        start_page_id = properties[app_constants.POSITIONS_LIST][
+            app_constants.START_PAGE_ID]
+        end_page_id = properties[app_constants.POSITIONS_LIST][
+            app_constants.END_PAGE_ID]
+        dos_id = int(properties[app_constants.DOS_BOUNDARY_ID])
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return app_constants.INVALID_PARAMETERS[microservice_constants.ERROR]
+    # get start_page_number
+    patient_entry = models.get_page_number(patient_object_id,
+                                               start_page_id)
+    if not patient_entry:
+        logger.error(app_constants.INVALID_PAGE)
+        return app_constants.INVALID_PAGE
+
+    start_page_number = get_page_index_against_page_id(patient_entry,
+                                                       start_page_id)
+    end_page_number = get_page_index_against_page_id(patient_entry,
+                                                        end_page_id)
+    if start_page_number == app_constants.PAGE_VALUE_NOT_FOUND or \
+            end_page_number == app_constants.PAGE_VALUE_NOT_FOUND:
+        logger.error(app_constants.PAGE_VALUE_NOT_FOUND)
+        return app_constants.PAGE_VALUE_NOT_FOUND
+
+    for index in range(start_page_number, end_page_number + 1):
+        # get current page id
+        current_page_id = get_current_page_id(patient_object_id, index)
+        if not current_page_id:
+            logger.error("Invalid attribute: " + str(index))
+            return app_constants.PATIENT_ATTRIBUTES_INVALID
+
+        # get the page text by page number
+        current_page_entry = get_current_page_text(patient_object_id, index)
+        current_page_text = json.loads(current_page_entry[0].get_data())[
+            'pageText']
+        if current_page_entry[1] == status.HTTP_404_NOT_FOUND:
+            logger.error(app_constants.PAGE_ENTRY_NOT_EXIST)
+            return app_constants.PAGE_ENTRY_NOT_EXIST
+
+        # return current_page_text
+
+        # apply transformation
+        updated_text = remove_dos_boundary_tags(current_page_text, dos_id)
+        if not updated_text:
+            logger.error(app_constants.ERROR_REMOVING_BOUNDARY)
+            return app_constants.ERROR_REMOVING_BOUNDARY
+
+        # return updated_text
+
+        # call save edited page
+        updated_page_object_id = add_page(datetime.datetime.now(),
+                                          patient_object_id, updated_text)
+        if not updated_page_object_id:
+            logger.error(app_constants.ERROR_ADDING_PAGE_ENTRY)
+            return app_constants.ERROR_ADDING_PAGE_ENTRY
+
+        # return updated_page_object_id
+        query_update_page_id = update_page_id(patient_object_id,
+                                              current_page_id,
+                                              updated_page_object_id,
+                                              datetime.datetime.now())
+        if not query_update_page_id:
+            logger.error(app_constants.ERROR_UPDATING_PATIENT_PAGE_ID)
+            return app_constants.ERROR_UPDATING_PATIENT_PAGE_ID
+        # increment indexer
+        index += 1
+    return True
+
+
+def get_page_index_against_page_id(patient_entry, page_id):
+    """
+
+    :param patient_entry:
+    :param page_id:
+    :return:
+    """
+    for child in patient_entry[app_constants.RECORD_CONTENT]:
+        if child[app_constants.PAGE_ID] == page_id:
+            return int(child[app_constants.PAGE_NUMBER])
+    return app_constants.PAGE_VALUE_NOT_FOUND
+
+
+def remove_dos_boundary_tags(page_text, index):
+    """
+    This function will remove dos boundary tags from text
+    :param page_text:
+    :param index:
+    :return:
+    """
+    try:
+        opening_tag = app_constants.DOS_BOUNDARY_OPENING_TAG_START + str(
+            index) + \
+                      app_constants.DOS_BOUNDARY_OPENING_TAG_END
+        closing_tag = app_constants.DOS_BOUNDARY_CLOSING_TAG
+        splitted_text = page_text.split(opening_tag)
+
+        splitted_text[1] = splitted_text[1].replace(closing_tag,
+                                                    app_constants.EMPTY_STRING,
+                                                    1)
+
+        result = app_constants.EMPTY_STRING
+        for element in splitted_text:
+            result += element
+        return result
     except Exception as identifier:
         logger.error(str(identifier))
         return None
@@ -571,27 +770,27 @@ def update_attestation_view(request, encounter_id):
     encounter_object_id = make_object_id(encounter_id)
     if not encounter_object_id:
         return make_response(
-            app_constants.INVALID_ENCOUNTER_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+            app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
         )
 
-    is_encounter_exist = check_entity_reference(
-        encounter_object_id, microservice_constants.ENCOUNTER_COLLECTION
-    )
+    is_encounter_exist = \
+        check_entity_reference(encounter_object_id,
+                               microservice_constants.ENCOUNTER_COLLECTION)
     if not is_encounter_exist:
         logger.error(
-            app_constants.ENCOUNTER_DATA_NOT_EXIST[microservice_constants.MESSAGE]
+            app_constants.ENCOUNTER_DATA_NOT_EXIST[
+                microservice_constants.MESSAGE]
         )
         return make_response(
             app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
     if request.data == b"" or request.data == b"{}":
-        logger.error(
-            microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE]
-        )
-        return make_response(
-            microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_404_NOT_FOUND
-        )
+        logger.error(microservice_constants.REQUEST_BODY_EMPTY[
+                         microservice_constants.MESSAGE])
+        return make_response(microservice_constants.REQUEST_BODY_EMPTY,
+                             status.HTTP_404_NOT_FOUND)
 
     payload = json.loads(request.data)
 
@@ -604,13 +803,14 @@ def update_attestation_view(request, encounter_id):
         logger.error(str(e) + app_constants.NOT_FOUND)
         return make_response(
             {app_constants.ERROR: str(e) + app_constants.NOT_FOUND},
-            status.HTTP_404_NOT_FOUND,
+            status.HTTP_404_NOT_FOUND
         )
 
     user_object_id = make_object_id(user_id)
     if not user_object_id:
         return make_response(
-            app_constants.INVALID_USER_OBJECT_ID, status.HTTP_400_BAD_REQUEST
+            app_constants.INVALID_USER_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
         )
 
     is_user_existing = check_entity_reference(
@@ -647,7 +847,7 @@ def update_attestation_view(request, encounter_id):
         return make_response(
             app_constants.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND
         )
-    
+
     attestation_no = []
 
     for attestation in attestations:
@@ -681,7 +881,7 @@ def update_attestation_view(request, encounter_id):
         {
             microservice_constants.MESSAGE: app_constants.ATTESTATION_UPDATED_SUCCESSFULLY
         },
-        status.HTTP_200_OK,
+        status.HTTP_200_OK
     )
 
 
@@ -751,4 +951,89 @@ def add_dos_value(dos, encounter_collection_id):
     encounter_entry = models.add_or_update_encounter(
         query=query, update=update, upsert=upsert
     )
+    return encounter_entry
+
+
+def add_patient_name(encounter_collection_id: ObjectId,
+                     patient_name: str) -> dict:
+    """
+    Adds Patient Name in given encounters collection's document.
+
+    :param encounter_collection_id: Encounters Document Id
+    :type encounter_collection_id: ObjectId
+    :param patient_name: Name of the Patient extracted by XML parser
+    :type patient_name: str
+    :return: Updated Encounters Document.
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.PATIENT_NAME: patient_name
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
+    return encounter_entry
+
+
+def add_dob(encounter_collection_id: ObjectId, dob: str) -> dict:
+    """
+    Adds dob in given encounters collection's document.
+
+    :param encounter_collection_id: Encounters Object Id
+    :type encounter_collection_id: ObjectId
+    :param dob: Date of Birth
+    :type dob: str
+    :return: Updated Encounters Document
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.DOB: dob
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
+    return encounter_entry
+
+
+def add_provider(encounter_collection_id: ObjectId, provider: str) -> dict:
+    """
+    Adds provider in given encounters collection's document.
+
+    :param encounter_collection_id: Encounters Object Id
+    :type encounter_collection_id: ObjectId
+    :param provider: Provider name
+    :type provider: str
+    :return: Updated Encounters Document
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.PROVIDER_CRED: provider
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
     return encounter_entry

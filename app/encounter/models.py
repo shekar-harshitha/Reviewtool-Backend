@@ -111,8 +111,6 @@ def delete_encounter(query):
     """
     This delete an entry from encounter collection 
     :param query: query to check against
-    :param update: what key value pair needs to be updated
-    :param upsert: upsert flag
     :return: json
     """
     try:
@@ -125,6 +123,7 @@ def delete_encounter(query):
         return None
     except Exception as identifier:
         logger.error(str(identifier))
+        return None
 
 
 def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:
@@ -159,12 +158,26 @@ def get_attestations(encounter_id):
         encounter_response = microservice_db[
             microservice_constants.ENCOUNTER_COLLECTION
         ].find_one({microservice_constants.MONGO_ID: encounter_id})
-
+        
+        required_data = {}
         if app_constants.ENCOUNTER_ATTESTATION in encounter_response:
             attestations = encounter_response[app_constants.ENCOUNTER_ATTESTATION]
-            return {app_constants.ENCOUNTER_ATTESTATION: attestations}
+            required_data[app_constants.ENCOUNTER_ATTESTATION] = attestations
         else:
-            return {app_constants.ENCOUNTER_ATTESTATION: {}}
+            required_data[app_constants.ENCOUNTER_ATTESTATION] = {}
+
+        if app_constants.ATTESTATION_NO in encounter_response:
+            attestation_no = encounter_response[app_constants.ATTESTATION_NO]
+            attestation_no_tag = []
+            for id in attestation_no:
+                tag = get_tag_of_attribute_with_value_no_model({microservice_constants.MONGO_ID: id})
+                if tag is not None:
+                    attestation_no_tag.append(tag[app_constants.TAG])
+            required_data[app_constants.ATTESTATION_NO] = attestation_no_tag
+        else:
+            required_data[app_constants.ATTESTATION_NO] = []
+
+        return required_data
 
     except Exception as identifier:
         logger.error(str(identifier))
@@ -185,11 +198,10 @@ def update_attestation_model(query, values):
         ].update_one(query, values)
 
         return updateResult
-    except Exception:
-        logger.exception(
-            f"Exception occurred while updating attestation against encounter"
-        )
+    except Exception as identifier:
+        logger.error(str(identifier))
         return None
+
 
 #GET IDS AGAINST PROVIDED ATTESTATION ATTRIBUTE
 def get_id_of_attribute_with_value_no_model(query):
@@ -205,8 +217,94 @@ def get_id_of_attribute_with_value_no_model(query):
         ].find_one(query, {microservice_constants.MONGO_ID: 1})
 
         return required_data
-    except Exception:
-        logger.exception(
-            f"Exception occurred while getting id against attestation attribute"
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+def find_encounter(query, projection):
+    """
+    Find an encounter against encounter collection id
+    :param projection: values to return
+    :param query: filter to apply to query
+    :return: patientMSID, startPageId, endPageId
+    """
+    try:
+        encounter_properties = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION].\
+            find_one(query, projection)
+
+        return encounter_properties
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+def get_page_number(patient_object_id, page_id):
+    """
+    This function will return page number for a given patient object id and
+    page id
+    :param patient_object_id: patient collection's object id
+    :param page_id: page collection object id
+    :return: int or None
+    """
+    try:
+        patient_entry = microservice_db[
+            microservice_constants.PATIENT_COLLECTION].find_one(
+            {
+                microservice_constants.MONGO_ID: patient_object_id,
+                app_constants.PATIENT_PAGE_ID: page_id
+            },
+            {
+                microservice_constants.MONGO_ID: 0,
+                app_constants.PATIENT_PAGE_NUMBER: 1,
+                app_constants.PATIENT_PAGE_ID: 1
+            }
         )
+        return patient_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+def get_encounter_object_id(patient_object_id, dos_id):
+    """
+    This function will return encounter collection object id
+    :param patient_object_id: patient's collection object id
+    :param dos_id: dos boundary id
+    :return: object
+    """
+    try:
+        encounter_entry = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION].find_one(
+            {
+                app_constants.PATIENT_MSID: patient_object_id,
+                app_constants.DOS_BOUNDARY_ID: int(dos_id)
+            },
+            {
+                microservice_constants.MONGO_ID: 1
+            }
+        )
+        return encounter_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+#GET TAG AGAINST PROVIDED ID
+def get_tag_of_attribute_with_value_no_model(query):
+    """
+    This function gets the tag of the object from attestationTags collections against provided id
+    :param key_arg: query to match
+    :return: tag of the object
+    """
+
+    try:
+        required_data = microservice_db[
+            microservice_constants.ATTESTATION_TAG_COLLECTION
+        ].find_one(query, {app_constants.TAG: 1, microservice_constants.MONGO_ID: 0})
+
+        return required_data
+    except Exception as identifier:
+        logger.error(str(identifier))
         return None

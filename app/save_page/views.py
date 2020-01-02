@@ -75,10 +75,19 @@ def save_page_data(request):
     query_update_page_id = update_page_id(patient_object_id, current_page_id,
                                           page_object_id, datetime.now())
 
-    _x = invoke_parser(patient_object_id, page_object_id,
-                       page_number, page_text)
+    dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
+        page_text, page_number
+    )
 
-    print(_x)
+    if dos_boundary_dict:
+        _ = process_encounters(
+            patient_object_id,
+            page_object_id,
+            page_number,
+            dos_boundary_dict,
+            patient_info_dict,
+            providers_dict
+        )
 
     if not query_update_page_id:
         logger.error("Update Error")
@@ -87,14 +96,16 @@ def save_page_data(request):
     return jsonify(SUCCESS_MESSAGE), status.HTTP_200_OK
 
 
-def invoke_parser(patient_object_id, page_object_id, page_number, page_text):
+def invoke_parser(page_text, page_number):
     # Parsing XML page text.
-    if PAGE_TEXT:
-        dos_boundary_dict, patient_info_dict, providers_dict = parse_xml_codes(
-            page_text)
+    if page_text:
+        return parse_xml_codes(page_text)
     else:
         logger.warning("Page " + str(page_number) + " is empty.")
+        return None, None, None
 
+
+def get_mock_request():
     class MockRequest:
         """
         This class is used to mock flask request.
@@ -114,21 +125,29 @@ def invoke_parser(patient_object_id, page_object_id, page_number, page_text):
                 encounter_constants.END_PAGE_ID: str(end_page_id)
             })
 
+    return MockRequest()
+
+
+def process_encounters(patient_object_id, page_object_id, page_number,
+                       dos_boundary_dict, patient_info_dict, providers_dict):
+    # List of encounters created.
     encounters_list = []
+
     # Looping through dos boundary ids.
     for dos_boundary_id in dos_boundary_dict.keys():
         # Intializing encounter.
-        dos_mock_request = MockRequest()
+        dos_mock_request = get_mock_request()
         dos_mock_request.dos_json(dos_boundary_id, page_object_id)
         encounter_object_response, _ = initialize_encounter(
             dos_mock_request,
             patient_object_id
         )
+        logger.info(ENCOUNTER_INITIALIZED)
         encounter_object_dict = json.loads(encounter_object_response.data)
         encounter_object_id = encounter_object_dict[encounter_constants
                                                     .ENCOUNTER_ID]
         if not encounter_object_id:
-            logger.error("Initialize enconter failed")
+            logger.error("Initialize enconter failed.")
             continue
 
         encounters_list.append({
@@ -137,19 +156,25 @@ def invoke_parser(patient_object_id, page_object_id, page_number, page_text):
         })
 
         # Updating end position page.
-        end_page_request = MockRequest()
+        end_page_request = get_mock_request()
         end_page_request.end_page_json(page_object_id)
-        response = update_encounter_end_position(end_page_request,
-                                                 encounter_object_id)
+        _ = update_encounter_end_position(end_page_request,
+                                          encounter_object_id)
+        logger.info(POSTITION_END_PAGE_UPDATED)
 
         # Adding dos value to encounter.
-        if nlp_constants.DOS_TAG in dos_boundary_dict[dos_boundary_id]:
-            dos = dos_boundary_dict[dos_boundary_id][nlp_constants.DOS_TAG]
+        if nlp_constants.XmlTags.DOS_TAG.value in dos_boundary_dict[dos_boundary_id]: # noqa
+            dos = dos_boundary_dict[dos_boundary_id][nlp_constants
+                                                     .XmlTags
+                                                     .DOS_TAG
+                                                     .value]
             add_dos_value(dos, encounter_object_id)
+            logger.info(ADDED_DOS_VALUE)
 
         # Getting ICD codes.
         get_icds_response = get_icd_codes(encounter_object_id)
         icd_codes = get_icds_response[0].get_json()
+        logger.info(GETTING_ICD_CODES)
 
         # Looping through ICD codes for soft deletion.
         for icd in icd_codes[icd_constants.ICDS]:
@@ -157,38 +182,49 @@ def invoke_parser(patient_object_id, page_object_id, page_number, page_text):
                 if icd[PAGE_NUMBER] == page_number:
                     icd_object_id = icd[ICD_ID]
                     delete_icd_code(encounter_object_id, icd_object_id)
+                    logger.info(SOFT_DELETING_ICDS + str(icd_object_id))
 
         # Adding codes to the encounter.
-        if nlp_constants.CODE_TAG in dos_boundary_dict[dos_boundary_id]:
-            codes = dos_boundary_dict[dos_boundary_id][nlp_constants.CODE_TAG]
+        if nlp_constants.XmlTags.CODE_TAG.value in dos_boundary_dict[dos_boundary_id]: # noqa
+            logger.info(ADDED_CODE_VALUES)
+            codes = dos_boundary_dict[dos_boundary_id][nlp_constants
+                                                       .XmlTags
+                                                       .CODE_TAG
+                                                       .value]
             for code in codes:
-                codes_mock_request = MockRequest()
+                codes_mock_request = get_mock_request()
                 code.update({PAGE_NUMBER: page_number})
                 codes_mock_request.codes_json(code)
                 add_icd_codes(encounter_object_id, codes_mock_request)
 
         # Adding patient name.
-        if nlp_constants.PATIENT_NAME_TAG in patient_info_dict:
-            response = add_patient_name(
+        if nlp_constants.XmlTags.PATIENT_NAME_TAG.value in patient_info_dict:
+            _ = add_patient_name(
                 ObjectId(encounter_object_id),
-                patient_info_dict[nlp_constants.PATIENT_NAME_TAG]
+                patient_info_dict[nlp_constants.XmlTags.PATIENT_NAME_TAG.value]
             )
+            logger.info(ADDED_PATIENT_NAME)
 
         # Adding patient dob.
-        if nlp_constants.DOB_TAG in patient_info_dict:
-            response = add_dob(
+        if nlp_constants.XmlTags.DOB_TAG.value in patient_info_dict:
+            _ = add_dob(
                 ObjectId(encounter_object_id),
-                patient_info_dict[nlp_constants.DOB_TAG]
+                patient_info_dict[nlp_constants.XmlTags.DOB_TAG.value]
             )
+            logger.info(ADDED_PATIENT_DOB)
 
         # Add proivder.
-        if nlp_constants.PROVIDER_TAG in providers_dict[dos_boundary_id]:
+        if nlp_constants.XmlTags.PROVIDER_TAG.value in providers_dict[dos_boundary_id]: # noqa
             provder_in_dos_boundary = providers_dict[dos_boundary_id]
-            provider = provder_in_dos_boundary[nlp_constants.PROVIDER_TAG]
-            response = add_provider(
+            provider = provder_in_dos_boundary[nlp_constants
+                                               .XmlTags
+                                               .PROVIDER_TAG
+                                               .value]
+            _ = add_provider(
                 ObjectId(encounter_object_id),
                 provider
             )
+            logger.info(ADDED_PROVIDER)
 
     return encounters_list
 

@@ -26,7 +26,7 @@ def remove_text_tag(str_with_text: str) -> str:
     return xml_str_no_text_tags
 
 
-def parse_codes(tree) -> dict:
+def parse_codes(dos_boundary) -> dict:
     """
     Extracts information about codes and dos.
 
@@ -34,43 +34,38 @@ def parse_codes(tree) -> dict:
     :return: dict containing codes and dos.
     :rtype: dict
     """
-    dos_boundaries_dict = {}
-
     # Finding DOS Boundaries.
-    for dos_boundary in tree.iter(app_constants.DOS_BOUNDARY_TAG):
-        dos_boundary_dict = {}
-        dos_boundary_id = dos_boundary.attrib[
-            app_constants.DOS_BOUNDARY_ID_ATTRIB
-        ]
+    dos_boundary_dict = {}
 
-        # Looking for interesting children of DOS Boundary.
-        for child in dos_boundary.iter():
+    # Looking for interesting children of DOS Boundary.
+    for child in dos_boundary.iter():
 
-            # DOS Boundary children that exist in codes list e.g. ICD Code.
-            if child.tag == app_constants.CODE_TAG:
-                if app_constants.CODE_TAG not in dos_boundary_dict:
-                    dos_boundary_dict[app_constants.CODE_TAG] = []
+        # DOS Boundary children that exist in codes list e.g. ICD Code.
+        if child.tag == app_constants.XmlTags.CODE_TAG.value:
+            if app_constants.XmlTags.CODE_TAG.value not in dos_boundary_dict:
+                dos_boundary_dict[app_constants.XmlTags.CODE_TAG.value] = [
+                ]
 
-                code_dict = child.attrib
-                code_dict[app_constants.TEXT] = child.text
+            code_dict = child.attrib
+            code_dict[app_constants.TEXT] = child.text.strip()
 
-                dos_boundary_dict[app_constants.CODE_TAG].append(code_dict)
+            dos_boundary_dict[app_constants.XmlTags.CODE_TAG.value].append(
+                code_dict)
 
-            # DOS Boundary that matches specified DOS tag.
-            if child.tag == app_constants.DOS_TAG:
-                dos_text = re.search(
-                    app_constants.DATE_REGEX,
-                    child.text.strip()
-                ).group()
+        # DOS Boundary that matches specified DOS tag.
+        if child.tag == app_constants.XmlTags.DOS_TAG.value:
+            dos_text = re.search(
+                app_constants.DATE_REGEX,
+                child.text.strip()
+            ).group()
 
-                dos_boundary_dict[app_constants.DOS_TAG] = dos_text
+            dos_boundary_dict[app_constants.XmlTags.DOS_TAG
+                              .value] = dos_text
 
-        dos_boundaries_dict[dos_boundary_id] = dos_boundary_dict
-
-    return dos_boundaries_dict
+    return dos_boundary_dict
 
 
-def parse_name_dob(tree) -> dict:
+def parse_name_dob(dos_boundary) -> dict:
     """
     Extracts customer name and dob.
 
@@ -82,31 +77,36 @@ def parse_name_dob(tree) -> dict:
 
     # Finding out patient name (assuming first instance of patient name is
     # the correct one)
-    for dos_boundary in tree.iter(app_constants.DOS_BOUNDARY_TAG):
-        patient_info_dict[app_constants.DOS_BOUNDARY_TAG] = dos_boundary \
-            .attrib[app_constants.DOS_BOUNDARY_ID_ATTRIB]
+    patient_info_dict[app_constants
+                      .XmlTags
+                      .DOS_BOUNDARY_TAG
+                      .value] = dos_boundary \
+        .attrib[app_constants.XmlTags.DOS_BOUNDARY_ID_ATTRIB.value]
 
-        for patient_name_tags in dos_boundary.iter(app_constants
-                                                   .PATIENT_NAME_TAG):
-            patient_name = patient_name_tags.text
-            patient_info_dict[app_constants.PATIENT_NAME_TAG] = patient_name
-            break
+    for patient_name_tags in dos_boundary.iter(app_constants
+                                               .XmlTags
+                                               .PATIENT_NAME_TAG
+                                               .value):
+        patient_name = patient_name_tags.text
+        patient_info_dict[app_constants.XmlTags
+                          .PATIENT_NAME_TAG
+                          .value] = patient_name
+        break
 
-        # Finding out patient dob (assuming first instance of patient name is
-        # the correct one)
-        for dob_tags in dos_boundary.iter(app_constants.DOS_TAG):
-            dob_text = re.search(
-                app_constants.DATE_REGEX,
-                dob_tags.text.strip()
-            ).group()
-            patient_info_dict[app_constants.DOB_TAG] = dob_text
-            break
+    # Finding out patient dob (assuming first instance of patient name is
+    # the correct one)
+    for dob_tags in dos_boundary.iter(app_constants.XmlTags.DOS_TAG.value):
+        dob_text = re.search(
+            app_constants.DATE_REGEX,
+            dob_tags.text.strip()
+        ).group()
+        patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = dob_text
         break
 
     return patient_info_dict
 
 
-def parse_provider(tree) -> dict:
+def parse_provider(dos_boundary) -> dict:
     """
     Extracts provider infomration
 
@@ -114,21 +114,17 @@ def parse_provider(tree) -> dict:
     :return: dict containing provider information
     :rtype: dict
     """
-    providers_dict = {}
+    provider_dict = {}
+    for provider_tag in dos_boundary.iter(app_constants
+                                          .XmlTags
+                                          .PROVIDER_TAG
+                                          .value):
+        provider_name = provider_tag.text
+        provider_dict[app_constants.XmlTags.PROVIDER_TAG
+                      .value] = provider_name
+        break
 
-    for dos_boundary in tree.iter(app_constants.DOS_BOUNDARY_TAG):
-        dos_boundary_id = dos_boundary.attrib[
-            app_constants.DOS_BOUNDARY_ID_ATTRIB
-        ]
-
-        provider_dict = {}
-        for provider_tag in dos_boundary.iter(app_constants.PROVIDER_TAG):
-            provider_name = provider_tag.text
-            provider_dict[app_constants.PROVIDER_TAG] = provider_name
-
-        providers_dict[dos_boundary_id] = provider_dict
-
-    return providers_dict
+    return provider_dict
 
 
 def parse_xml_codes(xml_str: str) -> tuple:
@@ -146,15 +142,28 @@ def parse_xml_codes(xml_str: str) -> tuple:
     xml_str_no_text_tags = remove_text_tag(xml_str)
 
     # Adding 'document' enclosing tags.
-    xml_str_complete = app_constants.DOCUMENT_TAG + \
+    xml_str_complete = app_constants.XmlTags.DOCUMENT_TAG.value + \
         xml_str_no_text_tags + \
-        app_constants.DOCUMENT_CLOSE_TAG
+        app_constants.XmlTags.DOCUMENT_CLOSE_TAG.value
 
     # Parsing XML.
     tree = ET.fromstring(xml_str_complete)
 
-    dos_boundary_dict = parse_codes(tree)
-    patient_info_dict = parse_name_dob(tree)
-    providers_dict = parse_provider(tree)
+    get_patient_info_flag = True
+
+    dos_boundary_dict = {}
+    patient_info_dict = {}
+    providers_dict = {}
+
+    for dos_boundary in tree.iter(app_constants.XmlTags.DOS_BOUNDARY_TAG.value):
+        dos_boundary_id = dos_boundary.attrib[
+            app_constants.XmlTags.DOS_BOUNDARY_ID_ATTRIB.value
+        ]
+
+        dos_boundary_dict[dos_boundary_id] = parse_codes(dos_boundary)
+        if get_patient_info_flag:
+            patient_info_dict = parse_name_dob(dos_boundary)
+            get_patient_info_flag = False
+        providers_dict[dos_boundary_id] = parse_provider(dos_boundary)
 
     return dos_boundary_dict, patient_info_dict, providers_dict

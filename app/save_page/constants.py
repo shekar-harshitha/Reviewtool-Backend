@@ -40,3 +40,14 @@ TIME_STAMP = 'timeStamp'
 INDEX = 0
 
 PATIENT_NAME = 'patientName'
+
+# Log messages
+ENCOUNTER_INITIALIZED = 'Encounter intialized.'
+POSTITION_END_PAGE_UPDATED = 'End page postition updated.'
+ADDED_DOS_VALUE = 'Adding DOS value to the encounter.'
+GETTING_ICD_CODES = 'Retrieving ICD codes.'
+SOFT_DELETING_ICDS = 'Soft deleting ICD code:'
+ADDED_CODE_VALUES = 'Adding codes (icd, hcc, rxhcc) to the encounter.'
+ADDED_PATIENT_NAME = 'Patient name added to the encounter.'
+ADDED_PATIENT_DOB = 'Patient DOB added to the encounter.'
+ADDED_PROVIDER = 'Provider added to the encounter.'

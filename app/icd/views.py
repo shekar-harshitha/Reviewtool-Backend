@@ -6,11 +6,162 @@ import json
 from flask_api import status
 from flask import make_response, jsonify
 from bson import ObjectId
+from datetime import datetime
 
 import icd.constants as app_constants
 import icd.models as models
 import constants as microservice_constants
 from logger import ICDLogger as logger
+
+
+def get_current_page_id(patient_object_id, page_number):
+    """
+    This will get the current page id for the given page number
+    :param patient_object_id: patient's collection object id
+    :param page_number: updated page number
+    :return: current_page_id or false
+    """
+    pipeline = [
+        {
+            microservice_constants.AGGREGATE_UNWIND:
+                microservice_constants.AGGREGATE_RECORD_CONTENT
+        },
+        {
+            microservice_constants.AGGREGATE_MATCH:
+                {
+                    microservice_constants.MONGO_ID:
+                        patient_object_id,
+                    microservice_constants.RECORD_CONTENT_PAGE:
+                        int(page_number)
+                }
+        },
+        {
+            microservice_constants.AGGREGATE_PROJECT:
+                {
+                    microservice_constants.PAGE_ID:
+                        microservice_constants.AGGREGATE_RECORD_PAGE_ID
+                }
+        }
+    ]
+
+    current_page_id = models.get_current_page_id(pipeline)
+    if not current_page_id:
+        return None
+    return current_page_id[microservice_constants.INDEX][microservice_constants.PAGE_ID]
+
+
+def check_patient_reference(patient_id):
+    """
+    This function will check whether patient collection have an entry against
+    provided patient object id
+
+    :param patient_id: patient collection object id
+    :return: bool
+    """
+
+    is_patient = models.is_patient(
+        {
+            microservice_constants.MONGO_ID: patient_id
+        }
+    )
+    if not is_patient:
+        return False
+    return True
+
+
+def check_add_page_request_error(request):
+    """
+    This method will verify payload for add page.
+    :param request: request object
+    :return: bool; request is error free or not, bool; need to add page or not
+    api_response if any
+    """
+
+    try:
+        payload = json.loads(request.data)
+        page_number = payload[microservice_constants.PAGE_NUMBER]
+        patient_id = payload[microservice_constants.PATIENT_ID]
+        payload[microservice_constants.PAGE_TEXT]
+    except Exception:
+        return True, False, None
+
+    # check if the patientId is valid
+    if object_id_validation(patient_id):
+        patient_object_id = ObjectId(patient_id)
+    else:
+        logger.error(microservice_constants.PATIENT_ID_INVALID)
+        api_response = make_response(
+            {
+                microservice_constants.MESSAGE: microservice_constants.PATIENT_ID_INVALID
+            }
+        ), status.HTTP_400_BAD_REQUEST
+
+        return False, False, api_response
+
+    # check if the patientId exists
+    is_patient = check_patient_reference(patient_object_id)
+    if not is_patient:
+        logger.error(microservice_constants.PATIENT_ID_NON_EXISTENT)
+        api_response = make_response(
+            {
+                microservice_constants.MESSAGE: microservice_constants.PATIENT_ID_NON_EXISTENT
+            }
+        ), status.HTTP_400_BAD_REQUEST
+
+        return False, False, api_response
+
+    # get current page id
+    current_page_id = get_current_page_id(patient_object_id, page_number)
+    if not current_page_id:
+        logger.error(microservice_constants.PAGE_NUMBER_NON_EXISTENT + str(page_number))
+        api_response = make_response(
+            {
+                microservice_constants.MESSAGE: microservice_constants.PAGE_NUMBER_NON_EXISTENT
+            }
+        ), status.HTTP_400_BAD_REQUEST
+        return False, False, api_response
+
+    return True, True, None
+
+
+def add_page(payload):
+    """
+    This method will add new page data to page and patient
+    collection while maintaining the edit history.
+    :param payload: data received in request
+    :return: bool; page is added or not, api_response if any
+    """
+
+    page_number = payload[microservice_constants.PAGE_NUMBER]
+    patient_id = payload[microservice_constants.PATIENT_ID]
+    page_text = payload[microservice_constants.PAGE_TEXT]
+    patient_object_id = ObjectId(patient_id)
+
+    # get current page id
+    current_page_id = get_current_page_id(patient_object_id, page_number)
+    # add page data to page collection
+    page_object_id = models.add_page_data(
+        {
+            microservice_constants.TIME_STAMP: datetime.now(),
+            microservice_constants.PATIENT_ID: patient_object_id,
+            microservice_constants.CONTENT: page_text
+        }
+    )
+    if not page_object_id:
+        return microservice_constants.ONE
+
+    # update pageId
+    update_page_id_edit_history = models.update_page_id(
+        patient_object_id,
+        current_page_id,
+        page_object_id,
+        datetime.now()
+    )
+
+    if not update_page_id_edit_history:
+        return microservice_constants.TWO
+
+    return microservice_constants.ZERO
 
 
 def payload_validation(payload):
@@ -64,7 +215,7 @@ def check_add_icd_request_error(encounter_id, payload):
     if not payload_validation(payload):
         api_response = make_response(
             {
-                microservice_constants.MESSAGE: microservice_constants.INVALID_ATTRIBUTES
+                microservice_constants.MESSAGE: microservice_constants.ICD_MISSING_PAYLOAD
             }
         ), status.HTTP_400_BAD_REQUEST
 
@@ -92,6 +243,16 @@ def make_request_data_json(request):
         return None, api_response
 
 
+def remove_extra_attibutes_from_payload(payload):
+    new_payload = dict(payload)
+
+    if microservice_constants.PATIENT_ID in new_payload:
+        del new_payload[microservice_constants.PATIENT_ID]
+    if microservice_constants.PAGE_TEXT in new_payload:
+        del new_payload[microservice_constants.PAGE_TEXT]
+
+    return new_payload
+
 def add_icd_code_create_response(payload, encounter_id):
     """
     This method receives the request data and encounter_id to put into db
@@ -103,7 +264,9 @@ def add_icd_code_create_response(payload, encounter_id):
 
     payload[microservice_constants.MONGO_ID] = ObjectId()
 
-    update_response = models.add_icd_code(ObjectId(encounter_id), payload)
+    new_payload = remove_extra_attibutes_from_payload(payload)
+
+    update_response = models.add_icd_code(ObjectId(encounter_id), new_payload)
 
     if update_response == microservice_constants.ONE:
         return make_response(
@@ -139,9 +302,30 @@ def add_icd_codes(encounter_id, request):
     try:
         payload, api_response = make_request_data_json(request)
         if payload:
-            request_true, api_response = check_add_icd_request_error(encounter_id, payload)
-            if request_true:
-                api_response = add_icd_code_create_response(payload, encounter_id)
+            add_icd_request_true, api_response = check_add_icd_request_error(encounter_id, payload)
+            if add_icd_request_true:
+                add_page_request_true, add_page_flag, api_response = \
+                    check_add_page_request_error(
+                        request
+                    )
+                if add_page_request_true:
+                    api_response = add_icd_code_create_response(payload, encounter_id)
+                    if add_page_flag:
+                        page_added = add_page(payload)
+                        if page_added == microservice_constants.ONE:
+                            api_response = make_response(
+                                {
+                                    microservice_constants.MESSAGE:
+                                        app_constants.ICD_ADDED_BUT_PAGE_NOT_ADDED
+                                }
+                            ), status.HTTP_400_BAD_REQUEST
+                        if page_added == microservice_constants.TWO:
+                            api_response = make_response(
+                                {
+                                    microservice_constants.MESSAGE:
+                                        app_constants.ICD_ADDED_BUT_PAGE_HISTORY_NOT_UPDATED
+                                }
+                            ), status.HTTP_400_BAD_REQUEST
 
         return api_response
     except Exception as identifier:
@@ -254,34 +438,59 @@ def check_delete_icd_request_error(encounter_object_id, icd_code_object_id):
     return True, None
 
 
-def delete_icd_code(encounter_object_id, icd_code_object_id):
+def delete_icd_code(encounter_object_id, icd_code_object_id, request):
     """
     This method deletes the icd code object for the icd_code_object_id
     in the encounter object specified by the
     encounter_object_id
     :param encounter_object_id: str value for ObjectID of encounter
     :param icd_code_object_id: str value for ObjectID of icd
+    :param request: request_object
     :return: json and status_code
     """
 
     try:
-        request_true, api_response = check_delete_icd_request_error(encounter_object_id,
-                                                                    icd_code_object_id)
-        if request_true:
-            deletion_success = models.soft_delete_icd_code(ObjectId(encounter_object_id),
-                                                           ObjectId(icd_code_object_id))
-            if not deletion_success:
-                return make_response(
-                    {
-                        microservice_constants.MESSAGE: app_constants.UNABLE_TO_DELETE_ICD_CODE
-                    }
-                ), status.HTTP_500_INTERNAL_SERVER_ERROR
+        delete_icd_request_true, api_response = check_delete_icd_request_error(
+            encounter_object_id,
+            icd_code_object_id
+        )
+        if delete_icd_request_true:
+            add_page_request_true, add_page_flag, api_response = \
+                check_add_page_request_error(
+                    request
+                )
+            if add_page_request_true:
+                deletion_success = models.soft_delete_icd_code(ObjectId(encounter_object_id),
+                                                               ObjectId(icd_code_object_id))
+                if not deletion_success:
+                    return make_response(
+                        {
+                            microservice_constants.MESSAGE: app_constants.UNABLE_TO_DELETE_ICD_CODE
+                        }
+                    ), status.HTTP_500_INTERNAL_SERVER_ERROR
+                else:
+                    api_response = make_response(
+                        {
+                            microservice_constants.MESSAGE: app_constants.ICD_CODE_DELETED
+                        }
+                    ), status.HTTP_200_OK
+                    if add_page_flag:
+                        page_added = add_page(json.loads(request.data))
+                        if page_added == microservice_constants.ONE:
+                            api_response = make_response(
+                                {
+                                    microservice_constants.MESSAGE:
+                                        app_constants.ICD_DELETED_BUT_PAGE_NOT_ADDED
+                                }
+                            ), status.HTTP_400_BAD_REQUEST
+                        if page_added == microservice_constants.TWO:
+                            api_response = make_response(
+                                {
+                                    microservice_constants.MESSAGE:
+                                        app_constants.ICD_DELETED_BUT_PAGE_HISTORY_NOT_UPDATED
+                                }
+                            ), status.HTTP_400_BAD_REQUEST
 
-            return make_response(
-                {
-                    microservice_constants.MESSAGE: app_constants.ICD_CODE_DELETED
-                }
-            ), status.HTTP_200_OK
         return api_response
     except Exception as identifier:
         logger.error(str(identifier))
@@ -339,7 +548,7 @@ def check_update_icd_request_error(encounter_object_id, icd_code_object_id, payl
     if not payload_validation(payload):
         api_response = make_response(
             {
-                microservice_constants.MESSAGE: microservice_constants.INVALID_ATTRIBUTES
+                microservice_constants.MESSAGE: microservice_constants.ICD_MISSING_PAYLOAD
             }
         ), status.HTTP_400_BAD_REQUEST
 
@@ -361,31 +570,53 @@ def update_icd_code(encounter_object_id, icd_code_object_id, request):
     try:
         payload, api_response = make_request_data_json(request)
         if payload:
-            request_true, api_response = check_update_icd_request_error(
+            update_icd_request_true, api_response = check_update_icd_request_error(
                 encounter_object_id,
                 icd_code_object_id,
                 payload
             )
-            if request_true:
-                update_success = models.update_icd_code(
-                    ObjectId(encounter_object_id),
-                    ObjectId(icd_code_object_id),
-                    payload
-                )
-                if not update_success:
-                    return make_response(
-                        {
-                            microservice_constants.UPDATE_ERROR:
-                                app_constants.UNABLE_TO_UPDATE_ICD_CODE
-                        }
-                    ), status.HTTP_400_BAD_REQUEST
+            if update_icd_request_true:
+                add_page_request_true, add_page_flag, api_response = \
+                    check_add_page_request_error(
+                        request
+                    )
+                if add_page_request_true:
+                    update_success = models.update_icd_code(
+                        ObjectId(encounter_object_id),
+                        ObjectId(icd_code_object_id),
+                        payload
+                    )
+                    if update_success:
+                        api_response = make_response(
+                            {
+                                microservice_constants.ICD_ID: icd_code_object_id,
+                                microservice_constants.MESSAGE: app_constants.ICD_CODE_UPDATED
+                            }
+                        ), status.HTTP_200_OK
+                        if add_page_flag:
+                            page_added = add_page(payload)
+                            if page_added == microservice_constants.ONE:
+                                api_response = make_response(
+                                    {
+                                        microservice_constants.MESSAGE:
+                                            app_constants.ICD_UPDATED_BUT_PAGE_NOT_ADDED
+                                    }
+                                ), status.HTTP_400_BAD_REQUEST
+                            if page_added == microservice_constants.TWO:
+                                api_response = make_response(
+                                    {
+                                        microservice_constants.MESSAGE:
+                                            app_constants.ICD_UPDATED_BUT_PAGE_HISTORY_NOT_UPDATED
+                                    }
+                                ), status.HTTP_400_BAD_REQUEST
 
-                return make_response(
-                    {
-                        microservice_constants.ICD_ID: icd_code_object_id,
-                        microservice_constants.MESSAGE: app_constants.ICD_CODE_UPDATED
-                    }
-                ), status.HTTP_200_OK
+                    else:
+                        api_response = make_response(
+                            {
+                                microservice_constants.UPDATE_ERROR:
+                                    app_constants.UNABLE_TO_UPDATE_ICD_CODE
+                            }
+                        ), status.HTTP_400_BAD_REQUEST
 
         return api_response
     except Exception as identifier:

@@ -18,8 +18,8 @@ LOG_FILENAME = "worklowMicroservice"
 REQUEST_BODY_EMPTY = {"message": "Request Body is empty"}
 INVALID_PARAMETER_VALUES = "Invalid parameter values."
 
-INVALID_ENCOUNTER_ID = "Invalid encounter_id"
-INVALID_ICD_ID = "Invalid icdId"
+INVALID_ENCOUNTER_ID = "Requested encounterId is not valid"
+INVALID_ICD_ID = "Requested icdId is not valid"
 
 DATA_NOT_EXISTS = {
     "message": " entry does not exist against provided object id "
@@ -43,13 +43,14 @@ PATIENT_COLLECTION = "patients"
 PAGE_COLLECTION = "pages"
 PATIENT_RECORD_COLLECTION = "patientRecordStatus"
 ENCOUNTER_COLLECTION = "encounters"
+ICD_MAPPING_COLLECTION = "icdMappings"
+ATTESTATION_TAG_COLLECTION = "attestationTags"
 HOST_IP = "HOST_IP"
 HOST_PORT = "HOST_PORT"
 DEBUG = "DEBUG"
 ENV = "ENV"
 DEV_ENV = "dev"
 SECRET_KEY = "SECRET_KEY"
-API_GATEWAY_STAGE = "API_GATEWAY_STAGE"
 RESET_PASSWORD_LINK = "RESET_PASSWORD_LINK"
 FORGOT_PASSWORD_LINK = "FORGOT_PASSWORD_LINK"
 URL = "URL"
@@ -59,11 +60,47 @@ DESCENDING_ORDER = -1
 ADD_TO_SET = "$addToSet"
 ENCOUNTER_ID = "encounterId"
 ICD_ID = "icdId"
-NOT_EXIST_ENCOUNTER_ID = "Given encounterId does not exist in the database"
-NOT_EXIST_ICD_ID = "Given icdId does not exist in the database"
+NOT_EXIST_ENCOUNTER_ID = "Could not find any document with requested encounterId"
+NOT_EXIST_ICD_ID = "Could not find any document with requested icdId"
 DELETED = "deleted"
 LABEL = "label"
 REJECTED = "Rejected"
+
+YEAR = "year"
+PATIENT_ID = "patientID"
+DOS_BOUNDARY_ID = "DOSBoundaryID"
+PATIENT_OBJECT_ID = "patientObjectId"
+
+############
+PAGE_NUMBER = 'pageNumber'
+PAGE_TEXT = 'pageText'
+RECORD_CONTENT_PAGE_ID_KEY = 'recordContent.pageId'
+RECORD_CONTENT_PAGE_ID_FIELD = 'recordContent.$.pageId'
+RECORD_CONTENT_EDIT_HISTORY_FIELD = 'recordContent.$.editHistory'
+SERVICE_REVIEW_TOOL = 'Review Tool'
+SERVICE_KEY = 'service'
+VALUE_KEY = 'value'
+TIME_STAMP = 'timeStamp'
+
+AGGREGATE_UNWIND = '$unwind'
+AGGREGATE_RECORD_CONTENT = '$recordContent'
+AGGREGATE_MATCH = '$match'
+RECORD_CONTENT_PAGE = 'recordContent.page'
+AGGREGATE_PROJECT = '$project'
+PAGE_ID = 'pageId'
+AGGREGATE_RECORD_PAGE_ID = '$recordContent.pageId'
+INDEX = 0
+CONTENT = 'content'
+
+PATIENT_ID_INVALID = "Given patientId is invalid"
+PATIENT_ID_NON_EXISTENT = "Given patientId does not exist"
+PAGE_NUMBER_NON_EXISTENT = "Given pageNumber does non exist"
+ICD_MISSING_PAYLOAD = "ICD is missing from the payload"
+############
+
+KEY_INVALID = "KEY_INVALID"
+KEY_NOT_FOUND = "KEY_NOT_FOUND"
+UPDATE_ERROR = "UPDATE_ERROR"
 # METHODS
 GET = "GET"
 POST = "POST"
@@ -89,8 +126,11 @@ MESSAGE = "message"
 STATUS = "status"
 VALID = "valid"
 
-
 INTERNAL_ERROR = "internal error"
 
 # Log level
 LOG_LEVEL = "LOG_LEVEL"
+
+ELEM_MATCH = "$elemMatch"
+
+MONGO_UPDATED = "updatedExisting"

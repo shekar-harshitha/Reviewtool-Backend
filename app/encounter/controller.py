@@ -149,7 +149,7 @@ def add_dos(encounter_object_id):
 
 @encounter.route("/show-pages/<encounter_id>", methods=[
     microservice_constants.GET])
-# @jwt_required
+@jwt_required
 def nlp_data(encounter_id):
     """
     This API will get the NLP data for the given encounter

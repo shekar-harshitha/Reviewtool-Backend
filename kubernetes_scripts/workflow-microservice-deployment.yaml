@@ -13,6 +13,7 @@ spec:
       labels:
         component: workflow-microservice-pod
     spec:
+      serviceAccountName: ocr-microservice-serviceaccount
       containers:
       - name: workflow-microservice-container
         image: <ACCOUNT>.dkr.ecr.<REGION>.amazonaws.com/<REPO>:<TAG>

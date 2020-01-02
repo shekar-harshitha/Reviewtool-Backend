@@ -566,7 +566,7 @@ def deletion_encounter(patient_object_id, dos_id):
                                                       dos_id)
         if not encounter_id:
             return make_response(
-                app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+                app_constants.ENCOUNTER_ID_NOT_FOUND,
                 status.HTTP_400_BAD_REQUEST
             )
         filters = encounter_id

@@ -24,7 +24,7 @@ pipeline {
                 sh "sed -i 's+<WORKFLOW_MAIL_PASSWORD>+$APP_WORKFLOW_MAIL_PASSWORD+g' app/config.py"
                 sh "sed -i 's@<MONGO_DB_IP>@$MICROSERVICE_HOSTNAME_MONGODB@g' app/config.py"
                 sh "sed -i 's@<API_GATEWAY_URL>@$TF_API_GATEWAY_URL_WORKFLOW@g' app/config.py"
-                //sh "sed -i 's@<API_GATEWAY_STAGE>@$ENV@g' app/config.py"        //Need to check
+                sh "sed -i 's@<API_GATEWAY_STAGE>@$ENV@g' app/config.py"
                 sh "sed -i 's@<HOMEPAGE_URL>@$APP_WORKFLOW_HOMEPAGE_URL@g' app/config.py"
                 sh "sed -i 's@<CLOUD_PLATFORM>@$APP_WORKFLOW_CLOUD_PLATFORM@g' app/config.py"
                 sh "sed -i 's@\"<S3_SIGNED_URL_EXPIRATION>\"@$APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION@g' app/config.py"

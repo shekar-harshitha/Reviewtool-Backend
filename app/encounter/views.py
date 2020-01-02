@@ -9,8 +9,9 @@ from bson.objectid import ObjectId
 from flask import jsonify, make_response, Response
 from flask_api import status
 from logger import EncounterLogger as logger
-from patient.views import get_current_page_text
 from save_page.views import add_page, update_page_id, get_current_page_id
+from patient.views import get_current_page_text
+
 
 
 def get_patient_encounters(patient_id):
@@ -978,7 +979,7 @@ def add_patient_name(encounter_collection_id: ObjectId,
     }
     upsert = False
 
-    encounter_entry = models.add_encounter(
+    encounter_entry = models.add_or_update_encounter(
         query=query, update=update, upsert=upsert
     )
 
@@ -1006,7 +1007,7 @@ def add_dob(encounter_collection_id: ObjectId, dob: str) -> dict:
     }
     upsert = False
 
-    encounter_entry = models.add_encounter(
+    encounter_entry = models.add_or_update_encounter(
         query=query, update=update, upsert=upsert
     )
 
@@ -1034,7 +1035,7 @@ def add_provider(encounter_collection_id: ObjectId, provider: str) -> dict:
     }
     upsert = False
 
-    encounter_entry = models.add_encounter(
+    encounter_entry = models.add_or_update_encounter(
         query=query, update=update, upsert=upsert
     )
 

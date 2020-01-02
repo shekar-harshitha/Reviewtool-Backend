@@ -9,15 +9,9 @@ from manage import app
 import save_page.models as models
 from nlp.parser import parse_xml_codes
 import nlp.constants as nlp_constants
-from encounter.views import initialize_encounter
 import encounter.constants as encounter_constants
 from icd.views import add_icd_codes, get_icd_codes, delete_icd_code
 import icd.constants as icd_constants
-from encounter.views import add_dob
-from encounter.views import add_dos_value
-from encounter.views import add_patient_name
-from encounter.views import add_provider
-from encounter.views import update_encounter_end_position
 from logger import SavePageLogger as logger
 
 
@@ -125,11 +119,19 @@ def get_mock_request():
                 encounter_constants.END_PAGE_ID: str(end_page_id)
             })
 
+        def empty_json(self):
+            self.data = json.dumps({})
+
     return MockRequest()
 
 
 def process_encounters(patient_object_id, page_object_id, page_number,
                        dos_boundary_dict, patient_info_dict, providers_dict):
+    # Avoiding circular imports.
+    from encounter.views import initialize_encounter, add_dob, add_dos_value, \
+                                add_patient_name, add_provider, \
+                                update_encounter_end_position
+
     # List of encounters created.
     encounters_list = []
 
@@ -181,7 +183,11 @@ def process_encounters(patient_object_id, page_object_id, page_number,
             if PAGE_NUMBER in icd:
                 if icd[PAGE_NUMBER] == page_number:
                     icd_object_id = icd[ICD_ID]
-                    delete_icd_code(encounter_object_id, icd_object_id)
+                    delete_request = get_mock_request()
+                    delete_request.empty_json()
+                    delete_icd_code(encounter_object_id,
+                                    icd_object_id,
+                                    delete_request)
                     logger.info(SOFT_DELETING_ICDS + str(icd_object_id))
 
         # Adding codes to the encounter.

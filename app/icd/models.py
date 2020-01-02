@@ -228,6 +228,107 @@ def update_icd_code(encounter_object_id, icd_code_object_id, payload):
     return True
 
 
+def is_patient(key_arg):
+    """
+    This will check if patient exist against the patient_id or not
+    :param key_arg: key value pair for patient's object id
+    :return: bool
+    """
+    try:
+        patient_entry = microservice_db[microservice_constants.PATIENT_COLLECTION].find_one(
+            key_arg
+        )
+        return patient_entry
+    except Exception:
+        return False
+
+
+def add_page_data(data):
+    """
+    This function adds a page entry in page collection.
+
+    Arguments:
+        data -- file name of patient,
+                year when the file was uploaded,
+                s3 path for file
+    Return:
+        objectID -- page ID for the added entry
+    """
+    try:
+        page_data = microservice_db[microservice_constants.PAGE_COLLECTION].insert_one(
+            data
+        )
+        return page_data.inserted_id
+    except Exception:
+        return None
+
+
+def get_current_page_id(pipeline):
+    """
+    This function will get the current page id from patient collection
+    :param pipeline: pipeline to execute
+    :return: objectID or False
+    """
+    try:
+        current_page_id = microservice_db[microservice_constants.PATIENT_COLLECTION].aggregate(
+            pipeline
+        )
+        return list(current_page_id)
+    except Exception:
+        return None
+
+
+def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
+    """
+    This will update the current page id to new page id in recordContent and
+    add a new entry to edit history in patient collection
+    :param patient_object_id: the object id of patient object in
+            Patient Collection
+    :param current_page_id: the current pageId in recordContent in
+            Patient Collection
+    :param new_page_id: the object id of the new page added into the Page
+    collection
+    :param time_stamp : timestamp value sent by frontend
+    :return: bool
+    """
+
+    try:
+        microservice_db[microservice_constants.PATIENT_COLLECTION].update(
+            {
+                microservice_constants.MONGO_ID: patient_object_id,
+                microservice_constants.RECORD_CONTENT_PAGE_ID_KEY: current_page_id
+            },
+            {
+                microservice_constants.SET:
+                    {
+                        microservice_constants.RECORD_CONTENT_PAGE_ID_FIELD: new_page_id
+                    }
+            }
+        )
+    except Exception:
+        return False
+
+    try:
+        microservice_db[microservice_constants.PATIENT_COLLECTION].update(
+            {
+                microservice_constants.MONGO_ID: patient_object_id,
+                microservice_constants.RECORD_CONTENT_PAGE_ID_KEY: new_page_id
+            },
+            {
+                microservice_constants.ADD_TO_SET: {
+                    microservice_constants.RECORD_CONTENT_EDIT_HISTORY_FIELD: {
+                        microservice_constants.SERVICE_KEY: microservice_constants.SERVICE_REVIEW_TOOL,
+                        microservice_constants.VALUE_KEY: current_page_id,
+                        microservice_constants.TIME_STAMP: time_stamp
+                    }
+                }
+            }
+        )
+    except Exception:
+        return False
+    return True
+
+
 # UPDATE ICD CODE STATUS
 def update_icd_code_status_model(query, values):
     """
@@ -248,7 +349,7 @@ def update_icd_code_status_model(query, values):
         return None
 
 
-#GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
+# GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
 def get_hcc_and_rxhcc_model(query, projection):
     """
     This function gets the hcc and rxhcc with reference to particular icd code and dos.
@@ -268,7 +369,7 @@ def get_hcc_and_rxhcc_model(query, projection):
         return None
 
 
-#STANDARD FUNCTION
+# STANDARD FUNCTION
 def is_entry_exist(query, collection_name):
     """
     This will check if collection entry exist against the given object id or not

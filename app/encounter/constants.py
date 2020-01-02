@@ -26,11 +26,11 @@ CUST_ID = "custID"
 PATIENTS = "patients"
 GLOBAL_METADATA_ID = "globalMetadataID"
 
-PATIENT_NAME = "patientName"
-DOB = "dob"
-DATE_OF_BIRTH = "dateOfBirth"
-PROVIDER = "provider"
-PROVIDER_CRED = "providerCred"
+PATIENT_NAME = 'patientName'
+DOB = 'dob'
+DATE_OF_BIRTH = 'dateOfBirth'
+PROVIDER = 'provider'
+PROVIDER_CRED = 'providerCred'
 
 ENCOUNTER_OBJECT_ID = "encounterObjectId"
 DOS = "dos"

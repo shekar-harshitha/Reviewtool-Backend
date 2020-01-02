@@ -246,8 +246,6 @@ def make_request_data_json(request):
 def remove_extra_attibutes_from_payload(payload):
     new_payload = dict(payload)
 
-    if microservice_constants.PAGE_NUMBER in new_payload:
-        del new_payload[microservice_constants.PAGE_NUMBER]
     if microservice_constants.PATIENT_ID in new_payload:
         del new_payload[microservice_constants.PATIENT_ID]
     if microservice_constants.PAGE_TEXT in new_payload:

@@ -23,7 +23,14 @@ def remove_text_tag(str_with_text: str) -> str:
         str_with_text
     )
 
-    return xml_str_no_text_tags
+    xml_str_no_text_ignore_tags = re.sub(
+        app_constants.IGNORE_TAG_REGEX,
+        app_constants.EMPTY_STRING,
+        xml_str_no_text_tags,
+        flags=re.DOTALL
+    )
+
+    return xml_str_no_text_ignore_tags
 
 
 def parse_codes(dos_boundary) -> dict:
@@ -145,6 +152,8 @@ def parse_xml_codes(xml_str: str) -> tuple:
     xml_str_complete = app_constants.XmlTags.DOCUMENT_TAG.value + \
         xml_str_no_text_tags + \
         app_constants.XmlTags.DOCUMENT_CLOSE_TAG.value
+
+    print(xml_str_complete)
 
     # Parsing XML.
     tree = ET.fromstring(xml_str_complete)

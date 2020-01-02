@@ -158,7 +158,7 @@ if __name__ == "__main__":
     app.register_blueprint(workflow_controller.workflow, url_prefix="/workflow")
     app.register_blueprint(
         authentication_contoller.auth,
-        url_prefix="/" + app.config.get(const.API_GATEWAY_STAGE) + "/auth",
+        url_prefix="/auth"
     )
     app.register_blueprint(
         login_configuration_controller.login_config, url_prefix="/user-config"

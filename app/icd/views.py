@@ -243,6 +243,18 @@ def make_request_data_json(request):
         return None, api_response
 
 
+def remove_extra_attibutes_from_payload(payload):
+    new_payload = dict(payload)
+
+    if microservice_constants.PAGE_NUMBER in new_payload:
+        del new_payload[microservice_constants.PAGE_NUMBER]
+    if microservice_constants.PATIENT_ID in new_payload:
+        del new_payload[microservice_constants.PATIENT_ID]
+    if microservice_constants.PAGE_TEXT in new_payload:
+        del new_payload[microservice_constants.PAGE_TEXT]
+
+    return new_payload
+
 def add_icd_code_create_response(payload, encounter_id):
     """
     This method receives the request data and encounter_id to put into db
@@ -254,7 +266,9 @@ def add_icd_code_create_response(payload, encounter_id):
 
     payload[microservice_constants.MONGO_ID] = ObjectId()
 
-    update_response = models.add_icd_code(ObjectId(encounter_id), payload)
+    new_payload = remove_extra_attibutes_from_payload(payload)
+
+    update_response = models.add_icd_code(ObjectId(encounter_id), new_payload)
 
     if update_response == microservice_constants.ONE:
         return make_response(

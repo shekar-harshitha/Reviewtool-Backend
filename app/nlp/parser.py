@@ -153,8 +153,6 @@ def parse_xml_codes(xml_str: str) -> tuple:
         xml_str_no_text_tags + \
         app_constants.XmlTags.DOCUMENT_CLOSE_TAG.value
 
-    print(xml_str_complete)
-
     # Parsing XML.
     tree = ET.fromstring(xml_str_complete)
 

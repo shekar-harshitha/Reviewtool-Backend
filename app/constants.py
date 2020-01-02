@@ -68,7 +68,7 @@ LABEL = "label"
 REJECTED = "Rejected"
 
 YEAR = "year"
-PATIENT_ID = "patientId"
+PATIENT_ID = "patientID"
 DOS_BOUNDARY_ID = "DOSBoundaryID"
 PATIENT_OBJECT_ID = "patientObjectId"
 

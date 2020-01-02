@@ -123,6 +123,7 @@ def delete_encounter(query):
         return None
     except Exception as identifier:
         logger.error(str(identifier))
+        return None
 
 
 def get_last_dos_boundary_of_patient(query: str, sort_query: str) -> int:
@@ -197,10 +198,8 @@ def update_attestation_model(query, values):
         ].update_one(query, values)
 
         return updateResult
-    except Exception:
-        logger.exception(
-            f"Exception occurred while updating attestation against encounter"
-        )
+    except Exception as identifier:
+        logger.error(str(identifier))
         return None
 
 
@@ -218,10 +217,8 @@ def get_id_of_attribute_with_value_no_model(query):
         ].find_one(query, {microservice_constants.MONGO_ID: 1})
 
         return required_data
-    except Exception:
-        logger.exception(
-            f"Exception occurred while getting id against attestation attribute"
-        )
+    except Exception as identifier:
+        logger.error(str(identifier))
         return None
 
 
@@ -308,8 +305,6 @@ def get_tag_of_attribute_with_value_no_model(query):
         ].find_one(query, {app_constants.TAG: 1, microservice_constants.MONGO_ID: 0})
 
         return required_data
-    except Exception:
-        logger.exception(
-            f"Exception occurred while getting id against attestation attribute"
-        )
+    except Exception as identifier:
+        logger.error(str(identifier))
         return None

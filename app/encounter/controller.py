@@ -10,6 +10,7 @@ from encounter.views import (
     update_encounter_end_position,
     get_encounter_attestations,
     add_dos_encounters,
+    get_nlp_data
 )
 import encounter.constants as app_constants
 from flask_jwt_extended import jwt_required
@@ -144,3 +145,15 @@ def add_dos(encounter_object_id):
     :return: JSON
     """
     return add_dos_encounters(request, encounter_object_id)
+
+
+@encounter.route("/show-pages/<encounter_id>", methods=[
+    microservice_constants.GET])
+# @jwt_required
+def nlp_data(encounter_id):
+    """
+    This API will get the NLP data for the given encounter
+    :param encounter_id: encounter collection object id
+    :return: object
+    """
+    return get_nlp_data(encounter_id)

@@ -1,3 +1,4 @@
+from ocr.views import check_patient_reference
 import json
 import re
 import boto3
@@ -6,7 +7,7 @@ from botocore.client import Config as botocore_config
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
 from flask_api import status
-
+from global_metadata.views import get_customer_data
 from constants import *
 from patient.constants import *
 import patient.models as models
@@ -224,17 +225,14 @@ def add_patient_record_status(patient_object_id):
     return True
 
 
-from ocr.views import check_patient_reference
-
-
 def get_page(request, patient_id, page_number):
     """[summary]
-    
+
     Arguments:
         request  -- [description]
         patient_id  -- [description]
         page_number  -- [description]
-    
+
     Returns:
         [type] -- [description]
     """
@@ -453,8 +451,7 @@ def signed_url(patient_id):
                 return make_response(
                     {
                         MESSAGE: FILE_NOT_FOUND
-                    }
-                    , status.HTTP_404_NOT_FOUND
+                    }, status.HTTP_404_NOT_FOUND
                 )
 
             s3_bucket, s3_key, api_response = get_bucket_and_key(s3_url)
@@ -478,7 +475,7 @@ def signed_url(patient_id):
 def ocr_status(file_name, year):
     """ This function will check the `file_name` and
         `year` in the `patients` collection
-    
+
     Arguments:
         file_name {[String]} -- [Name of the file]
         year {[String]} -- [year of file]
@@ -502,3 +499,24 @@ def ocr_status(file_name, year):
                 ERROR: INTERNAL_ERROR
             }, status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
+
+def make_report(patient_id):
+    """[summary]
+
+    Arguments:
+        patient_id {[string]} -- [patient object id]
+    """
+    customer_repsonse = get_customer_data(patient_id)
+    if type(customer_repsonse) == tuple:
+        customer_repsonse = json.loads(customer_repsonse[0].get_data())
+        customer_name = customer_repsonse.get(CUSTOMER_NAME)
+        customer_id = customer_repsonse.get(MONGO_ID)
+        # if 'customerName' in customer_repsonse:
+        #     print(customer_repsonse["customerName"])
+        if customer_name:
+            response = models.make_report_of_patient(patient_id, customer_name, customer_id)
+            return make_response(response, status.HTTP_200_OK)
+            
+        else:
+            return make_response(customer_repsonse,status.HTTP_400_BAD_REQUEST)

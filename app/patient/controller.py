@@ -1,5 +1,5 @@
 from flask import request, Blueprint
-from patient.views import add_patient_data ,get_page
+from patient.views import add_patient_data ,get_page, make_report
 from flask_jwt_extended import jwt_required
 from patient.views import add_patient_data
 from patient.views import get_current_page_text
@@ -63,3 +63,14 @@ def check_ocr_status(file_name, year):
     :return: response in JSON
     """
     return ocr_status(file_name, int(year))
+
+
+@patient.route('/generate-report/<patient_id>', methods=['GET'])
+@jwt_required
+def genarate_report(patient_id):
+    """
+    API Call to check if file with the given year exist
+    in `patient` collection
+    :return: response in JSON
+    """
+    return make_report(patient_id)

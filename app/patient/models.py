@@ -7,6 +7,13 @@ from manage import microservice_db
 from logger import PatientLogger as logger
 import datetime
 from bson import ObjectId
+from bson.objectid import ObjectId
+from flask import jsonify, make_response
+from flask_api import status
+from openpyxl import Workbook, load_workbook
+import os
+from config import Config
+import boto3
 
 
 def is_global_metadata(key_arg):
@@ -103,10 +110,10 @@ def update_local_metadata(spec, document, upsert, projection):
     try:
         local_metadata = \
             microservice_db[const.LOCAL_METADATA_COLLECTION]. \
-                find_one_and_update(spec, document,
-                                    projection=projection,
-                                    upsert=upsert,
-                                    return_document=True)
+            find_one_and_update(spec, document,
+                                projection=projection,
+                                upsert=upsert,
+                                return_document=True)
         return local_metadata
     except Exception as e:
         logger.error("Invalid attributes")
@@ -192,7 +199,7 @@ def update_ids(result, patient_id, page_number):
                 patients_const.RECORDCONTENT_EDITHISTORY_ELE2_SERVICE: service,
                 patients_const.RECORDCONTENT_EDITHISTORY_ELE2_TIMESTAMP: datetime.datetime.now(),
                 patients_const.RECORDCONTENT_EDITHISTORY_ELE2_DELETED: True
-                }},
+            }},
             upsert=False,
             array_filters=[
                 {patients_const.ELE2_VALUE: ObjectId(history_page_id)}]
@@ -200,23 +207,23 @@ def update_ids(result, patient_id, page_number):
 
 
 def get_previous_page(request, patient_id, page_number):
-    """This function use `get_ids` 
+    """This function use `get_ids`
         return the current page_id on the basis of timestamp.
         After getting the id's it update the `page_id's` in `patient collection`
 
 
     Arguments:
-        patient_id {[type]} -- ObjectId 
+        patient_id {[type]} -- ObjectId
         page_number {[type]} -- The page_number at which the user currently present
     """
     try:
-        ## Fetch id's
+        # Fetch id's
         result = get_ids(patient_id, page_number)
-        ## Update id's
+        # Update id's
         update_ids(result, patient_id, page_number)
 
-        ## This pipeline filter the `patients collection` and get the updated or the previous id on the basis of 
-        ## `edithistory` of page
+        # This pipeline filter the `patients collection` and get the updated or the previous id on the basis of
+        # `edithistory` of page
         get_page_id = [
             {'$unwind': '$' + patients_const.RECORDCONTENT},
             {'$match': {patients_const._ID: ObjectId(patient_id),
@@ -303,7 +310,7 @@ def check_ocr_status_patients(file_name, year):
     """ This function hit `patient`
         and check whether file is exist for the
         given year.
-    
+
     Arguments:
         file_name {[String]} -- [Name of file]
         year {[String]} -- [year]
@@ -323,3 +330,220 @@ def check_ocr_status_patients(file_name, year):
     except AttributeError as identifier:
         logger.error(str(identifier))
         return None
+
+
+def make_report_of_patient(patient_id, customer_name, customer_id):
+    """[summary]
+    
+    Arguments:
+        patient_id : String -- patient id from patients collections
+        customer_name : String -- customer name from customer collection
+        customer_id : String-- customer id against which reports will be saved
+    """
+## Pipeline this will create charts against patient id
+    report_pipeline = [{patients_const.LOOKUP:
+                        {
+                            'from': const.ENCOUNTER_COLLECTION,
+                            patients_const.LOCALFIELD: patients_const.MONGO_ID,
+                            patients_const.FORIEGN_FILED: patients_const.PATIENT_MSID,
+                            'as': patients_const.OCR_CHARTS
+                        }},
+                       {
+        '$unwind':
+        {
+            patients_const.PATH: "$" + patients_const.OCR_CHARTS,
+            patients_const.PRESERVENULLANDEMPTYARRAYS: True
+        }},
+        {'$unwind':
+         {
+             patients_const.PATH: "$" + patients_const.OCR_CHARTS_ICDS,
+             patients_const.PRESERVENULLANDEMPTYARRAYS: True
+         }},
+        {'$match':
+         {patients_const.OCR_CHARTS_PATIENTMSID:
+          {'$eq': ObjectId(patient_id)}
+          }
+         },
+        {'$match':
+         {patients_const.OCR_CHARTS_ICDS_DELETED:
+          {'$ne': True}}},
+        {patients_const.PROJECT:
+         {
+             const.MONGO_ID: 0,
+             patients_const.FILENAME:
+             {
+                 patients_const.IF_NULL:
+                 ['$' + patients_const.PATIENT_ID, None]
+             },
+             patients_const.PAGECOUNT:
+             {
+                 patients_const.IF_NULL:
+                 ['$' + patients_const.PDF_PAGES, None]
+             },
+             patients_const.YEAR:
+             {
+                 patients_const.IF_NULL:
+                 ['$' + patients_const.YEAR, None]},
+             patients_const.PATIENT_NAME:
+             {
+                 patients_const.IF_NULL: [
+                     '$' + patients_const.OCR_CHARTS_PATIENTNAME, None]
+             },
+             patients_const.PATIENT_NAME_MATCH:
+             {
+                 patients_const.IF_NULL: [
+                     '$' + patients_const.OCR_CHARTS_ATTESTATION_PATIENTNAME, None]
+             },
+             patients_const.PATIENT_DOB:
+             {
+                 patients_const.IF_NULL:
+                 ['$' + patients_const.OCR_CHARTS_DOB, None]
+             },
+             patients_const.PATIENT_DOB_MATCH:
+             {
+                 patients_const.IF_NULL: [
+                     '$' + patients_const.OCR_CHARTS_ATTESTATION_PATIENTDOB, None]
+             },
+             patients_const.PROVIDER:
+             {
+                 patients_const.IF_NULL:
+                 ['$' + patients_const.OCR_CHARTS_PROVIDER, None]
+             },
+             patients_const.SIG_PRESENT:
+             {
+                 patients_const.IF_NULL: [
+                     '$' + patients_const.OCR_CHARTS_ATTESTATION_CLINICIANSIGNATURE, None]
+             },
+             patients_const.CREDENTIALS_PRESENT:
+             {
+                 patients_const.IF_NULL: [
+                     '$' + patients_const.OCR_CHARTS_ATTESTATION_CREDENTIALS, None]
+             },
+             patients_const.DATE_OF_SERVICE:
+             {
+                 patients_const.IF_NULL:
+                 ['$' + patients_const.OCR_CHARTS_DOS, None]
+             },
+             patients_const.HCC_FOUND:
+             {
+                 patients_const.IF_NULL: [
+                     '$' + patients_const.OCR_CHARTS_ATTESTATION_HCCPRESENT, None]
+             },
+             patients_const.ICD_DX_CODE:
+             {
+                 patients_const.IF_NULL:
+                 ['$' + patients_const.OCR_CHARTS_ICDS_ICD, None]
+             },
+             patients_const.HCC_CATEGORY:
+             {
+                 patients_const.IF_NULL:
+                 ['$' + patients_const.OCR_CHARTS_ICDS_HCC, None]
+             },
+             patients_const.STATUS:
+             {
+                 patients_const.IF_NULL: [
+                     '$' + patients_const.OCR_CHARTS_ICDS_STATUS, None]
+             }
+         }}
+    ]
+
+    charts = list(
+        microservice_db[const.PATIENT_COLLECTION].aggregate(report_pipeline))
+    return_charts = []
+## Get the ids of charts whcih have status rejected
+    worlflow_ids = microservice_db[const.STAGES_COLLECTION].find(
+        {patients_const.LABEL:
+         {'$in': [patients_const.REJECTED_STAGES_LIST]}},
+        {const.MONGO_ID: 1}
+    )
+    worlflow_id = []
+    for _id in worlflow_ids:
+        worlflow_id.append(_id[const.MONGO_ID])
+
+    if len(charts) > 0:
+        for state in charts:
+            if state[patients_const.STATUS] not in worlflow_id:
+                del state[patients_const.STATUS]
+                return_charts.append(state)
+
+        ####
+        # Check file exist in s3:
+        s3 = boto3.resource(const.S3)
+        bucket_name = Config.SFTP_BUCKET
+        bucket = s3.Bucket(bucket_name)
+        filename_check = customer_name + '_' + str(state[patients_const.YEAR]) + patients_const.XLSX
+        key = patients_const.HOME + customer_id + patients_const.REPORTS + filename_check
+        objs = list(bucket.objects.filter(Prefix=key))
+        if len(objs) > 0 and objs[0].key == key:
+            s3.Bucket(bucket_name).download_file(key, patients_const.TEMP_XLSX)
+            filename = patients_const.TEMP_XLSX
+            wb = load_workbook(filename=filename)
+        else:
+            filename = customer_name + '_' + str(state[patients_const.YEAR]) + patients_const.XLSX
+            wb = Workbook()
+            sheets = wb.sheetnames
+            if patients_const.SHEET in sheets:
+                remove_sheet = wb[patients_const.SHEET]
+                wb.remove(remove_sheet)
+## Sheet title
+        sheet_title = state[patients_const.FILENAME]
+        sheets = wb.sheetnames
+        if sheet_title in sheets:
+            # remove_sheet = wb['Sheet']
+            os.remove(filename)
+            return make_response(patients_const.REPORT_ALREDY_EXIST,status.HTTP_200_OK)
+            # wb.remove(remove_sheet)
+        sheet = wb.create_sheet(title=sheet_title)
+
+        row = 1
+        col = 0
+
+        header = True
+
+        keys = [
+            patients_const.FILENAME,
+            patients_const.PAGECOUNT,
+            patients_const.PATIENT_NAME,
+            patients_const.PATIENT_NAME_MATCH,
+            patients_const.PATIENT_DOB,
+            patients_const.PATIENT_DOB_MATCH,
+            patients_const.PROVIDER,
+            patients_const.SIG_PRESENT,
+            patients_const.CREDENTIALS_PRESENT,
+            patients_const.DATE_OF_SERVICE,
+            patients_const.HCC_FOUND,
+            patients_const.ICD_DX_CODE,
+            patients_const.HCC_CATEGORY
+        ]
+
+        for d in return_charts:
+            for key in keys:
+                col += 1
+                if header:
+                    sheet.cell(row, col, key)
+
+                value = d[key]
+
+                if value is None:
+                    value = patients_const.NULL
+
+                sheet.cell(row + 1, col, value)
+            row += 1
+            col = 0
+            header = False
+
+        wb.save(filename=filename)
+        print(filename)
+        if filename == patients_const.TEMP_XLSX:
+            filename = filename_check
+            upload_key = patients_const.HOME + customer_id + patients_const.REPORTS + filename
+            s3.Bucket(bucket_name).upload_file(patients_const.TEMP_XLSX, upload_key)
+            os.remove(patients_const.TEMP_XLSX)
+        else:
+            upload_key = patients_const.HOME + customer_id + patients_const.REPORTS + filename
+            s3.Bucket(bucket_name).upload_file(filename, upload_key)
+            os.remove(filename)
+        report = {patients_const.SUCCESS: upload_key}
+        return report
+    report = make_response(patients_const.NO_RECORD_FOUND,status.HTTP_200_OK)
+    return report

@@ -544,14 +544,26 @@ def deletion_encounter(patient_object_id, dos_id):
     :return: json
     """
     try:
-
-        patient_object_id = make_object_id(patient_object_id)
-        if patient_object_id is None:
+        # check if patient_object_id is valid and entry exists
+        patient_collection_id = check_mongo_entry(
+            microservice_constants.PATIENT_COLLECTION, patient_object_id
+        )
+        if patient_collection_id == app_constants.INVALID_OBJECT_ID:
             return make_response(
-                app_constants.INVALID_PATIENT_OBJECT_ID,
+                app_constants.INVALID_ENCOUNTER_OBJECT_ID,
                 status.HTTP_400_BAD_REQUEST
             )
-        encounter_id = models.get_encounter_object_id(patient_object_id, dos_id)
+        elif patient_collection_id == app_constants.ENTRY_NOT_EXIST:
+            logger.error(
+                app_constants.PATIENT_DATA_NOT_EXIST[
+                    microservice_constants.MESSAGE]
+            )
+            return make_response(
+                app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+            )
+
+        encounter_id = models.get_encounter_object_id(patient_collection_id,
+                                                      dos_id)
         if not encounter_id:
             return make_response(
                 app_constants.INVALID_ENCOUNTER_OBJECT_ID,

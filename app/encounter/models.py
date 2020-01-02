@@ -276,7 +276,7 @@ def get_encounter_object_id(patient_object_id, dos_id):
     """
     try:
         encounter_entry = microservice_db[
-            microservice_constants.PATIENT_COLLECTION].find_one(
+            microservice_constants.ENCOUNTER_COLLECTION].find_one(
             {
                 microservice_constants.PATIENT_MSID: patient_object_id,
                 app_constants.DOS_BOUNDARY_ID: dos_id

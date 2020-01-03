@@ -325,7 +325,6 @@ def check_ocr_status_patients(file_name, year):
                 const.MONGO_ID: 1
             }
         )
-        print(result)
         return result
     except AttributeError as identifier:
         logger.error(str(identifier))

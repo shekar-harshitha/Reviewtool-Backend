@@ -1,6 +1,6 @@
 import json
 from datetime import datetime
-
+import xml.etree.ElementTree as etree
 from bson.objectid import ObjectId
 from flask import make_response, jsonify
 from flask_api import status
@@ -9,6 +9,7 @@ import constants as microservice_constants
 import nlp.constants as app_constants
 import nlp.models as models
 from logger import NLPLogger as logger
+from save_page.views import invoke_parser, process_encounters
 
 
 def add_nlp_data(request, patient_id):
@@ -78,6 +79,23 @@ def add_nlp_data(request, patient_id):
         logger.error(app_constants.ATTRIBUTES_INVALID)
         return make_response({microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
                              status.HTTP_400_BAD_REQUEST)
+    try:
+        dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
+            page_text, int(page_number)
+        )
+
+        if dos_boundary_dict:
+            _ = process_encounters(
+                patient_object_id,
+                page_object_id,
+                int(page_number),
+                dos_boundary_dict,
+                patient_info_dict,
+                providers_dict
+            )
+    except etree.ParseError as e:
+        logger.error(e)
+
     return make_response({microservice_constants.MESSAGE: app_constants.SUCCESS_MESSAGE},
                          status.HTTP_200_OK)
 

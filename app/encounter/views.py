@@ -1071,6 +1071,7 @@ def attestation_verification_view(patient_object_id):
     encounters_ids = [data.get(app_constants.ENCOUNTER_OBJECT_ID) for data in encounters_list]
     attestations = []
     for id in encounters_ids:
+        res = get_encounter_attestations(id)
         attestations.append(json.loads(res[0]))
     rule_list = []
     for attest in attestations:

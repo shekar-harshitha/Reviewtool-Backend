@@ -150,7 +150,7 @@ def add_dos(encounter_object_id):
 
 #VERIFY ENCOUNTERS ATTESTATION FOR PATIENT
 @encounter.route("/verify-attestations/<patient_object_id>", methods=[microservice_constants.GET])
-# @jwt_required
+@jwt_required
 def attestation_verification(patient_object_id):
     """
     This API will verify the attestation for particular patient in encounter collection
@@ -158,6 +158,8 @@ def attestation_verification(patient_object_id):
     :return: JSON, status
     """
     return attestation_verification_view(patient_object_id)
+
+    
 @encounter.route("/show-pages/<encounter_id>", methods=[
     microservice_constants.GET])
 @jwt_required

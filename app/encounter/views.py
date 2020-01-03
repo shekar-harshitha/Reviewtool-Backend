@@ -551,7 +551,7 @@ def deletion_encounter(patient_object_id, dos_id):
         )
         if patient_collection_id == app_constants.INVALID_OBJECT_ID:
             return make_response(
-                app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+                app_constants.INVALID_PATIENT_OBJECT_ID,
                 status.HTTP_400_BAD_REQUEST
             )
         elif patient_collection_id == app_constants.ENTRY_NOT_EXIST:
@@ -567,12 +567,10 @@ def deletion_encounter(patient_object_id, dos_id):
                                                       dos_id)
         if not encounter_id:
             return make_response(
-                app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+                app_constants.ENCOUNTER_ID_NOT_FOUND,
                 status.HTTP_400_BAD_REQUEST
             )
-        filters = {
-            microservice_constants.MONGO_ID: encounter_id
-        }
+        filters = encounter_id
         projection = {
             app_constants.PATIENT_MSID: 1,
             app_constants.POSITIONS_LIST: 1,
@@ -657,9 +655,8 @@ def delete_encounter_text(properties):
             app_constants.END_PAGE_ID]
         dos_id = int(properties[app_constants.DOS_BOUNDARY_ID])
     except Exception as identifier:
-
         logger.error(str(identifier))
-        return app_constants.INVALID_PARAMETERS
+        return app_constants.INVALID_PARAMETERS[microservice_constants.ERROR]
     # get start_page_number
     patient_entry = models.get_page_number(patient_object_id,
                                                start_page_id)

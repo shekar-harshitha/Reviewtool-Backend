@@ -12,6 +12,7 @@ USER_ID = "userId"
 STATUS = "status"
 NO = "no"
 TAG = "tag"
+IS_ENCOUNTERS_ATTESTED = "isEncountersAttested"
 NOT_FOUND = " not found"
 ERROR = "Error"
 INVALID_PARAMETERS = {"error": "Parameter values are invalid"}

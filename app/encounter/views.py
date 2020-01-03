@@ -1037,3 +1037,50 @@ def add_provider(encounter_collection_id: ObjectId, provider: str) -> dict:
     )
 
     return encounter_entry
+
+
+#VERIFY ENCOUNTERS ATTESTATION FOR PATIENT
+def attestation_verification_view(patient_object_id):
+    """
+    This API will verify the attestation for particular patient in encounter collection
+    :param: patient_object_id
+    :return: true or false message
+    """
+
+    is_valid_patient_object_id = make_object_id(patient_object_id)
+    if not is_valid_patient_object_id:
+        return make_response(
+            app_constants.INVALID_PATIENT_OBJECT_ID,
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_patient_exist = \
+        check_entity_reference(ObjectId(patient_object_id),
+                               microservice_constants.PATIENT_COLLECTION)
+    if not is_patient_exist:
+        logger.error(
+            app_constants.PATIENT_DATA_NOT_EXIST[
+                microservice_constants.MESSAGE]
+        )
+        return make_response(
+            app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
+        )
+
+    encounters_list = get_patient_encounters(patient_object_id)
+    encounters_list = json.loads(encounters_list[0].get_data())
+    encounters_ids = [data.get(app_constants.ENCOUNTER_OBJECT_ID) for data in encounters_list]
+    attestations = []
+    for id in encounters_ids:
+        attestations.append(json.loads(res[0]))
+    rule_list = []
+    for attest in attestations:
+        if attest.get(app_constants.ATTESTATION):
+            rule_list.append(attest.get(app_constants.ATTESTATION))
+        else:
+            rule_list.append(None)
+    if None in rule_list:
+        res =  { app_constants.IS_ENCOUNTERS_ATTESTED: False }
+    else:
+        res = { app_constants.IS_ENCOUNTERS_ATTESTED: True }
+    return jsonify(res), status.HTTP_200_OK
+    

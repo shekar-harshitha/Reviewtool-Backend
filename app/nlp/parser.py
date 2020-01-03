@@ -2,7 +2,7 @@
 This is a Parser to find ICD codes and Encounter in given text.
 """
 import re
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as etree
 
 import nlp.constants as app_constants
 from logger import XmlParserLogger as logger
@@ -156,9 +156,9 @@ def parse_xml_codes(xml_str: str) -> tuple:
 
     try:
         # Parsing XML.
-        tree = ET.fromstring(xml_str_complete)
+        tree = etree.fromstring(xml_str_complete)
         logger.info(app_constants.XML_PARSE_SUCCESS)
-    except ET.ParseError as e:
+    except etree.ParseError as e:
         raise e
 
     get_patient_info_flag = True

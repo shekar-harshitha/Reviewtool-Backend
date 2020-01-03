@@ -1,4 +1,5 @@
 import json
+import xml.etree.ElementTree as etree
 from datetime import datetime, timedelta
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
@@ -85,7 +86,7 @@ def save_page_data(request):
                 patient_info_dict,
                 providers_dict
             )
-    except Exception as e:
+    except etree.ParseError as e:
         logger.error(e)
 
 

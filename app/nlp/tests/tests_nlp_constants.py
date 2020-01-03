@@ -2,9 +2,9 @@
 # Test
 TEST_XML_STRING_LITERAL = """
 <dosboundary id='1040'>        Community HEALTH CARE
-    <patname>John Doe</patname>
+    <ignore><patname>John Doe</patname>
     70 Y old Male, DOB: 01/01/1900
-    Account Number: 3481
+    Account Number: 3481</ignore>
     123 FAKEADDRESS, FAKECITY, ST-
     9759
     Home: <dos>01/01/1900</dos>
@@ -25,7 +25,7 @@ TEST_XML_STRING_LITERAL = """
     Status: Former:
     Diabetic Education
     Date completed: >
-    <patname>FAKELASTNAME2, FIRSTNAME2</patname>
+    <patname>Doe, John</patname>
     HbA1c
     <procred>Dr. Jane Doe, MD</procred>Date last done: 03/10/2017 >
     Result: 8.3
@@ -90,7 +90,7 @@ TEST_PARSE_XML_CODE = (
     },
     {
         'dosboundary': '1040',
-        'patname': 'John Doe',
+        'patname': 'Doe, John',
         'dob': '01/01/1900'
     },
     {
@@ -99,22 +99,3 @@ TEST_PARSE_XML_CODE = (
         }
     }
 )
-
-TEST_PARSE_NAME_DOB = {
-    'DOSBoundary': '2',
-    'patname': 'FAKELASTNAME, FIRSTNAME',
-    'dob': '01/01/1900'
-}
-
-TEST_PARSE_CODES = {
-    '2': {
-        'text': ' kewl ',
-        'DOS': '01/01/1900',
-        'code': {
-                'icd': 'very',
-                'hcc': 'cool',
-                'rxhcc': 'code',
-                'confidence': '100'
-        }
-    }
-}

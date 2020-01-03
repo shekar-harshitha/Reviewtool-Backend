@@ -334,13 +334,13 @@ def check_ocr_status_patients(file_name, year):
 
 def make_report_of_patient(patient_id, customer_name, customer_id):
     """[summary]
-    
+
     Arguments:
         patient_id : String -- patient id from patients collections
         customer_name : String -- customer name from customer collection
         customer_id : String-- customer id against which reports will be saved
     """
-## Pipeline this will create charts against patient id
+# Pipeline this will create charts against patient id
     report_pipeline = [{patients_const.LOOKUP:
                         {
                             'from': const.ENCOUNTER_COLLECTION,
@@ -450,7 +450,7 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
     charts = list(
         microservice_db[const.PATIENT_COLLECTION].aggregate(report_pipeline))
     return_charts = []
-## Get the ids of charts whcih have status rejected
+# Get the ids of charts whcih have status rejected
     worlflow_ids = microservice_db[const.STAGES_COLLECTION].find(
         {patients_const.LABEL:
          {'$in': [patients_const.REJECTED_STAGES_LIST]}},
@@ -465,85 +465,6 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
             if state[patients_const.STATUS] not in worlflow_id:
                 del state[patients_const.STATUS]
                 return_charts.append(state)
-
-        ####
-        # Check file exist in s3:
-        s3 = boto3.resource(const.S3)
-        bucket_name = Config.SFTP_BUCKET
-        bucket = s3.Bucket(bucket_name)
-        filename_check = customer_name + '_' + str(state[patients_const.YEAR]) + patients_const.XLSX
-        key = patients_const.HOME + customer_id + patients_const.REPORTS + filename_check
-        objs = list(bucket.objects.filter(Prefix=key))
-        if len(objs) > 0 and objs[0].key == key:
-            s3.Bucket(bucket_name).download_file(key, patients_const.TEMP_XLSX)
-            filename = patients_const.TEMP_XLSX
-            wb = load_workbook(filename=filename)
-        else:
-            filename = customer_name + '_' + str(state[patients_const.YEAR]) + patients_const.XLSX
-            wb = Workbook()
-            sheets = wb.sheetnames
-            if patients_const.SHEET in sheets:
-                remove_sheet = wb[patients_const.SHEET]
-                wb.remove(remove_sheet)
-## Sheet title
-        sheet_title = state[patients_const.FILENAME]
-        sheets = wb.sheetnames
-        if sheet_title in sheets:
-            # remove_sheet = wb['Sheet']
-            os.remove(filename)
-            return make_response(patients_const.REPORT_ALREDY_EXIST,status.HTTP_200_OK)
-            # wb.remove(remove_sheet)
-        sheet = wb.create_sheet(title=sheet_title)
-
-        row = 1
-        col = 0
-
-        header = True
-
-        keys = [
-            patients_const.FILENAME,
-            patients_const.PAGECOUNT,
-            patients_const.PATIENT_NAME,
-            patients_const.PATIENT_NAME_MATCH,
-            patients_const.PATIENT_DOB,
-            patients_const.PATIENT_DOB_MATCH,
-            patients_const.PROVIDER,
-            patients_const.SIG_PRESENT,
-            patients_const.CREDENTIALS_PRESENT,
-            patients_const.DATE_OF_SERVICE,
-            patients_const.HCC_FOUND,
-            patients_const.ICD_DX_CODE,
-            patients_const.HCC_CATEGORY
-        ]
-
-        for d in return_charts:
-            for key in keys:
-                col += 1
-                if header:
-                    sheet.cell(row, col, key)
-
-                value = d[key]
-
-                if value is None:
-                    value = patients_const.NULL
-
-                sheet.cell(row + 1, col, value)
-            row += 1
-            col = 0
-            header = False
-
-        wb.save(filename=filename)
-        print(filename)
-        if filename == patients_const.TEMP_XLSX:
-            filename = filename_check
-            upload_key = patients_const.HOME + customer_id + patients_const.REPORTS + filename
-            s3.Bucket(bucket_name).upload_file(patients_const.TEMP_XLSX, upload_key)
-            os.remove(patients_const.TEMP_XLSX)
-        else:
-            upload_key = patients_const.HOME + customer_id + patients_const.REPORTS + filename
-            s3.Bucket(bucket_name).upload_file(filename, upload_key)
-            os.remove(filename)
-        report = {patients_const.SUCCESS: upload_key}
-        return report
-    report = make_response(patients_const.NO_RECORD_FOUND,status.HTTP_200_OK)
-    return report
+        if len(return_charts) > 0:
+            return return_charts
+    return None

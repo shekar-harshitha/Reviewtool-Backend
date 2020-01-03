@@ -66,12 +66,12 @@ def save_page_data(request):
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
 
-    try:
-        query_update_page_id = update_page_id(patient_object_id,
-                                              current_page_id,
-                                              page_object_id,
-                                              datetime.now())
+    query_update_page_id = update_page_id(patient_object_id,
+                                          current_page_id,
+                                          page_object_id,
+                                          datetime.now())
 
+    try:
         dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
             page_text, int(page_number)
         )

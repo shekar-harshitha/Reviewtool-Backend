@@ -157,9 +157,8 @@ def parse_xml_codes(xml_str: str) -> tuple:
     try:
         # Parsing XML.
         tree = ET.fromstring(xml_str_complete)
-        logger.info('XML has been parsed successfully.')
+        logger.info(app_constants.XML_PARSE_SUCCESS)
     except ET.ParseError as e:
-        logger.error(e)
         raise e
 
     get_patient_info_flag = True

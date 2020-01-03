@@ -795,7 +795,7 @@ def update_attestation_view(request, encounter_id):
     payload = json.loads(request.data)
 
     try:
-        attestations = payload[app_constants.ATTESTATIONS]
+        attestations = payload[app_constants.ENCOUNTER_ATTESTATION]
         user_id = payload[app_constants.USER_ID]
         status_state = payload[app_constants.STATUS]
 

@@ -1,7 +1,7 @@
 from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
+
 import constants as microservice_constants
-from manage import app
 from encounter.views import (
     get_patient_encounters,
     initialize_encounter,
@@ -11,17 +11,13 @@ from encounter.views import (
     get_encounter_attestations,
     add_dos_encounters,
     attestation_verification_view,
-    get_nlp_data
+    get_nlp_data,
+    deletion_encounter,
+    update_attestation_view,
+    get_last_dos_boundary
 )
 import encounter.constants as app_constants
-from flask_jwt_extended import jwt_required
-from encounter.views import (
-    initialize_encounter,
-    update_encounter_end_position,
-    deletion_encounter,
-)
-from encounter.views import update_attestation_view
-from encounter.views import get_last_dos_boundary
+
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 
@@ -148,7 +144,7 @@ def add_dos(encounter_object_id):
     return add_dos_encounters(request, encounter_object_id)
 
 
-#VERIFY ENCOUNTERS ATTESTATION FOR PATIENT
+# VERIFY ENCOUNTERS ATTESTATION FOR PATIENT
 @encounter.route("/verify-attestations/<patient_object_id>", methods=[microservice_constants.GET])
 @jwt_required
 def attestation_verification(patient_object_id):
@@ -159,7 +155,7 @@ def attestation_verification(patient_object_id):
     """
     return attestation_verification_view(patient_object_id)
 
-    
+
 @encounter.route("/show-pages/<encounter_id>", methods=[
     microservice_constants.GET])
 @jwt_required

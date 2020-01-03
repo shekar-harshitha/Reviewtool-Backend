@@ -1,26 +1,15 @@
 from datetime import datetime
 import constants as microservice_constants
 
+YEAR = datetime.now().year
+
 # UPDTAE ICD CODE STATUS
-TEST_GET_ATTESTATIONS_INVALID_OBJECT_ID = ''
-TEST_GET_ATTESTATIONS_INVALID_ENCOUNTER_ID = ''
-TEST_GET_ATTESTATIONS_NON_EXISTENT_ENCOUNTER_ID = ''
-TEST_GET_ATTESTATIONS_VALID_ENCOUNTER_ID = ''
-TEST_GET_ATTESTATIONS_VALID_ENCOUNTER_ID_ATTESTATION = ''
-TEST_GET_ATTESTATIONS_VALID_ENCOUNTER_ID_NO_ATTESTATION = ''
-
-TEST_GET_ATTESTATIONS_VALID_ICD_ID = ''
-
-TEST_GET_ATTESTATIONS_VALID_STATE_ID = ''
-
 TEST_INVALID_REQUEST_EMPTY = {}
-TEST_VALID_REQUEST = {
-    "status": ""
+ADD_STATUS_TEST_PAYLOAD = {
+    microservice_constants.LABEL: "Test" + str(YEAR)
 }
 
-
 # Delete encounter
-YEAR = datetime.now().year
 ADD_PATIENT_TEST_PAYLOAD = {
     microservice_constants.YEAR: YEAR,
     microservice_constants.PATIENT_ID: "Test" + str(YEAR)

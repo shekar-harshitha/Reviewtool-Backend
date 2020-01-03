@@ -1,4 +1,5 @@
 import json
+import requests
 from datetime import datetime
 import xml.etree.ElementTree as etree
 from bson.objectid import ObjectId
@@ -182,3 +183,56 @@ def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
     if not update_page_id_edit_history:
         return False
     return True
+
+
+def call_save_nlp(patient_object_id, page_number):
+    try:
+        requests.put(
+            app_constants.SAVE_NLP_API_GATEWAY + str(patient_object_id),
+            json={
+                app_constants.PAGE_NUMBER: page_number,
+                app_constants.PAGE_CONTENT: app_constants.PAGE_CONTENT,
+            }
+        )
+        return True
+    except Exception as e:
+        print(e)
+        return False
+
+
+def mock_invoke_npl_service(request, patient_id):
+
+    # check if the patient entry exist
+    try:
+        patient_object_id = ObjectId(patient_id)
+    except Exception as e:
+        logger.error(app_constants.ATTRIBUTES_INVALID)
+        return make_response(
+            jsonify({
+                microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID
+            }), status.HTTP_400_BAD_REQUEST
+        )
+
+    is_patient = check_patient_reference(patient_object_id)
+    if is_patient:
+        page_number = models.get_single_page_number(patient_object_id)
+        if page_number is not None:
+            if call_save_nlp(patient_object_id, page_number):
+                return make_response(
+                    {
+                        microservice_constants.MESSAGE: "Save NLP called successfully"
+                    }
+                ), status.HTTP_200_OK
+
+    logger.error(app_constants.ATTRIBUTES_INVALID + patient_id)
+    return make_response({
+        microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
+        status.HTTP_400_BAD_REQUEST)
+
+
+def mock_ping_service():
+    return make_response(
+        {
+            microservice_constants.MESSAGE: "Succeed"
+        }
+    ), status.HTTP_200_OK

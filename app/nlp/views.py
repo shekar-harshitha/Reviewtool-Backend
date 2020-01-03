@@ -1,0 +1,166 @@
+import json
+from datetime import datetime
+
+from bson.objectid import ObjectId
+from flask import make_response, jsonify
+from flask_api import status
+
+import constants as microservice_constants
+import nlp.constants as app_constants
+import nlp.models as models
+from logger import NLPLogger as logger
+
+
+def add_nlp_data(request, patient_id):
+    """
+    This function will verify and add nlp data to page and patient
+    collection while maintaining the edit history.
+
+    :param request: params to add
+    :param patient_id: patient_id
+    :return: JSON
+    """
+    if not request.data:
+        logger.error(app_constants.REQUEST_BODY_EMPTY)
+        return make_response({microservice_constants.MESSAGE: app_constants.REQUEST_BODY_EMPTY}
+                             , status.HTTP_400_BAD_REQUEST)
+
+
+    if not patient_id:
+        logger.error(app_constants.PATIENT_ID_EMPTY)
+        return make_response({microservice_constants.MESSAGE: app_constants.PATIENT_ID_EMPTY},
+                             status.HTTP_400_BAD_REQUEST)
+
+    payload = json.loads(request.data)
+    try:
+        page_number = payload[app_constants.PAGE_NUMBER]
+        page_text = payload[app_constants.PAGE_TEXT]
+    except Exception as e:
+        logger.error(str(e) + app_constants.NOT_FOUND)
+        return make_response({microservice_constants.MESSAGE: str(e) + app_constants.NOT_FOUND},
+                             status.HTTP_404_NOT_FOUND
+                             )
+
+    # check if the patient entry exist
+    try:
+        patient_object_id = ObjectId(patient_id)
+    except Exception as e:
+        logger.error(app_constants.ATTRIBUTES_INVALID)
+        return make_response(
+            jsonify({
+                microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID
+            }), status.HTTP_400_BAD_REQUEST
+        )
+
+    is_patient = check_patient_reference(patient_object_id)
+    if not is_patient:
+        logger.error(app_constants.ATTRIBUTES_INVALID + patient_id)
+        return make_response({microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
+                             status.HTTP_400_BAD_REQUEST)
+
+    # get current page id
+    current_page_id = get_current_page_id(patient_object_id, page_number)
+    if not current_page_id:
+        logger.error(app_constants.ATTRIBUTES_INVALID + str(page_number))
+        return make_response({microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
+                             status.HTTP_400_BAD_REQUEST)
+
+    # add page data to page collection
+    page_object_id = add_page(datetime.now(), patient_object_id, page_text)
+    if not page_object_id:
+        logger.error(app_constants.ATTRIBUTES_INVALID)
+        return make_response({microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
+                             status.HTTP_400_BAD_REQUEST)
+
+    query_update_page_id = update_page_id(patient_object_id, current_page_id,
+                                          page_object_id, datetime.now())
+    if not query_update_page_id:
+        logger.error(app_constants.ATTRIBUTES_INVALID)
+        return make_response({microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
+                             status.HTTP_400_BAD_REQUEST)
+    return make_response({microservice_constants.MESSAGE: app_constants.SUCCESS_MESSAGE},
+                         status.HTTP_200_OK)
+
+
+def check_patient_reference(patient_id):
+    """
+    This function will check whether patient collection have an entry against
+    provided patient object id
+
+    :param patient_id: patient collection object id
+    :return: bool
+    """
+
+    is_patient = models.is_patient(
+        {app_constants.MONGO_ID: patient_id}
+    )
+    if not is_patient:
+        return False
+    return True
+
+
+def add_page(time_stamp, patient_id, page_text):
+    """
+    This function adds page data to page collection
+
+
+    :param time_stamp: current data_time when the entry is added
+    :param patient_id: this is the patient's collection object id
+    :param page_text: content of page
+    :return: page_id or false
+    """
+    page_object_id = models.add_page_data(
+        {
+            app_constants.TIME_STAMP: time_stamp,
+            app_constants.PATIENT_ID: patient_id,
+            app_constants.CONTENT: page_text
+        }
+    )
+    if not page_object_id:
+        return False
+    return page_object_id
+
+
+def get_current_page_id(patient_object_id, page_number):
+    """
+    This will get the current page id for the given page number
+    :param patient_object_id: patient's collection object id
+    :param page_number: updated page number
+    :return: current_page_id or false
+    """
+    pipeline = [
+        {app_constants.AGGREGATE_UNWIND: app_constants.AGGREGATE_RECORD_CONTENT},
+        {app_constants.AGGREGATE_MATCH: {app_constants.MONGO_ID: patient_object_id,
+                                         app_constants.RECORD_CONTENT_PAGE: int(page_number)}},
+        {
+            app_constants.AGGREGATE_PROJECT: {
+                app_constants.PAGE_ID: app_constants.AGGREGATE_RECORD_PAGE_ID
+            }
+        }
+    ]
+
+    current_page_id = models.get_current_page_id(pipeline)
+    if not current_page_id:
+        return False
+    return current_page_id[app_constants.INDEX][app_constants.PAGE_ID]
+
+
+def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
+    """
+    This will update the current page id to new page id in recordContent and
+    add a new entry to edit history in patient collection
+    :param time_stamp: time_stamp to add with entry
+    :param patient_object_id: the object id of patient object in
+    Patient Collection
+    :param current_page_id: the current pageId in recordContent in Patient
+    Collection
+    :param new_page_id: the object id of the new page added into
+    the Page collection
+    :return: bool
+    """
+    update_page_id_edit_history = \
+        models.update_page_id(patient_object_id, current_page_id,
+                              new_page_id, time_stamp)
+    if not update_page_id_edit_history:
+        return False
+    return True

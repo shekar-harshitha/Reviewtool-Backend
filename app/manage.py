@@ -152,6 +152,7 @@ if __name__ == "__main__":
     from workflow import controller as workflow_controller
     from encounter import controller as encounter_controller
     from icd import controller as icd_controller
+    from nlp import controller as nlp_controller
 
     # Initialize Routes
     app.register_blueprint(customer_controller.customer, url_prefix="/customer")
@@ -180,5 +181,6 @@ if __name__ == "__main__":
     app.register_blueprint(encounter_controller.encounter, url_prefix="/encounter")
 
     app.register_blueprint(icd_controller.icd, url_prefix="/icd")
+    app.register_blueprint(nlp_controller.nlp, url_prefix="/nlp")
 
     manager.run()

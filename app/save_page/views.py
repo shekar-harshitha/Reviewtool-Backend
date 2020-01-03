@@ -86,6 +86,7 @@ def save_page_data(request):
                 patient_info_dict,
                 providers_dict
             )
+
     except etree.ParseError as e:
         logger.error(e)
 
@@ -177,7 +178,7 @@ def process_encounters(patient_object_id, page_object_id, page_number,
                                                      .XmlTags
                                                      .DOS_TAG
                                                      .value]
-            add_dos_value(dos, encounter_object_id)
+            add_dos_value(dos, ObjectId(encounter_object_id))
             logger.info(ADDED_DOS_VALUE)
 
         # Getting ICD codes.

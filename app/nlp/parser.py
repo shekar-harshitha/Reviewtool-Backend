@@ -103,7 +103,7 @@ def parse_name_dob(dos_boundary) -> dict:
 
     # Finding out patient dob (assuming first instance of patient name is
     # the correct one)
-    for dob_tags in dos_boundary.iter(app_constants.XmlTags.DOS_TAG.value):
+    for dob_tags in dos_boundary.iter(app_constants.XmlTags.DOB_TAG.value):
         dob_text = re.search(
             app_constants.DATE_REGEX,
             dob_tags.text.strip()

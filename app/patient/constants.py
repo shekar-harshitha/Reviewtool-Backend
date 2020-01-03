@@ -14,7 +14,6 @@ PATIENT_STATUS_FAILED = {"error": "patient record status update failed"}
 
 
 GLOBAL_PATIENT_LIST = 'Patients'
-PATIENT_OBJECT_ID = 'PatientObjectId'
 
 EMPTY_STRING = ''
 ERROR_SIGNING_URL = 'Unable to generate signed url'

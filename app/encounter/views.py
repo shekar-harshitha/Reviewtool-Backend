@@ -9,8 +9,9 @@ from bson.objectid import ObjectId
 from flask import jsonify, make_response, Response
 from flask_api import status
 from logger import EncounterLogger as logger
-from patient.views import get_current_page_text
 from save_page.views import add_page, update_page_id, get_current_page_id
+from patient.views import get_current_page_text
+
 
 
 def get_patient_encounters(patient_id):
@@ -550,7 +551,7 @@ def deletion_encounter(patient_object_id, dos_id):
         )
         if patient_collection_id == app_constants.INVALID_OBJECT_ID:
             return make_response(
-                app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+                app_constants.INVALID_PATIENT_OBJECT_ID,
                 status.HTTP_400_BAD_REQUEST
             )
         elif patient_collection_id == app_constants.ENTRY_NOT_EXIST:
@@ -566,12 +567,10 @@ def deletion_encounter(patient_object_id, dos_id):
                                                       dos_id)
         if not encounter_id:
             return make_response(
-                app_constants.INVALID_ENCOUNTER_OBJECT_ID,
+                app_constants.ENCOUNTER_ID_NOT_FOUND,
                 status.HTTP_400_BAD_REQUEST
             )
-        filters = {
-            microservice_constants.MONGO_ID: encounter_id
-        }
+        filters = encounter_id
         projection = {
             app_constants.PATIENT_MSID: 1,
             app_constants.POSITIONS_LIST: 1,
@@ -656,9 +655,8 @@ def delete_encounter_text(properties):
             app_constants.END_PAGE_ID]
         dos_id = int(properties[app_constants.DOS_BOUNDARY_ID])
     except Exception as identifier:
-
         logger.error(str(identifier))
-        return app_constants.INVALID_PARAMETERS
+        return app_constants.INVALID_PARAMETERS[microservice_constants.ERROR]
     # get start_page_number
     patient_entry = models.get_page_number(patient_object_id,
                                                start_page_id)
@@ -953,4 +951,89 @@ def add_dos_value(dos, encounter_collection_id):
     encounter_entry = models.add_or_update_encounter(
         query=query, update=update, upsert=upsert
     )
+    return encounter_entry
+
+
+def add_patient_name(encounter_collection_id: ObjectId,
+                     patient_name: str) -> dict:
+    """
+    Adds Patient Name in given encounters collection's document.
+
+    :param encounter_collection_id: Encounters Document Id
+    :type encounter_collection_id: ObjectId
+    :param patient_name: Name of the Patient extracted by XML parser
+    :type patient_name: str
+    :return: Updated Encounters Document.
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.PATIENT_NAME: patient_name
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
+    return encounter_entry
+
+
+def add_dob(encounter_collection_id: ObjectId, dob: str) -> dict:
+    """
+    Adds dob in given encounters collection's document.
+
+    :param encounter_collection_id: Encounters Object Id
+    :type encounter_collection_id: ObjectId
+    :param dob: Date of Birth
+    :type dob: str
+    :return: Updated Encounters Document
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.DOB: dob
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
+    return encounter_entry
+
+
+def add_provider(encounter_collection_id: ObjectId, provider: str) -> dict:
+    """
+    Adds provider in given encounters collection's document.
+
+    :param encounter_collection_id: Encounters Object Id
+    :type encounter_collection_id: ObjectId
+    :param provider: Provider name
+    :type provider: str
+    :return: Updated Encounters Document
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.PROVIDER_CRED: provider
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
     return encounter_entry

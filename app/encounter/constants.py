@@ -26,11 +26,11 @@ CUST_ID = "custID"
 PATIENTS = "patients"
 GLOBAL_METADATA_ID = "globalMetadataID"
 
-PATIENT_NAME = "patientName"
-DOB = "dob"
-DATE_OF_BIRTH = "dateOfBirth"
-PROVIDER = "provider"
-PROVIDER_CRED = "providerCred"
+PATIENT_NAME = 'patientName'
+DOB = 'dob'
+DATE_OF_BIRTH = 'dateOfBirth'
+PROVIDER = 'provider'
+PROVIDER_CRED = 'providerCred'
 
 ENCOUNTER_OBJECT_ID = "encounterObjectId"
 DOS = "dos"
@@ -39,6 +39,7 @@ DATE_OF_SERVICE = "dateOfService"
 LOGGER_INVALID_PARAMS = "Invalid parameter values."
 LOGGER_PATIENT_ID_NOT_FOUND = "Patient ID is not found."
 LOGGER_ENCOUNTER_ID_NOT_FOUND = "Encounter ID not found."
+ENCOUNTER_ID_NOT_FOUND = {"message": "Encounter ID not found."}
 
 ATTESTATION_UPDATED_SUCCESSFULLY = "attestation updated successfully"
 
@@ -50,6 +51,7 @@ REQUEST_BODY_EMPTY = {"message": "Request body is empty"}
 INVALID_PATIENT_OBJECT_ID = {"message": "Invalid patient object id is provided"}
 INVALID_PAGE_OBJECT_ID = {"message": "Invalid page object id is provided"}
 INVALID_ENCOUNTER_OBJECT_ID = {"message": "Invalid encounter object id is provided"}
+
 PATIENT_DATA_NOT_EXIST = {
     "message": "Patient entry does not exist against provided patient object id"
 }

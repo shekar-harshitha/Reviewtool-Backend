@@ -69,7 +69,7 @@ REJECTED = "Rejected"
 
 YEAR = "year"
 PATIENT_ID = "patientID"
-DOS_BOUNDARY_ID = "DOSBoundaryID"
+DOS_BOUNDARY_ID = "dosBoundaryId"
 PATIENT_OBJECT_ID = "patientObjectId"
 
 ############

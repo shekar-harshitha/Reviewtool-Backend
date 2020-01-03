@@ -111,7 +111,7 @@ def check_add_page_request_error(request):
         return False, False, api_response
 
     # get current page id
-    current_page_id = get_current_page_id(patient_object_id, page_number)
+    current_page_id = get_current_page_id(patient_object_id, int(page_number))
     if not current_page_id:
         logger.error(microservice_constants.PAGE_NUMBER_NON_EXISTENT + str(page_number))
         api_response = make_response(
@@ -138,7 +138,7 @@ def add_page(payload):
     patient_object_id = ObjectId(patient_id)
 
     # get current page id
-    current_page_id = get_current_page_id(patient_object_id, page_number)
+    current_page_id = get_current_page_id(patient_object_id, int(page_number))
     # add page data to page collection
     page_object_id = models.add_page_data(
         {
@@ -250,6 +250,8 @@ def remove_extra_attibutes_from_payload(payload):
         del new_payload[microservice_constants.PATIENT_ID]
     if microservice_constants.PAGE_TEXT in new_payload:
         del new_payload[microservice_constants.PAGE_TEXT]
+    if microservice_constants.PAGE_NUMBER in new_payload:
+        new_payload[microservice_constants.PAGE_NUMBER] = int(new_payload[microservice_constants.PAGE_NUMBER])
 
     return new_payload
 

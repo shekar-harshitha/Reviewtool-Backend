@@ -9,7 +9,6 @@ ERROR = "error"
 NOT_FOUND = " not found"
 MONGO_ID = '_id'
 
-PATIENT_ID = "patientId"
 PAGE_NUMBER = 'pageNumber'
 YEAR = 'year'
 TIME_STAMP = 'timeStamp'

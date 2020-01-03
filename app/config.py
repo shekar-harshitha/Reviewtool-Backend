@@ -33,3 +33,4 @@ class Config:
     FORGOT_PASSWORD_LINK = API_GATEWAY_URL + "/auth/forgot-password"
     HOMEPAGE_URL = "http://" + "<REVIEW_TOOL_HOSTNAME>" + ":" + "<REVIEW_TOOL_PORT>"
     ENVIRONEMNT = "<ENVIRONMENT>"
+    SFTP_BUCKET = "<SFTP_BUCKET>"

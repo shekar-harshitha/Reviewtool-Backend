@@ -1,4 +1,5 @@
 import json
+import xml.etree.ElementTree as etree
 from datetime import datetime, timedelta
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
@@ -66,22 +67,28 @@ def save_page_data(request):
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
 
-    query_update_page_id = update_page_id(patient_object_id, current_page_id,
-                                          page_object_id, datetime.now())
+    query_update_page_id = update_page_id(patient_object_id,
+                                          current_page_id,
+                                          page_object_id,
+                                          datetime.now())
 
-    dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
-        page_text, int(page_number)
-    )
-
-    if dos_boundary_dict:
-        _ = process_encounters(
-            patient_object_id,
-            page_object_id,
-            int(page_number),
-            dos_boundary_dict,
-            patient_info_dict,
-            providers_dict
+    try:
+        dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
+            page_text, int(page_number)
         )
+
+        if dos_boundary_dict:
+            _ = process_encounters(
+                patient_object_id,
+                page_object_id,
+                int(page_number),
+                dos_boundary_dict,
+                patient_info_dict,
+                providers_dict
+            )
+    except etree.ParseError as e:
+        logger.error(e)
+
 
     if not query_update_page_id:
         logger.error("Update Error")
@@ -96,7 +103,7 @@ def invoke_parser(page_text, page_number):
         return parse_xml_codes(page_text)
     else:
         logger.warning("Page " + str(page_number) + " is empty.")
-        return None, None, None
+        return {}, {}, {}
 
 
 def get_mock_request():

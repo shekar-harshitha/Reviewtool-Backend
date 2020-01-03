@@ -2,9 +2,10 @@
 This is a Parser to find ICD codes and Encounter in given text.
 """
 import re
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as etree
 
 import nlp.constants as app_constants
+from logger import XmlParserLogger as logger
 
 
 def remove_text_tag(str_with_text: str) -> str:
@@ -23,7 +24,14 @@ def remove_text_tag(str_with_text: str) -> str:
         str_with_text
     )
 
-    return xml_str_no_text_tags
+    xml_str_no_text_ignore_tags = re.sub(
+        app_constants.IGNORE_TAG_REGEX,
+        app_constants.EMPTY_STRING,
+        xml_str_no_text_tags,
+        flags=re.DOTALL
+    )
+
+    return xml_str_no_text_ignore_tags
 
 
 def parse_codes(dos_boundary) -> dict:
@@ -146,8 +154,12 @@ def parse_xml_codes(xml_str: str) -> tuple:
         xml_str_no_text_tags + \
         app_constants.XmlTags.DOCUMENT_CLOSE_TAG.value
 
-    # Parsing XML.
-    tree = ET.fromstring(xml_str_complete)
+    try:
+        # Parsing XML.
+        tree = etree.fromstring(xml_str_complete)
+        logger.info(app_constants.XML_PARSE_SUCCESS)
+    except etree.ParseError as e:
+        raise e
 
     get_patient_info_flag = True
 
@@ -159,11 +171,15 @@ def parse_xml_codes(xml_str: str) -> tuple:
         dos_boundary_id = dos_boundary.attrib[
             app_constants.XmlTags.DOS_BOUNDARY_ID_ATTRIB.value
         ]
+        logger.info(app_constants.DOS_BOUNDARY_FOUND + str(dos_boundary_id))
 
         dos_boundary_dict[dos_boundary_id] = parse_codes(dos_boundary)
+        logger.info(app_constants.CODES_PARSE_SUCCESS)
         if get_patient_info_flag:
             patient_info_dict = parse_name_dob(dos_boundary)
+            logger.info(app_constants.PATIENT_INFO_PARSE_SUCCESS)
             get_patient_info_flag = False
         providers_dict[dos_boundary_id] = parse_provider(dos_boundary)
+        logger.info(app_constants.PROVIDER_INFO_PARSE_SUCCESS)
 
     return dos_boundary_dict, patient_info_dict, providers_dict

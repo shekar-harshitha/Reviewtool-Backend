@@ -31,10 +31,5 @@ class Config:
     MONGO_IP = "<MONGO_DB_IP>"
     RESET_PASSWORD_LINK = API_GATEWAY_URL + "/auth/reset-password"
     FORGOT_PASSWORD_LINK = API_GATEWAY_URL + "/auth/forgot-password"
-<<<<<<< HEAD
-    HOMEPAGE_URL = "<HOMEPAGE_URL>"
-    ENVIRONEMNT = "<ENVIRONMENT>"
-=======
     HOMEPAGE_URL = "http://" + "<REVIEW_TOOL_HOSTNAME>" + ":" + "<REVIEW_TOOL_PORT>"
     ENVIRONEMNT = "<ENVIRONMENT>"
->>>>>>> fa4ee4e4d83d9a2dadbb73d7fd646bacbeefcfc4

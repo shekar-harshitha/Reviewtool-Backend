@@ -12,6 +12,145 @@ from logger import NLPLogger as logger
 from save_page.views import invoke_parser, process_encounters
 
 
+from bson import ObjectId
+from nlp.kinesis_producer.src.kinesis_producer import \
+    KinesisProducer
+from config import Config
+from logger import KinesisProducerLogger
+
+
+#INVOKE NLP API
+def invoke_nlp_api_view(request, patient_object_id):
+    """
+    This will produce the message to kinesis status stream based on recieved data
+    :param patient_object_id: patient's collection object id
+    :return: json, status_code
+    """
+    validate_object_id_response = validate_object_id(patient_object_id, microservice_constants.PATIENT_COLLECTION)
+    if (validate_object_id_response != microservice_constants.VALID):
+        return validate_object_id_response
+
+    if request.data == b"" or request.data == b"{}":
+        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
+        return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
+
+    payload = json.loads(request.data)
+
+    if app_constants.TOTAL_PAGES not in payload:
+        total_pages = models.get_patient_pdf_page(ObjectId(patient_object_id))
+    else:
+        try:
+            total_pages = payload[app_constants.TOTAL_PAGES]
+
+        except Exception as e:
+            logger.error(str(e) + app_constants.NOT_FOUND)
+            return make_response(
+                {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+            )
+
+    if total_pages == "" or total_pages == None or patient_object_id == "":
+        logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
+        return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
+
+    try:
+        #Kinesis Producer
+        kinesis_status_producer = KinesisProducer(
+            stream_name=Config.KINESIS_STREAM_NAME,
+            logger=KinesisProducerLogger
+        )
+
+        # Kinesis Producer - put record on Kinesis Status Stream.
+        data = {
+            app_constants.PATIENT_ID: patient_object_id,
+            app_constants.TOTAL_PAGES: total_pages,
+            app_constants.CALLER: app_constants.REVIEW
+        }
+        put_record_response = kinesis_status_producer.put_record(
+            partition_key=data[app_constants.PATIENT_ID],
+            data=data
+        )
+
+    except Exception as e:
+        logger.error(str(e))
+        return make_response(
+            {microservice_constants.ERROR: str(e)}, status.HTTP_404_NOT_FOUND
+        )
+    
+    logger.info(app_constants.NLP_API_INVOKED_SUCCESSFULLY)
+
+    return (
+        jsonify({microservice_constants.MESSAGE: app_constants.NLP_API_INVOKED_SUCCESSFULLY}),
+        status.HTTP_200_OK,
+    )
+
+
+# STANDARD FUNCTION
+def validate_object_id(str_id, collection):
+    if not str_id or str_id == "":
+        logger.error(microservice_constants.PARAM_UNAVAILABLE[microservice_constants.MESSAGE])
+        return make_response(microservice_constants.PARAM_UNAVAILABLE,
+                             status.HTTP_404_NOT_FOUND)
+
+    object_id = make_object_id(str_id)
+    if not object_id:
+        return make_response(
+            {
+                microservice_constants.MESSAGE:
+                    collection + ": " + microservice_constants.INVALID_OBJECT_ID[microservice_constants.MESSAGE]
+            },
+            status.HTTP_400_BAD_REQUEST
+        )
+
+    is_object_exist = \
+        check_entity_reference(object_id, collection)
+
+    if not is_object_exist:
+        logger.error(
+            collection+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+        )
+        return make_response(
+            {
+                microservice_constants.MESSAGE:
+                    collection + ": " + microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+            },
+            status.HTTP_404_NOT_FOUND
+        )
+
+    return microservice_constants.VALID
+
+
+# STANDARD FUNCTION
+def make_object_id(str_id):
+    """
+    This function converts string to an object id
+    :param str_id: str to convert
+    :return: object
+    """
+    try:
+        object_id = ObjectId(str_id)
+        return object_id
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+# STANDARD FUNCTION
+def check_entity_reference(object_id, collection_name):
+    """
+    This function will check whether collection has an entry against
+    provided patient object id
+
+    :param collection_name: collection to check
+    :param object_id: collection object id
+    :return: bool
+    """
+
+    is_entry = models.is_entry_exist(
+        query={microservice_constants.MONGO_ID: object_id},
+        collection_name=collection_name
+    )
+    return is_entry
+
 def add_nlp_data(request, patient_id):
     """
     This function will verify and add nlp data to page and patient

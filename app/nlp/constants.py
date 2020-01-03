@@ -79,3 +79,15 @@ SERVICE_REVIEW_TOOL = 'Review Tool'
 SERVICE_NLP = 'NLP'
 VALUE_KEY = 'value'
 INDEX = 0
+
+
+# view
+TOTAL_PAGES = "totalPages"
+CALLER = "caller"
+REVIEW = "Review"
+NLP_API_INVOKED_SUCCESSFULLY = "NLP API invoked successfully"
+
+# view and model
+PDF_PAGES = "pdfPages"
+
+MONGO_UPDATED = "updatedExisting"

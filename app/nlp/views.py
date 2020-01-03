@@ -185,22 +185,26 @@ def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
     return True
 
 
-def call_save_nlp(patient_object_id, page_number):
+def call_save_nlp(patient_object_id, page_number, api_number):
     try:
+        payload = {
+            app_constants.PAGE_NUMBER: page_number
+        }
+
+        if int(api_number) == 1:
+            payload[app_constants.PAGE_TEXT] = app_constants.PAGE_CONTENT_DATES
+        elif int(api_number) == 2:
+            payload[app_constants.PAGE_TEXT] = app_constants.PAGE_CONTENT_CODES
         requests.put(
-            app_constants.SAVE_NLP_API_GATEWAY + str(patient_object_id),
-            json={
-                app_constants.PAGE_NUMBER: page_number,
-                app_constants.PAGE_CONTENT: app_constants.PAGE_CONTENT,
-            }
+            app_constants.SAVE_NLP_URL + str(patient_object_id) + "/",
+            json=payload
         )
         return True
     except Exception as e:
-        print(e)
         return False
 
 
-def mock_invoke_npl_service(request, patient_id):
+def mock_invoke_npl_service(request, patient_id, api_number):
 
     # check if the patient entry exist
     try:
@@ -217,7 +221,7 @@ def mock_invoke_npl_service(request, patient_id):
     if is_patient:
         page_number = models.get_single_page_number(patient_object_id)
         if page_number is not None:
-            if call_save_nlp(patient_object_id, page_number):
+            if call_save_nlp(patient_object_id, page_number, api_number):
                 return make_response(
                     {
                         microservice_constants.MESSAGE: "Save NLP called successfully"

@@ -199,8 +199,11 @@ def call_save_nlp(patient_object_id, page_number, api_number):
             app_constants.SAVE_NLP_URL + str(patient_object_id) + "/",
             json=payload
         )
+        print('returning true')
         return True
-    except Exception as e:
+    except Exception as identifier:
+        logger.error(str(identifier))
+        print('returning false')
         return False
 
 
@@ -218,10 +221,14 @@ def mock_invoke_npl_service(request, patient_id, api_number):
         )
 
     is_patient = check_patient_reference(patient_object_id)
+    print('is_patient: ', is_patient)
     if is_patient:
         page_number = models.get_single_page_number(patient_object_id)
+        print('page_number: ', page_number)
         if page_number is not None:
-            if call_save_nlp(patient_object_id, page_number, api_number):
+            save_nlp_value = call_save_nlp(patient_object_id, page_number, api_number)
+            print('save_nlp_value: ', save_nlp_value)
+            if save_nlp_value:
                 return make_response(
                     {
                         microservice_constants.MESSAGE: "Save NLP called successfully"

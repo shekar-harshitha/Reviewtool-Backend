@@ -82,7 +82,7 @@ INDEX = 0
 
 # mock
 from config import Config
-SAVE_NLP_URL = 'http://ab54d40202ce111eaac0312a79514e0a-ef948dc3d73fec5f.elb.us-east-1.amazonaws.com:5000/' \
+SAVE_NLP_URL = 'http://ab54d40202ce111eaac0312a79514e0a-ef948dc3d73fec5f.elb.us-east-1.amazonaws.com:5000' \
                + "/nlp/nlp-data/"
 
 PAGE_CONTENT_CODES = """<dosboundary id='1040'>      Community HEALTH CARE

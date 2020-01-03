@@ -160,7 +160,7 @@ def parse_xml_codes(xml_str: str) -> tuple:
         logger.info('XML has been parsed successfully.')
     except ET.ParseError as e:
         logger.error(e)
-        exit(1)
+        raise e
 
     get_patient_info_flag = True
 

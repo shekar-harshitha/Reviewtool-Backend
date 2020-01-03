@@ -8,6 +8,7 @@ USER_ID = "userId"
 STATUS = "status"
 NO = "no"
 TAG = "tag"
+IS_ENCOUNTERS_ATTESTED = "isEncountersAttested"
 NOT_FOUND = " not found"
 ERROR = "Error"
 INVALID_PARAMETERS = {"error": "Parameter values are invalid"}
@@ -89,6 +90,10 @@ DOS_BOUNDARY_OPENING_TAG_END = '">'
 PROPERTIES_EMPTY = {'message': 'properties to delete dos boundary tags from '
                                'text is empty'}
 INVALID_PAGE = 'invalid page id is provided'
+TEXT_DELETION_ERROR = {'message': 'unable to delete dos boundary tags from '
+                                  'text.'}
+INVALID_PAGE = 'invalid page id is in encounter entry'
+INVALID_END_PAGE = 'invalid end page id is provided'
 ERROR_REMOVING_BOUNDARY = 'error occured while removing dos boundary tags'
 PATIENT_ATTRIBUTES_INVALID = "Invalid attributes"
 ERROR_ADDING_PAGE_ENTRY = 'error occured while adding page entry'
@@ -97,8 +102,10 @@ ERROR_UPDATING_PATIENT_PAGE_ID = 'error occured while updating page id of ' \
 RECORD_CONTENT = 'recordContent'
 PAGE_ID = 'pageId'
 PAGE_NUMBER = 'page'
-PAGE_VALUE_NOT_FOUND = 'page value does not exist in encounter entry'
-
+PAGE_TEXT = 'pageText'
+PAGES = 'pages'
+PAGE_VALUE_NOT_FOUND = 'page value does not exist in patient entry'
+EMPTY_PROPERTIES = 'There are no key value pairs in mongo document'
 EMPTY_STRING = ''
 # models
 ENCOUNTER_ATTESTATION = 'attestation'

@@ -1,4 +1,6 @@
 from flask import request, Blueprint
+from flask_jwt_extended import jwt_required
+
 import constants as microservice_constants
 from encounter.views import (
     get_patient_encounters,
@@ -8,12 +10,14 @@ from encounter.views import (
     update_encounter_end_position,
     get_encounter_attestations,
     add_dos_encounters,
+    attestation_verification_view,
+    get_nlp_data,
     deletion_encounter,
     update_attestation_view,
     get_last_dos_boundary
 )
 import encounter.constants as app_constants
-from flask_jwt_extended import jwt_required
+
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 
@@ -138,3 +142,27 @@ def add_dos(encounter_object_id):
     :return: JSON
     """
     return add_dos_encounters(request, encounter_object_id)
+
+
+# VERIFY ENCOUNTERS ATTESTATION FOR PATIENT
+@encounter.route("/verify-attestations/<patient_object_id>", methods=[microservice_constants.GET])
+@jwt_required
+def attestation_verification(patient_object_id):
+    """
+    This API will verify the attestation for particular patient in encounter collection
+    :param patient_object_id:
+    :return: JSON, status
+    """
+    return attestation_verification_view(patient_object_id)
+
+
+@encounter.route("/show-pages/<encounter_id>", methods=[
+    microservice_constants.GET])
+@jwt_required
+def nlp_data(encounter_id):
+    """
+    This API will get the NLP data for the given encounter
+    :param encounter_id: encounter collection object id
+    :return: object
+    """
+    return get_nlp_data(encounter_id)

@@ -1,4 +1,5 @@
 import json
+import xml.etree.ElementTree as etree
 from datetime import datetime, timedelta
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
@@ -53,7 +54,7 @@ def save_page_data(request):
                              status.HTTP_404_NOT_FOUND)
 
     # get current page id
-    current_page_id = get_current_page_id(patient_object_id, page_number)
+    current_page_id = get_current_page_id(patient_object_id, int(page_number))
     if not current_page_id:
         logger.error("Invalid attribute: " + str(page_number))
         return make_response(PATIENT_ATTRIBUTES_INVALID,
@@ -66,22 +67,29 @@ def save_page_data(request):
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
 
-    query_update_page_id = update_page_id(patient_object_id, current_page_id,
-                                          page_object_id, datetime.now())
+    query_update_page_id = update_page_id(patient_object_id,
+                                          current_page_id,
+                                          page_object_id,
+                                          datetime.now())
 
-    dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
-        page_text, page_number
-    )
-
-    if dos_boundary_dict:
-        _ = process_encounters(
-            patient_object_id,
-            page_object_id,
-            page_number,
-            dos_boundary_dict,
-            patient_info_dict,
-            providers_dict
+    try:
+        dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
+            page_text, int(page_number)
         )
+
+        if dos_boundary_dict:
+            _ = process_encounters(
+                patient_object_id,
+                page_object_id,
+                int(page_number),
+                dos_boundary_dict,
+                patient_info_dict,
+                providers_dict
+            )
+
+    except etree.ParseError as e:
+        logger.error(e)
+
 
     if not query_update_page_id:
         logger.error("Update Error")
@@ -96,7 +104,7 @@ def invoke_parser(page_text, page_number):
         return parse_xml_codes(page_text)
     else:
         logger.warning("Page " + str(page_number) + " is empty.")
-        return None, None, None
+        return {}, {}, {}
 
 
 def get_mock_request():
@@ -170,7 +178,7 @@ def process_encounters(patient_object_id, page_object_id, page_number,
                                                      .XmlTags
                                                      .DOS_TAG
                                                      .value]
-            add_dos_value(dos, encounter_object_id)
+            add_dos_value(dos, ObjectId(encounter_object_id))
             logger.info(ADDED_DOS_VALUE)
 
         # Getting ICD codes.
@@ -181,7 +189,7 @@ def process_encounters(patient_object_id, page_object_id, page_number,
         # Looping through ICD codes for soft deletion.
         for icd in icd_codes[icd_constants.ICDS]:
             if PAGE_NUMBER in icd:
-                if icd[PAGE_NUMBER] == page_number:
+                if int(icd[PAGE_NUMBER]) == int(page_number):
                     icd_object_id = icd[ICD_ID]
                     delete_request = get_mock_request()
                     delete_request.empty_json()
@@ -199,7 +207,7 @@ def process_encounters(patient_object_id, page_object_id, page_number,
                                                        .value]
             for code in codes:
                 codes_mock_request = get_mock_request()
-                code.update({PAGE_NUMBER: page_number})
+                code.update({PAGE_NUMBER: int(page_number)})
                 codes_mock_request.codes_json(code)
                 add_icd_codes(encounter_object_id, codes_mock_request)
 

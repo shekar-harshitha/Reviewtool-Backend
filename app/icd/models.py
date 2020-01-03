@@ -222,7 +222,7 @@ def update_icd_code(encounter_object_id, icd_code_object_id, payload):
             update_query_replace[microservice_constants.SET].update({
                 f"{app_constants.ICDS}."
                 f"{microservice_constants.POSITIONAL_OPERATOR}."
-                f"{microservice_constants.PAGE_NUMBER}": payload[microservice_constants.PAGE_NUMBER]
+                f"{microservice_constants.PAGE_NUMBER}": int(payload[microservice_constants.PAGE_NUMBER])
             })
 
         microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update_one(

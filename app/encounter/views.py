@@ -1084,3 +1084,124 @@ def attestation_verification_view(patient_object_id):
         res = { app_constants.IS_ENCOUNTERS_ATTESTED: True }
     return jsonify(res), status.HTTP_200_OK
     
+def get_nlp_data(encounter_object_id):
+    """
+    This function will return pages for a specific encounter
+    :param encounter_object_id: encounter collection object id
+    :return: JSON
+    """
+    encounter_collection_id = check_mongo_entry(
+        microservice_constants.ENCOUNTER_COLLECTION, encounter_object_id)
+    if not encounter_collection_id:
+        return make_response(
+            app_constants.ENCOUNTER_ID_NOT_FOUND,
+            status.HTTP_400_BAD_REQUEST
+        )
+    filters = encounter_collection_id
+    projection = {
+        app_constants.PATIENT_MSID: 1,
+        app_constants.POSITIONS_LIST: 1,
+        microservice_constants.MONGO_ID: 0
+    }
+    encounter_properties = models.find_encounter(filters, projection)
+    if not encounter_properties:
+        logger.error(app_constants.ENCOUNTER_ID_NOT_EXIST)
+        return make_response(
+            app_constants.ENCOUNTER_ID_NOT_EXIST,
+            status.HTTP_404_NOT_FOUND
+        )
+    pages = get_encounter_pages(encounter_properties)
+    pages_response = check_for_error_nlp_pages(pages)
+
+    if not pages_response:
+        logger.error(pages_response)
+        return make_response(
+            jsonify(
+                {
+                    microservice_constants.MESSAGE:
+                        pages
+                }
+            ), status.HTTP_400_BAD_REQUEST)
+    return make_response(
+        jsonify({app_constants.PAGES: pages}),
+        status.HTTP_200_OK
+    )
+
+
+def get_encounter_pages(properties):
+    """
+    This will return pages or error messages
+    :param properties:
+    :return:
+    """
+    if not properties:
+        logger.error(app_constants.PROPERTIES_EMPTY)
+        return app_constants.EMPTY_PROPERTIES
+    try:
+        patient_object_id = properties[app_constants.PATIENT_MSID]
+        start_page_id = properties[app_constants.POSITIONS_LIST][
+            app_constants.START_PAGE_ID]
+        end_page_id = properties[app_constants.POSITIONS_LIST][
+            app_constants.END_PAGE_ID]
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return app_constants.INVALID_PARAMETERS[microservice_constants.ERROR]
+
+    # get start_page_number and end_page_number
+    patient_entry = models.get_page_number(patient_object_id,
+                                               start_page_id)
+    if not patient_entry:
+        logger.error(app_constants.INVALID_PAGE)
+        return app_constants.INVALID_PAGE
+
+    start_page_number = get_page_index_against_page_id(patient_entry,
+                                                       start_page_id)
+    end_page_number = get_page_index_against_page_id(patient_entry,
+                                                        end_page_id)
+    if start_page_number == app_constants.PAGE_VALUE_NOT_FOUND or \
+            end_page_number == app_constants.PAGE_VALUE_NOT_FOUND:
+        logger.error(app_constants.PAGE_VALUE_NOT_FOUND)
+        return app_constants.PAGE_VALUE_NOT_FOUND
+    pages = []
+    for index in range(start_page_number, end_page_number + 1):
+        # get current page id
+        current_page_id = get_current_page_id(patient_object_id, index)
+        if not current_page_id:
+            logger.error("Invalid attribute: " + str(index))
+            return app_constants.PATIENT_ATTRIBUTES_INVALID
+
+        # get the page text by page number
+        current_page_entry = get_current_page_text(patient_object_id, index)
+        current_page_text = json.loads(current_page_entry[0].get_data())[
+            'pageText']
+        if current_page_entry[1] == status.HTTP_404_NOT_FOUND:
+            logger.error(app_constants.PAGE_ENTRY_NOT_EXIST)
+            return app_constants.PAGE_ENTRY_NOT_EXIST
+        page_properties = {
+            app_constants.PAGE_ID: str(current_page_id),
+            app_constants.PAGE_NUMBER: int(index),
+            app_constants.PAGE_TEXT: current_page_text
+        }
+        pages.append(page_properties)
+        # increment indexer
+        index += 1
+    return pages
+
+
+def check_for_error_nlp_pages(response):
+
+    """
+    This function will check the response for nlp pages output
+    :param response: response after removing text
+    :return:
+    """
+    invalid_responses = [app_constants.EMPTY_PROPERTIES,
+                         app_constants.INVALID_PARAMETERS[
+                             microservice_constants.ERROR],
+                         app_constants.INVALID_PAGE,
+                         app_constants.PAGE_VALUE_NOT_FOUND,
+                         app_constants.PATIENT_ATTRIBUTES_INVALID,
+                         app_constants.PAGE_ENTRY_NOT_EXIST]
+    if response in invalid_responses:
+        return None
+    return response

@@ -1,7 +1,5 @@
 from flask import request, Blueprint
-from flask_jwt_extended import jwt_required
 import constants as microservice_constants
-from manage import app
 from encounter.views import (
     get_patient_encounters,
     initialize_encounter,
@@ -10,16 +8,12 @@ from encounter.views import (
     update_encounter_end_position,
     get_encounter_attestations,
     add_dos_encounters,
+    deletion_encounter,
+    update_attestation_view,
+    get_last_dos_boundary
 )
 import encounter.constants as app_constants
 from flask_jwt_extended import jwt_required
-from encounter.views import (
-    initialize_encounter,
-    update_encounter_end_position,
-    deletion_encounter,
-)
-from encounter.views import update_attestation_view
-from encounter.views import get_last_dos_boundary
 
 encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 

@@ -1,9 +1,8 @@
 import constants as microservice_constants
 import icd.constants as app_constants
 from manage import microservice_db
-import datetime
 from bson import ObjectId
-from icd.tests.test_icd_constants import ADD_PATIENT_TEST_PAYLOAD, ADD_ICD_TEST_PAYLOAD
+from icd.tests.test_icd_constants import ADD_PATIENT_TEST_PAYLOAD, ADD_ICD_TEST_PAYLOAD, ADD_STATUS_TEST_PAYLOAD
 
 
 def add_patient_encounter_icd():
@@ -16,7 +15,7 @@ def add_patient_encounter_icd():
         microservice_constants.ENCOUNTER_COLLECTION].insert_one(
         {
             microservice_constants.DOS_BOUNDARY_ID: 1,
-            microservice_constants.PATIENT_OBJECT_ID: patient_object_id,
+            microservice_constants.PATIENT_MSID: patient_object_id,
         }
     )
     encounter_object_id = encounter_inserted.inserted_id
@@ -49,3 +48,17 @@ def remove_patient_encounter_icd(patient_object_id, encounter_object_id):
     microservice_db[
         microservice_constants.PATIENT_COLLECTION
     ].delete_one({microservice_constants.MONGO_ID: ObjectId(patient_object_id)})
+
+
+def add_status():
+    status_inserted = microservice_db[
+        microservice_constants.STAGES_COLLECTION
+    ].insert_one(ADD_STATUS_TEST_PAYLOAD)
+    status_object_id = status_inserted.inserted_id
+    return str(status_object_id)
+
+
+def remove_status(status_object_id):
+    microservice_db[
+        microservice_constants.STAGES_COLLECTION
+    ].delete_one({microservice_constants.MONGO_ID: ObjectId(status_object_id)})

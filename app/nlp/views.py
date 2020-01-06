@@ -95,9 +95,36 @@ def add_nlp_data(request, patient_id):
             )
     except etree.ParseError as e:
         logger.error(e)
+    start_page_updated = update_start_page_positions(patient_object_id,
+                                                     current_page_id,
+                                                     page_object_id)
+    print('patient_object_id: ', patient_object_id)
+    print('current_page_id: ', current_page_id)
+    print('new_page_id: ', page_object_id)
+    if not start_page_updated:
+        logger.error("start page not updated against the patient id")
+        return make_response(
+            {microservice_constants.MESSAGE: "error occured while updating "
+                                             "start page of encounter"},
+            status.HTTP_400_BAD_REQUEST)
+    return make_response(
+        {
+            microservice_constants.MESSAGE: app_constants.SUCCESS_MESSAGE
+        }, status.HTTP_200_OK)
 
-    return make_response({microservice_constants.MESSAGE: app_constants.SUCCESS_MESSAGE},
-                         status.HTTP_200_OK)
+
+def update_start_page_positions(patient_object_id, current_page_id,
+                                new_page_id):
+    """
+
+    :param patient_object_id:
+    :param current_page_id:
+    :param new_page_id:
+    :return:
+    """
+    encounter_entry = models.update_start_page_positions(
+        patient_object_id, current_page_id, new_page_id, logger)
+    return encounter_entry
 
 
 def check_patient_reference(patient_id):

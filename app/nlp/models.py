@@ -2,7 +2,6 @@ import constants as microservice_constants
 from manage import microservice_db
 import nlp.constants as app_constants
 
-
 def is_patient(key_arg):
     """
     This will check if patient exist against the patient_id or not
@@ -88,3 +87,33 @@ def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
     except Exception as e:
         return False
     return True
+
+
+def update_start_page_positions(patient_object_id, current_page_id, new_page_id,
+                                logger):
+    """
+    This function syncs the start page positions
+    :param patient_object_id:
+    :param current_page_id:
+    :param new_page_id:
+    :param logger:
+    :return:
+    """
+    try:
+        filters = {
+            microservice_constants.PATIENT_MSID: patient_object_id,
+            app_constants.ENCOUNTER_START_PAGE_ID: current_page_id
+        }
+        query = {
+            app_constants.UPDATE_SET: {
+                app_constants.ENCOUNTER_START_PAGE_ID: new_page_id
+            }
+        }
+        encounter_entry = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION].update_many(
+            filters, query
+        )
+        return encounter_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None

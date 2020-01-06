@@ -79,3 +79,5 @@ SERVICE_REVIEW_TOOL = 'Review Tool'
 SERVICE_NLP = 'NLP'
 VALUE_KEY = 'value'
 INDEX = 0
+
+ENCOUNTER_START_PAGE_ID = 'positions.startPageId'

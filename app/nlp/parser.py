@@ -72,8 +72,6 @@ def parse_codes(dos_boundary) -> dict:
                 dos_boundary_dict[app_constants.XmlTags.DOS_TAG
                                   .value] = dos_text
 
-                print(dos_text)
-
                 dos_not_found = False
 
     return dos_boundary_dict

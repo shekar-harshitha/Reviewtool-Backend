@@ -369,8 +369,8 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
         {patients_const.PROJECT:
          {
              const.MONGO_ID: 0,
-             'encounter_id': '$ocr_charts._id',
-             'deleted': {'$ifNull': ['$ocr_charts.icds.deleted', None]},
+             patients_const.ENCOUNTER_ID: '$' patients_const.OCR_CHARTS_ID,
+             patients_const.DELETED: {patients_const.IF_NULL: ['$'+ patients_const.OCR_CHARTS_ICDS_DELETED, None]},
              patients_const.FILENAME:
              {
                  patients_const.IF_NULL:

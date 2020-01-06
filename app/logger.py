@@ -266,3 +266,39 @@ class XmlParserLogger:
     @classmethod
     def exception(cls, msg):
         app.logger.exception(f"Workflow - NLP/Parser - {msg}")
+
+
+class NLPLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - NLP - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - NLP - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - NLP - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - NLP - {msg}")
+
+
+class KinesisProducerLogger:
+    @classmethod
+    def info(cls, msg):
+        app.logger.info(f"Workflow - Kinesis Producer - {msg}")
+
+    @classmethod
+    def warning(cls, msg):
+        app.logger.warning(f"Workflow - Kinesis Producer - {msg}")
+
+    @classmethod
+    def error(cls, msg):
+        app.logger.error(f"Workflow - Kinesis Producer - {msg}")
+
+    @classmethod
+    def exception(cls, msg):
+        app.logger.exception(f"Workflow - Kinesis Producer - {msg}")

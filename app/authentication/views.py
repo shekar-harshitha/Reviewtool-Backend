@@ -104,6 +104,7 @@ def send_email(username: str, user_email: str) -> None:
         recipients=[user_email],
     )
     msg.html = get_message_body(username, user_email)
+    msg.msgId = msg.msgId.split(const.MSG_ID_SEPARATOR)[0] + const.SYSTEM_NAME
     mail.send(msg)
 
 

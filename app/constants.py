@@ -67,11 +67,12 @@ DELETED = "deleted"
 LABEL = "label"
 REJECTED = "Rejected"
 
+ATTESTATION = "attestation"
 YEAR = "year"
 PATIENT_ID = "patientID"
 DOS_BOUNDARY_ID = "dosBoundaryId"
 PATIENT_OBJECT_ID = "patientObjectId"
-
+PATIENT_MSID = "patientMSID"
 ############
 PAGE_NUMBER = 'pageNumber'
 PAGE_TEXT = 'pageText'
@@ -82,6 +83,7 @@ SERVICE_REVIEW_TOOL = 'Review Tool'
 SERVICE_KEY = 'service'
 VALUE_KEY = 'value'
 TIME_STAMP = 'timeStamp'
+ICDS = "icds"
 
 AGGREGATE_UNWIND = '$unwind'
 AGGREGATE_RECORD_CONTENT = '$recordContent'

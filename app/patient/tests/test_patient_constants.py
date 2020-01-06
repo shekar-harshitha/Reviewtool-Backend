@@ -1,5 +1,8 @@
-TEST_CHECK_OCR_STATUS_INVALID_YEAR = 2021
-TEST_CHECK_OCR_STATUS_INVALID_PATIENT_ID = ''
+from datetime import datetime
+import patient.constants as app_constants
 
-TEST_CHECK_OCR_STATUS_VALID_YEAR = 2019
-TEST_CHECK_OCR_STATUS_VALID_PATIENT_ID = ''
+YEAR = datetime.now().year
+ADD_PATIENT_TEST_PAYLOAD = {
+    app_constants.YEAR: YEAR,
+    app_constants.PATIENT_ID: "Test" + str(YEAR)
+}

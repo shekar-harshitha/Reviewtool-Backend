@@ -33,6 +33,8 @@ pipeline {
                 sh "sed -i 's@<REVIEW_TOOL_PORT>@$MICROSERVICE_PORT_REVIEW_TOOL@g' app/config.py"
                 sh "sed -i 's@<ENVIRONMENT>@$ENV@g' app/config.py"
                 sh "sed -i 's@<SFTP_BUCKET>@$TF_SFTP_BUCKET@g' app/config.py"
+                sh "sed -i 's@<KINESIS_API_BASE_URL>@$TF_API_GATEWATY_URL_KINESIS@g' app/config.py"
+                sh "sed -i 's@<KINESIS_STREAM_NAME>@$TF_KINESIS_DATA_STREAM_STATUS@g' app/config.py"
                 //sh "sed -i 's@<API_GATEWAY_STAGE>@$ENV@g' app/config.py"
                 //sh "sed -i 's@<ENV>@$ENV@g' Dockerfile"
                 

@@ -34,6 +34,27 @@ def add_patient_encounter_attestation():
     return str(patient_object_id), str(encounter_inserted.inserted_id)
 
 
+def add_patient_encounter_finalreviewtool():
+    patient_inserted = microservice_db[
+        microservice_constants.PATIENT_COLLECTION
+    ].insert_one(test_constants.ADD_PATIENT_TEST_PAYLOAD)
+    patient_object_id = patient_inserted.inserted_id
+
+    encounter_inserted = microservice_db[
+        microservice_constants.ENCOUNTER_COLLECTION].insert_one(
+        {
+            microservice_constants.DOS_BOUNDARY_ID: 1,
+            microservice_constants.PATIENT_MSID: patient_object_id,
+            app_constants.DOS: "12/11/2019",
+            app_constants.DOB: "19901020",
+            app_constants.PROVIDER: "John Smith",
+            app_constants.PATIENT_NAME: "Sample Provider"
+        }
+    )
+
+    return str(patient_object_id), str(encounter_inserted.inserted_id)
+
+
 def add_encounter():
     patient_inserted = microservice_db[
         microservice_constants.PATIENT_COLLECTION

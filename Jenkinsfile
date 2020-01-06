@@ -44,6 +44,7 @@ pipeline {
                 sh "sed -i 's@<KINESIS_STREAM_NAME>@$KINESIS_STREAM_NAME@g' app/config.py"
                 //sh "sed -i 's@<API_GATEWAY_STAGE>@$ENV@g' app/config.py"
                 //sh "sed -i 's@<ENV>@$ENV@g' Dockerfile"
+                sh "cat app/config.py"
                 
             }
         }

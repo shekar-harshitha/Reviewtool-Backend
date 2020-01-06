@@ -12,6 +12,7 @@ import icd.constants as app_constants
 import icd.models as models
 import constants as microservice_constants
 from logger import ICDLogger as logger
+from nlp.models import update_page_positions
 
 
 def get_current_page_id(patient_object_id, page_number):
@@ -47,7 +48,8 @@ def get_current_page_id(patient_object_id, page_number):
     current_page_id = models.get_current_page_id(pipeline)
     if not current_page_id:
         return None
-    return current_page_id[microservice_constants.INDEX][microservice_constants.PAGE_ID]
+    return current_page_id[microservice_constants.INDEX][
+        microservice_constants.PAGE_ID]
 
 
 def check_patient_reference(patient_id):
@@ -113,7 +115,8 @@ def check_add_page_request_error(request):
     # get current page id
     current_page_id = get_current_page_id(patient_object_id, int(page_number))
     if not current_page_id:
-        logger.error(microservice_constants.PAGE_NUMBER_NON_EXISTENT + str(page_number))
+        logger.error(
+            microservice_constants.PAGE_NUMBER_NON_EXISTENT + str(page_number))
         api_response = make_response(
             {
                 microservice_constants.MESSAGE: microservice_constants.PAGE_NUMBER_NON_EXISTENT
@@ -157,9 +160,14 @@ def add_page(payload):
         page_object_id,
         datetime.now()
     )
-
     if not update_page_id_edit_history:
         return microservice_constants.TWO
+
+    pages_updated = update_page_positions(patient_object_id,
+                                          current_page_id,
+                                          page_object_id, logger)
+    if not pages_updated:
+        return app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST
 
     return microservice_constants.ZERO
 
@@ -251,9 +259,11 @@ def remove_extra_attibutes_from_payload(payload):
     if microservice_constants.PAGE_TEXT in new_payload:
         del new_payload[microservice_constants.PAGE_TEXT]
     if microservice_constants.PAGE_NUMBER in new_payload:
-        new_payload[microservice_constants.PAGE_NUMBER] = int(new_payload[microservice_constants.PAGE_NUMBER])
+        new_payload[microservice_constants.PAGE_NUMBER] = int(
+            new_payload[microservice_constants.PAGE_NUMBER])
 
     return new_payload
+
 
 def add_icd_code_create_response(payload, encounter_id):
     """
@@ -274,7 +284,8 @@ def add_icd_code_create_response(payload, encounter_id):
         return make_response(
             {
                 microservice_constants.MESSAGE: app_constants.ICD_CODE_ADDED,
-                microservice_constants.ICD_ID: str(payload[microservice_constants.MONGO_ID])
+                microservice_constants.ICD_ID: str(
+                    payload[microservice_constants.MONGO_ID])
             }
         ), status.HTTP_200_OK
 
@@ -304,14 +315,16 @@ def add_icd_codes(encounter_id, request):
     try:
         payload, api_response = make_request_data_json(request)
         if payload:
-            add_icd_request_true, api_response = check_add_icd_request_error(encounter_id, payload)
+            add_icd_request_true, api_response = check_add_icd_request_error(
+                encounter_id, payload)
             if add_icd_request_true:
                 add_page_request_true, add_page_flag, api_response = \
                     check_add_page_request_error(
                         request
                     )
                 if add_page_request_true:
-                    api_response = add_icd_code_create_response(payload, encounter_id)
+                    api_response = add_icd_code_create_response(payload,
+                                                                encounter_id)
                     if add_page_flag:
                         page_added = add_page(payload)
                         if page_added == microservice_constants.ONE:
@@ -328,6 +341,17 @@ def add_icd_codes(encounter_id, request):
                                         app_constants.ICD_ADDED_BUT_PAGE_HISTORY_NOT_UPDATED
                                 }
                             ), status.HTTP_400_BAD_REQUEST
+                        if page_added == \
+                                app_constants. \
+                                        ERROR_LOGGER_MESSAGE_POSITIONS_LIST:
+                            logger.error(
+                                app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST)
+                            api_response = make_response(
+                                {
+                                    microservice_constants.MESSAGE:
+                                        app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST
+                                },
+                                status.HTTP_400_BAD_REQUEST)
 
         return api_response
     except Exception as identifier:
@@ -428,7 +452,8 @@ def check_delete_icd_request_error(encounter_object_id, icd_code_object_id):
 
         return False, api_response
 
-    if not models.icd_id_exists(ObjectId(encounter_object_id), ObjectId(icd_code_object_id)):
+    if not models.icd_id_exists(ObjectId(encounter_object_id),
+                                ObjectId(icd_code_object_id)):
         api_response = make_response(
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_ICD_ID
@@ -462,8 +487,9 @@ def delete_icd_code(encounter_object_id, icd_code_object_id, request):
                     request
                 )
             if add_page_request_true:
-                deletion_success = models.soft_delete_icd_code(ObjectId(encounter_object_id),
-                                                               ObjectId(icd_code_object_id))
+                deletion_success = models.soft_delete_icd_code(
+                    ObjectId(encounter_object_id),
+                    ObjectId(icd_code_object_id))
                 if not deletion_success:
                     return make_response(
                         {
@@ -492,6 +518,17 @@ def delete_icd_code(encounter_object_id, icd_code_object_id, request):
                                         app_constants.ICD_DELETED_BUT_PAGE_HISTORY_NOT_UPDATED
                                 }
                             ), status.HTTP_400_BAD_REQUEST
+                        if page_added == \
+                                app_constants. \
+                                        ERROR_LOGGER_MESSAGE_POSITIONS_LIST:
+                            logger.error(
+                                app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST)
+                            api_response = make_response(
+                                {
+                                    microservice_constants.MESSAGE:
+                                        app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST
+                                },
+                                status.HTTP_400_BAD_REQUEST)
 
         return api_response
     except Exception as identifier:
@@ -503,7 +540,8 @@ def delete_icd_code(encounter_object_id, icd_code_object_id, request):
         ), status.HTTP_500_INTERNAL_SERVER_ERROR
 
 
-def check_update_icd_request_error(encounter_object_id, icd_code_object_id, payload):
+def check_update_icd_request_error(encounter_object_id, icd_code_object_id,
+                                   payload):
     """
     This method receives the encounter_id, icd_id and payload to validate them via the used methods
     :param encounter_object_id: value for objectId of encounter_id
@@ -538,7 +576,8 @@ def check_update_icd_request_error(encounter_object_id, icd_code_object_id, payl
 
         return False, api_response
 
-    if not models.icd_id_exists(ObjectId(encounter_object_id), ObjectId(icd_code_object_id)):
+    if not models.icd_id_exists(ObjectId(encounter_object_id),
+                                ObjectId(icd_code_object_id)):
         api_response = make_response(
             {
                 microservice_constants.KEY_NOT_FOUND: microservice_constants.NOT_EXIST_ICD_ID
@@ -611,6 +650,17 @@ def update_icd_code(encounter_object_id, icd_code_object_id, request):
                                             app_constants.ICD_UPDATED_BUT_PAGE_HISTORY_NOT_UPDATED
                                     }
                                 ), status.HTTP_400_BAD_REQUEST
+                            if page_added == \
+                                    app_constants. \
+                                            ERROR_LOGGER_MESSAGE_POSITIONS_LIST:
+                                logger.error(
+                                    app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST)
+                                api_response = make_response(
+                                    {
+                                        microservice_constants.MESSAGE:
+                                            app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST
+                                    },
+                                    status.HTTP_400_BAD_REQUEST)
 
                     else:
                         api_response = make_response(
@@ -638,18 +688,22 @@ def update_icd_code_status_view(request, encounter_id, icd_object_id):
     :return: success or failure message
     """
 
-    validate_object_id_response = validate_object_id(encounter_id, microservice_constants.ENCOUNTER_COLLECTION)
+    validate_object_id_response = validate_object_id(encounter_id,
+                                                     microservice_constants.ENCOUNTER_COLLECTION)
     if (validate_object_id_response != microservice_constants.VALID):
         return validate_object_id_response
 
-    validate_object_id_response = validate_encounter_icd_object_id(encounter_id, icd_object_id, microservice_constants.ENCOUNTER_COLLECTION)
+    validate_object_id_response = validate_encounter_icd_object_id(encounter_id,
+                                                                   icd_object_id,
+                                                                   microservice_constants.ENCOUNTER_COLLECTION)
     if (validate_object_id_response != microservice_constants.VALID):
         return validate_object_id_response
-
 
     if request.data == b"" or request.data == b"{}":
-        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
-        return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
+        logger.error(microservice_constants.REQUEST_BODY_EMPTY[
+                         microservice_constants.MESSAGE])
+        return make_response(microservice_constants.REQUEST_BODY_EMPTY,
+                             status.HTTP_400_BAD_REQUEST)
 
     payload = json.loads(request.data)
 
@@ -659,33 +713,42 @@ def update_icd_code_status_view(request, encounter_id, icd_object_id):
     except Exception as e:
         logger.error(str(e) + app_constants.NOT_FOUND)
         return make_response(
-            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND},
+            status.HTTP_404_NOT_FOUND
         )
 
-    validate_object_id_response = validate_object_id(status_to_update, microservice_constants.STAGES_COLLECTION)
+    validate_object_id_response = validate_object_id(status_to_update,
+                                                     microservice_constants.STAGES_COLLECTION)
     if (validate_object_id_response != microservice_constants.VALID):
         return validate_object_id_response
 
     if encounter_id == "" or icd_object_id == "" or status_to_update == "":
-        logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
-        return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
+        logger.error(microservice_constants.PARAM_INVALID[
+                         microservice_constants.MESSAGE])
+        return make_response(microservice_constants.PARAM_INVALID,
+                             status.HTTP_404_NOT_FOUND)
 
     updated_status = models.update_icd_code_status_model(
         {
             microservice_constants.MONGO_ID: ObjectId(encounter_id),
-            app_constants.ICDS+"."+microservice_constants.MONGO_ID: ObjectId(icd_object_id)
+            app_constants.ICDS + "." + microservice_constants.MONGO_ID: ObjectId(
+                icd_object_id)
         },
-        {"$set": {app_constants.ICDS+".$."+app_constants.STATUS: ObjectId(status_to_update)}}
+        {"$set": {app_constants.ICDS + ".$." + app_constants.STATUS: ObjectId(
+            status_to_update)}}
     )
 
     if updated_status.raw_result['n'] == 0:
-        logger.error(app_constants.ENCOUNTER_OR_ICD_INVALID[app_constants.ERROR_VALUE])
-        return make_response(app_constants.ENCOUNTER_OR_ICD_INVALID, status.HTTP_404_NOT_FOUND)
+        logger.error(
+            app_constants.ENCOUNTER_OR_ICD_INVALID[app_constants.ERROR_VALUE])
+        return make_response(app_constants.ENCOUNTER_OR_ICD_INVALID,
+                             status.HTTP_404_NOT_FOUND)
 
     logger.info(app_constants.ICD_CODE_STATUS_UPDATED_SUCCESSFULLY)
 
     return (
-        jsonify({microservice_constants.MESSAGE: app_constants.ICD_CODE_STATUS_UPDATED_SUCCESSFULLY}),
+        jsonify({
+            microservice_constants.MESSAGE: app_constants.ICD_CODE_STATUS_UPDATED_SUCCESSFULLY}),
         status.HTTP_200_OK,
     )
 
@@ -706,34 +769,38 @@ def get_hcc_and_rxhcc_view(request):
     except Exception as e:
         logger.error(str(e) + app_constants.NOT_FOUND)
         return make_response(
-            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+            {app_constants.ERROR: str(e) + app_constants.NOT_FOUND},
+            status.HTTP_404_NOT_FOUND
         )
 
     if icd is None or dos is None or icd == "" or dos == "":
-        logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
-        return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
+        logger.error(microservice_constants.PARAM_INVALID[
+                         microservice_constants.MESSAGE])
+        return make_response(microservice_constants.PARAM_INVALID,
+                             status.HTTP_404_NOT_FOUND)
 
     try:
         month, day, year = dos.split("/")
     except Exception as e:
         logger.error(str(e) + app_constants.INVALID_DOS_FORMAT)
         return make_response(
-            {app_constants.ERROR: app_constants.INVALID_DOS_FORMAT}, status.HTTP_404_NOT_FOUND
+            {app_constants.ERROR: app_constants.INVALID_DOS_FORMAT},
+            status.HTTP_404_NOT_FOUND
         )
 
     if int(month) > 9:
-        duration_to_filter = app_constants.FY +\
-                             str(int(year) + 1)[2:] +\
-                             app_constants.FY_OCT +\
-                             year +\
-                             app_constants.FY_SEP +\
+        duration_to_filter = app_constants.FY + \
+                             str(int(year) + 1)[2:] + \
+                             app_constants.FY_OCT + \
+                             year + \
+                             app_constants.FY_SEP + \
                              str(int(year) + 1)
     else:
-        duration_to_filter = app_constants.FY +\
-                             year[2:] +\
-                             app_constants.FY_OCT +\
-                             str(int(year) - 1) +\
-                             app_constants.FY_SEP +\
+        duration_to_filter = app_constants.FY + \
+                             year[2:] + \
+                             app_constants.FY_OCT + \
+                             str(int(year) - 1) + \
+                             app_constants.FY_SEP + \
                              year
 
     required_data = models.get_hcc_and_rxhcc_model(
@@ -741,12 +808,15 @@ def get_hcc_and_rxhcc_view(request):
             app_constants.ICD_CODE: icd,
             app_constants.DURATION: duration_to_filter
         },
-        {app_constants.HCC_CODE: 1, app_constants.RXHCC_CODE: 1, microservice_constants.MONGO_ID: 0}
+        {app_constants.HCC_CODE: 1, app_constants.RXHCC_CODE: 1,
+         microservice_constants.MONGO_ID: 0}
     )
 
     if not required_data:
-        logger.error(app_constants.ICD_CODE_OR_DURATION_INVALID[app_constants.ERROR_VALUE])
-        return make_response(app_constants.ICD_CODE_OR_DURATION_INVALID, status.HTTP_404_NOT_FOUND)
+        logger.error(app_constants.ICD_CODE_OR_DURATION_INVALID[
+                         app_constants.ERROR_VALUE])
+        return make_response(app_constants.ICD_CODE_OR_DURATION_INVALID,
+                             status.HTTP_404_NOT_FOUND)
 
     logger.info(app_constants.GET_HCC_RXHXX_SUCCESSFULL)
 
@@ -759,7 +829,8 @@ def get_hcc_and_rxhcc_view(request):
 # STANDARD FUNCTION
 def validate_object_id(str_id, collection):
     if not str_id or str_id == "":
-        logger.error(microservice_constants.PARAM_UNAVAILABLE[microservice_constants.MESSAGE])
+        logger.error(microservice_constants.PARAM_UNAVAILABLE[
+                         microservice_constants.MESSAGE])
         return make_response(microservice_constants.PARAM_UNAVAILABLE,
                              status.HTTP_404_NOT_FOUND)
 
@@ -768,7 +839,9 @@ def validate_object_id(str_id, collection):
         return make_response(
             {
                 microservice_constants.MESSAGE:
-                    collection + ": " + microservice_constants.INVALID_OBJECT_ID[microservice_constants.MESSAGE]
+                    collection + ": " +
+                    microservice_constants.INVALID_OBJECT_ID[
+                        microservice_constants.MESSAGE]
             },
             status.HTTP_400_BAD_REQUEST
         )
@@ -778,12 +851,14 @@ def validate_object_id(str_id, collection):
 
     if not is_object_exist:
         logger.error(
-            collection+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+            collection + microservice_constants.DATA_NOT_EXISTS[
+                microservice_constants.MESSAGE]
         )
         return make_response(
             {
                 microservice_constants.MESSAGE:
-                    collection + ": " + microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+                    collection + ": " + microservice_constants.DATA_NOT_EXISTS[
+                        microservice_constants.MESSAGE]
             },
             status.HTTP_404_NOT_FOUND
         )
@@ -827,7 +902,8 @@ def check_entity_reference(object_id, collection_name):
 # STANDARD FUNCTION
 def validate_encounter_icd_object_id(encounter_id, str_id, collection):
     if not str_id or str_id == "":
-        logger.error(microservice_constants.PARAM_UNAVAILABLE[app_constants.MESSAGE])
+        logger.error(
+            microservice_constants.PARAM_UNAVAILABLE[app_constants.MESSAGE])
         return make_response(microservice_constants.PARAM_UNAVAILABLE,
                              status.HTTP_404_NOT_FOUND)
 
@@ -840,17 +916,21 @@ def validate_encounter_icd_object_id(encounter_id, str_id, collection):
                     ": " +
                     app_constants.ICD +
                     " " +
-                    microservice_constants.INVALID_OBJECT_ID[microservice_constants.MESSAGE]
+                    microservice_constants.INVALID_OBJECT_ID[
+                        microservice_constants.MESSAGE]
             },
             status.HTTP_400_BAD_REQUEST
         )
 
     is_object_exist = \
-        check_encounter_icd_reference(ObjectId(encounter_id), object_id, collection)
+        check_encounter_icd_reference(ObjectId(encounter_id), object_id,
+                                      collection)
 
     if not is_object_exist:
         logger.error(
-            collection+": "+app_constants.ICD+microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+            collection + ": " + app_constants.ICD +
+            microservice_constants.DATA_NOT_EXISTS[
+                microservice_constants.MESSAGE]
         )
         return make_response(
             {
@@ -859,7 +939,8 @@ def validate_encounter_icd_object_id(encounter_id, str_id, collection):
                     ": " +
                     app_constants.ICD +
                     " " +
-                    microservice_constants.DATA_NOT_EXISTS[microservice_constants.MESSAGE]
+                    microservice_constants.DATA_NOT_EXISTS[
+                        microservice_constants.MESSAGE]
             },
             status.HTTP_404_NOT_FOUND
         )
@@ -882,7 +963,7 @@ def check_encounter_icd_reference(encounter_id, object_id, collection_name):
     is_entry = models.is_entry_exist(
         query={
             microservice_constants.MONGO_ID: encounter_id,
-            app_constants.ICDS+"."+microservice_constants.MONGO_ID: object_id
+            app_constants.ICDS + "." + microservice_constants.MONGO_ID: object_id
         },
         collection_name=collection_name
     )

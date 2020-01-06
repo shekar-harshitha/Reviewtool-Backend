@@ -44,3 +44,5 @@ ICD_CODE_OR_DURATION_INVALID = {"error": "Invalid ICD code or duration."}
 ERROR_VALUE = "error"
 # view and model
 ICDS = "icds"
+ERROR_LOGGER_MESSAGE_POSITIONS_LIST = "pages list not updated against the " \
+                                   "patient id"

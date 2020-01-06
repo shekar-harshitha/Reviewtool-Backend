@@ -115,10 +115,10 @@ def get_single_page_number(patient_object_id):
         return None
 
 
-def update_start_page_positions(patient_object_id, current_page_id, new_page_id,
+def update_page_positions(patient_object_id, current_page_id, new_page_id,
                                 logger):
     """
-    This function syncs the start page positions
+    This function syncs the page positions list in encounter
     :param patient_object_id:
     :param current_page_id:
     :param new_page_id:
@@ -126,6 +126,7 @@ def update_start_page_positions(patient_object_id, current_page_id, new_page_id,
     :return:
     """
     try:
+        # sync start page
         filters = {
             microservice_constants.PATIENT_MSID: patient_object_id,
             app_constants.ENCOUNTER_START_PAGE_ID: current_page_id
@@ -133,6 +134,21 @@ def update_start_page_positions(patient_object_id, current_page_id, new_page_id,
         query = {
             app_constants.UPDATE_SET: {
                 app_constants.ENCOUNTER_START_PAGE_ID: new_page_id
+            }
+        }
+        encounter_entry = microservice_db[
+            microservice_constants.ENCOUNTER_COLLECTION].update_many(
+            filters, query
+        )
+
+        # sync end page
+        filters = {
+            microservice_constants.PATIENT_MSID: patient_object_id,
+            app_constants.ENCOUNTER_END_PAGE_ID: current_page_id
+        }
+        query = {
+            app_constants.UPDATE_SET: {
+                app_constants.ENCOUNTER_END_PAGE_ID: new_page_id
             }
         }
         encounter_entry = microservice_db[

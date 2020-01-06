@@ -50,3 +50,5 @@ ADDED_CODE_VALUES = 'Adding codes (icd, hcc, rxhcc) to the encounter.'
 ADDED_PATIENT_NAME = 'Patient name added to the encounter.'
 ADDED_PATIENT_DOB = 'Patient DOB added to the encounter.'
 ADDED_PROVIDER = 'Provider added to the encounter.'
+ERROR_LOGGER_MESSAGE_POSITIONS_LIST = "pages list not updated against the " \
+                                      "patient id"

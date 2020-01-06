@@ -83,9 +83,12 @@ INDEX = 0
 
 # view
 TOTAL_PAGES = "totalPages"
+PATIENT_OBJECT_ID = "patientObjectID"
+STATE = "state"
 CALLER = "caller"
 REVIEW = "Review"
 NLP_API_INVOKED_SUCCESSFULLY = "NLP API invoked successfully"
+READY_FOR_NLP = "Ready for NLP"
 
 # view and model
 PDF_PAGES = "pdfPages"

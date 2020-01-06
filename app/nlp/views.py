@@ -11,6 +11,7 @@ import nlp.constants as app_constants
 import nlp.models as models
 from logger import NLPLogger as logger
 from save_page.views import invoke_parser, process_encounters
+from workflow.views import get_workflow_id
 
 
 from bson import ObjectId
@@ -53,6 +54,9 @@ def invoke_nlp_api_view(request, patient_object_id):
         logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
         return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
 
+    state_id = get_workflow_id(app_constants.READY_FOR_NLP)[0].get_data()
+    state_id = json.loads(state_id)['workflow_object_id']
+
     try:
         #Kinesis Producer
         kinesis_status_producer = KinesisProducer(
@@ -62,12 +66,13 @@ def invoke_nlp_api_view(request, patient_object_id):
 
         # Kinesis Producer - put record on Kinesis Status Stream.
         data = {
-            app_constants.PATIENT_ID: patient_object_id,
+            app_constants.PATIENT_OBJECT_ID: patient_object_id,
             app_constants.TOTAL_PAGES: total_pages,
+            app_constants.STATE: state_id,
             app_constants.CALLER: app_constants.REVIEW
         }
         put_record_response = kinesis_status_producer.put_record(
-            partition_key=data[app_constants.PATIENT_ID],
+            partition_key=data[app_constants.PATIENT_OBJECT_ID],
             data=data
         )
 

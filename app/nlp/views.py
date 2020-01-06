@@ -253,20 +253,6 @@ def add_nlp_data(request, patient_id):
         }, status.HTTP_200_OK)
 
 
-def update_page_positions(patient_object_id, current_page_id,
-                                new_page_id):
-    """
-
-    :param patient_object_id:
-    :param current_page_id:
-    :param new_page_id:
-    :return:
-    """
-    encounter_entry = models.update_page_positions(
-        patient_object_id, current_page_id, new_page_id, logger)
-    return encounter_entry
-
-
 def check_patient_reference(patient_id):
     """
     This function will check whether patient collection have an entry against

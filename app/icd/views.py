@@ -12,6 +12,7 @@ import icd.constants as app_constants
 import icd.models as models
 import constants as microservice_constants
 from logger import ICDLogger as logger
+from nlp.models import update_page_positions
 
 
 def get_current_page_id(patient_object_id, page_number):
@@ -124,9 +125,6 @@ def check_add_page_request_error(request):
         return False, False, api_response
 
     return True, True, None
-
-
-from nlp.models import update_page_positions
 
 
 def add_page(payload):

@@ -96,7 +96,6 @@ def save_page_data(request):
     pages_updated = update_page_positions(patient_object_id,
                                           current_page_id,
                                           page_object_id, logger)
-    print('-'*50, pages_updated)
     if not pages_updated:
         logger.error(ERROR_LOGGER_MESSAGE_POSITIONS_LIST)
         return make_response(

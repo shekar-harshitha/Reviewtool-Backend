@@ -25,7 +25,7 @@ DOS_BOUNDARY_ATTRIB_REGEX = r' ' + str(XmlTags.DOS_BOUNDARY_ID_ATTRIB) + r'=\d*'
 DOS_BOUNDARY_REGEX = '<' + str(XmlTags.DOS_BOUNDARY_TAG) + \
     DOS_BOUNDARY_ATTRIB_REGEX + '>(.*)</' + str(XmlTags.DOS_BOUNDARY_TAG) + '>'
 TEXT_TAG_REGEX = r'(<text(\s*id=(\'|"|\\\"|\\\')(\d*)(\'|"|\\\"|\\\'))?>|</text>)'
-IGNORE_TAG_REGEX = r'<ignore>.*</ignore>'
+IGNORE_TAG_REGEX = r'<ignore>.*?</ignore>'
 DATE_REGEX = r'\d{1,2}/\d{1,2}/\d{2,4}'
 EMPTY_STRING = ''
 

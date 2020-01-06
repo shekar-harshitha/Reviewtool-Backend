@@ -2,7 +2,7 @@ from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 
 import constants as microservice_constants
-from nlp.views import add_nlp_data, mock_invoke_npl_service, mock_ping_service, invoke_nlp_api_view
+from nlp.views import add_nlp_data, invoke_nlp_api_view, mock_invoke_npl_service, mock_ping_service
 
 nlp = Blueprint("nlp", __name__)
 
@@ -17,7 +17,7 @@ def add_page(patient_id):
     return add_nlp_data(request, patient_id)
 
 
-#INVOKE NLP API
+# INVOKE NLP API
 @nlp.route("/invoke-nlp/<patient_object_id>", methods=[microservice_constants.PUT])
 @jwt_required
 def invoke_nlp_api(patient_object_id):
@@ -29,24 +29,24 @@ def invoke_nlp_api(patient_object_id):
     return invoke_nlp_api_view(request, patient_object_id)
 
 
-@nlp.route("/mock-invoke-nlp/<patient_id>", methods=[microservice_constants.PUT])
+@nlp.route("/mock-invoke-nlp-dates/<patient_id>", methods=[microservice_constants.PUT])
 def mock_invoke_dates_service(patient_id):
     """
-    This API will invoke save nlp api
+    This API will invoke save nlp api method
     :param patient_id: patient object id
     :return: JSON
     """
-    return mock_invoke_npl_service(request, patient_id, 1)
+    return mock_invoke_npl_service(patient_id, 1)
 
 
-@nlp.route("/mock-invoke-nlp-code/<patient_id>", methods=[microservice_constants.PUT])
+@nlp.route("/mock-invoke-nlp-codes/<patient_id>", methods=[microservice_constants.PUT])
 def mock_invoke_codes_service(patient_id):
     """
-    This API will invoke save nlp api
+    This API will invoke save nlp api method
     :param patient_id: patient object id
     :return: JSON
     """
-    return mock_invoke_npl_service(request, patient_id, 2)
+    return mock_invoke_npl_service(patient_id, 2)
 
 
 @nlp.route("/mock-ping", methods=[microservice_constants.GET])

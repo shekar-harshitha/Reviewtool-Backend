@@ -17,24 +17,24 @@ def add_page(patient_id):
     return add_nlp_data(request, patient_id)
 
 
-@nlp.route("/mock-invoke-nlp/<patient_id>", methods=[microservice_constants.PUT])
+@nlp.route("/mock-invoke-nlp-dates/<patient_id>", methods=[microservice_constants.PUT])
 def mock_invoke_dates_service(patient_id):
     """
     This API will invoke save nlp api
     :param patient_id: patient object id
     :return: JSON
     """
-    return mock_invoke_npl_service(request, patient_id, 1)
+    return mock_invoke_npl_service(patient_id, 1)
 
 
-@nlp.route("/mock-invoke-nlp-code/<patient_id>", methods=[microservice_constants.PUT])
+@nlp.route("/mock-invoke-nlp-codes/<patient_id>", methods=[microservice_constants.PUT])
 def mock_invoke_codes_service(patient_id):
     """
     This API will invoke save nlp api
     :param patient_id: patient object id
     :return: JSON
     """
-    return mock_invoke_npl_service(request, patient_id, 2)
+    return mock_invoke_npl_service(patient_id, 2)
 
 
 @nlp.route("/mock-ping", methods=[microservice_constants.GET])

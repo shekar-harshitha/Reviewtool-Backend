@@ -81,11 +81,7 @@ VALUE_KEY = 'value'
 INDEX = 0
 
 # mock
-from config import Config
-SAVE_NLP_URL = 'http://ab54d40202ce111eaac0312a79514e0a-ef948dc3d73fec5f.elb.us-east-1.amazonaws.com:5000' \
-               + "/nlp/nlp-data/"
-
-PAGE_CONTENT_CODES = """<dosboundary id='1040'>      Community HEALTH CARE
+PAGE_CONTENT_CODES = """<dosboundary id='1040'>      CCommunity HEALTH CARE
 <ignore><patname>John Doe</patname>
 70 Y old Male, DOB: 01/01/1900
 Account Number: 3481</ignore>
@@ -144,7 +140,7 @@ Page 1 of 7
 </dosboundary>"""
 
 
-PAGE_CONTENT_DATES = """<dosboundary id='1040'>  <dos>01/01/1900</dos>      Community HEALTH CARE
+PAGE_CONTENT_DATES = """<dosboundary id='1040'>  <dos>01/01/1900</dos>      DCommunity HEALTH CARE
 <ignore><patname>John Doe</patname>
 70 Y old Male, DOB: 01/01/1900
 Account Number: 3481</ignore>

@@ -87,7 +87,7 @@ def update_assignee_view(request, patientId):
 
     logger.info('assignee updated successfully')
     return (
-        jsonify({"message": "assignee updated successfully"}),
+        jsonify({const.ASSIGNED_DATE_MONGO_KEY: assigned_date}),
         status.HTTP_200_OK,
     )
     

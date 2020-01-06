@@ -24,7 +24,7 @@ def get_patient_pdf_page(patient_object_id):
         if not response:
             return None
             
-        return response
+        return response[app_constants.PDF_PAGES]
         
     except Exception as identifier:
         logger.error(str(identifier))

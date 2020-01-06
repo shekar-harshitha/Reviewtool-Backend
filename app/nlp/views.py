@@ -32,22 +32,22 @@ def invoke_nlp_api_view(request, patient_object_id):
         return validate_object_id_response
 
     if request.data == b"" or request.data == b"{}":
-        logger.error(microservice_constants.REQUEST_BODY_EMPTY[microservice_constants.MESSAGE])
-        return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
-
-    payload = json.loads(request.data)
-
-    if app_constants.TOTAL_PAGES not in payload:
         total_pages = models.get_patient_pdf_page(ObjectId(patient_object_id))
+    
     else:
-        try:
-            total_pages = payload[app_constants.TOTAL_PAGES]
+        payload = json.loads(request.data)
 
-        except Exception as e:
-            logger.error(str(e) + app_constants.NOT_FOUND)
-            return make_response(
-                {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
-            )
+        if app_constants.TOTAL_PAGES not in payload:
+            total_pages = models.get_patient_pdf_page(ObjectId(patient_object_id))
+        else:
+            try:
+                total_pages = payload[app_constants.TOTAL_PAGES]
+
+            except Exception as e:
+                logger.error(str(e) + app_constants.NOT_FOUND)
+                return make_response(
+                    {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+                )
 
     if total_pages == "" or total_pages == None or patient_object_id == "":
         logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])

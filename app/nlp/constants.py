@@ -154,13 +154,13 @@ Page 1 of 7
 </dosboundary>"""
 
 
-PAGE_CONTENT_DATES = """<dosboundary id='1040'>  <dos>01/01/1900</dos>      DCommunity HEALTH CARE
+PAGE_CONTENT_DATES = """<dosboundary id='1040'>      DCommunity HEALTH CARE
 <ignore><patname>John Doe</patname>
 70 Y old Male, DOB: 01/01/1900
 Account Number: 3481</ignore>
 123 FAKEADDRESS, FAKECITY, ST-
 9759
-Home: <dos>01/01/1900</dos>
+Home: 
 Guarantor:FAKELASTNAME, FIRSTNAME Insurance: SummaCare
 Medicare
 Appointment Facility: Community Health Care Inc

@@ -44,6 +44,7 @@ def parse_codes(dos_boundary) -> dict:
     """
     # Finding DOS Boundaries.
     dos_boundary_dict = {}
+    dos_not_found = True
 
     # Looking for interesting children of DOS Boundary.
     for child in dos_boundary.iter():
@@ -61,14 +62,19 @@ def parse_codes(dos_boundary) -> dict:
                 code_dict)
 
         # DOS Boundary that matches specified DOS tag.
-        if child.tag == app_constants.XmlTags.DOS_TAG.value:
-            dos_text = re.search(
-                app_constants.DATE_REGEX,
-                child.text.strip()
-            ).group()
+        if dos_not_found:
+            if child.tag == app_constants.XmlTags.DOS_TAG.value:
+                dos_text = re.search(
+                    app_constants.DATE_REGEX,
+                    child.text.strip()
+                ).group()
 
-            dos_boundary_dict[app_constants.XmlTags.DOS_TAG
-                              .value] = dos_text
+                dos_boundary_dict[app_constants.XmlTags.DOS_TAG
+                                  .value] = dos_text
+
+                print(dos_text)
+
+                dos_not_found = False
 
     return dos_boundary_dict
 

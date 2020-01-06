@@ -235,9 +235,22 @@ def add_nlp_data(request, patient_id):
             )
     except etree.ParseError as e:
         logger.error(e)
-
-    return make_response({microservice_constants.MESSAGE: app_constants.SUCCESS_MESSAGE},
-                         status.HTTP_200_OK)
+    pages_updated = models.update_page_positions(patient_object_id,
+                                                 current_page_id,
+                                                 page_object_id, logger
+                                                 )
+    if not pages_updated:
+        logger.error(app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST)
+        return make_response(
+            {
+                microservice_constants.MESSAGE:
+                    app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST
+            },
+            status.HTTP_400_BAD_REQUEST)
+    return make_response(
+        {
+            microservice_constants.MESSAGE: app_constants.SUCCESS_MESSAGE
+        }, status.HTTP_200_OK)
 
 
 def check_patient_reference(patient_id):

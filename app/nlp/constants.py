@@ -80,6 +80,17 @@ SERVICE_NLP = 'NLP'
 VALUE_KEY = 'value'
 INDEX = 0
 
+
+# view
+TOTAL_PAGES = "totalPages"
+CALLER = "caller"
+REVIEW = "Review"
+NLP_API_INVOKED_SUCCESSFULLY = "NLP API invoked successfully"
+
+# view and model
+PDF_PAGES = "pdfPages"
+
+MONGO_UPDATED = "updatedExisting"
 # mock
 from config import Config
 SAVE_NLP_URL = 'http://ab54d40202ce111eaac0312a79514e0a-ef948dc3d73fec5f.elb.us-east-1.amazonaws.com:5000' \

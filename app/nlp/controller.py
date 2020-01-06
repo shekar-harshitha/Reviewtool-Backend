@@ -2,7 +2,7 @@ from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 
 import constants as microservice_constants
-from nlp.views import add_nlp_data, mock_invoke_npl_service, mock_ping_service
+from nlp.views import add_nlp_data, mock_invoke_npl_service, mock_ping_service, invoke_nlp_api_view
 
 nlp = Blueprint("nlp", __name__)
 
@@ -15,6 +15,18 @@ def add_page(patient_id):
     :return: JSON
     """
     return add_nlp_data(request, patient_id)
+
+
+#INVOKE NLP API
+@nlp.route("/invoke-nlp/<patient_object_id>", methods=[microservice_constants.PUT])
+@jwt_required
+def invoke_nlp_api(patient_object_id):
+    """
+    This method produces the message to kinesis status stream based on recieved data
+    :param patient_object_id: value for objectId of patient_object_id
+    :return: json, status_code
+    """
+    return invoke_nlp_api_view(request, patient_object_id)
 
 
 @nlp.route("/mock-invoke-nlp/<patient_id>", methods=[microservice_constants.PUT])

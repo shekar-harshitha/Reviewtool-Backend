@@ -1,7 +1,49 @@
 import constants as microservice_constants
 from manage import microservice_db
 import nlp.constants as app_constants
+from logger import NLPLogger as logger
 
+from bson import ObjectId
+
+
+#GET PATIENT PDF PAGE
+def get_patient_pdf_page(patient_object_id):
+    """
+    This methods gets the pdf pages value from the patients collection against the given patient id
+    :param patient_object_id:
+    :return: json, status_code
+    """
+    try:
+        response = microservice_db[
+            microservice_constants.PATIENT_COLLECTION].find_one(
+                {
+                    microservice_constants.MONGO_ID: patient_object_id
+                },
+                {app_constants.PDF_PAGES: 1, microservice_constants.MONGO_ID: 0}
+            )
+        if not response:
+            return None
+            
+        return response[app_constants.PDF_PAGES]
+        
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
+
+# STANDARD FUNCTION
+def is_entry_exist(query, collection_name):
+    """
+    This will check if collection entry exist against the given object id or not
+    :param collection_name: collection to check
+    :param query: query to check
+    :return: object
+    """
+    try:
+        collection_entry = microservice_db[collection_name].find_one(query)
+        return collection_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None
 
 def is_patient(key_arg):
     """

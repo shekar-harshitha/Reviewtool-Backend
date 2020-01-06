@@ -122,8 +122,11 @@ REPORT_ALREDY_EXIST = {'status': 'report already has been generated against pati
 NULL = 'null'
 
 NO_RECORD_FOUND = {'message': 'no charts found against patient id'}
-SUCCESS = {'Success': 'Report has been generetaed check in s3'}
+# SUCCESS = {'Success': 'Report has been generetaed check in s3'}
+SUCCESS = 'Success'
 
 REPORTS = '/reports/'
 HOME = 'home/'
 CUSTOMER_NAME = 'customerName'
+ENCOUNTER_ID = 'encounter_id'
+DELETED = 'deleted'

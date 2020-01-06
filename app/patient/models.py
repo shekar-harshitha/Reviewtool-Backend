@@ -325,7 +325,6 @@ def check_ocr_status_patients(file_name, year):
                 const.MONGO_ID: 1
             }
         )
-        print(result)
         return result
     except AttributeError as identifier:
         logger.error(str(identifier))
@@ -364,12 +363,14 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
           {'$eq': ObjectId(patient_id)}
           }
          },
-        {'$match':
-         {patients_const.OCR_CHARTS_ICDS_DELETED:
-          {'$ne': True}}},
+        # {'$match':
+        #  {patients_const.OCR_CHARTS_ICDS_DELETED:
+        #   {'$ne': True}}},
         {patients_const.PROJECT:
          {
              const.MONGO_ID: 0,
+             'encounter_id': '$ocr_charts._id',
+             'deleted': {'$ifNull': ['$ocr_charts.icds.deleted', None]},
              patients_const.FILENAME:
              {
                  patients_const.IF_NULL:
@@ -457,14 +458,65 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
         {const.MONGO_ID: 1}
     )
     worlflow_id = []
+    encounter_id = []
     for _id in worlflow_ids:
         worlflow_id.append(_id[const.MONGO_ID])
+    null_dict = {}
 
     if len(charts) > 0:
+        flag_encounter_id = None
         for state in charts:
-            if state[patients_const.STATUS] not in worlflow_id:
+            if state[patients_const.ENCOUNTER_ID] != flag_encounter_id:
+                flag_encounter_id = state[patients_const.ENCOUNTER_ID]
+                flag = True
+            rejected = state[patients_const.STATUS] in worlflow_id
+            if rejected or state[patients_const.DELETED]:
+                if (state[patients_const.DELETED] or rejected) and not flag:
+                    continue
+
+                if (state[patients_const.DELETED] or rejected) and flag:
+                    flag = False
+
+                del state[patients_const.DELETED]
                 del state[patients_const.STATUS]
+                state[patients_const.ICD_DX_CODE] = None
+                state[patients_const.HCC_CATEGORY] = None
+                null_dict[state[patients_const.ENCOUNTER_ID]] = state
+            else:
                 return_charts.append(state)
-        if len(return_charts) > 0:
-            return return_charts
-    return None
+
+        for chart in return_charts:
+            if chart[patients_const.ENCOUNTER_ID] in null_dict:
+                del null_dict[chart[patients_const.ENCOUNTER_ID]]
+
+        for key in null_dict.keys():
+            return_charts.append(null_dict[key])
+
+        return return_charts
+    else:
+
+        return_charts = microservice_db[const.PATIENT_COLLECTION].find_one(
+            {const.MONGO_ID: ObjectId(patient_id)},
+            {patients_const.PATIENT_ID: 1,
+                patients_const.PDF_PAGES: 1, patients_const.YEAR: 1}
+        )
+        file_name = return_charts.get(patients_const.PATIENT_ID)
+        page_count = return_charts.get(patients_const.PDF_PAGES)
+        year = return_charts.get(patients_const.YEAR)
+        keys = {
+            patients_const.FILENAME: file_name,
+            patients_const.PAGECOUNT: page_count,
+            patients_const.PATIENT_NAME: None,
+            patients_const.PATIENT_NAME_MATCH: None,
+            patients_const.PATIENT_DOB: None,
+            patients_const.PATIENT_DOB_MATCH: None,
+            patients_const.PROVIDER: None,
+            patients_const.SIG_PRESENT: None,
+            patients_const.CREDENTIALS_PRESENT: None,
+            patients_const.DATE_OF_SERVICE: None,
+            patients_const.HCC_FOUND: None,
+            patients_const.ICD_DX_CODE: None,
+            patients_const.HCC_CATEGORY: None,
+            patients_const.YEAR : year
+        }
+        return [keys]

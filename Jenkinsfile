@@ -65,7 +65,7 @@ pipeline {
                 sh "sed -i 's@<REPO>@$ECR_REPO@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
                 sh "sed -i 's@<TAG>@$IMAGE_TAG@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
                 sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW>@$MICROSERVICE_PORT_WORKFLOW@g' kubernetes_scripts/workflow-microservice-service.yaml"
-                sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW_NLB>@$MICROSERVICE_PORT_WORKFLOW_NLB@g' kubernetes_scripts/workflow-microservice-service.yaml"
+                //sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW_NLB>@$MICROSERVICE_PORT_WORKFLOW_NLB@g' kubernetes_scripts/workflow-microservice-service.yaml"
                 sh 'kubectl apply -f kubernetes_scripts/ -n $ENV'          }
         }
     }

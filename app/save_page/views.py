@@ -224,18 +224,20 @@ def process_encounters(patient_object_id, page_object_id, page_number,
                 add_icd_codes(encounter_object_id, codes_mock_request)
 
         # Adding patient name.
-        if nlp_constants.XmlTags.PATIENT_NAME_TAG.value in patient_info_dict:
+        patient_in_dosboundary = patient_info_dict[dos_boundary_id]
+        if nlp_constants.XmlTags.PATIENT_NAME_TAG.value in patient_in_dosboundary: # noqa
             _ = add_patient_name(
                 ObjectId(encounter_object_id),
-                patient_info_dict[nlp_constants.XmlTags.PATIENT_NAME_TAG.value]
+                patient_in_dosboundary[nlp_constants.XmlTags.PATIENT_NAME_TAG
+                                       .value]
             )
             logger.info(ADDED_PATIENT_NAME)
 
         # Adding patient dob.
-        if nlp_constants.XmlTags.DOB_TAG.value in patient_info_dict:
+        if nlp_constants.XmlTags.DOB_TAG.value in patient_in_dosboundary:
             _ = add_dob(
                 ObjectId(encounter_object_id),
-                patient_info_dict[nlp_constants.XmlTags.DOB_TAG.value]
+                patient_in_dosboundary[nlp_constants.XmlTags.DOB_TAG.value]
             )
             logger.info(ADDED_PATIENT_DOB)
 

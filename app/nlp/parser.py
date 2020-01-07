@@ -87,14 +87,6 @@ def parse_name_dob(dos_boundary) -> dict:
     """
     patient_info_dict = {}
 
-    # Finding out patient name (assuming first instance of patient name is
-    # the correct one)
-    patient_info_dict[app_constants
-                      .XmlTags
-                      .DOS_BOUNDARY_TAG
-                      .value] = dos_boundary \
-        .attrib[app_constants.XmlTags.DOS_BOUNDARY_ID_ATTRIB.value]
-
     for patient_name_tags in dos_boundary.iter(app_constants
                                                .XmlTags
                                                .PATIENT_NAME_TAG
@@ -165,8 +157,6 @@ def parse_xml_codes(xml_str: str) -> tuple:
     except etree.ParseError as e:
         raise e
 
-    get_patient_info_flag = True
-
     dos_boundary_dict = {}
     patient_info_dict = {}
     providers_dict = {}
@@ -179,10 +169,10 @@ def parse_xml_codes(xml_str: str) -> tuple:
 
         dos_boundary_dict[dos_boundary_id] = parse_codes(dos_boundary)
         logger.info(app_constants.CODES_PARSE_SUCCESS)
-        if get_patient_info_flag:
-            patient_info_dict = parse_name_dob(dos_boundary)
-            logger.info(app_constants.PATIENT_INFO_PARSE_SUCCESS)
-            get_patient_info_flag = False
+
+        patient_info_dict[dos_boundary_id] = parse_name_dob(dos_boundary)
+        logger.info(app_constants.PATIENT_INFO_PARSE_SUCCESS)
+
         providers_dict[dos_boundary_id] = parse_provider(dos_boundary)
         logger.info(app_constants.PROVIDER_INFO_PARSE_SUCCESS)
 

@@ -62,7 +62,7 @@ def invoke_nlp_api_view(request, patient_object_id):
                     {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
                 )
 
-    if total_pages == "" or total_pages == 'None':
+    if total_pages == "" or total_pages == app_constants.NONE:
         logger.error(app_constants.NO_VALID_TOTALPAGES_PDFPAGES_IN_REQUEST_BODY_OR_DB)
         logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
         return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)

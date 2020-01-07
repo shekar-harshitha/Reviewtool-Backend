@@ -99,6 +99,7 @@ PDF_PAGES_GOT_FROM_DB = "pdfPages got from DB: "
 TOTALPAGES_PDFPAGES_IS_AVAILLABLE_IN_REQUEST_BODY = "totalPages/pdfPages is availlable in request body"
 TOTALPAGES_PDFPAGES_GOT_FROM_REQUEST_BODY = "totalPages/pdfPages got from request body: " 
 NO_VALID_TOTALPAGES_PDFPAGES_IN_REQUEST_BODY_OR_DB = "No valid totalPages/pdfPages in request body or DB."
+NONE = 'None'
 # view and model
 PDF_PAGES = "pdfPages"
 

@@ -85,7 +85,6 @@ INDEX = 0
 TOTAL_PAGES = "totalPages"
 PATIENT_OBJECT_ID = "patientObjectID"
 STATE = "state"
-WORKFLOW_OBJECT_ID = "workflow_object_id"
 CALLER = "caller"
 REVIEW = "Review"
 NLP_API_INVOKED_SUCCESSFULLY = "NLP API invoked successfully"

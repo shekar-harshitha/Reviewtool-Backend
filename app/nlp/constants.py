@@ -82,6 +82,8 @@ INDEX = 0
 
 
 # view
+FILE_NAME = "fileName"
+PATIENT_ID = "patientID"
 TOTAL_PAGES = "totalPages"
 PATIENT_OBJECT_ID = "patientObjectID"
 STATE = "state"

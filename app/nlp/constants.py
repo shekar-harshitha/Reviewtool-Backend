@@ -104,13 +104,13 @@ PDF_PAGES = "pdfPages"
 
 MONGO_UPDATED = "updatedExisting"
 # mock
-PAGE_CONTENT_CODES = """<dosboundary id='1040'>      CCommunity HEALTH CARE
+PAGE_CONTENT_CODES = """<dosboundary id='1040'>  <dos>01/01/1900</dos>    CCommunity HEALTH CARE
 <ignore><patname>John Doe</patname>
 70 Y old Male, DOB: 01/01/1900
 Account Number: 3481</ignore>
 123 FAKEADDRESS, FAKECITY, ST-
 9759
-Home:
+Home: <dos>01/01/1900</dos>
 Guarantor:FAKELASTNAME, FIRSTNAME Insurance: SummaCare
 Medicare
 Appointment Facility: Community Health Care Inc

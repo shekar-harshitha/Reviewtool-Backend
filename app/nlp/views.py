@@ -12,6 +12,7 @@ import nlp.models as models
 from logger import NLPLogger as logger
 from save_page.views import invoke_parser, process_encounters
 from workflow.views import get_workflow_id
+from workflow.constants import WORKFLOW_OBJECT_ID
 
 
 from bson import ObjectId
@@ -68,7 +69,7 @@ def invoke_nlp_api_view(request, patient_object_id):
         return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
 
     state_id = get_workflow_id(app_constants.READY_FOR_NLP)[0].get_data()
-    state_id = json.loads(state_id)[app_constants.WORKFLOW_OBJECT_ID]
+    state_id = json.loads(state_id)[WORKFLOW_OBJECT_ID]
 
     logger.info(app_constants.STATE_ID_GOT_FOR_DATA_PAYLOAD + state_id)
 

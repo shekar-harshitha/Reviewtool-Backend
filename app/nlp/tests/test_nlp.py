@@ -7,8 +7,6 @@ class ParserTest(unittest.TestCase):
 
     def test_parse_xml_codes(self):
         response = parse_xml_codes(test_constants.TEST_XML_STRING_LITERAL)
-        print('TESTING PARSER...')
-        print(response)
         self.assertEqual(response, test_constants.TEST_PARSE_XML_CODE)
 
 

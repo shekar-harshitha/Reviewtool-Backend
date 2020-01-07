@@ -33,16 +33,28 @@ def invoke_nlp_api_view(request, patient_object_id):
         return validate_object_id_response
 
     if request.data == b"" or request.data == b"{}":
-        total_pages = models.get_patient_pdf_page(ObjectId(patient_object_id))
+        logger.info(app_constants.REQUEST_BODY_EMPTY)
+        logger.info(app_constants.TOTALPAGES_PDFPAGES_NOT_AVAILLABLE_IN_REQUEST_BODY)
+        logger.info(app_constants.GETTING_PDF_PAGES_FROM_DB)
+        
+        total_pages = str(models.get_patient_pdf_page(ObjectId(patient_object_id)))
+        logger.info(app_constants.PDF_PAGES_GOT_FROM_DB + total_pages)
     
     else:
         payload = json.loads(request.data)
 
         if app_constants.TOTAL_PAGES not in payload:
-            total_pages = models.get_patient_pdf_page(ObjectId(patient_object_id))
+            logger.info(app_constants.TOTALPAGES_PDFPAGES_NOT_AVAILLABLE_IN_REQUEST_BODY)
+            logger.info(app_constants.GETTING_PDF_PAGES_FROM_DB)
+
+            total_pages = str(models.get_patient_pdf_page(ObjectId(patient_object_id)))
+            logger.info(app_constants.PDF_PAGES_GOT_FROM_DB + total_pages)
         else:
             try:
-                total_pages = payload[app_constants.TOTAL_PAGES]
+                logger.info(app_constants.TOTALPAGES_PDFPAGES_IS_AVAILLABLE_IN_REQUEST_BODY)
+
+                total_pages = str(payload[app_constants.TOTAL_PAGES])
+                logger.info(app_constants.TOTALPAGES_PDFPAGES_GOT_FROM_REQUEST_BODY + total_pages)
 
             except Exception as e:
                 logger.error(str(e) + app_constants.NOT_FOUND)
@@ -50,12 +62,15 @@ def invoke_nlp_api_view(request, patient_object_id):
                     {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
                 )
 
-    if total_pages == "" or total_pages == None or patient_object_id == "":
+    if total_pages == "" or total_pages == 'None':
+        logger.error(app_constants.NO_VALID_TOTALPAGES_PDFPAGES_IN_REQUEST_BODY_OR_DB)
         logger.error(microservice_constants.PARAM_INVALID[microservice_constants.MESSAGE])
         return make_response(microservice_constants.PARAM_INVALID, status.HTTP_404_NOT_FOUND)
 
     state_id = get_workflow_id(app_constants.READY_FOR_NLP)[0].get_data()
-    state_id = json.loads(state_id)['workflow_object_id']
+    state_id = json.loads(state_id)[app_constants.WORKFLOW_OBJECT_ID]
+
+    logger.info(app_constants.STATE_ID_GOT_FOR_DATA_PAYLOAD + state_id)
 
     try:
         #Kinesis Producer
@@ -71,8 +86,13 @@ def invoke_nlp_api_view(request, patient_object_id):
             app_constants.STATE: state_id,
             app_constants.CALLER: app_constants.REVIEW
         }
+        partition_key = data[app_constants.PATIENT_OBJECT_ID]
+
+        logger.info(app_constants.DATA_PAYLOAD_TO_BE_SENT_TO_KINESIS_STATUS_STREAM + str(data))
+        logger.info(app_constants.PARTITION_KEY_TO_BE_SENT_TO_KINESIS_STATUS_STREAM + partition_key)
+        
         put_record_response = kinesis_status_producer.put_record(
-            partition_key=data[app_constants.PATIENT_OBJECT_ID],
+            partition_key=partition_key,
             data=data
         )
 

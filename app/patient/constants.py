@@ -85,7 +85,7 @@ PATH = 'path'
 PRESERVENULLANDEMPTYARRAYS = 'preserveNullAndEmptyArrays'
 OCR_CHARTS_PATIENTMSID = 'ocr_charts.patientMSID'
 OCR_CHARTS_ICDS_DELETED = 'ocr_charts.icds.deleted'
-FILENAME ='File Name'
+FILENAME = 'File Name'
 PAGECOUNT = 'Page Count'
 PATIENT_NAME = 'Patient Name'
 PATIENT_NAME_MATCH = 'patientName Match'
@@ -118,12 +118,17 @@ REJECTED_STAGES_LIST = 'Rejected'
 XLSX = '.xlsx'
 SHEET = 'Sheet'
 TEMP_XLSX = 'TEMP.xlsx'
-REPORT_ALREDY_EXIST = {'status': 'report already has been generated against patient id'}
+REPORT_ALREDY_EXIST = {
+    'status': 'report already has been generated against patient id'}
 NULL = 'null'
 
 NO_RECORD_FOUND = {'message': 'no charts found against patient id'}
-SUCCESS = {'Success': 'Report has been generetaed check in s3'}
+SUCCESS = {'message': 'Report has been generated successfully in s3'}
+# SUCCESS = 'Success'
 
 REPORTS = '/reports/'
 HOME = 'home/'
 CUSTOMER_NAME = 'customerName'
+ENCOUNTER_ID = 'encounter_id'
+DELETED = 'deleted'
+OCR_CHARTS_ID = 'ocr_charts._id'

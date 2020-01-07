@@ -82,3 +82,18 @@ TEST_INVALID_END_PAGE_ENTRY_ID = {
 TEST_VALID_ADD_DOS_REQUEST = {
     app_constants.DOS: str(TIMENOW.month) + "/" + str(TIMENOW.day) + "/" + str(TIMENOW.year)
 }
+
+# Add/Edit an Encounter/DOS from Final Review Tool
+TEST_ADD_EDIT_ENCOUNTER_FRT = {
+    app_constants.DOS: "12/11/2020",
+    app_constants.DOB: "19901020",
+    app_constants.PROVIDER: "John Smith",
+    app_constants.PATIENT_NAME: "Sample Provider"
+}
+
+# Add/Edit an Encounter/DOS from Final Review Tool
+TEST_INVALID_ADD_EDIT_ENCOUNTER_FRT = {
+    app_constants.DOS: "12/11/2019",
+    app_constants.PROVIDER: "John Smith",
+    app_constants.PATIENT_NAME: "Sample Provider"
+}

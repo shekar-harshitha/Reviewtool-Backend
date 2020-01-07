@@ -571,5 +571,152 @@ class TestDeleteEncounter(unittest.TestCase):
         test_encounter_helpers.remove_encounter(cls.patient_object_id)
 
 
+class TestAddEncounterFinalReviewTool(unittest.TestCase):
+
+    patient_object_id = None
+
+    @classmethod
+    def setUpClass(cls):
+
+        cls.invalid_object_id = str(ObjectId())[:-2]
+        cls.non_existent_object_id = str(ObjectId())
+
+        patient_id = test_encounter_helpers.add_patient_zero_encounters()
+        cls.patient_object_id = patient_id
+
+    def test_empty_request_initialize_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_INVALID_REQUEST_EMPTY
+        )
+        response = views.initialize_encounter_finalreviewtool(
+            test_request,
+            self.patient_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_invalid_request_initialize_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_INVALID_ADD_EDIT_ENCOUNTER_FRT
+        )
+        response = views.initialize_encounter_finalreviewtool(
+            test_request,
+            self.patient_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_invalid_patient_object_id_initialize_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_ADD_EDIT_ENCOUNTER_FRT
+        )
+        response = views.initialize_encounter_finalreviewtool(
+            test_request,
+            self.invalid_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_invalid_patient_entry_id_initialize_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_ADD_EDIT_ENCOUNTER_FRT
+        )
+        response = views.initialize_encounter_finalreviewtool(
+            test_request,
+            self.non_existent_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_valid_initialize_request_initialize_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_ADD_EDIT_ENCOUNTER_FRT
+        )
+        response = views.initialize_encounter_finalreviewtool(
+            test_request,
+            self.patient_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    @classmethod
+    def tearDownClass(cls):
+        test_encounter_helpers.remove_patient_encounters(cls.patient_object_id)
+
+
+class TestEditEncounterFinalReviewTool(unittest.TestCase):
+
+    patient_object_id = None
+
+    @classmethod
+    def setUpClass(cls):
+
+        cls.invalid_object_id = str(ObjectId())[:-2]
+        cls.non_existent_object_id = str(ObjectId())
+
+        patient_id, encounter_id = test_encounter_helpers.add_patient_encounter_finalreviewtool()
+        cls.patient_object_id = patient_id
+        cls.encounter_object_id = encounter_id
+
+    def test_empty_request_update_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_INVALID_REQUEST_EMPTY
+        )
+        response = views.update_encounter_finalreviewtool(
+            test_request,
+            self.encounter_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_invalid_request_update_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_INVALID_ADD_EDIT_ENCOUNTER_FRT
+        )
+        response = views.update_encounter_finalreviewtool(
+            test_request,
+            self.encounter_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_invalid_patient_object_id_update_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_ADD_EDIT_ENCOUNTER_FRT
+        )
+        response = views.update_encounter_finalreviewtool(
+            test_request,
+            self.invalid_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_invalid_patient_entry_id_update_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_ADD_EDIT_ENCOUNTER_FRT
+        )
+        response = views.update_encounter_finalreviewtool(
+            test_request,
+            self.non_existent_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_valid_initialize_request_update_encounter_finalreviewtool(self):
+        test_request = request.Request
+        test_request.data = json.dumps(
+            test_constants.TEST_ADD_EDIT_ENCOUNTER_FRT
+        )
+        response = views.update_encounter_finalreviewtool(
+            test_request,
+            self.encounter_object_id
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    @classmethod
+    def tearDownClass(cls):
+        test_encounter_helpers.remove_patient_encounters(cls.patient_object_id)
+
+
 if __name__ == '__main__':
     unittest.main()

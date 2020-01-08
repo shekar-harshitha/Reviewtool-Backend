@@ -4,7 +4,7 @@ from datetime import datetime
 import xml.etree.ElementTree as etree
 from bson.objectid import ObjectId
 from flask import make_response, jsonify
-from flask_api import status, request
+from flask_api import status
 
 import constants as microservice_constants
 import nlp.constants as app_constants
@@ -38,7 +38,7 @@ def invoke_nlp_api_view(request, patient_object_id):
         return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
     
     payload = json.loads(request.data)
-    
+
     try:
         file_name = payload[app_constants.FILE_NAME]
         if file_name == "":
@@ -67,7 +67,7 @@ def invoke_nlp_api_view(request, patient_object_id):
         return make_response(
             {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
-
+    
     state_id = get_workflow_id(app_constants.READY_FOR_NLP)[0].get_data()
     state_id = json.loads(state_id)[WORKFLOW_OBJECT_ID]
 
@@ -365,6 +365,13 @@ def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
 
 
 def call_save_nlp(patient_object_id, page_number, api_number):
+    class MockRequest:
+        """
+        This class is used to mock flask request.
+        """
+        def dos_json(self, payload):
+
+            self.data = json.dumps(payload)
     try:
         payload = {
             app_constants.PAGE_NUMBER: int(page_number)
@@ -375,9 +382,11 @@ def call_save_nlp(patient_object_id, page_number, api_number):
         elif int(api_number) == 2:
             payload[app_constants.PAGE_TEXT] = app_constants.PAGE_CONTENT_CODES
 
-        request_object = request.Request
-        request_object.data = json.dumps(payload)
-        add_nlp_data(request_object, str(patient_object_id))
+        request_mock = MockRequest()
+        request_mock.dos_json(payload)
+        # request_mock = requests
+        # request_mock.data = json.dumps(payload)
+        add_nlp_data(request_mock, str(patient_object_id))
         return True
     except Exception as identifier:
         logger.error(str(identifier))

@@ -6,12 +6,12 @@ metadata:
     service.beta.kubernetes.io/aws-load-balancer-type: nlb
     service.beta.kubernetes.io/aws-load-balancer-internal: 0.0.0.0/0
 spec:
-  #type: NodePort
-  type: LoadBalancer
+  type: NodePort
+  #type: LoadBalancer
   ports:
     - name: workflow-microservice
       port: <MICROSERVICE_PORT_WORKFLOW>
-      targetPort: 5000
-      #nodePort: <MICROSERVICE_PORT_WORKFLOW_NLB>
+      #targetPort: 5000
+      nodePort: <MICROSERVICE_PORT_WORKFLOW_NLB>
   selector:
     component: workflow-microservice-pod

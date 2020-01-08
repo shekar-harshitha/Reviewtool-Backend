@@ -230,7 +230,9 @@ def add_nlp_data(request, patient_id):
                              status.HTTP_400_BAD_REQUEST)
 
     # sync local metadata
-    patient_entry = check_entity_reference(patient_object_id)
+    patient_entry = check_entity_reference(
+        patient_object_id, microservice_constants.PATIENT_COLLECTION
+    )
     try:
         localMetadataID = patient_entry[app_constants.LOCAL_METADATA_KEY]
     except Exception as identifier:

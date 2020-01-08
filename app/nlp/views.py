@@ -20,9 +20,12 @@ from nlp.kinesis_producer.src.kinesis_producer import \
     KinesisProducer
 from config import Config
 from logger import KinesisProducerLogger
+from save_page.views import get_patient_entry
+from local_metadata.views import getConfigurations,\
+    update_local_metadata_with_service
 
 
-#INVOKE NLP API
+# INVOKE NLP API
 def invoke_nlp_api_view(request, patient_object_id):
     """
     This will produce the message to kinesis status stream based on recieved data
@@ -179,6 +182,7 @@ def check_entity_reference(object_id, collection_name):
     )
     return is_entry
 
+
 def add_nlp_data(request, patient_id):
     """
     This function will verify and add nlp data to page and patient
@@ -192,7 +196,6 @@ def add_nlp_data(request, patient_id):
         logger.error(app_constants.REQUEST_BODY_EMPTY)
         return make_response({microservice_constants.MESSAGE: app_constants.REQUEST_BODY_EMPTY}
                              , status.HTTP_400_BAD_REQUEST)
-
 
     if not patient_id:
         logger.error(app_constants.PATIENT_ID_EMPTY)
@@ -225,6 +228,22 @@ def add_nlp_data(request, patient_id):
         logger.error(app_constants.ATTRIBUTES_INVALID + patient_id)
         return make_response({microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
                              status.HTTP_400_BAD_REQUEST)
+
+    # sync local metadata
+    patient_entry = check_entity_reference(patient_object_id)
+    try:
+        localMetadataID = patient_entry[app_constants.LOCAL_METADATA_KEY]
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(app_constants.LOCAL_METADATA_ATTRIBUTE_NOT_FOUND,
+                             status.HTTP_404_NOT_FOUND)
+
+    configs, version = getConfigurations(
+        app_constants.NLP_CONFIGURATION_SERVICE_NAME)
+
+    update_local_metadata_with_service(
+        app_constants.NLP_CONFIGURATION_SERVICE_NAME,
+        configs, localMetadataID, version)
 
     # get current page id
     current_page_id = get_current_page_id(patient_object_id, page_number)

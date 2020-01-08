@@ -4,7 +4,7 @@ from datetime import datetime
 import xml.etree.ElementTree as etree
 from bson.objectid import ObjectId
 from flask import make_response, jsonify
-from flask_api import status, request
+from flask_api import status
 
 import constants as microservice_constants
 import nlp.constants as app_constants

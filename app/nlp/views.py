@@ -368,6 +368,13 @@ def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
 
 
 def call_save_nlp(patient_object_id, page_number, api_number):
+    class MockRequest:
+        """
+        This class is used to mock flask request.
+        """
+        def dos_json(self, payload):
+
+            self.data = json.dumps(payload)
     try:
         payload = {
             app_constants.PAGE_NUMBER: int(page_number)
@@ -378,8 +385,10 @@ def call_save_nlp(patient_object_id, page_number, api_number):
         elif int(api_number) == 2:
             payload[app_constants.PAGE_TEXT] = app_constants.PAGE_CONTENT_CODES
 
-        request_mock = request.Request
-        request_mock.data = json.dumps(payload)
+        request_mock = MockRequest()
+        request_mock.dos_json(payload)
+        # request_mock = requests
+        # request_mock.data = json.dumps(payload)
         add_nlp_data(request_mock, str(patient_object_id))
         return True
     except Exception as identifier:

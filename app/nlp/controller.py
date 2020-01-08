@@ -26,6 +26,9 @@ def invoke_nlp_api(patient_object_id):
     :param patient_object_id: value for objectId of patient_object_id
     :return: json, status_code
     """
+    payload = json.loads(request.data)
+
+    logger.info("Data Payload: " + str(payload))
     return invoke_nlp_api_view(request, patient_object_id)
 
 

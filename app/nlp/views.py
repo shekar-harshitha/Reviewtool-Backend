@@ -39,9 +39,6 @@ def invoke_nlp_api_view(request, patient_object_id):
     
     payload = json.loads(request.data)
 
-    logger.info("Data Payload: " + str(payload))
-
-    
     try:
         file_name = payload[app_constants.FILE_NAME]
         if file_name == "":

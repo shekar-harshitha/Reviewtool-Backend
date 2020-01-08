@@ -5,9 +5,6 @@ import constants as microservice_constants
 import nlp.constants as app_constants
 from nlp.views import add_nlp_data, invoke_nlp_api_view, mock_invoke_npl_service, mock_ping_service
 
-import json
-from logger import NLPLogger as logger
-
 nlp = Blueprint("nlp", __name__)
 
 
@@ -30,9 +27,6 @@ def invoke_nlp_api(patient_object_id):
     :param patient_object_id: value for objectId of patient_object_id
     :return: json, status_code
     """
-    payload = json.loads(request.data)
-
-    logger.info("Data Payload: " + str(payload))
     return invoke_nlp_api_view(request, patient_object_id)
 
 
@@ -45,12 +39,6 @@ def mock_invoke_dates_service(patient_id):
     """
     return mock_invoke_npl_service(patient_id, 1)
 
-    # return make_response(
-    #     {
-    #         microservice_constants.MESSAGE: "Save NLP called successfully"
-    #     }
-    # ), status.HTTP_200_OK
-
 
 @nlp.route("/mock-invoke-nlp-codes/<patient_id>", methods=[microservice_constants.PUT])
 def mock_invoke_codes_service(patient_id):
@@ -60,12 +48,6 @@ def mock_invoke_codes_service(patient_id):
     :return: JSON
     """
     return mock_invoke_npl_service(patient_id, 2)
-
-    # return make_response(
-    #     {
-    #         microservice_constants.MESSAGE: "Save NLP called successfully"
-    #     }
-    # ), status.HTTP_200_OK
 
 
 @nlp.route("/mock-ping", methods=[microservice_constants.GET])

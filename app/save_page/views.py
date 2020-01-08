@@ -15,6 +15,8 @@ from icd.views import add_icd_codes, get_icd_codes, delete_icd_code
 import icd.constants as icd_constants
 from logger import SavePageLogger as logger
 from nlp.models import update_page_positions
+from local_metadata.views import getConfigurations,\
+    update_local_metadata_with_service
 
 
 def save_page_data(request):
@@ -54,6 +56,21 @@ def save_page_data(request):
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_404_NOT_FOUND)
 
+    # sync local metadata
+    patient_entry = get_patient_entry(patient_object_id)
+    try:
+        localMetadataID = patient_entry[LOCAL_METADATA_KEY]
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(LOCAL_METADATA_ATTRIBUTE_NOT_FOUND,
+                             status.HTTP_404_NOT_FOUND)
+
+    configs, version = getConfigurations(
+        REVIEW_TOOL_CONFIGURATION_SERVICE_NAME)
+
+    update_local_metadata_with_service(REVIEW_TOOL_CONFIGURATION_SERVICE_NAME,
+                                        configs, localMetadataID, version)
+
     # get current page id
     current_page_id = get_current_page_id(patient_object_id, int(page_number))
     if not current_page_id:
@@ -76,6 +93,7 @@ def save_page_data(request):
         logger.error("Update Error")
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
+
     try:
         dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
             page_text, int(page_number)
@@ -106,6 +124,16 @@ def save_page_data(request):
             status.HTTP_400_BAD_REQUEST)
 
     return jsonify(SUCCESS_MESSAGE), status.HTTP_200_OK
+
+
+def get_patient_entry(patient_object_id):
+    """
+    This will return localMetadataID from patient entry
+    :param patient_object_id:
+    :return:
+    """
+    patient_entry = models.is_patient(patient_object_id)
+    return patient_entry
 
 
 def invoke_parser(page_text, page_number):

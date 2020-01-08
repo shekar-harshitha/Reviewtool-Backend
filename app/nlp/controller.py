@@ -2,6 +2,7 @@ from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 
 import constants as microservice_constants
+import nlp.constants as app_constants
 from nlp.views import add_nlp_data, invoke_nlp_api_view, mock_invoke_npl_service, mock_ping_service
 
 import json
@@ -42,7 +43,13 @@ def mock_invoke_dates_service(patient_id):
     :param patient_id: patient object id
     :return: JSON
     """
-    return mock_invoke_npl_service(patient_id, 1)
+    # return mock_invoke_npl_service(patient_id, 1)
+
+    return make_response(
+        {
+            microservice_constants.MESSAGE: "Save NLP called successfully"
+        }
+    ), status.HTTP_200_OK
 
 
 @nlp.route("/mock-invoke-nlp-codes/<patient_id>", methods=[microservice_constants.PUT])
@@ -52,7 +59,13 @@ def mock_invoke_codes_service(patient_id):
     :param patient_id: patient object id
     :return: JSON
     """
-    return mock_invoke_npl_service(patient_id, 2)
+    # return mock_invoke_npl_service(patient_id, 2)
+
+    return make_response(
+        {
+            microservice_constants.MESSAGE: "Save NLP called successfully"
+        }
+    ), status.HTTP_200_OK
 
 
 @nlp.route("/mock-ping", methods=[microservice_constants.GET])

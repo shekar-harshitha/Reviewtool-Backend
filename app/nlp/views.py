@@ -38,6 +38,9 @@ def invoke_nlp_api_view(request, patient_object_id):
         return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
     
     payload = json.loads(request.data)
+
+    logger.info("Data Payload: " + str(payload))
+
     
     try:
         file_name = payload[app_constants.FILE_NAME]
@@ -67,7 +70,7 @@ def invoke_nlp_api_view(request, patient_object_id):
         return make_response(
             {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
-
+    
     state_id = get_workflow_id(app_constants.READY_FOR_NLP)[0].get_data()
     state_id = json.loads(state_id)[WORKFLOW_OBJECT_ID]
 

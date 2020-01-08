@@ -378,9 +378,9 @@ def call_save_nlp(patient_object_id, page_number, api_number):
         elif int(api_number) == 2:
             payload[app_constants.PAGE_TEXT] = app_constants.PAGE_CONTENT_CODES
 
-        request_object = request.Request
-        request_object.data = json.dumps(payload)
-        add_nlp_data(request_object, str(patient_object_id))
+        request_mock = request.Request
+        request_mock.data = json.dumps(payload)
+        add_nlp_data(request_mock, str(patient_object_id))
         return True
     except Exception as identifier:
         logger.error(str(identifier))

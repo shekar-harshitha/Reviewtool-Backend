@@ -4,6 +4,8 @@ from flask_jwt_extended import jwt_required
 import constants as microservice_constants
 from nlp.views import add_nlp_data, invoke_nlp_api_view, mock_invoke_npl_service, mock_ping_service
 
+import json
+
 nlp = Blueprint("nlp", __name__)
 
 

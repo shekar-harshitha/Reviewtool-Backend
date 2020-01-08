@@ -82,6 +82,8 @@ INDEX = 0
 
 
 # view
+FILE_NAME = "fileName"
+PATIENT_ID = "patientID"
 TOTAL_PAGES = "totalPages"
 PATIENT_OBJECT_ID = "patientObjectID"
 STATE = "state"
@@ -89,19 +91,28 @@ CALLER = "caller"
 REVIEW = "Review"
 NLP_API_INVOKED_SUCCESSFULLY = "NLP API invoked successfully"
 READY_FOR_NLP = "Ready for NLP"
-
+STATE_ID_GOT_FOR_DATA_PAYLOAD = "State id got for data payload: "
+DATA_PAYLOAD_TO_BE_SENT_TO_KINESIS_STATUS_STREAM = "Data payload to be sent to kinesis status stream: " 
+PARTITION_KEY_TO_BE_SENT_TO_KINESIS_STATUS_STREAM = "Partition Key to be sent to kinesis status stream: "
+TOTALPAGES_PDFPAGES_NOT_AVAILLABLE_IN_REQUEST_BODY = "totalPages/pdfPages not availlable in request body"
+GETTING_PDF_PAGES_FROM_DB = "Getting pdfPages from DB."
+PDF_PAGES_GOT_FROM_DB = "pdfPages got from DB: "
+TOTALPAGES_PDFPAGES_IS_AVAILLABLE_IN_REQUEST_BODY = "totalPages/pdfPages is availlable in request body"
+TOTALPAGES_PDFPAGES_GOT_FROM_REQUEST_BODY = "totalPages/pdfPages got from request body: " 
+NO_VALID_TOTALPAGES_PDFPAGES_IN_REQUEST_BODY_OR_DB = "No valid totalPages/pdfPages in request body or DB."
+NONE = 'None'
 # view and model
 PDF_PAGES = "pdfPages"
 
 MONGO_UPDATED = "updatedExisting"
 # mock
-PAGE_CONTENT_CODES = """<dosboundary id='1040'>      CCommunity HEALTH CARE
+PAGE_CONTENT_CODES = """<dosboundary id='1040'>  <dos>01/01/1900</dos>    CCommunity HEALTH CARE
 <ignore><patname>John Doe</patname>
 70 Y old Male, DOB: 01/01/1900
 Account Number: 3481</ignore>
 123 FAKEADDRESS, FAKECITY, ST-
 9759
-Home:
+Home: <dos>01/01/1900</dos>
 Guarantor:FAKELASTNAME, FIRSTNAME Insurance: SummaCare
 Medicare
 Appointment Facility: Community Health Care Inc

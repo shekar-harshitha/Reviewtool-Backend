@@ -5,6 +5,7 @@ import constants as microservice_constants
 from nlp.views import add_nlp_data, invoke_nlp_api_view, mock_invoke_npl_service, mock_ping_service
 
 import json
+from logger import NLPLogger as logger
 
 nlp = Blueprint("nlp", __name__)
 

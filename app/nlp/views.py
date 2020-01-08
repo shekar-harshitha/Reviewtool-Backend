@@ -20,7 +20,6 @@ from nlp.kinesis_producer.src.kinesis_producer import \
     KinesisProducer
 from config import Config
 from logger import KinesisProducerLogger
-from save_page.views import get_patient_entry
 from local_metadata.views import getConfigurations,\
     update_local_metadata_with_service
 

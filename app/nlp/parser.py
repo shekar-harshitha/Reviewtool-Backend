@@ -70,7 +70,7 @@ def parse_codes(dos_boundary) -> dict:
             if child.text is not None:
                 code_dict[app_constants.TEXT] = child.text.strip()
             else:
-                code_dict[app_constants.TEXT] = ""
+                code_dict[app_constants.TEXT] = ''
 
             dos_boundary_dict[app_constants.XmlTags.CODE_TAG.value].append(
                 code_dict)
@@ -78,15 +78,20 @@ def parse_codes(dos_boundary) -> dict:
         # DOS Boundary that matches specified DOS tag.
         if dos_not_found:
             if child.tag == app_constants.XmlTags.DOS_TAG.value:
-                dos_text = re.search(
-                    app_constants.DATE_REGEX,
-                    child.text
-                ).group()
 
-                dos_boundary_dict[app_constants.XmlTags.DOS_TAG
-                                  .value] = dos_text
+                if child.text is not None:
+                    dos_text = re.search(
+                        app_constants.DATE_REGEX,
+                        child.text
+                    ).group()
 
-                dos_not_found = False
+                    dos_boundary_dict[app_constants.XmlTags.DOS_TAG
+                                      .value] = dos_text
+
+                    dos_not_found = False
+                else:
+                    dos_boundary_dict[app_constants.XmlTags.DOS_TAG
+                                      .value] = ''
 
     return dos_boundary_dict
 
@@ -115,12 +120,14 @@ def parse_name_dob(dos_boundary) -> dict:
     # the correct one)
     for dob_tags in dos_boundary.iter(app_constants.XmlTags.DOB_TAG.value):
 
-        print(dob_tags.text)
-        dob_text = re.search(
-            app_constants.DATE_REGEX,
-            dob_tags.text
-        ).group()
-        patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = dob_text
+        if dob_tags.text is not None:
+            dob_text = re.search(
+                app_constants.DATE_REGEX,
+                dob_tags.text
+            ).group()
+            patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = dob_text
+        else:
+            patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = ''
         break
 
     return patient_info_dict

@@ -1,5 +1,7 @@
 """
 This is a Parser to find ICD codes and Encounter in given text.
+
+TODO: Pick next patient name, dob, dos, and provider in case the first tag text is empty.
 """
 import re
 import xml.etree.ElementTree as etree

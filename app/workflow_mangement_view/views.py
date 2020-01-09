@@ -201,7 +201,7 @@ def update_comment_view(request, patientId):
             {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
 
-    if comment == "" or patientId == "":
+    if patientId == "":
         logger.error("Invalid parameter values.")
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
 

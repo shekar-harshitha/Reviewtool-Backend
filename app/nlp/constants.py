@@ -28,6 +28,9 @@ TEXT_TAG_REGEX = r'(<text(\s*id=(\'|"|\\\"|\\\')(\d*)(\'|"|\\\"|\\\'))?>|</text>
 IGNORE_TAG_REGEX = r'<ignore>.*?</ignore>'
 DATE_REGEX = r'\d{1,2}/\d{1,2}/\d{2,4}'
 EMPTY_STRING = ''
+BOLD_REGEX  = r'(<bold>|</bold>)'
+TAB_REGEX = r'(<tab>|</tab>)'
+HLINE_REGEX = r'(<hline>|</hline>)'
 
 # Logs
 XML_PARSE_SUCCESS = 'XML has been parsed successfully.'

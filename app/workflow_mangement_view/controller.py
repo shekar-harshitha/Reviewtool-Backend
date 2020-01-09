@@ -53,13 +53,12 @@ def medical_charts():
     return get_all_medical_charts(request)
 
 
-#UPDTAE STATE FOR OCR WITHOUT TOKEN
-@update_workflow.route("/update-state-ocr/<patientId>", methods=[const.PUT])
-def update_state_ocr(patientId):
+#UPDTAE STATE WITHOUT TOKEN
+@update_workflow.route("/update-patient-state/<patientId>", methods=[const.PUT])
+def update_patient_state(patientId):
     """
     API Call to update state for specific patient during OCR process which does not require token
     """
-
     return update_state_view(request, patientId)
 
 

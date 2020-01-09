@@ -1,10 +1,8 @@
 import json
-import requests
 from datetime import datetime
 import xml.etree.ElementTree as etree
-from bson.objectid import ObjectId
 from flask import make_response, jsonify
-from flask_api import status, request
+from flask_api import status
 
 import constants as microservice_constants
 import nlp.constants as app_constants
@@ -20,9 +18,11 @@ from nlp.kinesis_producer.src.kinesis_producer import \
     KinesisProducer
 from config import Config
 from logger import KinesisProducerLogger
+from local_metadata.views import getConfigurations,\
+    update_local_metadata_with_service
 
 
-#INVOKE NLP API
+# INVOKE NLP API
 def invoke_nlp_api_view(request, patient_object_id):
     """
     This will produce the message to kinesis status stream based on recieved data
@@ -38,7 +38,7 @@ def invoke_nlp_api_view(request, patient_object_id):
         return make_response(microservice_constants.REQUEST_BODY_EMPTY, status.HTTP_400_BAD_REQUEST)
     
     payload = json.loads(request.data)
-    
+
     try:
         file_name = payload[app_constants.FILE_NAME]
         if file_name == "":
@@ -67,7 +67,7 @@ def invoke_nlp_api_view(request, patient_object_id):
         return make_response(
             {app_constants.ERROR: str(e) + app_constants.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
-
+    
     state_id = get_workflow_id(app_constants.READY_FOR_NLP)[0].get_data()
     state_id = json.loads(state_id)[WORKFLOW_OBJECT_ID]
 
@@ -179,6 +179,7 @@ def check_entity_reference(object_id, collection_name):
     )
     return is_entry
 
+
 def add_nlp_data(request, patient_id):
     """
     This function will verify and add nlp data to page and patient
@@ -192,7 +193,6 @@ def add_nlp_data(request, patient_id):
         logger.error(app_constants.REQUEST_BODY_EMPTY)
         return make_response({microservice_constants.MESSAGE: app_constants.REQUEST_BODY_EMPTY}
                              , status.HTTP_400_BAD_REQUEST)
-
 
     if not patient_id:
         logger.error(app_constants.PATIENT_ID_EMPTY)
@@ -225,6 +225,24 @@ def add_nlp_data(request, patient_id):
         logger.error(app_constants.ATTRIBUTES_INVALID + patient_id)
         return make_response({microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
                              status.HTTP_400_BAD_REQUEST)
+
+    # sync local metadata
+    patient_entry = check_entity_reference(
+        patient_object_id, microservice_constants.PATIENT_COLLECTION
+    )
+    try:
+        localMetadataID = patient_entry[app_constants.LOCAL_METADATA_KEY]
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(app_constants.LOCAL_METADATA_ATTRIBUTE_NOT_FOUND,
+                             status.HTTP_404_NOT_FOUND)
+
+    configs, version = getConfigurations(
+        app_constants.NLP_CONFIGURATION_SERVICE_NAME)
+
+    update_local_metadata_with_service(
+        app_constants.NLP_CONFIGURATION_SERVICE_NAME,
+        configs, localMetadataID, version)
 
     # get current page id
     current_page_id = get_current_page_id(patient_object_id, page_number)
@@ -364,32 +382,11 @@ def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
     return True
 
 
-def call_save_nlp(patient_object_id, page_number, api_number):
-    try:
-        payload = {
-            app_constants.PAGE_NUMBER: int(page_number)
-        }
-
-        if int(api_number) == 1:
-            payload[app_constants.PAGE_TEXT] = app_constants.PAGE_CONTENT_DATES
-        elif int(api_number) == 2:
-            payload[app_constants.PAGE_TEXT] = app_constants.PAGE_CONTENT_CODES
-
-        request_object = request.Request
-        request_object.data = json.dumps(payload)
-        add_nlp_data(request_object, str(patient_object_id))
-        return True
-    except Exception as identifier:
-        logger.error(str(identifier))
-        return False
-
-
-def mock_invoke_npl_service(patient_id, api_number):
+def mock_invoke_npl_service(patient_id):
     """
-    This API will invoke save nlp api method
+    This API will return mock success response or failure if patientId does not exis
     :param patient_id: str value of patientId object
-    :param api_number: int to represent which API is being called
-    :return:
+    :return: success or failure if patientId does not exist
     """
     # check if the patient entry exist
     try:
@@ -404,20 +401,16 @@ def mock_invoke_npl_service(patient_id, api_number):
 
     is_patient = check_patient_reference(patient_object_id)
     if is_patient:
-        page_number = models.get_single_page_number(patient_object_id)
-        if page_number is not None:
-            save_nlp_value = call_save_nlp(patient_object_id, page_number, api_number)
-            if save_nlp_value:
-                return make_response(
-                    {
-                        microservice_constants.MESSAGE: "Save NLP called successfully"
-                    }
-                ), status.HTTP_200_OK
+        return make_response(
+            {
+                microservice_constants.MESSAGE: "Succeed"
+            }
+        ), status.HTTP_200_OK
 
-    logger.error(app_constants.ATTRIBUTES_INVALID + patient_id)
+    logger.error(app_constants.PATIENT_ID + app_constants.NOT_FOUND)
     return make_response({
-        microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
-        status.HTTP_400_BAD_REQUEST)
+        microservice_constants.MESSAGE: app_constants.PATIENT_ID + app_constants.NOT_FOUND},
+        status.HTTP_404_NOT_FOUND)
 
 
 def mock_ping_service():

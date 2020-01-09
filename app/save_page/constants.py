@@ -4,7 +4,9 @@ PATIENT_DATA_ADDED = {'message': "patient data added"}
 UPDATE_ERROR = {'message': 'error updating page id '}
 SUCCESS_MESSAGE = {'message': 'page id updated successfully. New entry added '
                               'to edit history'}
-
+LOCAL_METADATA_ATTRIBUTE_NOT_FOUND = {'message':
+                                      'local metadata attribute not found in '
+                                      'patient entry'}
 ERROR = "error"
 NOT_FOUND = " not found"
 MONGO_ID = '_id'
@@ -52,3 +54,5 @@ ADDED_PATIENT_DOB = 'Patient DOB added to the encounter.'
 ADDED_PROVIDER = 'Provider added to the encounter.'
 ERROR_LOGGER_MESSAGE_POSITIONS_LIST = "pages list not updated against the " \
                                       "patient id"
+REVIEW_TOOL_CONFIGURATION_SERVICE_NAME = 'ReviewTool'
+LOCAL_METADATA_KEY = 'localMetadataID'

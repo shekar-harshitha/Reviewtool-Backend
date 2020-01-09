@@ -1,8 +1,6 @@
 import json
-import requests
 from datetime import datetime
 import xml.etree.ElementTree as etree
-from bson.objectid import ObjectId
 from flask import make_response, jsonify
 from flask_api import status
 

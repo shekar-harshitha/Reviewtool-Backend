@@ -44,6 +44,18 @@ def get_text(patient_id, page_number):
     return get_current_page_text(patient_id, int(page_number))
 
 
+#Get page text without token
+@patient.route("/get-page-text/<patient_id>/<page_number>", methods=[const.GET])
+def get_patient_page_text(patient_id, page_number):
+    """
+    This API will return the text from page collection for given patient id and page number
+    :param patient_id:
+    :param page_number:
+    :return: JSON
+    """
+    return get_current_page_text(patient_id, int(page_number))
+
+
 @patient.route('/get-pdf/<patient_id>', methods=['GET'])
 @jwt_required
 def get_signed_url(patient_id):

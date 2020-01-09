@@ -226,3 +226,8 @@ ENCOUNTER_START_PAGE_ID = 'positions.startPageId'
 ENCOUNTER_END_PAGE_ID = 'positions.endPageId'
 ERROR_LOGGER_MESSAGE_POSITIONS_LIST = "pages list not updated against the " \
                                    "patient id"
+NLP_CONFIGURATION_SERVICE_NAME = 'NLP'
+LOCAL_METADATA_KEY = 'localMetadataID'
+LOCAL_METADATA_ATTRIBUTE_NOT_FOUND = {'message':
+                                      'local metadata attribute not found in '
+                                      'patient entry'}

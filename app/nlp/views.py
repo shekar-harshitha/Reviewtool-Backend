@@ -384,41 +384,11 @@ def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
     return True
 
 
-def call_save_nlp(patient_object_id, page_number, api_number):
-    class MockRequest:
-        """
-        This class is used to mock flask request.
-        """
-        def dos_json(self, payload):
-
-            self.data = json.dumps(payload)
-    try:
-        payload = {
-            app_constants.PAGE_NUMBER: int(page_number)
-        }
-
-        if int(api_number) == 1:
-            payload[app_constants.PAGE_TEXT] = app_constants.PAGE_CONTENT_DATES
-        elif int(api_number) == 2:
-            payload[app_constants.PAGE_TEXT] = app_constants.PAGE_CONTENT_CODES
-
-        request_mock = MockRequest()
-        request_mock.dos_json(payload)
-        # request_mock = requests
-        # request_mock.data = json.dumps(payload)
-        add_nlp_data(request_mock, str(patient_object_id))
-        return True
-    except Exception as identifier:
-        logger.error(str(identifier))
-        return False
-
-
-def mock_invoke_npl_service(patient_id, api_number):
+def mock_invoke_npl_service(patient_id):
     """
-    This API will invoke save nlp api method
+    This API will return mock success response or failure if patientId does not exis
     :param patient_id: str value of patientId object
-    :param api_number: int to represent which API is being called
-    :return:
+    :return: success or failure if patientId does not exist
     """
     # check if the patient entry exist
     try:
@@ -433,20 +403,16 @@ def mock_invoke_npl_service(patient_id, api_number):
 
     is_patient = check_patient_reference(patient_object_id)
     if is_patient:
-        page_number = models.get_single_page_number(patient_object_id)
-        if page_number is not None:
-            save_nlp_value = call_save_nlp(patient_object_id, page_number, api_number)
-            if save_nlp_value:
-                return make_response(
-                    {
-                        microservice_constants.MESSAGE: "Save NLP called successfully"
-                    }
-                ), status.HTTP_200_OK
+        return make_response(
+            {
+                microservice_constants.MESSAGE: "Succeed"
+            }
+        ), status.HTTP_200_OK
 
-    logger.error(app_constants.ATTRIBUTES_INVALID + patient_id)
+    logger.error(app_constants.PATIENT_ID + app_constants.NOT_FOUND)
     return make_response({
-        microservice_constants.MESSAGE: app_constants.ATTRIBUTES_INVALID},
-        status.HTTP_400_BAD_REQUEST)
+        microservice_constants.MESSAGE: app_constants.PATIENT_ID + app_constants.NOT_FOUND},
+        status.HTTP_404_NOT_FOUND)
 
 
 def mock_ping_service():

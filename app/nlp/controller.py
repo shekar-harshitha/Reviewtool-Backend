@@ -36,7 +36,7 @@ def mock_invoke_dates_service(patient_id):
     :param patient_id: patient object id
     :return: JSON
     """
-    return mock_invoke_npl_service(patient_id, 1)
+    return mock_invoke_npl_service(patient_id)
 
 
 @nlp.route("/mock-invoke-nlp-codes/<patient_id>", methods=[microservice_constants.PUT])
@@ -46,7 +46,7 @@ def mock_invoke_codes_service(patient_id):
     :param patient_id: patient object id
     :return: JSON
     """
-    return mock_invoke_npl_service(patient_id, 2)
+    return mock_invoke_npl_service(patient_id)
 
 
 @nlp.route("/mock-ping", methods=[microservice_constants.GET])

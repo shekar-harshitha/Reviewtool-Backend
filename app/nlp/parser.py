@@ -1,5 +1,7 @@
 """
 This is a Parser to find ICD codes and Encounter in given text.
+
+TODO: Pick next patient name, dob, dos, and provider in case the first tag text is empty.
 """
 import re
 import xml.etree.ElementTree as etree
@@ -18,11 +20,21 @@ def remove_text_tag(str_with_text: str) -> str:
     :rtype: str
     """
 
-    xml_str_no_text_tags = re.sub(
+    ocr_tags = [
         app_constants.TEXT_TAG_REGEX,
-        app_constants.EMPTY_STRING,
-        str_with_text
-    )
+        app_constants.BOLD_REGEX,
+        app_constants.HLINE_REGEX,
+        app_constants.TAB_REGEX
+    ]
+
+    xml_str_no_text_tags = str_with_text
+
+    for ocr_tag in ocr_tags:
+        xml_str_no_text_tags = re.sub(
+            ocr_tag,
+            app_constants.EMPTY_STRING,
+            xml_str_no_text_tags
+        )
 
     xml_str_no_text_ignore_tags = re.sub(
         app_constants.IGNORE_TAG_REGEX,
@@ -56,7 +68,11 @@ def parse_codes(dos_boundary) -> dict:
                 ]
 
             code_dict = child.attrib
-            code_dict[app_constants.TEXT] = child.text.strip()
+
+            if child.text is not None:
+                code_dict[app_constants.TEXT] = child.text.strip()
+            else:
+                code_dict[app_constants.TEXT] = ''
 
             dos_boundary_dict[app_constants.XmlTags.CODE_TAG.value].append(
                 code_dict)
@@ -64,15 +80,20 @@ def parse_codes(dos_boundary) -> dict:
         # DOS Boundary that matches specified DOS tag.
         if dos_not_found:
             if child.tag == app_constants.XmlTags.DOS_TAG.value:
-                dos_text = re.search(
-                    app_constants.DATE_REGEX,
-                    child.text.strip()
-                ).group()
 
-                dos_boundary_dict[app_constants.XmlTags.DOS_TAG
-                                  .value] = dos_text
+                if child.text is not None:
+                    dos_text = re.search(
+                        app_constants.DATE_REGEX,
+                        child.text
+                    ).group()
 
-                dos_not_found = False
+                    dos_boundary_dict[app_constants.XmlTags.DOS_TAG
+                                      .value] = dos_text
+
+                    dos_not_found = False
+                else:
+                    dos_boundary_dict[app_constants.XmlTags.DOS_TAG
+                                      .value] = ''
 
     return dos_boundary_dict
 
@@ -100,11 +121,15 @@ def parse_name_dob(dos_boundary) -> dict:
     # Finding out patient dob (assuming first instance of patient name is
     # the correct one)
     for dob_tags in dos_boundary.iter(app_constants.XmlTags.DOB_TAG.value):
-        dob_text = re.search(
-            app_constants.DATE_REGEX,
-            dob_tags.text.strip()
-        ).group()
-        patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = dob_text
+
+        if dob_tags.text is not None:
+            dob_text = re.search(
+                app_constants.DATE_REGEX,
+                dob_tags.text
+            ).group()
+            patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = dob_text
+        else:
+            patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = ''
         break
 
     return patient_info_dict

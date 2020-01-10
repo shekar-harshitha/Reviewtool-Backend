@@ -37,7 +37,7 @@ HOMEPAGE_URL = "HOMEPAGE_URL"
 MAIL_SENDER = "MAIL_SENDER"
 
 MSG_ID_SEPARATOR = "@"
-SYSTEM_NAME = "@iquartic_password_reset_email>"
+SYSTEM_NAME = "@iquartic_email>"
 
 PASSWORD_RESET_TEMPLATE = Template(
     """

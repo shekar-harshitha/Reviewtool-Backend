@@ -45,6 +45,7 @@ PATIENT_NAME = 'patientName'
 # Log messages
 ENCOUNTER_INITIALIZED = 'Encounter intialized.'
 POSTITION_END_PAGE_UPDATED = 'End page postition updated.'
+POSTITION_END_PAGE_ALREADY_EXISTS = 'End page is larger than current page. Not updated.' # noqa
 ADDED_DOS_VALUE = 'Adding DOS value to the encounter.'
 GETTING_ICD_CODES = 'Retrieving ICD codes.'
 SOFT_DELETING_ICDS = 'Soft deleting ICD code:'

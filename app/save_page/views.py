@@ -176,7 +176,7 @@ def process_encounters(patient_object_id, page_object_id, page_number,
     # Avoiding circular imports.
     from encounter.views import initialize_encounter, add_dob, add_dos_value, \
         add_patient_name, add_provider, \
-        update_encounter_end_position
+        update_encounter_end_position, check_encounter_reference
 
     # List of encounters created.
     encounters_list = []
@@ -193,9 +193,16 @@ def process_encounters(patient_object_id, page_object_id, page_number,
         logger.info(ENCOUNTER_INITIALIZED)
         encounter_object_dict = json.loads(encounter_object_response.data)
         encounter_object_id = encounter_object_dict[encounter_constants
-            .ENCOUNTER_ID]
+                                                    .ENCOUNTER_ID]
+
+        logger.info(ENCOUNTER_REFERENCE_CHECK)
+        encounter_reference = check_encounter_reference(
+            int(dos_boundary_id),
+            ObjectId(patient_object_id)
+        )
+
         if not encounter_object_id:
-            logger.error("Initialize enconter failed.")
+            logger.error(ENCOUNTER_INIT_FAILED)
             continue
 
         encounters_list.append({
@@ -204,21 +211,41 @@ def process_encounters(patient_object_id, page_object_id, page_number,
         })
 
         # Updating end position page.
-        end_page_request = get_mock_request()
-        end_page_request.end_page_json(page_object_id)
-        _ = update_encounter_end_position(end_page_request,
-                                          encounter_object_id)
-        logger.info(POSTITION_END_PAGE_UPDATED)
+        if encounter_constants.END_PAGE_ID in encounter_reference[
+                                               encounter_constants
+                                               .POSITIONS_LIST]:
+            max_page = models.get_max_page_number(
+                encounter_reference[encounter_constants
+                                    .POSITIONS_LIST][encounter_constants
+                                                     .END_PAGE_ID]
+            )
+
+        if (encounter_constants.END_PAGE_ID not in encounter_reference[
+                encounter_constants
+                .POSITIONS_LIST]) or (page_number >= max_page):
+            end_page_request = get_mock_request()
+            end_page_request.end_page_json(page_object_id)
+            _ = update_encounter_end_position(end_page_request,
+                                              encounter_object_id)
+            logger.info(POSTITION_END_PAGE_UPDATED)
+        else:
+            logger.info(POSTITION_END_PAGE_ALREADY_EXISTS)
+
 
         # Adding dos value to encounter.
-        if nlp_constants.XmlTags.DOS_TAG.value in dos_boundary_dict[
-            dos_boundary_id]:  # noqa
-            dos = dos_boundary_dict[dos_boundary_id][nlp_constants
-                .XmlTags
-                .DOS_TAG
-                .value]
-            add_dos_value(dos, ObjectId(encounter_object_id))
-            logger.info(ADDED_DOS_VALUE)
+        dos_encounter = encounter_constants.DOS not in encounter_reference
+        dos_empty_encounter = encounter_constants.DOS in encounter_reference \
+            and encounter_reference[encounter_constants.DOS] == ''
+
+        if dos_encounter or dos_empty_encounter:
+            if nlp_constants.XmlTags.DOS_TAG.value in dos_boundary_dict[
+                dos_boundary_id]:  # noqa
+                dos = dos_boundary_dict[dos_boundary_id][nlp_constants
+                                                         .XmlTags
+                                                         .DOS_TAG
+                                                         .value]
+                add_dos_value(dos, ObjectId(encounter_object_id))
+                logger.info(ADDED_DOS_VALUE)
 
         # Getting ICD codes.
         get_icds_response = get_icd_codes(encounter_object_id)
@@ -242,9 +269,9 @@ def process_encounters(patient_object_id, page_object_id, page_number,
             dos_boundary_id]:  # noqa
             logger.info(ADDED_CODE_VALUES)
             codes = dos_boundary_dict[dos_boundary_id][nlp_constants
-                .XmlTags
-                .CODE_TAG
-                .value]
+                                                       .XmlTags
+                                                       .CODE_TAG
+                                                       .value]
             for code in codes:
                 codes_mock_request = get_mock_request()
                 code.update({PAGE_NUMBER: int(page_number)})
@@ -252,36 +279,55 @@ def process_encounters(patient_object_id, page_object_id, page_number,
                 add_icd_codes(encounter_object_id, codes_mock_request)
 
         # Adding patient name.
+        patname_encounter = encounter_constants.PATIENT_NAME not in \
+            encounter_reference
+        patname_empty_encounter = encounter_constants.PATIENT_NAME in \
+            encounter_reference and encounter_reference[encounter_constants
+                                                        .PATIENT_NAME] == ''
+
         patient_in_dosboundary = patient_info_dict[dos_boundary_id]
-        if nlp_constants.XmlTags.PATIENT_NAME_TAG.value in patient_in_dosboundary: # noqa
-            _ = add_patient_name(
-                ObjectId(encounter_object_id),
-                patient_in_dosboundary[nlp_constants.XmlTags.PATIENT_NAME_TAG
-                                       .value]
-            )
-            logger.info(ADDED_PATIENT_NAME)
+        if patname_encounter or patname_empty_encounter: # noqa
+            if nlp_constants.XmlTags.PATIENT_NAME_TAG.value in patient_in_dosboundary: # noqa
+                _ = add_patient_name(
+                    ObjectId(encounter_object_id),
+                    patient_in_dosboundary[nlp_constants.XmlTags.PATIENT_NAME_TAG
+                                           .value]
+                )
+                logger.info(ADDED_PATIENT_NAME)
 
         # Adding patient dob.
-        if nlp_constants.XmlTags.DOB_TAG.value in patient_in_dosboundary:
-            _ = add_dob(
-                ObjectId(encounter_object_id),
-                patient_in_dosboundary[nlp_constants.XmlTags.DOB_TAG.value]
-            )
-            logger.info(ADDED_PATIENT_DOB)
+        dob_encounter = encounter_constants.DOB not in encounter_reference
+        dob_empty_encounter = encounter_constants.DOB in encounter_reference \
+            and encounter_reference[encounter_constants.DOB] == ''
 
-        # Add proivder.
-        if nlp_constants.XmlTags.PROVIDER_TAG.value in providers_dict[
-            dos_boundary_id]:  # noqa
-            provder_in_dos_boundary = providers_dict[dos_boundary_id]
-            provider = provder_in_dos_boundary[nlp_constants
-                .XmlTags
-                .PROVIDER_TAG
-                .value]
-            _ = add_provider(
-                ObjectId(encounter_object_id),
-                provider
-            )
-            logger.info(ADDED_PROVIDER)
+        if dob_encounter or dob_empty_encounter:
+            if nlp_constants.XmlTags.DOB_TAG.value in patient_in_dosboundary:
+                _ = add_dob(
+                    ObjectId(encounter_object_id),
+                    patient_in_dosboundary[nlp_constants.XmlTags.DOB_TAG.value]
+                )
+                logger.info(ADDED_PATIENT_DOB)
+
+        # Add provider.
+        provider_encounter = encounter_constants.PROVIDER_CRED not in \
+            encounter_reference
+        provider_empty_encounter = encounter_constants.PROVIDER_CRED in \
+            encounter_reference and encounter_reference[encounter_constants
+                                                        .PROVIDER_CRED] == ''
+
+        if provider_encounter or provider_empty_encounter:
+            if nlp_constants.XmlTags.PROVIDER_TAG.value in providers_dict[
+                dos_boundary_id]:  # noqa
+                provder_in_dos_boundary = providers_dict[dos_boundary_id]
+                provider = provder_in_dos_boundary[nlp_constants
+                                                   .XmlTags
+                                                   .PROVIDER_TAG
+                                                   .value]
+                _ = add_provider(
+                    ObjectId(encounter_object_id),
+                    provider
+                )
+                logger.info(ADDED_PROVIDER)
 
     return encounters_list
 

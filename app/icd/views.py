@@ -824,12 +824,12 @@ def get_hcc_and_rxhcc_view(request):
     }
 
     for i in required_data:
-        if (i[app_constants.HCC_CODE] != result_obj[app_constants.HCC_CODE] and i[app_constants.HCC_CODE] != ""):
+        if (i[app_constants.HCC_CODE] not in result_obj[app_constants.HCC_CODE].split(",") and i[app_constants.HCC_CODE] != ""):
             if (result_obj[app_constants.HCC_CODE] == ""):
                 result_obj[app_constants.HCC_CODE] += i[app_constants.HCC_CODE]
             else:
                 result_obj[app_constants.HCC_CODE] = result_obj[app_constants.HCC_CODE] + "," + i[app_constants.HCC_CODE]
-        if (i[app_constants.RXHCC_CODE] != result_obj[app_constants.RXHCC_CODE] and i[app_constants.RXHCC_CODE] != ""):
+        if (i[app_constants.RXHCC_CODE] not in result_obj[app_constants.RXHCC_CODE].split(",") and i[app_constants.RXHCC_CODE] != ""):
             if (result_obj[app_constants.RXHCC_CODE] == ""):
                 result_obj[app_constants.RXHCC_CODE] += i[app_constants.RXHCC_CODE]
             else:

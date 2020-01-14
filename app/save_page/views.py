@@ -195,14 +195,14 @@ def process_encounters(patient_object_id, page_object_id, page_number,
         encounter_object_id = encounter_object_dict[encounter_constants
                                                     .ENCOUNTER_ID]
 
-        logger.info('Checking encounter reference.')
+        logger.info(ENCOUNTER_REFERENCE_CHECK)
         encounter_reference = check_encounter_reference(
             int(dos_boundary_id),
             ObjectId(patient_object_id)
         )
 
         if not encounter_object_id:
-            logger.error("Initialize enconter failed.")
+            logger.error(ENCOUNTER_INIT_FAILED)
             continue
 
         encounters_list.append({

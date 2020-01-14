@@ -117,4 +117,4 @@ def get_max_page_number(page_object_id) -> int:
         else:
             return list(record_content[PATIENT_RECORD_LIST][0].values())[0]
     except Exception as e:
-        return 0 
+        return 0

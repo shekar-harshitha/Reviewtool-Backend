@@ -1,7 +1,5 @@
 """
 This is a Parser to find ICD codes and Encounter in given text.
-
-TODO: Pick next patient name, dob, dos, and provider in case the first tag text is empty.
 """
 import re
 import xml.etree.ElementTree as etree
@@ -92,8 +90,7 @@ def parse_codes(dos_boundary) -> dict:
 
                     dos_not_found = False
                 else:
-                    dos_boundary_dict[app_constants.XmlTags.DOS_TAG
-                                      .value] = ''
+                    continue
 
     return dos_boundary_dict
 
@@ -112,10 +109,16 @@ def parse_name_dob(dos_boundary) -> dict:
                                                .XmlTags
                                                .PATIENT_NAME_TAG
                                                .value):
-        patient_name = patient_name_tags.text
-        patient_info_dict[app_constants.XmlTags
-                          .PATIENT_NAME_TAG
-                          .value] = patient_name
+        if patient_name_tags.text is not None:
+            patient_name = patient_name_tags.text
+            patient_info_dict[app_constants.XmlTags
+                              .PATIENT_NAME_TAG
+                              .value] = patient_name
+        else:
+            continue
+
+        # This `break` makes sure that the first instance of the tag is
+        # inserted.
         break
 
     # Finding out patient dob (assuming first instance of patient name is
@@ -129,7 +132,10 @@ def parse_name_dob(dos_boundary) -> dict:
             ).group()
             patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = dob_text
         else:
-            patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = ''
+            continue
+
+        # This `break` makes sure that the first instance of the tag is
+        # inserted.
         break
 
     return patient_info_dict
@@ -148,9 +154,15 @@ def parse_provider(dos_boundary) -> dict:
                                           .XmlTags
                                           .PROVIDER_TAG
                                           .value):
-        provider_name = provider_tag.text
-        provider_dict[app_constants.XmlTags.PROVIDER_TAG
-                      .value] = provider_name
+        if provider_tag.text is not None:
+            provider_name = provider_tag.text
+            provider_dict[app_constants.XmlTags.PROVIDER_TAG
+                          .value] = provider_name
+        else:
+            continue
+
+        # This `break` makes sure that the first instance of the tag is
+        # inserted.
         break
 
     return provider_dict

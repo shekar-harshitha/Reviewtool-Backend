@@ -159,8 +159,8 @@ def update_state_view(request, patientId):
                 "$push": {const.STATEHISTORY: {
                     const.STATE: ObjectId(state),
                     const.TIME_STAMP_MONGO_KEY: time_stamp,
-                    const.ASSIGNED_DATE: assigned_date,
-                    const.ASSIGNEE: assignee
+                    const.ASSIGNED_DATE_MONGO_KEY: assigned_date,
+                    const.ASSIGNEE: ObjectId(assignee)
                 }
                 }
             }
@@ -172,7 +172,7 @@ def update_state_view(request, patientId):
                     patientId), const.STATEHISTORY_STATE: ObjectId(state)},
                 {"$set": {const.STATEHISTORY_SET_TIMESTAMP: time_stamp,
                 const.STATEHISTORY_SET_ASSIGNED_DATE: assigned_date,
-                const.STATEHISTORY_SET_ASSIGNEE: assignee}}
+                const.STATEHISTORY_SET_ASSIGNEE: ObjectId(assignee)}}
             )
 
     logger.info('state updated successfully')

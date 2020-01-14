@@ -150,8 +150,7 @@ def get_icd_codes(object_id):
 def soft_delete_icd_code(encounter_object_id, icd_code_object_id):
     """
     This method interacts with the database and deletes the icd code object
-    for the icd_code_object_id in the encounter
-    object specified by the
+    for the icd_code_object_id in the encounter object specified by the
     encounter_object_id
     :param encounter_object_id: ObjectId of encounter
     :param icd_code_object_id: ObjectId of icd
@@ -177,6 +176,167 @@ def soft_delete_icd_code(encounter_object_id, icd_code_object_id):
     return True
 
 
+def update_icd_code(encounter_object_id, icd_code_object_id, payload):
+    """
+    This method interacts with the database and update the icd code object
+    for the icd_code_object_id in the encounter object specified by the
+    encounter_object_id
+    :param encounter_object_id: ObjectId of encounter
+    :param icd_code_object_id: ObjectId of icd
+    :param payload:
+    :return: bool for success or failure
+    """
+    try:
+        update_query_find = {
+            microservice_constants.MONGO_ID: encounter_object_id,
+            f"{app_constants.ICDS}.{microservice_constants.MONGO_ID}":
+                icd_code_object_id
+        }
+
+        update_query_replace = {
+            microservice_constants.SET: {
+                f"{app_constants.ICDS}."
+                f"{microservice_constants.POSITIONAL_OPERATOR}."
+                f"{app_constants.ICD}": payload[app_constants.ICD],
+                f"{app_constants.ICDS}."
+                f"{microservice_constants.POSITIONAL_OPERATOR}."
+                f"{app_constants.CONFIDENCE}": payload[app_constants.CONFIDENCE]
+            }
+        }
+
+        if app_constants.HCC in payload:
+            update_query_replace[microservice_constants.SET].update({
+                f"{app_constants.ICDS}."
+                f"{microservice_constants.POSITIONAL_OPERATOR}."
+                f"{app_constants.HCC}": payload[app_constants.HCC]
+            })
+
+        if app_constants.RXHCC in payload:
+            update_query_replace[microservice_constants.SET].update({
+                f"{app_constants.ICDS}."
+                f"{microservice_constants.POSITIONAL_OPERATOR}."
+                f"{app_constants.RXHCC}": payload[app_constants.RXHCC]
+            })
+
+        if microservice_constants.PAGE_NUMBER in payload:
+            update_query_replace[microservice_constants.SET].update({
+                f"{app_constants.ICDS}."
+                f"{microservice_constants.POSITIONAL_OPERATOR}."
+                f"{microservice_constants.PAGE_NUMBER}": int(payload[microservice_constants.PAGE_NUMBER])
+            })
+
+        microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update_one(
+            update_query_find,
+            update_query_replace
+        )
+
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return False
+    return True
+
+
+def is_patient(key_arg):
+    """
+    This will check if patient exist against the patient_id or not
+    :param key_arg: key value pair for patient's object id
+    :return: bool
+    """
+    try:
+        patient_entry = microservice_db[microservice_constants.PATIENT_COLLECTION].find_one(
+            key_arg
+        )
+        return patient_entry
+    except Exception:
+        return False
+
+
+def add_page_data(data):
+    """
+    This function adds a page entry in page collection.
+
+    Arguments:
+        data -- file name of patient,
+                year when the file was uploaded,
+                s3 path for file
+    Return:
+        objectID -- page ID for the added entry
+    """
+    try:
+        page_data = microservice_db[microservice_constants.PAGE_COLLECTION].insert_one(
+            data
+        )
+        return page_data.inserted_id
+    except Exception:
+        return None
+
+
+def get_current_page_id(pipeline):
+    """
+    This function will get the current page id from patient collection
+    :param pipeline: pipeline to execute
+    :return: objectID or False
+    """
+    try:
+        current_page_id = microservice_db[microservice_constants.PATIENT_COLLECTION].aggregate(
+            pipeline
+        )
+        return list(current_page_id)
+    except Exception:
+        return None
+
+
+def update_page_id(patient_object_id, current_page_id, new_page_id, time_stamp):
+    """
+    This will update the current page id to new page id in recordContent and
+    add a new entry to edit history in patient collection
+    :param patient_object_id: the object id of patient object in
+            Patient Collection
+    :param current_page_id: the current pageId in recordContent in
+            Patient Collection
+    :param new_page_id: the object id of the new page added into the Page
+    collection
+    :param time_stamp : timestamp value sent by frontend
+    :return: bool
+    """
+
+    try:
+        microservice_db[microservice_constants.PATIENT_COLLECTION].update(
+            {
+                microservice_constants.MONGO_ID: patient_object_id,
+                microservice_constants.RECORD_CONTENT_PAGE_ID_KEY: current_page_id
+            },
+            {
+                microservice_constants.SET:
+                    {
+                        microservice_constants.RECORD_CONTENT_PAGE_ID_FIELD: new_page_id
+                    }
+            }
+        )
+    except Exception:
+        return False
+
+    try:
+        microservice_db[microservice_constants.PATIENT_COLLECTION].update(
+            {
+                microservice_constants.MONGO_ID: patient_object_id,
+                microservice_constants.RECORD_CONTENT_PAGE_ID_KEY: new_page_id
+            },
+            {
+                microservice_constants.ADD_TO_SET: {
+                    microservice_constants.RECORD_CONTENT_EDIT_HISTORY_FIELD: {
+                        microservice_constants.SERVICE_KEY: microservice_constants.SERVICE_REVIEW_TOOL,
+                        microservice_constants.VALUE_KEY: current_page_id,
+                        microservice_constants.TIME_STAMP: time_stamp
+                    }
+                }
+            }
+        )
+    except Exception:
+        return False
+    return True
+
+
 # UPDATE ICD CODE STATUS
 def update_icd_code_status_model(query, values):
     """
@@ -197,7 +357,7 @@ def update_icd_code_status_model(query, values):
         return None
 
 
-#GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
+# GET HCC AND RXHCC AGAINST AN ICD CODE AND DOS
 def get_hcc_and_rxhcc_model(query, projection):
     """
     This function gets the hcc and rxhcc with reference to particular icd code and dos.
@@ -217,7 +377,7 @@ def get_hcc_and_rxhcc_model(query, projection):
         return None
 
 
-#STANDARD FUNCTION
+# STANDARD FUNCTION
 def is_entry_exist(query, collection_name):
     """
     This will check if collection entry exist against the given object id or not

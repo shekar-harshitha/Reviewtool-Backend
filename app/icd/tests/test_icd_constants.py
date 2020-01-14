@@ -1,16 +1,37 @@
-#UPDTAE ICD CODE STATUS
-TEST_GET_ATTESTATIONS_INVALID_OBJECT_ID = ''
-TEST_GET_ATTESTATIONS_INVALID_ENCOUNTER_ID = ''
-TEST_GET_ATTESTATIONS_NON_EXISTENT_ENCOUNTER_ID = ''
-TEST_GET_ATTESTATIONS_VALID_ENCOUNTER_ID = ''
-TEST_GET_ATTESTATIONS_VALID_ENCOUNTER_ID_ATTESTATION = ''
-TEST_GET_ATTESTATIONS_VALID_ENCOUNTER_ID_NO_ATTESTATION = ''
+from datetime import datetime
+import constants as microservice_constants
 
-TEST_GET_ATTESTATIONS_VALID_ICD_ID = ''
+YEAR = datetime.now().year
 
-TEST_GET_ATTESTATIONS_VALID_STATE_ID = ''
-
+# UPDTAE ICD CODE STATUS
 TEST_INVALID_REQUEST_EMPTY = {}
-TEST_VALID_REQUEST = {
-    "status": ""
+ADD_STATUS_TEST_PAYLOAD = {
+    microservice_constants.LABEL: "Test" + str(YEAR)
 }
+
+# Delete encounter
+ADD_PATIENT_TEST_PAYLOAD = {
+    microservice_constants.YEAR: YEAR,
+    microservice_constants.PATIENT_ID: "Test" + str(YEAR)
+}
+
+ADD_ICD_TEST_PAYLOAD = {
+    'icd': 'E09.44',
+    'hcc': 'HCC09.44',
+    'rxhcc': 'RXHCC09.44',
+    'confidence': 90,
+}
+
+UPDATE_ICD_TEST_PAYLOAD = {
+    'icd': 'E19.14',
+    'hcc': 'HCC19.14',
+    'rxhcc': 'RXHCC19.14',
+    'confidence': 80,
+}
+
+INVALID_ICD_TEST_PAYLOAD = {
+    'hcc': 'HCC19.14',
+    'rxhcc': 'RXHCC19.14',
+    'confidence': 80,
+}
+

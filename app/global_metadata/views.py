@@ -80,29 +80,33 @@ def get_customer_data(patient_id):
     except Exception as identifier:
         logger.error(str(identifier))
         return make_response(
-            const.INVALID_OBJECT_ID), status.HTTP_400_BAD_REQUEST
+            const.INVALID_OBJECT_ID
+            ), status.HTTP_400_BAD_REQUEST
 
     globalmetadata_id = get_globalmetadata_id(patient_object_id)
 
     # Check if globalmetadata_id is found
     # if yes: get the customer_id
     if not globalmetadata_id:
-        return make_response(const.PATIENT_ID_NOT_FOUND,
-                             status.HTTP_404_NOT_FOUND)
+        return make_response(
+            const.PATIENT_ID_NOT_FOUND
+            ), status.HTTP_404_NOT_FOUND
     customer_id = get_customer_id(globalmetadata_id)
 
     # Check if customer_id is found
     # if yes: get the customer name
     if not customer_id:
-        return make_response(const.CUSTOMER_NOT_FOUND,
-                             status.HTTP_404_NOT_FOUND)
+        return make_response(
+            const.CUSTOMER_NOT_FOUND
+            ), status.HTTP_404_NOT_FOUND
     customer_object = get_customer_name(customer_id)
 
     # Check if customer_name is found
     # if yes: return the customer name in json response
     if not customer_object:
-        return make_response(const.CUSTOMER_NAME_NOT_FOUND,
-                             status.HTTP_404_NOT_FOUND)
+        return make_response(
+            const.CUSTOMER_NAME_NOT_FOUND
+            ), status.HTTP_404_NOT_FOUND
 
     try:
         resp = {
@@ -113,5 +117,7 @@ def get_customer_data(patient_id):
 
     except Exception as identifier:
         logger.error(str(identifier))
-        return make_response(const.INVALID_PARAMETERS,
-                             status.HTTP_404_NOT_FOUND)
+
+        return make_response(
+            const.INVALID_PARAMETERS
+            ), status.HTTP_404_NOT_FOUND

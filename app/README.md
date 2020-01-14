@@ -57,8 +57,7 @@ class DevelopmentConfig(Config):
     HOST_IP = secrets.HOST_IP
     MONGO_IP = secrets.MONGO_DB_IP  # API Gate
     API_GATEWAY_URL = secrets.API_GATEWAY_URL
-    API_GATEWAY_STAGE = secrets.API_GATEWAY_STAGE
-    RESET_PASSWORD_LINK = API_GATEWAY_URL+API_GATEWAY_STAGE+secrets.RESET_PASSWORD_LINK
+    RESET_PASSWORD_LINK = API_GATEWAY_URL+secrets.RESET_PASSWORD_LINK
     HOMEPAGE_URL = secrets.HOMEPAGE_URL
 
 
@@ -113,7 +112,6 @@ PROVIDER = "<provide>"
 S3_SIGNED_URL_EXPIRATION = <expiration>
 
 API_GATEWAY_URL = "<api_gw_url>"
-API_GATEWAY_STAGE = "<api_gw_stage>"
 
 ```
 - After everything is done, you need to run python3 manage.py run, and this will start the MicroService Flask Server.

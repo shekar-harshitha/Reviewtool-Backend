@@ -1,3 +1,4 @@
+from ocr.views import check_patient_reference
 import json
 import re
 import boto3
@@ -6,12 +7,15 @@ from botocore.client import Config as botocore_config
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
 from flask_api import status
-
+from global_metadata.views import get_customer_data
 from constants import *
 from patient.constants import *
 import patient.models as models
 from logger import PatientLogger as logger
 from config import Config as config
+from openpyxl import Workbook, load_workbook
+import os
+import boto3
 
 
 def add_patient_data(request):
@@ -60,15 +64,20 @@ def add_patient_data(request):
                              status.HTTP_400_BAD_REQUEST)
 
     # check if patient already exist
-    is_patient = check_patient_entry(patient_id, int(year))
+    is_patient, patient_object_id = check_patient_entry(patient_id, int(year))
     if not is_patient:
         logger.error(PATIENT_ALREADY_EXIST)
-        return make_response({MESSAGE: PATIENT_ALREADY_EXIST},
-                             status.HTTP_400_BAD_REQUEST)
+        return make_response(
+            {
+                MONGO_ID: str(patient_object_id),
+                MESSAGE: PATIENT_ALREADY_EXIST
+            },
+            status.HTTP_400_BAD_REQUEST)
 
     # add patient entry in patient collection
     patient_object_id = add_patients(patient_id, ObjectId(global_metadata_id),
-                                     ObjectId(local_metadata_id), int(year), s3_url)
+                                     ObjectId(local_metadata_id), int(year),
+                                     s3_url)
     if not patient_object_id:
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
@@ -136,8 +145,8 @@ def check_patient_entry(patient_id, year):
         {PATIENT_ID: patient_id, YEAR: year}
     )
     if not is_patient:
-        return True
-    return False
+        return True, None
+    return False, is_patient[MONGO_ID]
 
 
 def add_patients(patient_id, global_object_id, local_object_id, year, s3_url):
@@ -217,30 +226,30 @@ def add_patient_record_status(patient_object_id):
     if not patient_record_object_id:
         return False
     return True
-from ocr.views import check_patient_reference
 
 
 def get_page(request, patient_id, page_number):
     """[summary]
-    
+
     Arguments:
         request  -- [description]
         patient_id  -- [description]
         page_number  -- [description]
-    
+
     Returns:
         [type] -- [description]
     """
-#    is_patient = check_patient_reference(patient_id)
-#     if not is_patient:
-#         logger.error("Invalid attribute: " + patient_id)
-#         return make_response(PATIENT_ATTRIBUTES_INVALID,
-#                              status.HTTP_404_NOT_FOUND)
-    
+    #    is_patient = check_patient_reference(patient_id)
+    #     if not is_patient:
+    #         logger.error("Invalid attribute: " + patient_id)
+    #         return make_response(PATIENT_ATTRIBUTES_INVALID,
+    #                              status.HTTP_404_NOT_FOUND)
+
     result = models.get_previous_page(request, patient_id, page_number)
     if not result:
-        logger.error(PATIENT_ATTRIBUTES_INVALID)       
-        return make_response(PATIENT_ATTRIBUTES_INVALID, status.HTTP_400_BAD_REQUEST) 
+        logger.error(PATIENT_ATTRIBUTES_INVALID)
+        return make_response(PATIENT_ATTRIBUTES_INVALID,
+                             status.HTTP_400_BAD_REQUEST)
     return jsonify(result), status.HTTP_200_OK
 
 
@@ -370,7 +379,8 @@ def get_bucket_and_key(s3_url):
                 REGULAR_EXPRESSION_TO_FIND_S3_KEY
             ]
         )
-        s3_key = re.search(regular_expression_to_find_s3_key_appended, s3_url).group(1)
+        s3_key = re.search(regular_expression_to_find_s3_key_appended,
+                           s3_url).group(1)
         s3_bucket = s3_url_tokens[2]
 
         return s3_bucket, s3_key, None
@@ -410,7 +420,8 @@ def get_aws_signed_url(s3_bucket, s3_key):
     :return: response with signed s3 url for chart PDF or error in response
     """
     try:
-        s3 = boto3.client(FUNCTION_PARAM_S3, config=botocore_config(signature_version=FUNCTION_PARAM_SIGV4))
+        s3 = boto3.client(FUNCTION_PARAM_S3, config=botocore_config(
+            signature_version=FUNCTION_PARAM_SIGV4))
         presigned_url = s3.generate_presigned_url(REQUEST_TYPE_GET_OBJECT,
                                                   Params={
                                                       FUNCTION_PARAM_BUCKET: s3_bucket,
@@ -443,8 +454,7 @@ def signed_url(patient_id):
                 return make_response(
                     {
                         MESSAGE: FILE_NOT_FOUND
-                    }
-                    , status.HTTP_404_NOT_FOUND
+                    }, status.HTTP_404_NOT_FOUND
                 )
 
             s3_bucket, s3_key, api_response = get_bucket_and_key(s3_url)
@@ -468,7 +478,7 @@ def signed_url(patient_id):
 def ocr_status(file_name, year):
     """ This function will check the `file_name` and
         `year` in the `patients` collection
-    
+
     Arguments:
         file_name {[String]} -- [Name of the file]
         year {[String]} -- [year of file]
@@ -492,3 +502,123 @@ def ocr_status(file_name, year):
                 ERROR: INTERNAL_ERROR
             }, status.HTTP_500_INTERNAL_SERVER_ERROR
         )
+
+
+
+def create_excel(return_charts, customer_name, customer_id):
+    if config.PROVIDER == PROVIDER_AWS:
+        if return_charts:
+    # Check file exist in s3:
+            s3 = boto3.resource(S3)
+            bucket_name = config.SFTP_BUCKET
+            bucket = s3.Bucket(bucket_name)
+            filename_check = customer_name + '_' + \
+                str(return_charts[0][YEAR]
+                    ) + XLSX
+            key = HOME + customer_id + \
+                REPORTS + filename_check
+            objs = list(bucket.objects.filter(Prefix=key))
+            if len(objs) > 0 and objs[0].key == key:
+                s3.Bucket(bucket_name).download_file(
+                    key, TEMP_XLSX)
+                filename = TEMP_XLSX
+                wb = load_workbook(filename=filename)
+            else:
+                filename = customer_name + '_' + \
+                    str(return_charts[0][YEAR]
+                        ) + XLSX
+                wb = Workbook()
+                sheets = wb.sheetnames
+                if SHEET in sheets:
+                    remove_sheet = wb[SHEET]
+                    wb.remove(remove_sheet)
+    # Sheet title
+            sheet_title = return_charts[0][FILENAME]
+            sheets = wb.sheetnames
+            if sheet_title in sheets:
+                # remove_sheet = wb['Sheet']
+                os.remove(filename)
+                return make_response(REPORT_ALREDY_EXIST, status.HTTP_200_OK)
+                # wb.remove(remove_sheet)
+            sheet = wb.create_sheet(title=sheet_title)
+
+            row = 1
+            col = 0
+
+            header = True
+
+            keys = [
+                FILENAME,
+                PAGECOUNT,
+                PATIENT_NAME,
+                PATIENT_NAME_MATCH,
+                PATIENT_DOB,
+                PATIENT_DOB_MATCH,
+                PROVIDER,
+                SIG_PRESENT,
+                CREDENTIALS_PRESENT,
+                DATE_OF_SERVICE,
+                HCC_FOUND,
+                ICD_DX_CODE,
+                HCC_CATEGORY
+            ]
+
+            for d in return_charts:
+                for key in keys:
+                    col += 1
+                    if header:
+                        sheet.cell(row, col, key)
+
+                    value = d[key]
+
+                    if value is None:
+                        value = NULL
+
+                    sheet.cell(row + 1, col, value)
+                row += 1
+                col = 0
+                header = False
+
+            wb.save(filename=filename)
+            if filename == TEMP_XLSX:
+                filename = filename_check
+                upload_key = HOME + customer_id + REPORTS + filename
+                s3.Bucket(bucket_name).upload_file(
+                    TEMP_XLSX, upload_key)
+                os.remove(TEMP_XLSX)
+            else:
+                upload_key = HOME + customer_id + REPORTS + filename
+                s3.Bucket(bucket_name).upload_file(filename, upload_key)
+                os.remove(filename)
+            return make_response(SUCCESS, status.HTTP_200_OK)
+        else:
+            return make_response(NO_RECORD_FOUND, status.HTTP_200_OK)
+    """
+    elif config.PROVIDER == PROVIDER_AZURE:
+        presigned_url = get_azure_signed_url(patient_id)
+    """
+
+def make_report(patient_id):
+    """[summary]
+
+    Arguments:
+        patient_id {[string]} -- [patient object id]
+    """
+    customer_repsonse = get_customer_data(patient_id)
+    if type(customer_repsonse) == tuple:
+        customer_repsonse = json.loads(customer_repsonse[0].get_data())
+        customer_name = customer_repsonse.get(CUSTOMER_NAME)
+        customer_id = customer_repsonse.get(MONGO_ID)
+        # if 'customerName' in customer_repsonse:
+        #     print(customer_repsonse["customerName"])
+        if customer_name:
+            return_charts = models.make_report_of_patient(
+                patient_id, customer_name, customer_id)
+            #############
+            if return_charts:
+                respone = create_excel(return_charts, customer_name, customer_id)
+                return respone
+            else:
+                return make_response(NO_RECORD_FOUND, status.HTTP_200_OK)
+        else:
+            return make_response(customer_repsonse, status.HTTP_400_BAD_REQUEST)

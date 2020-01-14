@@ -45,9 +45,14 @@ def update_assignee_view(request, patientId):
             {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
 
-    if userId == "" or state == "" or assigned_date == "" or patientId == "":
+    if state == "" or assigned_date == "" or patientId == "":
         logger.error("Invalid parameter values.")
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
+
+    if userId == "":
+        modified_user_id = ""
+    else:
+        modified_user_id = ObjectId(userId)
 
     updated_assignee = update_assignee_model(
         {
@@ -56,7 +61,7 @@ def update_assignee_view(request, patientId):
         },
         {
             "$set": {
-                const.STATEHISTORY_SET_ASSIGNEE: ObjectId(userId),
+                const.STATEHISTORY_SET_ASSIGNEE: modified_user_id,
                 const.STATEHISTORY_SET_ASSIGNED_DATE: assigned_date
             }
         }
@@ -72,7 +77,7 @@ def update_assignee_view(request, patientId):
             {
                 "$push": {const.STATEHISTORY: {
                     const.STATE: ObjectId(state),
-                    const.ASSIGNEE: ObjectId(userId),
+                    const.ASSIGNEE: modified_user_id,
                     const.ASSIGNED_DATE_MONGO_KEY: assigned_date,
                     const.TIME_STAMP_MONGO_KEY: datetime.datetime.now()
                 }
@@ -83,11 +88,11 @@ def update_assignee_view(request, patientId):
 
     if updated_assignee.raw_result['n'] == 0:
         logger.error("Invalid Patient ID provided.")
-        return make_response(const.PATIENT_OR_STATE_INVALID, status.HTTP_404_NOT_FOUND)
+        return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
     logger.info('assignee updated successfully')
     return (
-        jsonify({"message": "assignee updated successfully"}),
+        jsonify({const.ASSIGNED_DATE_MONGO_KEY: assigned_date}),
         status.HTTP_200_OK,
     )
     
@@ -154,8 +159,8 @@ def update_state_view(request, patientId):
                 "$push": {const.STATEHISTORY: {
                     const.STATE: ObjectId(state),
                     const.TIME_STAMP_MONGO_KEY: time_stamp,
-                    const.ASSIGNED_DATE: assigned_date,
-                    const.ASSIGNEE: assignee
+                    const.ASSIGNED_DATE_MONGO_KEY: assigned_date,
+                    const.ASSIGNEE: ObjectId(assignee)
                 }
                 }
             }
@@ -167,7 +172,7 @@ def update_state_view(request, patientId):
                     patientId), const.STATEHISTORY_STATE: ObjectId(state)},
                 {"$set": {const.STATEHISTORY_SET_TIMESTAMP: time_stamp,
                 const.STATEHISTORY_SET_ASSIGNED_DATE: assigned_date,
-                const.STATEHISTORY_SET_ASSIGNEE: assignee}}
+                const.STATEHISTORY_SET_ASSIGNEE: ObjectId(assignee)}}
             )
 
     logger.info('state updated successfully')
@@ -201,7 +206,7 @@ def update_comment_view(request, patientId):
             {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
         )
 
-    if comment == "" or patientId == "":
+    if patientId == "":
         logger.error("Invalid parameter values.")
         return make_response(const.INVALID_PARAMETERS, status.HTTP_404_NOT_FOUND)
 

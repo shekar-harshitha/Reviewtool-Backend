@@ -206,7 +206,7 @@ def get_hcc_and_rxhcc_model(query, projection):
     """
 
     try:
-        result = microservice_db[microservice_constants.ICD_MAPPING_COLLECTION].find_one(
+        result = microservice_db[microservice_constants.ICD_MAPPING_COLLECTION].find(
             query, projection)
 
         return result

@@ -404,11 +404,28 @@ def get_hcc_and_rxhcc_view(request):
         logger.error(app_constants.ICD_CODE_OR_DURATION_INVALID[app_constants.ERROR_VALUE])
         return make_response(app_constants.ICD_CODE_OR_DURATION_INVALID, status.HTTP_404_NOT_FOUND)
 
+    result_obj = {
+        app_constants.HCC_CODE: "",
+        app_constants.RXHCC_CODE: ""
+    }
+
+    for i in required_data:
+        if (i[app_constants.HCC_CODE] != result_obj[app_constants.HCC_CODE] and i[app_constants.HCC_CODE] != ""):
+            if (result_obj[app_constants.HCC_CODE] == ""):
+                result_obj[app_constants.HCC_CODE] += i[app_constants.HCC_CODE]
+            else:
+                result_obj[app_constants.HCC_CODE] = result_obj[app_constants.HCC_CODE] + "," + i[app_constants.HCC_CODE]
+        if (i[app_constants.RXHCC_CODE] != result_obj[app_constants.RXHCC_CODE] and i[app_constants.RXHCC_CODE] != ""):
+            if (result_obj[app_constants.RXHCC_CODE] == ""):
+                result_obj[app_constants.RXHCC_CODE] += i[app_constants.RXHCC_CODE]
+            else:
+                result_obj[app_constants.RXHCC_CODE] = result_obj[app_constants.RXHCC_CODE] + "," + i[app_constants.RXHCC_CODE]
+
     logger.info(app_constants.GET_HCC_RXHXX_SUCCESSFULL)
 
     return (
-        jsonify(required_data),
-        status.HTTP_200_OK,
+        jsonify(result_obj),
+        status.HTTP_200_OK
     )
 
 

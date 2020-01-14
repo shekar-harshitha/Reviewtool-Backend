@@ -99,18 +99,22 @@ def get_max_page_number(page_object_id) -> int:
     :return: Returns the max page number.
     :rtype: int
     """
-    record_content = microservice_db[const.PATIENT_COLLECTION] \
-        .find_one(
-        {
-            const.RECORD_CONTENT_PAGE_ID_KEY: page_object_id
-        },
-        {
-            const.MONGO_ID: 0,
-            const.RECORD_CONTENT_PAGE_ID_FIELD: 1,
-        }
-    )
 
-    if record_content is None:
-        return 0
-    else:
-        return list(record_content[PATIENT_RECORD_LIST][0].values())[0]
+    try:
+        record_content = microservice_db[const.PATIENT_COLLECTION] \
+            .find_one(
+            {
+                const.RECORD_CONTENT_PAGE_ID_KEY: page_object_id
+            },
+            {
+                const.MONGO_ID: 0,
+                const.RECORD_CONTENT_PAGE_ID_FIELD: 1,
+            }
+        )
+
+        if record_content is None:
+            return 0
+        else:
+            return list(record_content[PATIENT_RECORD_LIST][0].values())[0]
+    except Exception as e:
+        return 0 

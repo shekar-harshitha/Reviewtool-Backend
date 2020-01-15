@@ -805,7 +805,7 @@ def get_hcc_and_rxhcc_view(request):
 
     required_data = models.get_hcc_and_rxhcc_model(
         {
-            app_constants.ICD_CODE: icd,
+            app_constants.ICD_CODE: str(icd).upper(),
             app_constants.DURATION: duration_to_filter
         },
         {app_constants.HCC_CODE: 1, app_constants.RXHCC_CODE: 1,
@@ -818,22 +818,29 @@ def get_hcc_and_rxhcc_view(request):
         return make_response(app_constants.ICD_CODE_OR_DURATION_INVALID,
                              status.HTTP_404_NOT_FOUND)
 
-    result_obj = {
-        app_constants.HCC_CODE: "",
-        app_constants.RXHCC_CODE: ""
-    }
+    hcc_code_list = []
+    rxhcc_code_list = []
 
     for i in required_data:
-        if (i[app_constants.HCC_CODE] not in result_obj[app_constants.HCC_CODE].split(",") and i[app_constants.HCC_CODE] != ""):
-            if (result_obj[app_constants.HCC_CODE] == ""):
-                result_obj[app_constants.HCC_CODE] += i[app_constants.HCC_CODE]
-            else:
-                result_obj[app_constants.HCC_CODE] = result_obj[app_constants.HCC_CODE] + "," + i[app_constants.HCC_CODE]
-        if (i[app_constants.RXHCC_CODE] not in result_obj[app_constants.RXHCC_CODE].split(",") and i[app_constants.RXHCC_CODE] != ""):
-            if (result_obj[app_constants.RXHCC_CODE] == ""):
-                result_obj[app_constants.RXHCC_CODE] += i[app_constants.RXHCC_CODE]
-            else:
-                result_obj[app_constants.RXHCC_CODE] = result_obj[app_constants.RXHCC_CODE] + "," + i[app_constants.RXHCC_CODE]
+        if (i[app_constants.HCC_CODE] != ""):
+            values = i[app_constants.HCC_CODE].split(',')
+            hcc_code_list += values
+        if (i[app_constants.RXHCC_CODE] != ""):
+            values = i[app_constants.RXHCC_CODE].split(',')
+            rxhcc_code_list += values
+
+    # Removing duplicates from the lists
+    hcc_code_list = list(set(hcc_code_list))
+    rxhcc_code_list = list(set(rxhcc_code_list))
+
+    # Extrction of required data and conversion to string
+    hcc_code_list = str(hcc_code_list)[1:-1].replace(" ", "").replace("'", "").replace('"', '')
+    rxhcc_code_list =str(rxhcc_code_list)[1:-1].replace(" ", "").replace("'", "").replace('"', '')
+
+    result_obj = {
+        app_constants.HCC_CODE: hcc_code_list,
+        app_constants.RXHCC_CODE: rxhcc_code_list
+    }
 
     logger.info(app_constants.GET_HCC_RXHXX_SUCCESSFULL)
 

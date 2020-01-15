@@ -1,5 +1,6 @@
 from manage import microservice_db
 from save_page.constants import *
+import encounter.constants as encounter_constants
 import constants as const
 
 
@@ -115,6 +116,7 @@ def get_max_page_number(page_object_id) -> int:
         if record_content is None:
             return 0
         else:
-            return list(record_content[PATIENT_RECORD_LIST][0].values())[0]
+            return int(record_content[PATIENT_RECORD_LIST][0]
+                       [encounter_constants.PAGE_NUMBER])
     except Exception as e:
         return 0

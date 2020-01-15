@@ -1,5 +1,6 @@
 import json
 import boto3
+import urllib.parse
 from flask import jsonify, make_response
 from flask_api import status
 from constants import *
@@ -13,6 +14,7 @@ def get_workflow_id(label):
         Get workflow object id against label
     """
     try:
+        label = urllib.parse.unquote(label)
         workflow_id = models.workflow_id_from_workflow_collection(label)
         if workflow_id:
             return_dict = {

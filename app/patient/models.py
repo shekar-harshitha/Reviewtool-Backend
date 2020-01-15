@@ -433,12 +433,12 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
              patients_const.ICD_DX_CODE:
              {
                  patients_const.IF_NULL:
-                 ['$' + patients_const.OCR_CHARTS_ICDS_ICD, None]
+                 ['$' + patients_const.OCR_CHARTS_ICDS_ICD, '']
              },
              patients_const.HCC_CATEGORY:
              {
                  patients_const.IF_NULL:
-                 ['$' + patients_const.OCR_CHARTS_ICDS_HCC, None]
+                 ['$' + patients_const.OCR_CHARTS_ICDS_HCC, '']
              },
              patients_const.STATUS:
              {
@@ -479,8 +479,8 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
 
                 del state[patients_const.DELETED]
                 del state[patients_const.STATUS]
-                state[patients_const.ICD_DX_CODE] = None
-                state[patients_const.HCC_CATEGORY] = None
+                state[patients_const.ICD_DX_CODE] = ''
+                state[patients_const.HCC_CATEGORY] = ''
                 null_dict[state[patients_const.ENCOUNTER_ID]] = state
             else:
                 return_charts.append(state)
@@ -515,8 +515,8 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
             patients_const.CREDENTIALS_PRESENT: None,
             patients_const.DATE_OF_SERVICE: None,
             patients_const.HCC_FOUND: None,
-            patients_const.ICD_DX_CODE: None,
-            patients_const.HCC_CATEGORY: None,
+            patients_const.ICD_DX_CODE: '',
+            patients_const.HCC_CATEGORY: '',
             patients_const.YEAR : year
         }
         return [keys]

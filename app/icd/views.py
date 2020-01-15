@@ -825,13 +825,9 @@ def get_hcc_and_rxhcc_view(request):
         if (i[app_constants.HCC_CODE] != ""):
             for value in i[app_constants.HCC_CODE].split(','):
                 hcc_code_list.append(str(value).replace(" ", ""))    
-            # values = i[app_constants.HCC_CODE].split(',')
-            # hcc_code_list += values
         if (i[app_constants.RXHCC_CODE] != ""):
             for value in i[app_constants.RXHCC_CODE].split(','):
                 rxhcc_code_list.append(str(value).replace(" ", ""))
-            # values = i[app_constants.RXHCC_CODE].split(',')
-            # rxhcc_code_list += values
 
     # Removing duplicates from the lists
     hcc_code_list = list(set(hcc_code_list))

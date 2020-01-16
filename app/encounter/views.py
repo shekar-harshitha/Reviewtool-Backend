@@ -954,6 +954,38 @@ def add_dos_value(dos, encounter_collection_id):
     return encounter_entry
 
 
+def add_tags_per_page(encounter_collection_id: ObjectId, page_number: int,
+                      tags: dict) -> dict:
+    """
+    Adds tags per page in the encounter collection.
+
+    :param encounter_collection_id: Encounter Document Id
+    :type encounter_collection_id: ObjectId
+    :param page_number: Number of the page being processed
+    :type page_number: int
+    :param tags: Parsed tags
+    :type tags: dict
+    :return: Return document
+    :rtype: dict
+    """
+    query = {
+        microservice_constants.MONGO_ID: encounter_collection_id
+    }
+
+    update = {
+        app_constants.SET_FUNCTION: {
+            app_constants.TAGS_PER_PAGE_DOT + str(page_number): tags
+        }
+    }
+    upsert = False
+
+    encounter_entry = models.add_or_update_encounter(
+        query=query, update=update, upsert=upsert
+    )
+
+    return encounter_entry
+
+
 def add_patient_name(encounter_collection_id: ObjectId,
                      patient_name: str) -> dict:
     """

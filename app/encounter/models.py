@@ -158,7 +158,7 @@ def get_attestations(encounter_id):
         encounter_response = microservice_db[
             microservice_constants.ENCOUNTER_COLLECTION
         ].find_one({microservice_constants.MONGO_ID: encounter_id})
-        
+
         required_data = {}
         if app_constants.ENCOUNTER_ATTESTATION in encounter_response:
             attestations = encounter_response[app_constants.ENCOUNTER_ATTESTATION]

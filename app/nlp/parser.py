@@ -80,7 +80,8 @@ def parse_codes(dos_boundary) -> dict:
         if dos_not_found:
             if child.tag == app_constants.XmlTags.DOS_TAG.value:
                 # Modify following to change the logic regarding dos tag.
-                if child.text is not None:
+                if child.text is not None \
+                   and child.text.strip() != '':
                     dos_text = re.search(
                         app_constants.DATE_REGEX,
                         child.text
@@ -111,7 +112,8 @@ def parse_name_dob(dos_boundary) -> dict:
                                                .PATIENT_NAME_TAG
                                                .value):
         # Modify following to change the logic regarding patname tag.
-        if patient_name_tags.text is not None:
+        if patient_name_tags.text is not None \
+           and patient_name_tags.text.strip() != '':
             patient_name = patient_name_tags.text
             patient_info_dict[app_constants.XmlTags
                               .PATIENT_NAME_TAG
@@ -127,7 +129,8 @@ def parse_name_dob(dos_boundary) -> dict:
     # the correct one)
     for dob_tags in dos_boundary.iter(app_constants.XmlTags.DOB_TAG.value):
         # Modify following to change the logic regarding dob tag.
-        if dob_tags.text is not None:
+        if dob_tags.text is not None\
+           and dob_tags.text.strip() != '':
             dob_text = re.search(
                 app_constants.DATE_REGEX,
                 dob_tags.text
@@ -157,7 +160,8 @@ def parse_provider(dos_boundary) -> dict:
                                           .PROVIDER_TAG
                                           .value):
         # Modify following to change the logic regarding provider tag.
-        if provider_tag.text is not None:
+        if provider_tag.text is not None \
+           and provider_tag.text.strip() != '':
             provider_name = provider_tag.text
             provider_dict[app_constants.XmlTags.PROVIDER_TAG
                           .value] = provider_name

@@ -15,6 +15,9 @@ INVALID_PARAMETERS = {"error": "Parameter values are invalid"}
 TIME_STAMP_MONGO_KEY = "timestamp"
 ENCOUNTER_INVALID = {"error": "Invalid Encounter ID."}
 
+TAGS_PER_PAGE = 'tagsPerPage'
+TAGS_PER_PAGE_DOT = TAGS_PER_PAGE + '.'
+
 PATIENT_NAME = 'patientName'
 DOB = 'dob'
 DATE_OF_BIRTH = 'dateOfBirth'

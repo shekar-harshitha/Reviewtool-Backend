@@ -171,11 +171,79 @@ def get_mock_request():
     return MockRequest()
 
 
+def resolve_tags_per_page(encounter_object_id: ObjectId):
+    """
+    Takes encounter object id and resolves tags for patname, procred, dos,
+    and dob.
+
+    :param encounter_object_id: Encounter Document Id
+    :type encounter_object_id: ObjectId
+    """
+    from encounter.models import find_encounter
+    from encounter.views import add_dob, add_dos_value, add_patient_name, \
+        add_provider
+
+    logger.info(FINDING_ENCOUNTER)
+    encounter = find_encounter(encounter_object_id, None)
+    logger.info(RETRIEVING_TAGS_PER_PAGE)
+    tags_per_page = encounter[encounter_constants.TAGS_PER_PAGE]
+
+    logger.info(SORTING_PAGES)
+    pages = [int(key) for key in tags_per_page.keys()]
+    pages.sort()
+
+    patname_found = dos_found = provider_found = dob_found = False
+
+    patient_name = ''
+    dob = ''
+    provider_cred = ''
+    dos = ''
+
+    logger.info(LOOPING_PAGES)
+    for page in pages:
+        page_tags = tags_per_page[str(page)]
+
+        if not patname_found and encounter_constants.PATIENT_NAME in page_tags:
+            patient_name = page_tags[encounter_constants.PATIENT_NAME]
+            patname_found = True
+            logger.info(PATNAME_FOUND)
+
+        if not dob_found and encounter_constants.DOB in page_tags:
+            dob = page_tags[encounter_constants.DOB]
+            dob_found = True
+            logger.info(DOB_FOUND)
+
+        if not provider_found and encounter_constants.PROVIDER_CRED in page_tags:
+            provider_cred = page_tags[encounter_constants.PROVIDER_CRED]
+            provider_found = True
+            logger.info(PROVIDER_FOUND)
+
+        if not dos_found and encounter_constants.DOS in page_tags:
+            dos = page_tags[encounter_constants.DOS]
+            dos_found = True
+            logger.info(DOS_FOUND)
+
+        if patname_found and dos_found and provider_found and dob_found:
+            logger.info(ALL_FOUND)
+            break
+
+    _ = add_patient_name(ObjectId(encounter_object_id), patient_name)
+    logger.info(ADDED_PATIENT_NAME)
+
+    _ = add_dob(ObjectId(encounter_object_id), dob)
+    logger.info(ADDED_PATIENT_DOB)
+
+    _ = add_provider(ObjectId(encounter_object_id), provider_cred)
+    logger.info(ADDED_PROVIDER)
+
+    _ = add_dos_value(dos, ObjectId(encounter_object_id))
+    logger.info(ADDED_DOS_VALUE)
+
+
 def process_encounters(patient_object_id, page_object_id, page_number,
                        dos_boundary_dict, patient_info_dict, providers_dict):
     # Avoiding circular imports.
-    from encounter.views import initialize_encounter, add_dob, add_dos_value, \
-        add_patient_name, add_provider, \
+    from encounter.views import initialize_encounter, add_tags_per_page, \
         update_encounter_end_position, check_encounter_reference
 
     # List of encounters created.
@@ -231,21 +299,16 @@ def process_encounters(patient_object_id, page_object_id, page_number,
         else:
             logger.info(POSTITION_END_PAGE_ALREADY_EXISTS)
 
+        tags = {}
 
         # Adding dos value to encounter.
-        dos_encounter = encounter_constants.DOS not in encounter_reference
-        dos_empty_encounter = encounter_constants.DOS in encounter_reference \
-            and encounter_reference[encounter_constants.DOS] == ''
-
-        if dos_encounter or dos_empty_encounter:
-            if nlp_constants.XmlTags.DOS_TAG.value in dos_boundary_dict[
-                dos_boundary_id]:  # noqa
-                dos = dos_boundary_dict[dos_boundary_id][nlp_constants
-                                                         .XmlTags
-                                                         .DOS_TAG
-                                                         .value]
-                add_dos_value(dos, ObjectId(encounter_object_id))
-                logger.info(ADDED_DOS_VALUE)
+        if nlp_constants.XmlTags.DOS_TAG.value in dos_boundary_dict[
+            dos_boundary_id]:  # noqa
+            dos = dos_boundary_dict[dos_boundary_id][nlp_constants
+                                                     .XmlTags
+                                                     .DOS_TAG
+                                                     .value]
+            tags[encounter_constants.DOS] = dos
 
         # Getting ICD codes.
         get_icds_response = get_icd_codes(encounter_object_id)
@@ -279,57 +342,38 @@ def process_encounters(patient_object_id, page_object_id, page_number,
                 add_icd_codes(encounter_object_id, codes_mock_request)
 
         # Adding patient name.
-        patname_encounter = encounter_constants.PATIENT_NAME not in \
-            encounter_reference
-        patname_empty_encounter = encounter_constants.PATIENT_NAME in \
-            encounter_reference and encounter_reference[encounter_constants
-                                                        .PATIENT_NAME] == ''
-
         patient_in_dosboundary = patient_info_dict[dos_boundary_id]
-        if patname_encounter or patname_empty_encounter: # noqa
-            if nlp_constants.XmlTags.PATIENT_NAME_TAG.value in patient_in_dosboundary: # noqa
-                _ = add_patient_name(
-                    ObjectId(encounter_object_id),
-                    patient_in_dosboundary[nlp_constants.XmlTags.PATIENT_NAME_TAG
-                                           .value]
-                )
-                logger.info(ADDED_PATIENT_NAME)
+        if nlp_constants.XmlTags.PATIENT_NAME_TAG.value in patient_in_dosboundary: # noqa
+            patname = patient_in_dosboundary[nlp_constants
+                                             .XmlTags
+                                             .PATIENT_NAME_TAG
+                                             .value]
+            tags[encounter_constants.PATIENT_NAME] = patname
 
         # Adding patient dob.
-        dob_encounter = encounter_constants.DOB not in encounter_reference
-        dob_empty_encounter = encounter_constants.DOB in encounter_reference \
-            and encounter_reference[encounter_constants.DOB] == ''
-
-        if dob_encounter or dob_empty_encounter:
-            if nlp_constants.XmlTags.DOB_TAG.value in patient_in_dosboundary:
-                _ = add_dob(
-                    ObjectId(encounter_object_id),
-                    patient_in_dosboundary[nlp_constants.XmlTags.DOB_TAG.value]
-                )
-                logger.info(ADDED_PATIENT_DOB)
+        if nlp_constants.XmlTags.DOB_TAG.value in patient_in_dosboundary:
+            dob = patient_in_dosboundary[nlp_constants.XmlTags.DOB_TAG
+                                         .value]
+            tags[encounter_constants.DOB] = dob
 
         # Add provider.
-        provider_encounter = encounter_constants.PROVIDER_CRED not in \
-            encounter_reference
-        provider_empty_encounter = encounter_constants.PROVIDER_CRED in \
-            encounter_reference and encounter_reference[encounter_constants
-                                                        .PROVIDER_CRED] == ''
+        if nlp_constants.XmlTags.PROVIDER_TAG.value in providers_dict[dos_boundary_id]: # noqa
+            provder_in_dos_boundary = providers_dict[dos_boundary_id]
+            procred = provder_in_dos_boundary[nlp_constants
+                                              .XmlTags
+                                              .PROVIDER_TAG
+                                              .value]
 
-        if provider_encounter or provider_empty_encounter:
-            if nlp_constants.XmlTags.PROVIDER_TAG.value in providers_dict[
-                dos_boundary_id]:  # noqa
-                provder_in_dos_boundary = providers_dict[dos_boundary_id]
-                provider = provder_in_dos_boundary[nlp_constants
-                                                   .XmlTags
-                                                   .PROVIDER_TAG
-                                                   .value]
-                _ = add_provider(
-                    ObjectId(encounter_object_id),
-                    provider
-                )
-                logger.info(ADDED_PROVIDER)
+            tags[encounter_constants.PROVIDER_CRED] = procred
+
+        _ = add_tags_per_page(ObjectId(encounter_object_id),
+                              page_number, tags)
+        _ = resolve_tags_per_page(ObjectId(encounter_object_id))
 
     return encounters_list
+
+
+
 
 
 def check_patient_reference(patient_id):

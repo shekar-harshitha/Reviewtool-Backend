@@ -57,5 +57,17 @@ ADDED_PATIENT_DOB = 'Patient DOB added to the encounter.'
 ADDED_PROVIDER = 'Provider added to the encounter.'
 ERROR_LOGGER_MESSAGE_POSITIONS_LIST = "pages list not updated against the " \
                                       "patient id"
+
+FINDING_ENCOUNTER = 'Finding encounter to resolve...'
+RETRIEVING_TAGS_PER_PAGE = 'Retrieving tags per page...'
+SORTING_PAGES = 'Sorting pages...'
+LOOPING_PAGES = 'Looping through pages to find tags...'
+
+PATNAME_FOUND = 'patientName resolved...'
+DOB_FOUND = 'dob resolved...'
+PROVIDER_FOUND = 'providerCred resolved...'
+DOS_FOUND = 'dos resolved...'
+ALL_FOUND = 'All tags resolved...'
+
 REVIEW_TOOL_CONFIGURATION_SERVICE_NAME = 'ReviewTool'
 LOCAL_METADATA_KEY = 'localMetadataID'

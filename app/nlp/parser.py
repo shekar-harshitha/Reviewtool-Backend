@@ -1,7 +1,5 @@
 """
 This is a Parser to find ICD codes and Encounter in given text.
-
-TODO: Pick next patient name, dob, dos, and provider in case the first tag text is empty.
 """
 import re
 import xml.etree.ElementTree as etree
@@ -63,6 +61,7 @@ def parse_codes(dos_boundary) -> dict:
 
         # DOS Boundary children that exist in codes list e.g. ICD Code.
         if child.tag == app_constants.XmlTags.CODE_TAG.value:
+            # Modify following to change the logic regarding code tag.
             if app_constants.XmlTags.CODE_TAG.value not in dos_boundary_dict:
                 dos_boundary_dict[app_constants.XmlTags.CODE_TAG.value] = [
                 ]
@@ -80,7 +79,7 @@ def parse_codes(dos_boundary) -> dict:
         # DOS Boundary that matches specified DOS tag.
         if dos_not_found:
             if child.tag == app_constants.XmlTags.DOS_TAG.value:
-
+                # Modify following to change the logic regarding dos tag.
                 if child.text is not None:
                     dos_text = re.search(
                         app_constants.DATE_REGEX,
@@ -92,8 +91,7 @@ def parse_codes(dos_boundary) -> dict:
 
                     dos_not_found = False
                 else:
-                    dos_boundary_dict[app_constants.XmlTags.DOS_TAG
-                                      .value] = ''
+                    continue
 
     return dos_boundary_dict
 
@@ -112,16 +110,23 @@ def parse_name_dob(dos_boundary) -> dict:
                                                .XmlTags
                                                .PATIENT_NAME_TAG
                                                .value):
-        patient_name = patient_name_tags.text
-        patient_info_dict[app_constants.XmlTags
-                          .PATIENT_NAME_TAG
-                          .value] = patient_name
+        # Modify following to change the logic regarding patname tag.
+        if patient_name_tags.text is not None:
+            patient_name = patient_name_tags.text
+            patient_info_dict[app_constants.XmlTags
+                              .PATIENT_NAME_TAG
+                              .value] = patient_name
+        else:
+            continue
+
+        # This `break` makes sure that the first instance of the tag is
+        # inserted.
         break
 
     # Finding out patient dob (assuming first instance of patient name is
     # the correct one)
     for dob_tags in dos_boundary.iter(app_constants.XmlTags.DOB_TAG.value):
-
+        # Modify following to change the logic regarding dob tag.
         if dob_tags.text is not None:
             dob_text = re.search(
                 app_constants.DATE_REGEX,
@@ -129,7 +134,10 @@ def parse_name_dob(dos_boundary) -> dict:
             ).group()
             patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = dob_text
         else:
-            patient_info_dict[app_constants.XmlTags.DOB_TAG.value] = ''
+            continue
+
+        # This `break` makes sure that the first instance of the tag is
+        # inserted.
         break
 
     return patient_info_dict
@@ -148,9 +156,16 @@ def parse_provider(dos_boundary) -> dict:
                                           .XmlTags
                                           .PROVIDER_TAG
                                           .value):
-        provider_name = provider_tag.text
-        provider_dict[app_constants.XmlTags.PROVIDER_TAG
-                      .value] = provider_name
+        # Modify following to change the logic regarding provider tag.
+        if provider_tag.text is not None:
+            provider_name = provider_tag.text
+            provider_dict[app_constants.XmlTags.PROVIDER_TAG
+                          .value] = provider_name
+        else:
+            continue
+
+        # This `break` makes sure that the first instance of the tag is
+        # inserted.
         break
 
     return provider_dict

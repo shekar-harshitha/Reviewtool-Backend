@@ -7,7 +7,7 @@ from nlp.views import add_nlp_data, invoke_nlp_api_view, mock_invoke_npl_service
 nlp = Blueprint("nlp", __name__)
 
 
-@nlp.route("/nlp-data/<patient_id>/", methods=[microservice_constants.PUT])
+@nlp.route("/nlp-data/<patient_id>", methods=[microservice_constants.PUT])
 def add_page(patient_id):
     """
     This API will save the nlp data in pateint collection

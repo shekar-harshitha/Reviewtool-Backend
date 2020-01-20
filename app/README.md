@@ -21,6 +21,7 @@ pip3 install -r requirements.txt
 - Your local config.py will look like this.
 ```javascript
 import os
+import app_secrets as secrets
 import logging as log
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -33,30 +34,30 @@ class Config:
 
     DEBUG = True
     HOST_IP = "0.0.0.0"
-    SECRET_KEY = "<WORKFLOW_SECRET_KEY>"
-    RESET_PASSWORD_KEY = "<WORKFLOW_RESET_PASSWORD_KEY>"
-    MONGO_PORT = "<WORKFLOW_MONGO_PORT>"
-    MICROSERVICE_DB = "<WORKFLOW_MICROSERVICE_DB_NAME>"
-    HOST_PORT = "<WORKFLOW_HOST_PORT>"
-    TOKEN_EXPIRE_DELTA = "<WORKFLOW_TOKEN_EXPIRY_TIME>"
-    MAIL_SERVER = "<WORKFLOW_MAIL_SERVER>"
-    MAIL_PORT = "<WORKFLOW_MAIL_PORT>"
-    MAIL_USE_TLS = "<MAIL_USE_TLS>"
-    MAIL_USE_SSL = "<MAIL_USE_SSL>"
-    MAIL_USERNAME = "<WORKFLOW_MAIL_USERNAME>"
-    MAIL_SENDER = "<WORKFLOW_MAIL_SENDER>"
-    MAIL_PASSWORD = "<WORKFLOW_MAIL_PASSWORD>"
-    PROVIDER = "<CLOUD_PLATFORM>"
-    S3_SIGNED_URL_EXPIRATION = "<S3_SIGNED_URL_EXPIRATION>"
-    LOG_LEVEL = "<LOG_LEVEL>"
-    API_GATEWAY_URL = "<API_GATEWAY_URL>"
-    MONGO_IP = "<MONGO_DB_IP>"
+    SECRET_KEY = "<APP_WORKFLOW_SECRET_KEY>"
+    RESET_PASSWORD_KEY = "<APP_WORKFLOW_RESET_PASSWORD_KEY>"
+    MONGO_PORT = "<MICROSERVICE_PORT_MONGODB>"
+    MICROSERVICE_DB = "<APP_MONGODB_DB_NAME>"
+    HOST_PORT = "<APP_WORKFLOW_HOST_PORT>"
+    TOKEN_EXPIRE_DELTA = "<APP_WORKFLOW_TOKEN_EXPIRY_TIME>"
+    MAIL_SERVER = "<APP_WORKFLOW_MAIL_SERVER>"
+    MAIL_PORT = "<APP_WORKFLOW_MAIL_PORT>"
+    MAIL_USE_TLS = "<APP_WORKFLOW_MAIL_USE_TLS>"
+    MAIL_USE_SSL = "<APP_WORKFLOW_MAIL_USE_SSL>"
+    MAIL_USERNAME = "<APP_WORKFLOW_MAIL_USERNAME>"
+    MAIL_SENDER = "<APP_WORKFLOW_MAIL_SENDER>"
+    MAIL_PASSWORD = "<APP_WORKFLOW_MAIL_PASSWORD>"
+    PROVIDER = "<APP_WORKFLOW_CLOUD_PLATFORM>"
+    S3_SIGNED_URL_EXPIRATION = "<APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION>"
+    LOG_LEVEL = "<APP_WORKFLOW_LOG_LEVEL>"
+    API_GATEWAY_URL = "<TF_API_GATEWAY_URL_WORKFLOW>"
+    MONGO_IP = "<MICROSERVICE_HOSTNAME_MONGODB>"
     RESET_PASSWORD_LINK = API_GATEWAY_URL + "/auth/reset-password"
     FORGOT_PASSWORD_LINK = API_GATEWAY_URL + "/auth/forgot-password"
-    HOMEPAGE_URL = "http://" + "<REVIEW_TOOL_HOSTNAME>" + ":" + "<REVIEW_TOOL_PORT>"
-    ENVIRONMENT = "<ENVIRONMENT>"
-    SFTP_BUCKET = "<SFTP_BUCKET>"
-    KINESIS_API_GATEWAY_BASE_URL = "<KINESIS_API_GATEWAY_BASE_URL>"
+    HOMEPAGE_URL = "http://" + "<MICROSERVICE_HOSTNAME_REVIEW_TOOL>" + ":" + "<MICROSERVICE_PORT_REVIEW_TOOL>"
+    ENVIRONMENT = "<ENV>"
+    SFTP_BUCKET = "<SFTP_BUCKET_NAME>"
+    KINESIS_API_GATEWAY_BASE_URL = "<TF_API_GATEWAY_URL_KINESIS>"
     KINESIS_STREAM_NAME = "<KINESIS_STREAM_NAME>"
     KINESIS_API_BASE_URL = KINESIS_API_GATEWAY_BASE_URL + "/streams/"
 
@@ -64,41 +65,31 @@ class Config:
 - Also you will need to copy app_secrets.py file in the \<ProjectDir\>/app directory.
 - The app_secrets.py file will look like below.
 ```javascript
+HOST_IP = "<host_ip>"
 SECRET_KEY = "<secret_key>"
 RESET_PASSWORD_KEY = "<reset_password_key>"
-
-MICROSERVICE_DB_NAME = "<db_name>"
-MONGO_DB_TESTING = "<db_name>"
-TOKEN_EXPIRY_TIME = "<expiry_time>"
-
-HOST_PORT = <host_port>
-HOST_IP = "<host_ip>"
-
-MONGO_DB_IP = "<database_ip>"
 MONGO_PORT = <database_port>
-
+MICROSERVICE_DB = "<db_name>"
+HOST_PORT = <host_port>
+TOKEN_EXPIRE_DELTA = "<expiry_time>"
+MAIL_SERVER = "<mail_server>"
+MAIL_PORT = <mail_port>
+MAIL_USE_TLS = <bool>
+MAIL_USE_SSL = <bool>
+MAIL_USERNAME = "<mail_username>"
+MAIL_SENDER = "<mail_sender>"
+MAIL_PASSWORD = "<mail_password>"
+PROVIDER = "<provide>"
+S3_SIGNED_URL_EXPIRATION = <expiration>
+LOG_LEVEL = "<APP_WORKFLOW_LOG_LEVEL>"
+API_GATEWAY_URL = "<api_gw_url>"
+MONGO_IP = "<database_ip>"
 RESET_PASSWORD_LINK = "<reset_password_link>"
 FORGOT_PASSWORD_LINK = "<forgot_password_link>"
 HOMEPAGE_URL = "<homepage_url>"
-
-MAIL_SERVER = "<mail_server>"
-MAIL_PORT = <mail_port>
-MAIL_PASSWORD = "<mail_password>"
-MAIL_USERNAME = "<mail_username>"
-MAIL_SENDER = "<mail_sender>"
-MAIL_USE_TLS = <bool>
-MAIL_USE_SSL = <bool>
-
-PROVIDER = "<provide>"
-S3_SIGNED_URL_EXPIRATION = <expiration>
-
-API_GATEWAY_URL = "<api_gw_url>"
-
 ENVIRONMENT = "<environment>"
-
 SFTP_BUCKET = "<sftp_bucket>"
-
-KINESIS_API_GATEWAY_BASE_URL = "<kinesis_api_gateway_base_url>"
+KINESIS_API_GATEWAY_BASE_URL = "<if_api_gateway_url_kinesis>"
 KINESIS_STREAM_NAME = "<kinesis_stream_name>"
 KINESIS_API_BASE_URL = KINESIS_API_GATEWAY_BASE_URL + "/streams/"
 

@@ -87,6 +87,9 @@ def check_add_page_request_error(request):
     except Exception:
         return True, False, None
 
+    if page_number == "" or patient_id == "":
+        return True, False, None
+
     # check if the patientId is valid
     if object_id_validation(patient_id):
         patient_object_id = ObjectId(patient_id)
@@ -259,8 +262,10 @@ def remove_extra_attibutes_from_payload(payload):
     if microservice_constants.PAGE_TEXT in new_payload:
         del new_payload[microservice_constants.PAGE_TEXT]
     if microservice_constants.PAGE_NUMBER in new_payload:
-        new_payload[microservice_constants.PAGE_NUMBER] = int(
-            new_payload[microservice_constants.PAGE_NUMBER])
+        if new_payload[microservice_constants.PAGE_NUMBER] == "":
+            del new_payload[microservice_constants.PAGE_NUMBER]
+        else:
+            new_payload[microservice_constants.PAGE_NUMBER] = int(new_payload[microservice_constants.PAGE_NUMBER])
 
     return new_payload
 

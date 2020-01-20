@@ -219,11 +219,12 @@ def update_icd_code(encounter_object_id, icd_code_object_id, payload):
             })
 
         if microservice_constants.PAGE_NUMBER in payload:
-            update_query_replace[microservice_constants.SET].update({
-                f"{app_constants.ICDS}."
-                f"{microservice_constants.POSITIONAL_OPERATOR}."
-                f"{microservice_constants.PAGE_NUMBER}": int(payload[microservice_constants.PAGE_NUMBER])
-            })
+            if payload[microservice_constants.PAGE_NUMBER] != "":
+                update_query_replace[microservice_constants.SET].update({
+                    f"{app_constants.ICDS}."
+                    f"{microservice_constants.POSITIONAL_OPERATOR}."
+                    f"{microservice_constants.PAGE_NUMBER}": int(payload[microservice_constants.PAGE_NUMBER])
+                })
 
         microservice_db[microservice_constants.ENCOUNTER_COLLECTION].update_one(
             update_query_find,

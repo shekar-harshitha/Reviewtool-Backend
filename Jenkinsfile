@@ -40,7 +40,7 @@ pipeline {
                 sh "sed -i 's@<MICROSERVICE_PORT_REVIEW_TOOL>@$MICROSERVICE_PORT_REVIEW_TOOL@g' app/config.py"
                 sh "sed -i 's@<ENV>@$ENV@g' app/config.py"
                 sh "sed -i 's@<SFTP_BUCKET_NAME>@$SFTP_BUCKET_NAME@g' app/config.py"
-                sh "sed -i 's@<TF_API_GATEWATY_URL_KINESIS>@$TF_API_GATEWATY_URL_KINESIS@g' app/config.py"
+                sh "sed -i 's@<TF_API_GATEWAY_URL_KINESIS>@$TF_API_GATEWAY_URL_KINESIS@g' app/config.py"
                 sh "sed -i 's@<KINESIS_STREAM_NAME>@$KINESIS_STREAM_NAME@g' app/config.py"
                 sh "cat app/config.py"
                 

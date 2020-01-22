@@ -102,6 +102,8 @@ PATIENT_ATTRIBUTES_INVALID = "Invalid attributes"
 ERROR_ADDING_PAGE_ENTRY = 'error occured while adding page entry'
 ERROR_UPDATING_PATIENT_PAGE_ID = 'error occured while updating page id of ' \
                                  'patient collection'
+ERROR_LOGGER_MESSAGE_POSITIONS_LIST = "pages list not updated against the patient id"
+
 RECORD_CONTENT = 'recordContent'
 PAGE_ID = 'pageId'
 PAGE_NUMBER = 'page'

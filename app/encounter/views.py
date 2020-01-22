@@ -11,6 +11,7 @@ from flask_api import status
 from logger import EncounterLogger as logger
 from save_page.views import add_page, update_page_id, get_current_page_id
 from patient.views import get_current_page_text
+from nlp.models import update_page_positions
 
 
 
@@ -713,6 +714,19 @@ def delete_encounter_text(properties):
         if not query_update_page_id:
             logger.error(app_constants.ERROR_UPDATING_PATIENT_PAGE_ID)
             return app_constants.ERROR_UPDATING_PATIENT_PAGE_ID
+
+        #syncing the page positions for remaining encounters
+        pages_updated = update_page_positions(patient_object_id,
+                                          current_page_id,
+                                          updated_page_object_id, logger)
+        if not pages_updated:
+            logger.error(app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST)
+            return make_response(
+                {
+                    MESSAGE: app_constants.ERROR_LOGGER_MESSAGE_POSITIONS_LIST
+                },
+                status.HTTP_400_BAD_REQUEST)
+
         # increment indexer
         index += 1
     return True

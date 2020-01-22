@@ -17,8 +17,7 @@ cd Workflow_Microservice/app
 ```javascript
 pip3 install -r requirements.txt
 ```
-- Then you need to copy your local config.py file and replace it with the Project's config.py file in the \<ProjectDir\>/app directory.
-- [Your local config.py will look like this.](https://newwaveio.visualstudio.com/iQuartic/_git/Workflow-Microservice?version=GBdevelopment&path=%2Fapp%2Fconfig.py)
+- Then you need to put local values in Project's [config.py](https://newwaveio.visualstudio.com/iQuartic/_git/Workflow-Microservice?version=GBdevelopment&path=%2Fapp%2Fconfig.py) file in the \<ProjectDir\>/app directory.
 - After everything is done, you need to run python3 manage.py run, and this will start the MicroService Flask Server.
 - To execute tests, you need to run python3 manage.py test
 

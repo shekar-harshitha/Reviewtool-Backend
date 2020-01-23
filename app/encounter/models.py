@@ -27,6 +27,7 @@ def get_encounters(patient_msid):
                 app_constants.PATIENT_NAME: app_constants.PATIENT_NAME,
                 app_constants.PROVIDER_CRED: app_constants.PROVIDER,
                 app_constants.DOB: app_constants.DATE_OF_BIRTH,
+                app_constants.DOS_BOUNDARY_ID: app_constants.DOS_BOUNDARY_ID
             }
 
             encounter_dict = {
@@ -35,6 +36,7 @@ def get_encounters(patient_msid):
                 app_constants.PATIENT_NAME: "",
                 app_constants.PROVIDER: "",
                 app_constants.DATE_OF_BIRTH: "",
+                app_constants.DOS_BOUNDARY_ID: ""
             }
 
             for key in encounter_mapping.keys():

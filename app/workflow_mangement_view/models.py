@@ -1,0 +1,201 @@
+from typing import Dict
+from logger import WorkflowManagementViewLogger as logger
+import constants as constant
+import workflow_mangement_view.constants as const
+from manage import microservice_db as db
+
+# UPDTAE ASSIGNEE
+
+
+def update_assignee_model(query, values):
+    """
+    This function updates the assugnee with reference to particular patientID and state
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating assignee against patient"
+        )
+        return None
+
+
+# UPDTAE STATE
+def update_state_model(query, values):
+    """
+    This function updates the document in workflow-management-view collection by updating an object's attribute in the list
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating assignee against patient"
+        )
+        return None
+
+
+# UPDTAE COMMENT
+def update_comment_model(query, values):
+    """
+    This function updates the comment with reference to particular patientID
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = db[constant.PATIENT_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating assignee against patient"
+        )
+        return None
+
+# GetAllMedicalCharts
+
+
+def make_medical_charts(requests):
+    """
+    This function queries the `Patient collection` in db to get Patient_ID
+    and PDF_PAGES and Object_id on the basis of Object_id from `Patient Collections`
+    it will get some attirbutes from ` Patient Record Status Collection`
+    and make a medical charts
+    """
+    try:
+
+        pipeline = [{const.LOOKUP:
+                     {
+                         'from': constant.PATIENT_RECORD_COLLECTION,
+                         const.LOCALFIELD: const.MONGO_ID,
+                         const.FORIEGN_FILED: const.PATIENT_MSID,
+                         'as': const.OCR_CHARTS
+                     }},
+                    {const.UNWIND: '$' + const.OCR_CHARTS},
+                    {const.UNWIND: const.OCR_CHARTS_STATEHISTORY},
+                    {const.SORT: {
+                        const.OCR_CHARTS_STATEHISTORY_TIME: -1
+                    }},
+                    # {'$limit':1},
+                    {const.GROUP:
+                     {
+                         const.MONGO_ID: '$' + const.MONGO_ID,
+                         const.PATIENT_ID: const.PUSH_PATIENT_ID,
+                         const.PDF_PAGES: {
+                             '$push': {
+                                 '$ifNull': [const.PAGES, None]}
+                         },
+
+                         const.COMMENT: {
+                             '$push': {
+                                 '$ifNull': ['$' + const.COMMENT, None]}
+                         },
+                         const.ASSIGNEE: {
+                             '$push': {
+                                 '$ifNull': [const.OCR_CHARTS_STATEHISTORY_ASSIGNEE, None]}
+                         },
+                         const.STATE: {
+                             '$push': {
+                                 '$ifNull': [const.OCR_CHARTS_STATEHISTORY_STATE, None]}
+                         },
+                         const.ASSIGNED_DATE_MONGO_KEY: {
+                             '$push': {
+                                 '$ifNull': [const.OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE, None]}}
+                     }},
+                    {const.PROJECT:
+                     {const.PATIENT_ID: {const.ARRAY_ELEMENT_AT: ['$' + const.PATIENT_ID, 0]},
+                      const.MONGO_ID: 1,
+                      const.PDF_PAGES: {const.ARRAY_ELEMENT_AT: ['$' + const.PDF_PAGES, 0]},
+                      const.ASSIGNED_DATE: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNED_DATE_MONGO_KEY, 0]},
+                      const.STATE: {const.ARRAY_ELEMENT_AT: ['$' + const.STATE, 0]},
+                      const.ASSIGNEED: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNEE, 0]},
+                      const.COMMENT: {const.ARRAY_ELEMENT_AT: [
+                          '$' + const.COMMENT, 0]}
+                      }
+                     },
+                    ]
+        charts = list(db[constant.PATIENT_COLLECTION].aggregate(pipeline))
+        return_charts = []
+        worlflow_ids = db.workflows.find(
+            {const.LABEL : {'$in': const.IGNORE_STATES}}, {const.MONGO_ID: 1})
+        worlflow_id = []
+        for _id in worlflow_ids:
+            worlflow_id.append(_id[const.MONGO_ID])
+        for state in charts:
+            if state[const.STATE] not in worlflow_id:
+                return_charts.append(state)
+        return return_charts
+    except AttributeError as identifier:
+        logger.error(str(identifier))
+        return None
+
+
+# UPDTAE ATTESTATION
+def update_attestation_model(query, values):
+    """
+    This function updates the comment with reference to particular patientID
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating attestation against patient"
+        )
+        return None
+
+
+# ADD TIME TO REVIEW
+def update_time_to_review_model(query, values):
+    """
+    This function updates the comment with reference to particular patientID
+    :param key_arg: query to match, values to update
+    :return: updateResult object
+    """
+
+    try:
+        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return updateResult
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating attestation against patient"
+        )
+        return None
+
+
+
+#STANDARD FUNCTION
+
+def is_entry_exist(query, collection_name):
+    """
+    This will check if collection entry exist against the given object id or not
+    :param collection_name: collection to check
+    :param query: query to check
+    :return: object
+    """
+    try:
+        collection_entry = db[collection_name].find_one(query)
+        return collection_entry
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return None

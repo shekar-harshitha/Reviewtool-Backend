@@ -11,6 +11,7 @@ from authentication.views import (
     reset_password_response,
 )
 
+
 auth = Blueprint(
     "authentication", __name__, template_folder="templates", static_folder="staticfiles"
 )

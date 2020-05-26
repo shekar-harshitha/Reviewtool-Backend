@@ -16,7 +16,7 @@ class Config:
     MONGO_PORT = 27017
     MICROSERVICE_DB = "iquartic"
     HOST_PORT = 5000
-    TOKEN_EXPIRE_DELTA = "20"
+    TOKEN_EXPIRE_DELTA = 20
     MAIL_SERVER = "smtp.office365.cosm"
     MAIL_PORT = "587"
     MAIL_USE_TLS = "True"

@@ -13,7 +13,9 @@ from constants import *
 from logger import AuthenticationLogger as logger
 from manage import app, mail
 from manage import bcrypt
+import re
 
+regex = '^[a-z0-9]+[\._]?[a-z0-9]+[@]\w+[.]\w{2,3}$'
 
 def login_response(request: Request) -> (str, int):
     """
@@ -29,13 +31,18 @@ def login_response(request: Request) -> (str, int):
     """
     auth = request.authorization
     if not auth or not auth.username or not auth.password:
-        logger.info("Username or password not found in request.")
+        logger.info("Username or email or password not found in request.")
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
 
-    user = get_user({const.LOGIN: auth.username})
+    # Identify this input username is a email or username
+    if re.search(regex, auth.username):
+        user = get_user({const.EMAIL: auth.username})
+    else:
+        user = get_user({const.LOGIN: auth.username})
+
     if not user:
         logger.error(
-            "No User found against the provided username. Please verify the credentials again!"
+            "No User or email found against the provided username. Please verify the credentials again!"
         )
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
 
@@ -55,6 +62,8 @@ def login_response(request: Request) -> (str, int):
                     const.USER_ID: str(user[const.MONGO_ID]),
                     const.EMAIL: user[const.EMAIL],
                     const.LOGIN: user[const.LOGIN],
+                    const.TYPE: user[const.TYPE],
+                    const.ROLE: user[const.ROLE],
                     const.TOKEN_EXPIRY_MINUTES: app.config[const.TOKEN_EXPIRE_DELTA]
                     * 60,
                 }

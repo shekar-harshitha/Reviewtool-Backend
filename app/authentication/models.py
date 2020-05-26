@@ -26,3 +26,4 @@ def update_user_password(user_email, password):
     microservice_db[constants.USERS_COLLECTION].update_one(
         {const.EMAIL: user_email}, {"$set": {const.PASSWORD: password_hash}}
     )
+

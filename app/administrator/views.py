@@ -1,5 +1,5 @@
 from flask import jsonify, Request
-from manage import user_collection, admin_required
+from manage import user_collection
 from bson.objectid import ObjectId
 from authentication.views import send_email
 import re

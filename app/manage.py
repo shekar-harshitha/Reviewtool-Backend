@@ -66,17 +66,17 @@ stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(messa
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
 
-# Customize jwt admin decorator
-def admin_required(fn):
-    @wraps(fn)
-    def wrapper(*args, **kwargs):
-        verify_jwt_in_request()
-        claims = get_jwt_claims()
-        if claims['type'] != 'Admin':
-            return jsonify(msg='Admins only!'), 403
-        else:
-            return fn(*args, **kwargs)
-    return wrapper
+# # Customize jwt admin decorator
+# def admin_required(fn):
+#     @wraps(fn)
+#     def wrapper(*args, **kwargs):
+#         verify_jwt_in_request()
+#         claims = get_jwt_claims()
+#         if claims['type'] != 'Admin':
+#             return jsonify(msg='Admins only!'), 403
+#         else:
+#             return fn(*args, **kwargs)
+#     return wrapper
 
 
 

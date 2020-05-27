@@ -1,5 +1,5 @@
 from flask import jsonify, Request
-from manage import user_collection
+from manage import user_collection, admin_required
 from bson.objectid import ObjectId
 from authentication.views import send_email
 import re
@@ -20,26 +20,26 @@ def get_users_response():
         user.pop('password')
         user['_id'] = str(id)
         user_list.append(user)
-    return jsonify(user_list)
+    return jsonify(user_list), 200
 
 def get_user_response(id):
     user_id_list = get_users_id()
     if str(id) not in user_id_list:
-        return '<h1>User ID not found</h1>'
+        return '<h1>User ID not found</h1>', 204
 
     user = user_collection.find_one({'_id': ObjectId(id)})
     id = user.pop('_id')
     user.pop('password')
     user['_id'] = str(id)
-    return jsonify(user)
+    return jsonify(user), 200
 
 def remove_user_response(id):
     user_id_list = get_users_id()
     if str(id) in user_id_list:
         user_collection.delete_many({'_id': ObjectId(id)})
-        return '<h1>Deleted a User!</h1>'
+        return '<h1>Deleted a User!</h1>', 200
     else:
-        return '<h1>User ID not found</h1>'
+        return '<h1>User ID not found</h1>', 204
 
 def add_user_response(request: Request):
     if request.method == 'POST':
@@ -54,19 +54,22 @@ def add_user_response(request: Request):
         user['type'] = str(request.data.get('type', ''))
         user['chart_list'] = [] if user['role'] == 'Reviewer' else None
         if user['user_name'] == '':
-            return '<h1>Invalid Username</h1>'
+            return '<h1>Invalid Username</h1>', 204
         
         if not re.search(regex, user['email']):
-            return '<h1>Invalid Email</h1>'
+            return '<h1>Invalid Email</h1>', 204
+
+        if user['type'] != 'Admin' and user['role'] == 'Admin':
+            return '<h1>Invalid Role for current user type</h1>', 403
 
         user_collection.insert_one(user)
         send_email(user['user_name'], user['email'])
 
-        return '<h1>Inserted a User!</h1>' + "<h1>" + str(id) + "</<h1>"
-    return '<h1>You need a POST request to add user!</h1>'
+        return '<h1>Inserted a User!</h1>' + "<h1>" + str(id) + "</<h1>", 201
+    return '<h1>You need a POST request to add user!</h1>', 400
 
 def edit_user_response(request: Request):
     if request.method == 'PUT':
         id = str(request.data.get('_id', ''))
         if id not in user_collection:
-            return '<h1>Id is not in the database</h1>'
+            return '<h1>Id is not in the database</h1>', 404

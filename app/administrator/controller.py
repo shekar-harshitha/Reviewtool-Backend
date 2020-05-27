@@ -1,11 +1,10 @@
 from flask import request, Blueprint, render_template, jsonify
 import os
-from manage import app, user_collection
+from manage import app, user_collection, admin_required
 from flask_admin import Admin
 from flask_login import UserMixin, LoginManager, current_user
 from bson.objectid import ObjectId
 from flask_jwt_extended import jwt_required
-from flask_user import roles_required
 
 
 import administrator.constants as admin_const
@@ -23,15 +22,17 @@ administrator = Blueprint(
 )
 
 @administrator.route('/get-users', methods=['GET'])
-#@roles_required('Admin')
+@admin_required
 def get_users():
     return get_users_response()
 
 @administrator.route('/get-user/<id>', methods=['GET'])
+@admin_required
 def get_user(id):
     return get_user_response(id)
 
 @administrator.route('/remove-user/<id>')
+@admin_required
 def remove_user(id):
     return remove_user_response(id)
 

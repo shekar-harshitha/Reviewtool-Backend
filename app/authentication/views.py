@@ -49,6 +49,7 @@ def login_response(request: Request) -> (str, int):
     if bcrypt.check_password_hash(user[const.PASSWORD], auth.password):
         token = create_access_token(
             identity=str(user[const.MONGO_ID]),
+            user_claims= {const.TYPE: user[const.TYPE], const.ROLE: user[const.ROLE]},
             expires_delta=timedelta(minutes=app.config[const.TOKEN_EXPIRE_DELTA]),
         )
         logger.info(

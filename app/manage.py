@@ -8,18 +8,18 @@ from typing import Dict
 from flask import Flask, jsonify, redirect, url_for, render_template, request
 from flask_api import status
 from flask_bcrypt import Bcrypt
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims, get_jwt_identity
 from flask_script import Manager
 from flask_mail import Mail
 from flask_admin import Admin, AdminIndexView
 from flask_admin.form import Select2Widget
 from flask_admin.contrib.pymongo import ModelView, filters
-from flask_login import UserMixin, LoginManager, current_user, login_user, logout_user
+#from flask_login import UserMixin, LoginManager, current_user, login_user, logout_user
 from wtforms import form, fields
 from bson.objectid import ObjectId
 import json
-from flask_mongoengine import MongoEngine
-from flask_user import UserManager
+from functools import wraps
+
 
 from pymongo import MongoClient
 
@@ -48,6 +48,7 @@ chart_collection = microservice_db['charts']
 app.config["JWT_SECRET_KEY"] = const.SECRET_KEY
 jwt = JWTManager(app)
 
+
 # Initialize Flask Bcrypt
 bcrypt = Bcrypt(app)
 
@@ -65,114 +66,21 @@ stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(messa
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
 
-
-class UserForm(form.Form, UserMixin):
-    
-    full_name = fields.TextField('Full Name')
-    first_name = fields.TextField('First Name')
-    last_name = fields.TextField('Last Name')
-    user_name = fields.TextField('User Name')
-    created_at = fields.DateTimeField('Created at')
-    email = fields.TextField('Email')
-    role = fields.SelectField(u'Role', choices = [
-        ('Admin', 'Admin'), 
-        ('OCR Specialist', 'OCR Specialist'), 
-        ('OCR Auditor', 'OCR Auditor'), 
-        ('RA Coder', 'RA Coder'), 
-        ('RA Auditor', 'RA Auditor')
-    ])
-    type = fields.SelectField(u'Type', choices = [
-        ('Admin', 'Admin'),
-        ('Auditor', 'Auditor')
-    ])
-    password = fields.TextField('Password')
-
-# ### initialize user manager
-# MongoEngine_db = MongoEngine(app)
-# user_manager = UserManager(app, MongoEngine_db, UserForm)
+# Customize jwt admin decorator
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        verify_jwt_in_request()
+        claims = get_jwt_claims()
+        if claims['type'] != 'Admin':
+            return jsonify(msg='Admins only!'), 403
+        else:
+            return fn(*args, **kwargs)
+    return wrapper
 
 
 
-# class UserView(ModelView):
-#     column_list = ('_id', 
-#                 'full_name', 
-#                 'first_name', 
-#                 'last_name', 
-#                 'user_name', 
-#                 'email', 
-#                 'created_at', 
-#                 'role',
-#                 'type',
-#     )
-#     column_sortable_list = ('_id', 
-#                 'full_name', 
-#                 'first_name', 
-#                 'last_name', 
-#                 'user_name', 
-#                 'email', 
-#                 'created_at', 
-#                 'role',
-#                 'type',
-#     )
 
-#     form = UserForm
-
-# # Batch view
-# class BatchForm(form.Form):
-#     status = fields.TextField('Status')
-#     received_at = fields.DateTimeField('Received_at')
-#     charts = fields.IntegerField('Charts')
-#     pages = fields.IntegerField('Pages')
-#     type = fields.TextField('Type')
-#     priority = fields.TextField('Priority')
-
-
-# class BatchView(ModelView):
-#     column_list = ('status', 'received', 'charts', 'pages', 'type', 'priority')
-#     column_sortable_list = ('status', 'received', 'charts', 'pages', 'type', 'priority')
-
-#     column_filters = (filters.FilterEqual('name', 'Name'),
-#                       filters.FilterNotEqual('name', 'Name'),
-#                       filters.FilterLike('name', 'Name'),
-#                       filters.FilterNotLike('name', 'Name'),
-#                       filters.BooleanEqualFilter('status', 'Status'))
-
-#     column_searchable_list = ('_id', 'status', 'type')
-
-#     form = BatchForm
-
-# # Chart view
-# class ChartForm(form.Form):
-#     name = fields.TextField('Name')
-#     user_id = fields.SelectField('User ID', widget=Select2Widget())
-#     reviewed_at = fields.DateTimeField('Reviewed_at')
-#     batch_id = fields.SelectField('Batch ID', widget=Select2Widget())
-#     tags = fields.IntegerField('Tags')
-#     pages = fields.IntegerField('Pages')
-#     type = fields.TextField('Type')
-#     priority = fields.TextField('Priority')
-#     comments = fields.TextField('Comments')
-
-
-# class ChartView(ModelView):
-#     column_list = ('name', 'user_id', 'reviewed_at', 'batch_id', 'tages','pages', 'type', 'priority', 'comments')
-#     column_sortable_list = ('name', 'user_id', 'reviewed_at', 'batch_id', 'tages','pages', 'type', 'priority', 'comments')
-
-#     column_filters = (filters.FilterEqual('name', 'Name'),
-#                       filters.FilterNotEqual('name', 'Name'),
-#                       filters.FilterLike('name', 'Name'),
-#                       filters.FilterNotLike('name', 'Name'),
-#                       filters.BooleanEqualFilter('status', 'Status'))
-
-#     column_searchable_list = ('_id', 'name', 'type', 'user_id', 'batch_id')
-
-#     form = ChartForm
-
-# # Initialize Flask Admin
-# admin = Admin(app)
-# admin.add_view(UserView(user_collection, 'User'))
-# admin.add_view(BatchView(batch_collection, 'Batch'))
-# admin.add_view(ChartView(chart_collection, 'Chart'))
 
         
         

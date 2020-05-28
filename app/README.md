@@ -37,3 +37,12 @@ pip3 install -r requirements.txt
      - logger.py - logger classes
      - manage.py - set up the flask env/app, set up the prefix routing for the APIs and creates a connection with storage layer
      - requirements.txt - contains the names and versions of all the python packages that are being used in whole code.
+
+
+# Admin API:
+ - Use localhost:5000 as example:
+    - login url: localhost:5000/auth/login, use basic auth with input username/email and password to login. The system will return the 
+json of current user info
+    - After logged in, a token will be returned in the current user info json. 
+    - Use this bearer token to access other API
+    - 

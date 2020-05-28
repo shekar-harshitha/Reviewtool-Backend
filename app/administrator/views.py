@@ -108,7 +108,7 @@ def edit_user_response(request: Request):
     id = request.json.get('_id', '')
     if not ObjectId.is_valid(id):
         return 'Id is not valid', 400
-    user = user_collection.find({'_id': id})
+    user = user_collection.find({'_id': ObjectId(id)})
     
     if user == {}:
         return 'Id is not in the database', 404

@@ -41,7 +41,7 @@ app, mongo = create_app()
 # Initialize Database
 microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]
 user_collection = microservice_db['users']
-batch_collection = microservice_db['batchs']
+batch_collection = microservice_db['batches']
 chart_collection = microservice_db['charts']
 
 # Initialize JWT Manager

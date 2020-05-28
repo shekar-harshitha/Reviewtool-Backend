@@ -28,7 +28,7 @@ def get_users():
     return get_users_response()
 
 @administrator.route('/get-user/<id>', methods=['GET'])
-@admin_required
+#@admin_required
 def get_user(id):
     return get_user_response(id)
 
@@ -40,9 +40,6 @@ def remove_user(id):
 @administrator.route('/add-user', methods=['POST'])
 @admin_required
 def add_user():
-    #if request.method == 'POST':
-    #return add_user_response(request)
-    #return '<h1>You should use POST method to use this API!</h1>'
     return add_user_response(request)
 
 @administrator.route('/edit-user', methods=['POST'])

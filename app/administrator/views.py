@@ -70,7 +70,7 @@ def add_user_response(request: Request):
     return 'Inserted a User!', 201
 
 def edit_user_response(request: Request):
-    user = user_collection.find({'_id': request.json.get('_id', '')})
+    user = user_collection.find({'_id': ObjectId(request.json.get('_id', ''))})
     if not user:
         return 'Id is not in the database', 404
     else:

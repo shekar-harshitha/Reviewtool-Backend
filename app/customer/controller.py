@@ -1,7 +1,7 @@
 from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
-# import constants as const
-# from customer.views import get_customer_data
+import constants as const
+from customer.views import get_customer_data
 from flask_api import status
 from flask import jsonify
 

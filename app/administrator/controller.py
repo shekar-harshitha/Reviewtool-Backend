@@ -37,14 +37,15 @@ def get_user(id):
 def remove_user(id):
     return remove_user_response(id)
 
-@administrator.route('/add-user', methods=['GET', 'POST'])
-def add_user(request):
-    if request.method == 'POST':
-        return add_user_response(request)
-    return '<h1>You should use POST method to use this API!</h1>'
+@administrator.route('/add-user', methods=['POST'])
+@admin_required
+def add_user():
+    #if request.method == 'POST':
+    #return add_user_response(request)
+    #return '<h1>You should use POST method to use this API!</h1>'
+    return add_user_response(request)
 
-@administrator.route('/edit-user', methods=['GET', 'PUT'])
-def edit_user(request):
-    if request.method == 'PUT':
-        return edit_user_response(request)
-    return '<h1>You should use PUT method to use this API!</h1>'
+@administrator.route('/edit-user', methods=['POST'])
+@admin_required
+def edit_user():
+    return edit_user_response(request)

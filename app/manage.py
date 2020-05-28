@@ -5,20 +5,13 @@ import sys
 import unittest
 from datetime import datetime
 from typing import Dict
-from flask import Flask, jsonify, redirect, url_for, render_template, request
+from flask import Flask, jsonify
 from flask_api import status
 from flask_bcrypt import Bcrypt
-from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims, get_jwt_identity
+from flask_jwt_extended import JWTManager
 from flask_script import Manager
 from flask_mail import Mail
-from flask_admin import Admin, AdminIndexView
-from flask_admin.form import Select2Widget
-from flask_admin.contrib.pymongo import ModelView, filters
-#from flask_login import UserMixin, LoginManager, current_user, login_user, logout_user
-from wtforms import form, fields
 from bson.objectid import ObjectId
-import json
-from functools import wraps
 
 
 from pymongo import MongoClient
@@ -65,18 +58,6 @@ stdout_handler = log.StreamHandler(stream=sys.stdout)
 stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
-
-# # Customize jwt admin decorator
-# def admin_required(fn):
-#     @wraps(fn)
-#     def wrapper(*args, **kwargs):
-#         verify_jwt_in_request()
-#         claims = get_jwt_claims()
-#         if claims['type'] != 'Admin':
-#             return jsonify(msg='Admins only!'), 403
-#         else:
-#             return fn(*args, **kwargs)
-#     return wrapper
 
 
 

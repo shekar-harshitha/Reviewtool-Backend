@@ -27,7 +27,8 @@ def get_users_response():
     user_list = []
     for user in user_collection.find({}):
         id = user.pop(const.ID)
-        user.pop(const.PASSWORD)
+        if const.PASSWORD in user:
+            user.pop(const.PASSWORD)
         user[const.ID] = str(id)
         user_list.append(user)
     return jsonify(user_list), 200
@@ -76,17 +77,17 @@ def add_user_response(request: Request):
     user[const.CREATED] = str(request.json.get(const.CREATED, ''))
     user[const.ROLE] = str(request.json.get(const.ROLE, ''))
     user[const.TYPE] = str(request.json.get(const.TYPE, ''))
-    user[const.PASSWORD] = str(request.json.get(const.PASSWORD, ''))
+    #user[const.PASSWORD] = str(request.json.get(const.PASSWORD, ''))
     user[const.CHART] = [] if user[const.ROLE] == 'Reviewer' else None
     
     if user[const.USERNAME] == '':
-        return 'You need a username', 400
+        return 'You need a username', 401
 
     if is_duplicate(const.USERNAME, user[const.USERNAME]):
         return 'Username has been used', 400
     
     if not re.search(regex, user[const.EMAIL]):
-        return 'Invalid Email', 400
+        return 'Invalid Email', 401
 
     if is_duplicate(const.EMAIL, user[const.EMAIL]):
         return 'Email has been used', 400
@@ -97,7 +98,6 @@ def add_user_response(request: Request):
     if user[const.ROLE] not in const.ROLE_LIST:
         return 'Invalid Role for current user, user type has to be one of these: Admin, OCR Specialist, OCR Auditor, RA Coder, RA Auditor', 403
     
-
     if user[const.TYPE] != 'Admin' and user[const.ROLE] == 'Admin':
         return 'Invalid Role for current user type', 403
 

@@ -1,8 +1,6 @@
 from flask import request, Blueprint, render_template, jsonify
 import os
 from manage import app, user_collection
-from flask_admin import Admin
-from flask_login import UserMixin, LoginManager, current_user
 from bson.objectid import ObjectId
 from flask_jwt_extended import jwt_required
 

@@ -8,10 +8,11 @@ from typing import Dict
 from flask import Flask, jsonify
 from flask_api import status
 from flask_bcrypt import Bcrypt
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims
 from flask_script import Manager
 from flask_mail import Mail
 from bson.objectid import ObjectId
+from functools import wraps
 
 
 from pymongo import MongoClient
@@ -60,6 +61,19 @@ app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
 
 
+
+
+# Customize jwt admin decorator
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        verify_jwt_in_request()
+        claims = get_jwt_claims()
+        if claims['type'] != 'Admin':
+            return jsonify(msg='Admins only!'), 403
+        else:
+            return fn(*args, **kwargs)
+    return wrapper
 
 
 
@@ -165,12 +179,10 @@ if __name__ == "__main__":
     from encounter import controller as encounter_controller
     from icd import controller as icd_controller
     from nlp import controller as nlp_controller
-    from administrator import controller as administrator_controller
     from batches import controller as batches_controller
 
     # Initialize Routes
     app.register_blueprint(customer_controller.customer, url_prefix="/customer")
-    app.register_blueprint(administrator_controller.administrator)
     app.register_blueprint(workflow_controller.workflow, url_prefix="/workflow")
     app.register_blueprint(
         authentication_contoller.auth,

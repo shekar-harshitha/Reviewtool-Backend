@@ -16,6 +16,21 @@ ROLE = "role"
 MONGO_ID = "_id"
 NAME = "name"
 EMAIL = "email"
+
+ROLE_LIST = ['Admin', 'OCR Specialist', 'OCR Auditor', 'RA Coder', 'RA Auditor']
+ID = '_id'
+USERNAME = 'user_name'
+FULLNAME = 'full_name'
+FIRSTNAME = 'first_name'
+LASTNAME = 'last_name'
+CREATED = 'created_at'
+TYPE_LIST = ['Admin', 'Reviewer']
+PASSWORD = 'password'
+CHART = 'chart_list'
+
+EDIT_WHITE_LIST = [FULLNAME, FIRSTNAME, LASTNAME, EMAIL, ROLE, TYPE, CHART]
+
+
 FORGOT_PASSWORD = "FORGOT PASSWORD"
 RESET_PASSWORD_KEY = "RESET_PASSWORD_KEY"
 NO_TOKEN_RESPONSE = "<h4>No Token Supplied</h4>"

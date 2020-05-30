@@ -9,11 +9,6 @@ from authentication.views import (
     forgot_password_response,
     reset_password_view,
     reset_password_response,
-    get_users_response,
-    get_user_response,
-    remove_user_response,
-    add_user_response,
-    edit_user_response
 )
 
 
@@ -56,27 +51,3 @@ def reset_password() -> (str, int):
 
     return reset_password_response(request)
 
-@auth.route('/get-users', methods=['GET'])
-@admin_required
-def get_users():
-    return get_users_response()
-
-@auth.route('/get-user/<id>', methods=['GET'])
-#@admin_required
-def get_user(id):
-    return get_user_response(id)
-
-@auth.route('/remove-user/<id>')
-@admin_required
-def remove_user(id):
-    return remove_user_response(id)
-
-@auth.route('/add-user', methods=['POST'])
-@admin_required
-def add_user():
-    return add_user_response(request)
-
-@auth.route('/edit-user', methods=['POST'])
-@admin_required
-def edit_user():
-    return edit_user_response(request)

@@ -10,27 +10,24 @@ EXPIRY_TIME = "expiry_time"
 UTF_8 = "UTF-8"
 USER_ID = "user_id"
 AUTHORIZATION = "Authorization"
-LOGIN = "user_name"
-TYPE = "type"
-ROLE = "role"
+USERNAME = "username"
 MONGO_ID = "_id"
 NAME = "name"
 EMAIL = "email"
+ADMIN = "Admin"
+Reviewer = "Reviewer"
+OCR_SPECIALIST = "OCR Specialist"
+OCR_AUDITOR = "OCR Auditor"
+RA_CODER = "RA_CODER"
+RA_AUDITOR = "RA_AUDITOR"
+FULL_NAME = 'full_name'
+FIRST_NAME = 'first_name'
+LAST_NAME = 'last_name'
+USER_ROLE = 'role'
+USER_TYPE = 'type'
 
-ROLE_LIST = ['Admin', 'OCR Specialist', 'OCR Auditor', 'RA Coder', 'RA Auditor']
-ID = '_id'
-USERNAME = 'user_name'
-FULLNAME = 'full_name'
-FIRSTNAME = 'first_name'
-LASTNAME = 'last_name'
-CREATED = 'created_at'
-TYPE_LIST = ['Admin', 'Reviewer']
-PASSWORD = 'password'
-CHART = 'chart_list'
-
-EDIT_WHITE_LIST = [FULLNAME, FIRSTNAME, LASTNAME, EMAIL, ROLE, TYPE, CHART]
-
-
+INVALID_USER_OBJECT_ID = "Invalid User ObjectID"
+USER_ID_NOT_FOUND = "User ID is not found"
 FORGOT_PASSWORD = "FORGOT PASSWORD"
 RESET_PASSWORD_KEY = "RESET_PASSWORD_KEY"
 NO_TOKEN_RESPONSE = "<h4>No Token Supplied</h4>"

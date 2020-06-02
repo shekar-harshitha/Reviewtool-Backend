@@ -37,7 +37,3 @@ pip3 install -r requirements.txt
      - logger.py - logger classes
      - manage.py - set up the flask env/app, set up the prefix routing for the APIs and creates a connection with storage layer
      - requirements.txt - contains the names and versions of all the python packages that are being used in whole code.
-
-
-
-    - 

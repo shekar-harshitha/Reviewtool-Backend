@@ -3,22 +3,27 @@ from string import Template
 from typing import Dict
 
 import jwt
-from flask import jsonify, Request, redirect
+from flask import jsonify, Request, redirect, make_response
 from flask_api import status
 from flask_jwt_extended import create_access_token
 from flask_mail import Message
 import authentication.constants as const
-from authentication.models import get_user, update_user_password, get_users, get_users_id
+from authentication.models import get_user, update_user_password, get_users
 from constants import *
 from logger import AuthenticationLogger as logger
-from manage import app, mail
-from manage import bcrypt
-import re
-
-from manage import user_collection
+from manage import app, mail, bcrypt
 from bson.objectid import ObjectId
 
-regex = '^[a-z0-9]+[\._]?[a-z0-9]+[@]\w+[.]\w{2,3}$'
+
+def create_dict(old_dict, new_list) -> dict:
+    """
+    :param old_dict
+    :param new_list
+    create new dict from old_dict with new key in new_list
+    set value as none if new key not exist
+    """
+    return dict(map(lambda k: (k, old_dict[k] if k in old_dict else None), new_list))
+
 
 def login_response(request: Request) -> (str, int):
     """
@@ -34,25 +39,20 @@ def login_response(request: Request) -> (str, int):
     """
     auth = request.authorization
     if not auth or not auth.username or not auth.password:
-        logger.info("Username or email or password not found in request.")
+        logger.info("Username or password not found in request.")
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
 
-    # Identify this input username is a email or username
-    if re.search(regex, auth.username):
-        user = get_user({const.EMAIL: auth.username})
-    else:
-        user = get_user({const.LOGIN: auth.username})
-
+    user = get_user({const.USERNAME: auth.username})
     if not user:
         logger.error(
-            "No User or email found against the provided username. Please verify the credentials again!"
+            "No User found against the provided username. Please verify the credentials again!"
         )
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
 
     if bcrypt.check_password_hash(user[const.PASSWORD], auth.password):
         token = create_access_token(
             identity=str(user[const.MONGO_ID]),
-            user_claims= {const.TYPE: user[const.TYPE], const.ROLE: user[const.ROLE]},
+            user_claims=create_dict(user, [const.USER_TYPE, const.USER_ROLE]),
             expires_delta=timedelta(minutes=app.config[const.TOKEN_EXPIRE_DELTA]),
         )
         logger.info(
@@ -60,18 +60,12 @@ def login_response(request: Request) -> (str, int):
         )
         return (
             jsonify(
-                {
-                    const.TOKEN: token,
-                    const.NAME: user[const.NAME],
-                    const.USER_ID: str(user[const.MONGO_ID]),
-                    const.EMAIL: user[const.EMAIL],
-                    const.LOGIN: user[const.LOGIN],
-                    const.TYPE: user[const.TYPE],
-                    const.ROLE: user[const.ROLE],
-                    const.TOKEN_EXPIRY_MINUTES: app.config[const.TOKEN_EXPIRE_DELTA]
-                    * 60,
-                }
-            ),
+                {**create_dict(user, [const.NAME, const.EMAIL, const.USERNAME, const.USER_TYPE, const.USER_ROLE]),
+                 **{
+                     const.TOKEN: token,
+                     const.USER_ID: str(user[const.MONGO_ID]),
+                     const.TOKEN_EXPIRY_MINUTES: app.config[const.TOKEN_EXPIRE_DELTA] * 60,
+                 }}),
             status.HTTP_200_OK,
         )
 
@@ -136,8 +130,8 @@ def forgot_password_response(request: Request) -> (str, int):
             "No User found against the provided username. Please verify the credentials again!"
         )
         return const.INVALID_USER_RESPONSE
-    print('Im ready for email')
-    send_email(user[const.LOGIN], user_email)
+
+    send_email(user[const.USERNAME], user_email)
     return const.EMAIL_SUCCESS_RESPONSE
 
 
@@ -185,3 +179,25 @@ def reset_password_response(request):
     update_user_password(user_email, password)
     return redirect(app.config.get(const.HOMEPAGE_URL))
 
+
+def get_users_response():
+    try:
+        users = [{**create_dict(user, [const.USERNAME, const.NAME, const.EMAIL, const.USER_TYPE, const.USER_ROLE]),
+                  **{const.USER_ID: str(user[const.MONGO_ID])}} for user in get_users()]
+        return jsonify(dict(users=users)), status.HTTP_200_OK
+    except Exception as e:
+        return jsonify(e), status.HTTP_400_BAD_REQUEST
+
+
+def get_user_response(user_id):
+    """
+        Get user data against customer object Id
+    """
+    try:
+        user_id = ObjectId(user_id)
+        user = get_user({const.MONGO_ID: user_id})
+        return jsonify(create_dict(user, [const.EMAIL, const.USERNAME])), status.HTTP_200_OK
+    except TypeError:
+        return make_response({ERROR: const.USER_ID_NOT_FOUND}, status.HTTP_404_NOT_FOUND)
+    except Exception as e:
+        return jsonify({ERROR: str(e)}), status.HTTP_400_BAD_REQUEST

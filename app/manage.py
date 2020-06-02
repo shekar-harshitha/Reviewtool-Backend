@@ -59,26 +59,7 @@ stdout_handler = log.StreamHandler(stream=sys.stdout)
 stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
-
-
-
-
-# Customize jwt admin decorator
-def admin_required(fn):
-    @wraps(fn)
-    def wrapper(*args, **kwargs):
-        verify_jwt_in_request()
-        claims = get_jwt_claims()
-        if claims['type'] != 'Admin':
-            return jsonify(msg='Admins only!'), 403
-        else:
-            return fn(*args, **kwargs)
-    return wrapper
-
-
-
-        
-        
+  
 
 @jwt.invalid_token_loader
 def my_invalid_token_callback(invalid_token) -> (str, int):
@@ -208,7 +189,5 @@ if __name__ == "__main__":
 
     app.register_blueprint(icd_controller.icd, url_prefix="/icd")
     app.register_blueprint(nlp_controller.nlp, url_prefix="/nlp")
-
-    app.register_blueprint(batches_controller.batches, url_prefix="/batches")
 
     manager.run()

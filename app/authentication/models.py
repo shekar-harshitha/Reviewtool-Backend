@@ -3,6 +3,7 @@ import authentication.constants as const
 import constants as constants
 from manage import microservice_db, bcrypt, user_collection
 from flask import jsonify
+from bson.objectid import ObjectId
 
 def get_users_id():
     '''
@@ -27,7 +28,7 @@ def get_users():
             user.pop(const.PASSWORD)
         user[const.ID] = str(id)
         user_list.append(user)
-    return jsonify(user_list), 200
+    return jsonify(user_list)
 
 def get_user(key_arg) -> (Dict[str, str] or None):
     """
@@ -38,6 +39,13 @@ def get_user(key_arg) -> (Dict[str, str] or None):
     user = user_collection.find_one(key_arg)
     return user
 
+def get_user_without_password(key_arg) -> (Dict[str, str] or None):
+    user = user_collection.find_one(key_arg)
+    id = user.pop(const.ID)
+    if const.PASSWORD in user:
+        user.pop(const.PASSWORD)
+    user[const.ID] = str(id)
+    return jsonify(user)
 
 def update_user_password(user_email, password):
     """
@@ -52,4 +60,12 @@ def update_user_password(user_email, password):
         {const.EMAIL: user_email}, {"$set": {const.PASSWORD: password_hash}}
     )
 
-
+def update_info(id, key, value):
+    """
+    :param user_id:
+    :param key:
+    :param value:
+    Takes the user id, key and value to update the user's key into that value and update it in database.
+    :return:
+    """
+    user_collection.update({const.ID: ObjectId(id)}, {"$set": {key: value}})

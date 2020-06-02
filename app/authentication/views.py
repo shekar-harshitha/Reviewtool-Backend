@@ -3,20 +3,22 @@ from string import Template
 from typing import Dict
 
 import jwt
-from flask import jsonify, Request, redirect
+from flask import jsonify, Request, redirect, make_response
 from flask_api import status
 from flask_jwt_extended import create_access_token
 from flask_mail import Message
 import authentication.constants as const
-from authentication.models import get_user, update_user_password, get_users, get_users_id
+from authentication.models import get_user, update_user_password, get_users, get_users_id, update_info, get_user_without_password
 from constants import *
 from logger import AuthenticationLogger as logger
 from manage import app, mail
 from manage import bcrypt
 import re
+from pymongo.errors import CursorNotFound, DuplicateKeyError, CollectionInvalid, ConnectionFailure
 
 from manage import user_collection
 from bson.objectid import ObjectId
+import datetime 
 
 regex = '^[a-z0-9]+[\._]?[a-z0-9]+[@]\w+[.]\w{2,3}$'
 
@@ -49,6 +51,7 @@ def login_response(request: Request) -> (str, int):
         )
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
 
+    print(user)
     if bcrypt.check_password_hash(user[const.PASSWORD], auth.password):
         token = create_access_token(
             identity=str(user[const.MONGO_ID]),
@@ -135,42 +138,41 @@ def forgot_password_response(request: Request) -> (str, int):
         logger.error(
             "No User found against the provided username. Please verify the credentials again!"
         )
-        return const.INVALID_USER_RESPONSE
-    print('Im ready for email')
+        return const.INVALID_USER_RESPONSE, status.HTTP_403_FORBIDDEN
     send_email(user[const.LOGIN], user_email)
-    return const.EMAIL_SUCCESS_RESPONSE
+    return "Email Sent Success", status.HTTP_200_OK
 
 
-def reset_password_view(request: Request) -> (str, Dict[str, str or bool]):
-    """
-    :param request:
-    This function gets the token for the request and then decode that token and extract the username and expiry time
-    from the token. Then it checks if the expiry time is not less than the current time. If not we return the
-    reset password template along with True response.
-    If at any point the token seems to appear invalid, we return the False response indicating that link might have
-    expired or is invalid.
-    :return:
-    """
-    if not request.values.get(const.TOKEN):
-        data = const.EXPIRED_LINK_RESPONSE
-    else:
-        try:
-            data = jwt.decode(
-                request.values[const.TOKEN], app.config.get(const.RESET_PASSWORD_KEY)
-            )
-        except:
-            return const.RESET_PASSWORD_HTML, const.EXPIRED_LINK_RESPONSE
+# def reset_password_view(request: Request) -> (str, Dict[str, str or bool]):
+#     """
+#     :param request:
+#     This function gets the token for the request and then decode that token and extract the username and expiry time
+#     from the token. Then it checks if the expiry time is not less than the current time. If not we return the
+#     reset password template along with True response.
+#     If at any point the token seems to appear invalid, we return the False response indicating that link might have
+#     expired or is invalid.
+#     :return:
+#     """
+#     if not request.values.get(const.TOKEN):
+#         data = const.EXPIRED_LINK_RESPONSE
+#     else:
+#         try:
+#             data = jwt.decode(
+#                 request.values[const.TOKEN], app.config.get(const.RESET_PASSWORD_KEY)
+#             )
+#         except:
+#             return const.RESET_PASSWORD_HTML, const.EXPIRED_LINK_RESPONSE
 
-        if const.EMAIL and const.EXPIRY_TIME not in data.keys():
-            data = const.EXPIRED_LINK_RESPONSE
-        else:
-            email, expiry_time = data[const.EMAIL], data[const.EXPIRY_TIME]
-            expiry_time = datetime.strptime(expiry_time, const.DATETIME_FORMAT)
-            data = dict(response=True, email=email)
-            if datetime.now() > expiry_time:
-                data = const.EXPIRED_LINK_RESPONSE
+#         if const.EMAIL and const.EXPIRY_TIME not in data.keys():
+#             data = const.EXPIRED_LINK_RESPONSE
+#         else:
+#             email, expiry_time = data[const.EMAIL], data[const.EXPIRY_TIME]
+#             expiry_time = datetime.strptime(expiry_time, const.DATETIME_FORMAT)
+#             data = dict(response=True, email=email)
+#             if datetime.now() > expiry_time:
+#                 data = const.EXPIRED_LINK_RESPONSE
 
-    return const.RESET_PASSWORD_HTML, data
+#     return const.RESET_PASSWORD_HTML, data
 
 
 def reset_password_response(request):
@@ -183,14 +185,14 @@ def reset_password_response(request):
     user_email = request.form.get(const.EMAIL)
     password = request.form.get(const.PASSWORD)
     if not is_valid(str(password)):
-        return 'Password Not Valid', 403
+        return 'Password Not Valid', status.HTTP_403_FORBIDDEN
     update_user_password(user_email, password)
-    return redirect(app.config.get(const.HOMEPAGE_URL))
+    return 'Password Reset Successed', status.HTTP_202_ACCEPTED
 
 def is_valid(password):
-    regex = re.compile('[@_!#$%^&*()<>?/\|}{~:]')
+    special = re.compile('[@_!#$%^&*()<>?/\|}{~:]')
     upper = re.compile(r'.*[A-Z]+')
-    return regex.search(password) != None and upper.match(password) and len(password) >= 8
+    return special.search(password) != None and upper.match(password) and len(password) >= 8
 
 
 
@@ -204,7 +206,7 @@ def get_users_response():
     This function will return all the users' info in user collection in a json file
     except password
     '''
-    return get_users(), 200
+    return get_users(), status.HTTP_200_OK
 
 def get_user_response(id):
     '''
@@ -212,30 +214,37 @@ def get_user_response(id):
 
     find the user with specific id and return its info in json
     '''
-    user_id_list = get_users_id()
-    if str(id) not in user_id_list:
-        return 'User ID not found', 400
+    userlist = get_users_id()
+    if id not in userlist:
+        return 'ID Not found', status.HTTP_404_NOT_FOUND
     try:
-        user = get_user({const.ID: ObjectId(id)})
-        id = user.pop(const.ID)
-        user.pop(const.PASSWORD)
-        user[const.ID] = str(id)
-        return jsonify(user), 200
+        user = get_user_without_password({const.ID: ObjectId(id)})
+        return user, status.HTTP_200_OK
+    except CursorNotFound as e:
+        return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
+    except ConnectionFailure as e:
+        return make_response({ERROR: str(e)}, status.HTTP_500_INTERNAL_SERVER_ERROR)
     except Exception as e:
-        print(e)
-        return 
+        return make_response({ERROR: str(e)}, status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
 
 def remove_user_response(id):
     '''
     :param id:
     find the user with specific id and remove it from the user collection
     '''
-    user_id_list = get_users_id()
-    if str(id) in user_id_list:
+    userlist = get_users_id()
+    if id not in userlist:
+        return 'ID Not found', status.HTTP_404_NOT_FOUND
+    try:
         user_collection.delete_many({const.ID: ObjectId(id)})
-        return 'Deleted a User!', 200
-    else:
-        return 'User ID not found', 400
+        return 'Deleted a User!', status.HTTP_200_OK
+    except CursorNotFound as e:
+        return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
+    except ConnectionFailure as e:
+        return make_response({ERROR: str(e)}, status.HTTP_500_INTERNAL_SERVER_ERROR)
+    except Exception as e:
+        return make_response({ERROR: str(e)}, status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 def add_user_response(request: Request):
     '''
@@ -250,39 +259,38 @@ def add_user_response(request: Request):
     user[const.LASTNAME] = str(request.json.get(const.LASTNAME, ''))
     user[const.USERNAME] = str(request.json.get(const.USERNAME, ''))
     user[const.EMAIL] = str(request.json.get(const.EMAIL, ''))
-    user[const.CREATED] = str(request.json.get(const.CREATED, ''))
+    user[const.CREATED] = str(datetime.datetime.now())
     user[const.ROLE] = str(request.json.get(const.ROLE, ''))
     user[const.TYPE] = str(request.json.get(const.TYPE, ''))
-    #user[const.PASSWORD] = str(request.json.get(const.PASSWORD, ''))
     user[const.CHART] = [] if user[const.ROLE] == 'Reviewer' else None
     
     if user[const.USERNAME] == '':
-        return 'You need a username', 401
+        return 'You need a username', status.HTTP_400_BAD_REQUEST
 
     if is_duplicate(const.USERNAME, user[const.USERNAME]):
-        return 'Username has been used', 400
+        return 'Username has been used', status.HTTP_400_BAD_REQUEST
     
     if not re.search(regex, user[const.EMAIL]):
-        return 'Invalid Email', 401
+        return 'Invalid Email', status.HTTP_400_BAD_REQUEST
 
     if is_duplicate(const.EMAIL, user[const.EMAIL]):
-        return 'Email has been used', 400
+        return 'Email has been used', status.HTTP_400_BAD_REQUEST
         
     if user[const.TYPE] not in const.TYPE_LIST:
-        return 'Invalid Type for current user, user type has to be one of these: Admin, Reviewer', 403
+        return 'Invalid Type for current user, user type has to be one of these: Admin, Reviewer', status.HTTP_403_FORBIDDEN
 
-    if user[const.ROLE] not in const.ROLE_LIST:
-        return 'Invalid Role for current user, user type has to be one of these: Admin, OCR Specialist, OCR Auditor, RA Coder, RA Auditor', 403
+    if user[const.ROLE] not in const.ROLE_LIST_ADMIN:
+        return 'Invalid Role for current user, user type has to be one of these: Admin, OCR Specialist, OCR Auditor, RA Coder, RA Auditor', status.HTTP_403_FORBIDDEN
     
     if user[const.TYPE] != 'Admin' and user[const.ROLE] == 'Admin':
-        return 'Invalid Role for current user type', 403
+        return 'Invalid Role for current user type', status.HTTP_403_FORBIDDEN
 
     user_collection.insert_one(user)
-    #send_email(user['user_name'], user['email'])
+    send_email(user['user_name'], user['email'])
 
-    return 'Inserted a User!', 201
+    return 'Inserted a User!', status.HTTP_201_CREATED
 
-def edit_user_response(request: Request):
+def edit_user_admin_response(request: Request):
     '''
     :param request:
     find the user using ID provided in request,
@@ -291,23 +299,42 @@ def edit_user_response(request: Request):
     '''
     id = request.json.get(const.ID, '')
     if not ObjectId.is_valid(id):
-        return 'Id is not valid', 400
-    user = user_collection.find({const.ID: ObjectId(id)})
-    
-    if user == {}:
-        return 'Id is not in the database', 404
+        return 'Id is not valid', status.HTTP_400_BAD_REQUEST
+
+    try:
+        user = user_collection.find({const.ID: ObjectId(id)})   
+    except CursorNotFound as e:
+        return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
 
     update_list = request.json
     update_list.pop(const.ID)
-    if const.PASSWORD in update_list:
-        return 'You cannot reset password using edit user', 404
 
     
     for item in update_list:
-        if item not in const.EDIT_WHITE_LIST:
-            return 'You cannot update ' + str(item) + ' in edit user API', 404
-        user_collection.update({const.ID: ObjectId(id)}, {"$set": {item: update_list[item]}})
-    return 'User updated', 202
+        if item not in const.EDIT_WHITE_LIST_ADMIN:
+            return 'You cannot update ' + str(item) + ' in edit user API', status.HTTP_404_NOT_FOUND
+        update_info(id, item, update_list[item])
+    return 'User updated', status.HTTP_202_ACCEPTED
+
+def edit_user_reviewer_response(current_user, request: Request):
+    '''
+    :param current user id:
+    :param request:
+    find the user using ID provided in request,
+    Update all the information inside the request to the specific ID 
+    except password
+    '''
+    user = get_user({const.ID: ObjectId(current_user)})
+
+    update_list = request.json
+    if const.ID in update_list:
+        update_list.pop(const.ID)
+    
+    for item in update_list:
+        if item not in const.EDIT_WHITE_LIST_REVIEWER:
+            return 'You cannot update ' + str(item) + ' in edit user API', status.HTTP_404_NOT_FOUND
+        update_info(current_user, item, update_list[item])    
+    return 'User updated', status.HTTP_202_ACCEPTED
 
 def is_duplicate(key, value):
     '''
@@ -320,3 +347,34 @@ def is_duplicate(key, value):
         if info[key] == value:
             return True
     return False
+
+def role_validate(value, type, role):
+    '''
+    :param value:
+    :param type:
+    :param role:
+    if the type is admin, all the roles in the role_list_admin is valid for update.
+    if the type is reviewer, all the roles in the role_list_reviewer is valid for update.
+    '''
+    if type == 'Admin':
+        return value in const.ROLE_LIST_ADMIN
+    else:
+        return value in const.ROLE_LIST_REVIEWER
+
+def validate(key, value, type, role):
+    '''
+    :param key:
+    :param value:
+    check if the values for update is valid based on the current user's role and type
+    '''
+    if key == "username":
+        if is_duplicate(key, value):
+            return False
+        if value == '':
+            return False
+        return True
+
+    if key == 'role':
+        if not role_validate(value, type, role):
+            return False
+        

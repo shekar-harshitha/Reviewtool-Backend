@@ -14,6 +14,12 @@ def get_user(key_arg) -> (Dict[str, str] or None):
     return user
 
 
+def get_users() -> list:
+
+    users = microservice_db[constants.USERS_COLLECTION].find({})
+    return list(dict(user) for user in users)
+
+
 def update_user_password(user_email, password):
     """
     :param user_email:

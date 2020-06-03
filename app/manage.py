@@ -3,12 +3,14 @@ import logging.handlers as handlers
 import os
 import sys
 import unittest
+from functools import wraps
 from datetime import datetime
 from typing import Dict
 from flask import Flask, jsonify
 from flask_api import status
 from flask_bcrypt import Bcrypt
-from flask_jwt_extended import JWTManager
+from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims
+import authentication.constants as auth_const
 from flask_script import Manager
 from flask_mail import Mail
 
@@ -90,6 +92,20 @@ def expired_token_callback(expired_token: Dict[str, str]) -> (str, int):
         f"Please re login and get a new token..."
     )
     return jsonify(const.TOKEN_EXPIRED), status.HTTP_401_UNAUTHORIZED
+
+
+# jwt admin decorator
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        verify_jwt_in_request()
+        claims = get_jwt_claims()
+        if claims[auth_const.USER_TYPE] != auth_const.ADMIN:
+            return jsonify(const.REQUIRE_ADMIN), status.HTTP_403_FORBIDDEN
+        else:
+            return fn(*args, **kwargs)
+
+    return wrapper
 
 
 @manager.command

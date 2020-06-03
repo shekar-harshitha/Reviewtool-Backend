@@ -1,6 +1,6 @@
 from flask import request, Blueprint, render_template
-import os
-from manage import app
+from flask_jwt_extended import jwt_required
+from manage import app, admin_required
 
 import authentication.constants as auth_const
 import constants as const
@@ -9,6 +9,8 @@ from authentication.views import (
     forgot_password_response,
     reset_password_view,
     reset_password_response,
+    get_users_response,
+    get_user_response
 )
 
 auth = Blueprint(
@@ -48,3 +50,21 @@ def reset_password() -> (str, int):
         return render_template(html_page, result=response)
 
     return reset_password_response(request)
+
+
+@auth.route("/get-users", methods=[const.POST, const.GET])
+@jwt_required
+@admin_required
+def get_users() -> (str, int):
+    """
+    Only Admin type user can require userList
+    """
+    if request.method == const.GET:
+        return get_users_response()
+
+
+@auth.route("/get-user/<user_id>", methods=[const.GET])
+@jwt_required
+@admin_required
+def get_user(user_id) -> (str, int):
+    return get_user_response(user_id)

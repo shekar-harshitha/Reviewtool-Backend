@@ -1,28 +1,27 @@
 from datetime import timedelta, datetime
 from string import Template
 from typing import Dict
-
+from pymongo import errors
 import jwt
 from flask import jsonify, Request, redirect, make_response
 from flask_api import status
 from flask_jwt_extended import create_access_token
 from flask_mail import Message
 import authentication.constants as const
-from authentication.models import get_user, update_user_password, get_users
+from authentication.models import (
+    create_dict,
+    response_user,
+    get_user,
+    update_user_password,
+    get_users,
+    add_user,
+    delete_user,
+    update_user
+)
 from constants import *
 from logger import AuthenticationLogger as logger
 from manage import app, mail, bcrypt
 from bson.objectid import ObjectId
-
-
-def create_dict(old_dict, new_list) -> dict:
-    """
-    :param old_dict
-    :param new_list
-    create new dict from old_dict with new key in new_list
-    set value as none if new key not exist
-    """
-    return dict(map(lambda k: (k, old_dict[k] if k in old_dict else None), new_list))
 
 
 def login_response(request: Request) -> (str, int):
@@ -60,7 +59,7 @@ def login_response(request: Request) -> (str, int):
         )
         return (
             jsonify(
-                {**create_dict(user, [const.NAME, const.EMAIL, const.USERNAME, const.USER_TYPE, const.USER_ROLE]),
+                {**response_user(user),
                  **{
                      const.TOKEN: token,
                      const.USER_ID: str(user[const.MONGO_ID]),
@@ -182,8 +181,7 @@ def reset_password_response(request):
 
 def get_users_response():
     try:
-        users = [{**create_dict(user, [const.USERNAME, const.NAME, const.EMAIL, const.USER_TYPE, const.USER_ROLE]),
-                  **{const.USER_ID: str(user[const.MONGO_ID])}} for user in get_users()]
+        users = [response_user(user) for user in get_users()]
         return jsonify(dict(users=users)), status.HTTP_200_OK
     except Exception as e:
         return jsonify(e), status.HTTP_400_BAD_REQUEST
@@ -196,8 +194,46 @@ def get_user_response(user_id):
     try:
         user_id = ObjectId(user_id)
         user = get_user({const.MONGO_ID: user_id})
-        return jsonify(create_dict(user, [const.EMAIL, const.USERNAME])), status.HTTP_200_OK
+        return jsonify(response_user(user)), status.HTTP_200_OK
     except TypeError:
         return make_response({ERROR: const.USER_ID_NOT_FOUND}, status.HTTP_404_NOT_FOUND)
     except Exception as e:
-        return jsonify({ERROR: str(e)}), status.HTTP_400_BAD_REQUEST
+        return make_response(({ERROR: str(e)}), status.HTTP_400_BAD_REQUEST)
+
+
+def add_user_response(request: Request):
+    """
+
+    """
+    try:
+        user = add_user(request.json)
+        return make_response({const.USER_ID: str(user.inserted_id)}, status.HTTP_201_CREATED)
+    except ValueError as e:
+        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
+    except errors.DuplicateKeyError as e:
+        return make_response({ERROR: str(e)}, status.HTTP_409_CONFLICT)
+    except errors.WriteError as e:
+        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
+
+
+def delete_user_response(user_id):
+    """
+
+    """
+    try:
+        deleted = delete_user(user_id)
+        return make_response({DELETE: deleted}, status.HTTP_202_ACCEPTED)
+    except Exception as e:
+        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
+
+
+def update_user_response(user_id, request: Request):
+    try:
+        matched = update_user(user_id, request.json)
+        return make_response({MONGO_UPDATED: matched}, status.HTTP_202_ACCEPTED)
+    except ValueError as e:
+        return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
+    except errors.DuplicateKeyError as e:
+        return make_response({ERROR: const.DUPLICATE_ERROR}, status.HTTP_409_CONFLICT)
+    except Exception as e:
+        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)

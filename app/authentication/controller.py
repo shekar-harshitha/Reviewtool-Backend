@@ -10,7 +10,10 @@ from authentication.views import (
     reset_password_view,
     reset_password_response,
     get_users_response,
-    get_user_response
+    get_user_response,
+    add_user_response,
+    delete_user_response,
+    update_user_response
 )
 
 auth = Blueprint(
@@ -68,3 +71,24 @@ def get_users() -> (str, int):
 @admin_required
 def get_user(user_id) -> (str, int):
     return get_user_response(user_id)
+
+
+@auth.route("/add-user", methods=[const.POST])
+@jwt_required
+@admin_required
+def add_user() -> (str, int):
+    return add_user_response(request)
+
+
+@auth.route("/remove-user/<user_id>", methods=[const.DELETE])
+@jwt_required
+@admin_required
+def remove_user(user_id) -> (str, int):
+    return delete_user_response(user_id)
+
+
+@auth.route("/edit-user/<user_id>", methods=[const.PUT])
+@jwt_required
+@admin_required
+def update_user(user_id) -> (str, int):
+    return update_user_response(user_id, request)

@@ -1,6 +1,7 @@
 # Response Messages
 INVALID_TOKEN = {"message": "Provide a valid auth token."}
 TOKEN_EXPIRED = {"message": "Token has expired. Please login again to get a new token."}
+REQUIRE_ADMIN = {"message": "You do not have Administrator access."}
 NOT_VERIFIED = {
     "message": "Unable to verify User. Please check your credentials and then retry login."
 }

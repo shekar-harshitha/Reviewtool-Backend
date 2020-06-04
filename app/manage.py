@@ -3,17 +3,16 @@ import logging.handlers as handlers
 import os
 import sys
 import unittest
+from functools import wraps
 from datetime import datetime
 from typing import Dict
 from flask import Flask, jsonify
 from flask_api import status
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims
+import authentication.constants as auth_const
 from flask_script import Manager
 from flask_mail import Mail
-from bson.objectid import ObjectId
-from functools import wraps
-
 
 from pymongo import MongoClient
 
@@ -34,14 +33,10 @@ app, mongo = create_app()
 
 # Initialize Database
 microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]
-user_collection = microservice_db['users']
-batch_collection = microservice_db['batches']
-chart_collection = microservice_db['charts']
 
 # Initialize JWT Manager
 app.config["JWT_SECRET_KEY"] = const.SECRET_KEY
 jwt = JWTManager(app)
-
 
 # Initialize Flask Bcrypt
 bcrypt = Bcrypt(app)
@@ -59,7 +54,7 @@ stdout_handler = log.StreamHandler(stream=sys.stdout)
 stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
-  
+
 
 @jwt.invalid_token_loader
 def my_invalid_token_callback(invalid_token) -> (str, int):
@@ -97,6 +92,20 @@ def expired_token_callback(expired_token: Dict[str, str]) -> (str, int):
         f"Please re login and get a new token..."
     )
     return jsonify(const.TOKEN_EXPIRED), status.HTTP_401_UNAUTHORIZED
+
+
+# jwt admin decorator
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        verify_jwt_in_request()
+        claims = get_jwt_claims()
+        if claims[auth_const.USER_TYPE] != auth_const.ADMIN:
+            return jsonify(const.REQUIRE_ADMIN), status.HTTP_403_FORBIDDEN
+        else:
+            return fn(*args, **kwargs)
+
+    return wrapper
 
 
 @manager.command

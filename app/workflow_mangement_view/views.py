@@ -233,18 +233,24 @@ class JSONEncoder(json.JSONEncoder):
             return str(o)
         return json.JSONEncoder.default(self, o)
 
-def get_all_medical_charts(request):
+def get_all_medical_charts(id, type, request):
     """
     This function get all the reocrds from collections and return in
     the form of medical charts
     """
-
+    
     resp = make_medical_charts(request)
-
-    resp = JSONEncoder().encode(resp)
-
-    # logger.info(resp)
-    return resp, status.HTTP_200_OK
+    
+    if type == "Admin":
+        # logger.info(resp)
+        resp = JSONEncoder().encode(resp)
+        return resp, status.HTTP_200_OK
+    else:
+        return_list = []
+        for item in resp:
+            if str(item["assigned"]) == str(id):
+                return_list.append(item)
+        return JSONEncoder().encode(return_list), status.HTTP_200_OK
 
 
 # UPDATE ATTESTATION

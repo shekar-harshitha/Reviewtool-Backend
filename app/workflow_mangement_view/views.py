@@ -5,6 +5,7 @@ from flask_api import status
 from flask_jwt_extended import create_access_token
 from logger import WorkflowManagementViewLogger as logger
 import workflow_mangement_view.constants as const
+import authentication.constants as auth_const
 from workflow_mangement_view.models import update_assignee_model
 from workflow_mangement_view.models import update_state_model
 from workflow_mangement_view.models import update_comment_model
@@ -233,24 +234,20 @@ class JSONEncoder(json.JSONEncoder):
             return str(o)
         return json.JSONEncoder.default(self, o)
 
-def get_all_medical_charts(id, type, request):
+def get_all_medical_charts(request, user_id, user_type):
     """
     This function get all the reocrds from collections and return in
     the form of medical charts
     """
-    
+
     resp = make_medical_charts(request)
-    
-    if type == "Admin":
+
+    if user_type != auth_const.ADMIN:
         # logger.info(resp)
-        resp = JSONEncoder().encode(resp)
-        return resp, status.HTTP_200_OK
-    else:
-        return_list = []
-        for item in resp:
-            if str(item["assigned"]) == str(id):
-                return_list.append(item)
-        return JSONEncoder().encode(return_list), status.HTTP_200_OK
+        resp = list(filter(lambda chart: str(chart.get(const.ASSIGNEED)) == str(user_id), resp))
+
+    resp = JSONEncoder().encode(resp)
+    return resp, status.HTTP_200_OK
 
 
 # UPDATE ATTESTATION

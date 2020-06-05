@@ -1,7 +1,8 @@
 from flask import request, Blueprint
-from flask_jwt_extended import jwt_required
+from flask_jwt_extended import jwt_required, current_user, get_jwt_claims, get_jwt_identity
 
 import constants as const
+import authentication.constants as auth_const
 from workflow_mangement_view.views import update_assignee_view
 from workflow_mangement_view.views import update_state_view
 from workflow_mangement_view.views import update_comment_view
@@ -50,7 +51,10 @@ def medical_charts():
     """
     API Call to upsert the global metadata collection
     """
-    return get_all_medical_charts(request)
+    user_id = get_jwt_identity()
+    user_type = get_jwt_claims().get(auth_const.USER_TYPE)
+
+    return get_all_medical_charts(request, user_id, user_type)
 
 
 #UPDTAE STATE WITHOUT TOKEN

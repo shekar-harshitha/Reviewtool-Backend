@@ -91,10 +91,10 @@ def get_attestations(encounter_id):
 
 
 @encounter.route("/get/<patient_id>", methods=[microservice_constants.GET])
-@jwt_required
+#@jwt_required
 def get_encounters(patient_id):
     """
-    API Call to get encounters of a patient
+    API Call to get encounters of a patient with attestation
     """
     return get_patient_encounters(patient_id)
 

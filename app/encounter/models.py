@@ -27,7 +27,9 @@ def get_encounters(patient_msid):
                 app_constants.PATIENT_NAME: app_constants.PATIENT_NAME,
                 app_constants.PROVIDER_CRED: app_constants.PROVIDER,
                 app_constants.DOB: app_constants.DATE_OF_BIRTH,
-                app_constants.DOS_BOUNDARY_ID: app_constants.DOS_BOUNDARY_ID
+                app_constants.DOS_BOUNDARY_ID: app_constants.DOS_BOUNDARY_ID,
+                app_constants.ATTESTATION: app_constants.ATTESTATION,
+                app_constants.ATTESTATION_NO: app_constants.ATTESTATION_NO
             }
 
             encounter_dict = {
@@ -36,7 +38,9 @@ def get_encounters(patient_msid):
                 app_constants.PATIENT_NAME: "",
                 app_constants.PROVIDER: "",
                 app_constants.DATE_OF_BIRTH: "",
-                app_constants.DOS_BOUNDARY_ID: ""
+                app_constants.DOS_BOUNDARY_ID: "",
+                app_constants.ATTESTATION: "",
+                app_constants.ATTESTATION_NO: ""
             }
 
             for key in encounter_mapping.keys():
@@ -54,7 +58,6 @@ def get_encounters(patient_msid):
         logger.error(str(identifier))
         raise identifier
         return None
-
 
 def is_entry_exist(query, collection_name):
     """

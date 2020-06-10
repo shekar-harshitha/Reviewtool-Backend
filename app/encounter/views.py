@@ -47,9 +47,9 @@ def get_patient_encounters(patient_id):
         )
 
     encounters = models.get_encounters(patient_object_id)
-    resp = encounters
+    resp = JSONEncoder().encode(encounters)
     logger.info(app_constants.LOG_ENCOUNTER_RETRIEVED)
-    return jsonify(resp), status.HTTP_200_OK
+    return resp, status.HTTP_200_OK
 
 
 def get_encounter_attestations(encounter_object_id):

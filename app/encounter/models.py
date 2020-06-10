@@ -55,6 +55,58 @@ def get_encounters(patient_msid):
         raise identifier
         return None
 
+def get_encounters_attestation(patient_msid):
+    """
+    This function queries the customer collection in db to get a particular
+    customer which matches the key_arg
+    :param patient_msid: Patient Object Id
+    :return: dict object
+    """
+    try:
+        encounters_list = []
+
+        encounters = microservice_db[microservice_constants.ENCOUNTER_COLLECTION].find(
+            {microservice_constants.PATIENT_MSID: patient_msid}
+        )
+
+        for encounter in encounters:
+            encounter_mapping = {
+                microservice_constants.MONGO_ID: app_constants.ENCOUNTER_OBJECT_ID,
+                app_constants.DOS: app_constants.DATE_OF_SERVICE,
+                app_constants.PATIENT_NAME: app_constants.PATIENT_NAME,
+                app_constants.PROVIDER_CRED: app_constants.PROVIDER,
+                app_constants.DOB: app_constants.DATE_OF_BIRTH,
+                app_constants.DOS_BOUNDARY_ID: app_constants.DOS_BOUNDARY_ID,
+                app_constants.ATTESTATION: app_constants.ATTESTATION,
+                app_constants.ATTESTATION_NO: app_constants.ATTESTATION_NO
+            }
+
+            encounter_dict = {
+                app_constants.ENCOUNTER_OBJECT_ID: "",
+                app_constants.DATE_OF_SERVICE: "",
+                app_constants.PATIENT_NAME: "",
+                app_constants.PROVIDER: "",
+                app_constants.DATE_OF_BIRTH: "",
+                app_constants.DOS_BOUNDARY_ID: "",
+                app_constants.ATTESTATION: "",
+                app_constants.ATTESTATION_NO: ""
+            }
+
+            for key in encounter_mapping.keys():
+                if key == microservice_constants.MONGO_ID:
+                    if key in encounter:
+                        encounter_dict[encounter_mapping[key]] = str(encounter[key])
+
+                elif key in encounter:
+                    encounter_dict[encounter_mapping[key]] = encounter[key]
+
+            encounters_list.append(encounter_dict)
+        return encounters_list
+
+    except Exception as identifier:
+        logger.error(str(identifier))
+        raise identifier
+        return None
 
 def is_entry_exist(query, collection_name):
     """

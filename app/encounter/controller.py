@@ -14,7 +14,8 @@ from encounter.views import (
     get_nlp_data,
     deletion_encounter,
     update_attestation_view,
-    get_last_dos_boundary
+    get_last_dos_boundary,
+    get_patient_encounters_attestation
 )
 import encounter.constants as app_constants
 
@@ -79,7 +80,7 @@ def get_encounters_last_dos_boundary(patient_object_id):
 
 
 @encounter.route("/attestations/<encounter_id>", methods=[microservice_constants.GET])
-@jwt_required
+#@jwt_required
 def get_attestations(encounter_id):
     """
     This API will retrieve encounter attestations
@@ -91,13 +92,20 @@ def get_attestations(encounter_id):
 
 
 @encounter.route("/get/<patient_id>", methods=[microservice_constants.GET])
-@jwt_required
+#@jwt_required
 def get_encounters(patient_id):
     """
     API Call to get encounters of a patient
     """
     return get_patient_encounters(patient_id)
 
+@encounter.route("/get-encounter-attestations/<patient_id>", methods=[microservice_constants.GET])
+#@jwt_required
+def get_combo(patient_id):
+    """
+    API Call to get encounters and the attestation of that encounter
+    """
+    return get_patient_encounters_attestation(patient_id)
 
 @encounter.route("/update/<encounter_object_id>", methods=[microservice_constants.PUT])
 def update_encounter_end_page(encounter_object_id):

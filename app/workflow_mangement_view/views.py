@@ -6,12 +6,15 @@ from flask_jwt_extended import create_access_token
 from logger import WorkflowManagementViewLogger as logger
 import workflow_mangement_view.constants as const
 import authentication.constants as auth_const
-from workflow_mangement_view.models import update_assignee_model
-from workflow_mangement_view.models import update_state_model
-from workflow_mangement_view.models import update_comment_model
-from workflow_mangement_view.models import make_medical_charts
-from workflow_mangement_view.models import update_attestation_model
-from workflow_mangement_view.models import update_time_to_review_model
+from workflow_mangement_view.models import (
+    update_assignee_model,
+    update_state_model,
+    update_comment_model,
+    make_medical_charts,
+    update_attestation_model,
+    update_time_to_review_model,
+    get_status_id
+)
 from constants import *
 from manage import app
 from manage import bcrypt
@@ -234,17 +237,40 @@ class JSONEncoder(json.JSONEncoder):
             return str(o)
         return json.JSONEncoder.default(self, o)
 
-def get_all_medical_charts(request, user_id, user_type):
+def get_all_medical_charts(user_id, user_type):
     """
     This function get all the reocrds from collections and return in
     the form of medical charts
     """
 
-    resp = make_medical_charts(request)
+    resp = make_medical_charts()
 
     if user_type != auth_const.ADMIN:
         # logger.info(resp)
         resp = list(filter(lambda chart: str(chart.get(const.ASSIGNEED)) == str(user_id), resp))
+
+    resp = JSONEncoder().encode(resp)
+    return resp, status.HTTP_200_OK
+
+def get_medical_charts_by_status(request):
+    """
+    This function get all the reocrds from collections and return in
+    the form of medical charts
+    """
+
+    status_str = request.json.get(const.STATUS)
+    if status_str == "":
+        return make_response({const.ERROR: const.STATUS + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND)
+
+    try:
+        status_object_id = get_status_id(status_str)
+    except Exception as e:
+        return make_response(
+            {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
+        )
+        
+    resp = make_medical_charts()
+    resp = list(filter(lambda chart: str(chart.get(const.STATE)) == str(status_object_id), resp))
 
     resp = JSONEncoder().encode(resp)
     return resp, status.HTTP_200_OK

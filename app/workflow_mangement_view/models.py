@@ -68,7 +68,7 @@ def update_comment_model(query, values):
 # GetAllMedicalCharts
 
 
-def make_medical_charts(requests):
+def make_medical_charts():
     """
     This function queries the `Patient collection` in db to get Patient_ID
     and PDF_PAGES and Object_id on the basis of Object_id from `Patient Collections`
@@ -142,6 +142,16 @@ def make_medical_charts(requests):
         logger.error(str(identifier))
         return None
 
+# GET STATUS ID FROM WORKFLOW COLLECTION
+def get_status_id(status_str):
+    try:
+        status_id = db[constant.STAGES_COLLECTION].find({const.LABEL: status_str}, { constant.MONGO_ID: 1 })
+        return list(status_id)[0].get('_id')
+    except Exception:
+        logger.exception(
+            f"Exception occurred while looking for status id"
+        )
+        return None
 
 # UPDTAE ATTESTATION
 def update_attestation_model(query, values):

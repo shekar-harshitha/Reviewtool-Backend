@@ -146,7 +146,7 @@ def make_medical_charts():
 def get_status_id(status_str):
     try:
         status_id = db[constant.STAGES_COLLECTION].find({const.LABEL: status_str}, { constant.MONGO_ID: 1 })
-        return list(status_id)[0].get('_id')
+        return list(status_id)[0].get(constant.MONGO_ID)
     except Exception:
         logger.exception(
             f"Exception occurred while looking for status id"

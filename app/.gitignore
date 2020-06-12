@@ -102,11 +102,9 @@ venv.bak/
 
 # mypy
 .mypy_cache/
-../.pre-commit-config.yaml
 config.py
 app_secrets.py
-app/app_secrets.py
-app/config.py
+
 
 # idea
 .idea/

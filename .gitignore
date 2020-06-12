@@ -1,6 +1,2 @@
 *.log
 .idea/
-app/.idea/
-app/app_secrets.py
-app/config.py
-app/config.py

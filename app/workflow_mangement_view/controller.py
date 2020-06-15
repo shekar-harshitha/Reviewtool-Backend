@@ -1,14 +1,18 @@
 from flask import request, Blueprint
 from flask_jwt_extended import jwt_required, current_user, get_jwt_claims, get_jwt_identity
-
+from manage import admin_required
 import constants as const
 import authentication.constants as auth_const
-from workflow_mangement_view.views import update_assignee_view
-from workflow_mangement_view.views import update_state_view
-from workflow_mangement_view.views import update_comment_view
-from workflow_mangement_view.views import get_all_medical_charts
-from workflow_mangement_view.views import update_time_to_review_view
-from workflow_mangement_view.views import update_attestation_view
+from workflow_mangement_view.views import (
+    update_assignee_view, 
+    update_state_view, 
+    update_comment_view, 
+    get_all_medical_charts, 
+    update_time_to_review_view,
+    update_attestation_view,
+    get_medical_charts_by_status
+)
+
 
 #UPDTAE ASSIGNEE
 update_workflow = Blueprint("view", __name__)
@@ -54,8 +58,16 @@ def medical_charts():
     user_id = get_jwt_identity()
     user_type = get_jwt_claims().get(auth_const.USER_TYPE)
 
-    return get_all_medical_charts(request, user_id, user_type)
+    return get_all_medical_charts(user_id, user_type)
 
+@update_workflow.route("/get-charts-status", methods=[const.GET])
+@jwt_required
+@admin_required
+def medical_charts_status():
+    """
+    API Call to look up the charts with the given status
+    """
+    return get_medical_charts_by_status(request)
 
 #UPDTAE STATE WITHOUT TOKEN
 @update_workflow.route("/update-patient-state/<patientId>", methods=[const.PUT])

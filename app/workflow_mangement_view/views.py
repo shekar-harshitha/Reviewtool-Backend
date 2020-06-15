@@ -257,10 +257,9 @@ def get_medical_charts_by_status(request):
     This function get all the reocrds from collections and return in
     the form of medical charts
     """
-
-    status_str = request.json.get(const.STATUS)
+    status_str = request.json.get(STATUS)
     if status_str == "":
-        return make_response({const.ERROR: const.STATUS + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND)
+        return make_response({const.ERROR: STATUS + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND)
 
     try:
         status_object_id = get_status_id(status_str)

@@ -21,11 +21,14 @@ def get_batches() -> list:
                 const.TOTAL_PAGES: {const.SUM: "$" + const.CHARTS + "." + const.PDFPAGES}, 
             }},
             {const.PROJECT: {
-                const.MONGO_ID: 0,
+                const.MONGO_ID: 1,
                 const.BATCH_NAME: "$" + const.BATCH_ID,
                 const.RECEIVED: "$" + const.CREATED_DATE,
                 const.TOTAL_CHARTS: "$" + const.TOTAL_CHARTS,
                 const.TOTAL_PAGES: "$" + const.TOTAL_PAGES,
+                const.PRIORITY: {
+                                    const.IFNULL: ["$" + const.PRIORITY, "-"]
+                                }
             }}
         ]
         batches = list(microservice_db[constants.BATCHES_COLLECTION].aggregate(pipeline))
@@ -61,7 +64,7 @@ def get_batch(obid) -> (Dict[str, str] or None):
             },
             {const.PROJECT: 
                 {
-                    const.MONGO_ID: 0,
+                    const.MONGO_ID: 1,
                     const.BATCH_NAME: "$" + const.BATCH_ID,
                     const.RECEIVED: "$" + const.CREATED_DATE,
                     const.TOTAL_CHARTS: "$" + const.TOTAL_CHARTS,

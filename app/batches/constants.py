@@ -13,7 +13,11 @@ PATIENTS = "patients"
 PDFPAGES = "pdfPages"
 RECORDCONTENT = "recordContent"
 EDITHISTORY = "editHistory"
+<<<<<<< HEAD
 TIMESTAMP = "timeStamp"
+=======
+TIMESTAMP = "timeStamp" 
+>>>>>>> dd30d40aa2347e0182a813c1d01fa87a3bcb4bc6
 CREATED_DATE = "created_date"
 
 LOOKUP = "$lookup"

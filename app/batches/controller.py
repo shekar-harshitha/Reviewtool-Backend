@@ -9,6 +9,7 @@ import constants as const
 
 from batches.views import (
     get_batches_response,
+    get_batch_response,
 )
 
 
@@ -17,11 +18,19 @@ batches = Blueprint(
 )
 
 @batches.route("/get-batches", methods=[const.POST, const.GET])
-#@jwt_required
-#@admin_required
+@jwt_required
+@admin_required
 def get_batches() -> (str, int):
+    return get_batches_response()
+
+
+@batches.route("/get-batch/<batch_id>", methods=[const.POST, const.GET])
+@jwt_required
+@admin_required
+def get_batch(batch_id) -> (str, int):
     '''
     return all the batches info from batch collection 
     '''
     if request.method == const.GET:
-        return get_batches_response()
+        
+        return get_batch_response(batch_id)

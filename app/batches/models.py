@@ -39,6 +39,9 @@ def get_batch(obid) -> (Dict[str, str] or None):
                     const.RECEIVED: "$" + const.CREATED_DATE,
                     const.TOTAL_CHARTS: "$" + const.TOTAL_CHARTS,
                     const.TOTAL_PAGES: "$" + const.TOTAL_PAGES,
+                    const.PRIORITY: {
+                                        const.IFNULL: ["$" + const.PRIORITY, "-"]
+                                    }
                 }
             }
         ]

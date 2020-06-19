@@ -29,6 +29,7 @@ LOCAL_FIELD = "localField"
 FOREIGN_FIELD = "foreignField"
 MAX = "$max"
 MATCH = "$match"
+IFNULL = "$ifNull"
 
 PATIENTS = "patients"
 PATIENT_OBJECT_ID = "patientObjectId"

@@ -10,6 +10,7 @@ import constants as const
 from batches.views import (
     get_batches_response,
     get_batch_response,
+    update_batch_response
 )
 
 
@@ -34,3 +35,12 @@ def get_batch(batch_id) -> (str, int):
     if request.method == const.GET:
         
         return get_batch_response(batch_id)
+
+@batches.route("/edit-batch", methods=[const.PUT])
+#@jwt_required
+#@admin_required
+def update_batch() -> (str, int):
+    '''
+    use batch id and request to modify the priority in batch
+    '''
+    return update_batch_response(request)

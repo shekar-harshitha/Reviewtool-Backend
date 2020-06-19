@@ -18,7 +18,6 @@ from pymongo.errors import (
     CursorNotFound
 )
 
-batches_collection = microservice_db["batches"]
 
 class JSONEncoder(json.JSONEncoder):
     def default(self, o):
@@ -35,9 +34,12 @@ def get_batches_response() -> list:
     '''
     return the batches in a json list 
     '''
-    batches = get_batches()
-    batches = JSONEncoder().encode(batches)
-    return batches, status.HTTP_200_OK
+    try:
+        batches = get_batches()
+        batches = JSONEncoder().encode(batches)
+        return batches, status.HTTP_200_OK
+    except Exception as e:
+        return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
 
 def get_batch_response(batch_id) -> (str, {str, str or bool}):
     """

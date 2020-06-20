@@ -6,7 +6,7 @@ import unittest
 from functools import wraps
 from datetime import datetime
 from typing import Dict
-from flask import Flask, jsonify
+from flask import Flask, jsonify, make_response
 from flask_api import status
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims
@@ -15,7 +15,7 @@ from flask_script import Manager
 from flask_mail import Mail
 
 from pymongo import MongoClient
-
+import redis
 import constants as const
 from config import Config
 
@@ -26,10 +26,12 @@ def create_app():
     mongo_client = MongoClient(
         flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)
     )
-    return flask_app, mongo_client
+    redis_connection = redis.Redis(host=flask_app.config.get(const.REDIS_HOST),
+                                   port=int(flask_app.config.get(const.REDIS_PORT)))
+    return flask_app, mongo_client, redis_connection
 
 
-app, mongo = create_app()
+app, mongo, redis_client = create_app()
 
 # Initialize Database
 microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]
@@ -54,6 +56,12 @@ stdout_handler = log.StreamHandler(stream=sys.stdout)
 stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
+
+# Initialize/Check redis connection
+try:
+    redis_client.ping()
+except:
+    redis_client = None
 
 
 @jwt.invalid_token_loader
@@ -147,6 +155,15 @@ def test():
         print(f"Successfully executed all tests in all directories")
         return 0
     return 1
+
+
+@app.route("/redis-test", methods=[const.GET])
+def redis_test():
+    try:
+        redis_client.publish('test', 'hello from workflow')
+        return make_response('publish success', status.HTTP_200_OK)
+    except:
+        return make_response('no redis connected', status.HTTP_400_BAD_REQUEST)
 
 
 if __name__ == "__main__":

@@ -9,3 +9,4 @@ flask-mail==0.9.1
 boto3==1.10.36
 openpyxl==3.0.2
 requests==2.22.0
+redis==3.5.3

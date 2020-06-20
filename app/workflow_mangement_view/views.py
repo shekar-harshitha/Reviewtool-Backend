@@ -16,7 +16,7 @@ from workflow_mangement_view.models import (
     get_status_id
 )
 from constants import *
-from manage import app
+from manage import redis_client
 from manage import bcrypt
 from bson.objectid import ObjectId
 import workflow_mangement_view.models as models
@@ -180,6 +180,11 @@ def update_state_view(request, patientId):
             )
 
     logger.info('state updated successfully')
+    if redis_client is not None:
+        new_state = dict(payload)
+        new_state.update({'chart_id': patientId})
+        new_state.update({'time_stamp': time_stamp.timestamp()})
+        redis_client.publish('chart', json.dumps(new_state))
     return (
         jsonify({"message": "state updated successfully"}),
         status.HTTP_200_OK,

@@ -26,3 +26,8 @@ spec:
           requests:
             memory: "4Gi"
             cpu: "2"
+        env:
+          - name: REDIS_HOST
+            value: "redis-master"
+          - name: REDIS_PORT
+            value: "6379"

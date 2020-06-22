@@ -306,6 +306,19 @@ def get_current_page_id(patient_object_id, page_number):
     return EMPTY_STRING
 
 
+def get_all_pages_text(patient_id):
+    """
+    This method will get all pages text for the given patient id
+    param patient_id" patient's collection object id
+    """
+
+    rs = models.get_pages_text(patient_id)
+    if not rs:
+        return make_response(PAGE_NOT_FOUND, status.HTTP_404_NOT_FOUND)
+
+    return make_response(jsonify(rs), status.HTTP_200_OK)
+
+
 def get_current_page_text(patient_id, page_number):
     """
     This method will get the current page text for the given patient id and
@@ -504,19 +517,18 @@ def ocr_status(file_name, year):
         )
 
 
-
 def create_excel(return_charts, customer_name, customer_id):
     if config.PROVIDER == PROVIDER_AWS:
         if return_charts:
-    # Check file exist in s3:
+            # Check file exist in s3:
             s3 = boto3.resource(S3)
             bucket_name = config.SFTP_BUCKET
             bucket = s3.Bucket(bucket_name)
             filename_check = customer_name + '_' + \
-                str(return_charts[0][YEAR]
-                    ) + XLSX
+                             str(return_charts[0][YEAR]
+                                 ) + XLSX
             key = HOME + customer_id + \
-                REPORTS + filename_check
+                  REPORTS + filename_check
             objs = list(bucket.objects.filter(Prefix=key))
             if len(objs) > 0 and objs[0].key == key:
                 s3.Bucket(bucket_name).download_file(
@@ -525,14 +537,14 @@ def create_excel(return_charts, customer_name, customer_id):
                 wb = load_workbook(filename=filename)
             else:
                 filename = customer_name + '_' + \
-                    str(return_charts[0][YEAR]
-                        ) + XLSX
+                           str(return_charts[0][YEAR]
+                               ) + XLSX
                 wb = Workbook()
                 sheets = wb.sheetnames
                 if SHEET in sheets:
                     remove_sheet = wb[SHEET]
                     wb.remove(remove_sheet)
-    # Sheet title
+            # Sheet title
             sheet_title = return_charts[0][FILENAME]
             sheets = wb.sheetnames
             if sheet_title in sheets:
@@ -597,6 +609,7 @@ def create_excel(return_charts, customer_name, customer_id):
     elif config.PROVIDER == PROVIDER_AZURE:
         presigned_url = get_azure_signed_url(patient_id)
     """
+
 
 def make_report(patient_id):
     """[summary]

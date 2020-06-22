@@ -1,9 +1,7 @@
 from flask import request, Blueprint
-from patient.views import add_patient_data ,get_page, make_report
+from patient.views import add_patient_data, get_page, make_report
 from flask_jwt_extended import jwt_required
-from patient.views import add_patient_data
-from patient.views import get_current_page_text
-from patient.views import signed_url
+from patient.views import add_patient_data, get_current_page_text, signed_url, get_all_pages_text
 import constants as const
 from patient.views import ocr_status
 
@@ -32,7 +30,18 @@ def undo_page(patient_id, page_number):
     return get_page(request, patient_id, int(page_number))
 
 
-@patient.route("/get-page/<patient_id>/<page_number>", methods=[const.GET])
+@patient.route("/get-pages/<patient_id>", methods=[const.GET])
+@jwt_required
+def get_pages(patient_id):
+    """
+    This API will return the text from all pages collection for given patient id
+    :param page_number:
+    :return: JSON
+    """
+    return get_all_pages_text(patient_id)
+
+
+@patient.route("/get-page-text/<patient_id>/<page_number>", methods=[const.GET])
 @jwt_required
 def get_text(patient_id, page_number):
     """
@@ -44,7 +53,7 @@ def get_text(patient_id, page_number):
     return get_current_page_text(patient_id, int(page_number))
 
 
-#Get page text without token
+# Get page text without token
 @patient.route("/get-page-text/<patient_id>/<page_number>", methods=[const.GET])
 def get_patient_page_text(patient_id, page_number):
     """

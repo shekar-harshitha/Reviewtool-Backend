@@ -110,10 +110,10 @@ def update_local_metadata(spec, document, upsert, projection):
     try:
         local_metadata = \
             microservice_db[const.LOCAL_METADATA_COLLECTION]. \
-            find_one_and_update(spec, document,
-                                projection=projection,
-                                upsert=upsert,
-                                return_document=True)
+                find_one_and_update(spec, document,
+                                    projection=projection,
+                                    upsert=upsert,
+                                    return_document=True)
         return local_metadata
     except Exception as e:
         logger.error("Invalid attributes")
@@ -285,6 +285,27 @@ def get_page_text(key_arg):
     return page_text
 
 
+def get_pages_text(patient_id):
+    pipeline = [{'$match': {patients_const._ID: ObjectId(patient_id)}},
+                {'$unwind': '$' + patients_const.RECORDCONTENT},
+                {'$lookup':
+                     {'from': const.PAGE_COLLECTION,
+                      patients_const.LOCALFIELD: patients_const.RECORDCONTENT_PAGEID,
+                      patients_const.FORIEGN_FILED: patients_const._ID,
+                      'as': 'page_detail'
+                      }},
+                {'$project':
+                     {'_id': 0,
+                      'page': '$' + patients_const.RECORDCONTENT_PAGE,
+                      'content': '$page_detail.content'
+                      }
+                 }]
+    rs = list(microservice_db[const.PATIENT_COLLECTION].aggregate(pipeline))
+    if len(rs) > 0:
+        return rs
+    return None
+
+
 def get_s3_url(patient_id):
     """
     This will check if patient exist against the patient_id or not
@@ -339,122 +360,122 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
         customer_name : String -- customer name from customer collection
         customer_id : String-- customer id against which reports will be saved
     """
-# Pipeline this will create charts against patient id
+    # Pipeline this will create charts against patient id
     report_pipeline = [{patients_const.LOOKUP:
-                        {
-                            'from': const.ENCOUNTER_COLLECTION,
-                            patients_const.LOCALFIELD: patients_const.MONGO_ID,
-                            patients_const.FORIEGN_FILED: patients_const.PATIENT_MSID,
-                            'as': patients_const.OCR_CHARTS
-                        }},
-                       {
-        '$unwind':
         {
-            patients_const.PATH: "$" + patients_const.OCR_CHARTS,
-            patients_const.PRESERVENULLANDEMPTYARRAYS: True
+            'from': const.ENCOUNTER_COLLECTION,
+            patients_const.LOCALFIELD: patients_const.MONGO_ID,
+            patients_const.FORIEGN_FILED: patients_const.PATIENT_MSID,
+            'as': patients_const.OCR_CHARTS
         }},
+        {
+            '$unwind':
+                {
+                    patients_const.PATH: "$" + patients_const.OCR_CHARTS,
+                    patients_const.PRESERVENULLANDEMPTYARRAYS: True
+                }},
         {'$unwind':
-         {
-             patients_const.PATH: "$" + patients_const.OCR_CHARTS_ICDS,
-             patients_const.PRESERVENULLANDEMPTYARRAYS: True
-         }},
+            {
+                patients_const.PATH: "$" + patients_const.OCR_CHARTS_ICDS,
+                patients_const.PRESERVENULLANDEMPTYARRAYS: True
+            }},
         {'$match':
-         {patients_const.OCR_CHARTS_PATIENTMSID:
-          {'$eq': ObjectId(patient_id)}
-          }
+             {patients_const.OCR_CHARTS_PATIENTMSID:
+                  {'$eq': ObjectId(patient_id)}
+              }
          },
         # {'$match':
         #  {patients_const.OCR_CHARTS_ICDS_DELETED:
         #   {'$ne': True}}},
         {patients_const.PROJECT:
-         {
-             const.MONGO_ID: 0,
-             patients_const.ENCOUNTER_ID: '$' + patients_const.OCR_CHARTS_ID,
-             patients_const.DELETED: {patients_const.IF_NULL: ['$'+ patients_const.OCR_CHARTS_ICDS_DELETED, None]},
-             patients_const.FILENAME:
-             {
-                 patients_const.IF_NULL:
-                 ['$' + patients_const.PATIENT_ID, None]
-             },
-             patients_const.PAGECOUNT:
-             {
-                 patients_const.IF_NULL:
-                 ['$' + patients_const.PDF_PAGES, None]
-             },
-             patients_const.YEAR:
-             {
-                 patients_const.IF_NULL:
-                 ['$' + patients_const.YEAR, None]},
-             patients_const.PATIENT_NAME:
-             {
-                 patients_const.IF_NULL: [
-                     '$' + patients_const.OCR_CHARTS_PATIENTNAME, None]
-             },
-             patients_const.PATIENT_NAME_MATCH:
-             {
-                 patients_const.IF_NULL: [
-                     '$' + patients_const.OCR_CHARTS_ATTESTATION_PATIENTNAME, None]
-             },
-             patients_const.PATIENT_DOB:
-             {
-                 patients_const.IF_NULL:
-                 ['$' + patients_const.OCR_CHARTS_DOB, None]
-             },
-             patients_const.PATIENT_DOB_MATCH:
-             {
-                 patients_const.IF_NULL: [
-                     '$' + patients_const.OCR_CHARTS_ATTESTATION_PATIENTDOB, None]
-             },
-             patients_const.PROVIDER:
-             {
-                 patients_const.IF_NULL:
-                 ['$' + patients_const.OCR_CHARTS_PROVIDER, None]
-             },
-             patients_const.SIG_PRESENT:
-             {
-                 patients_const.IF_NULL: [
-                     '$' + patients_const.OCR_CHARTS_ATTESTATION_CLINICIANSIGNATURE, None]
-             },
-             patients_const.CREDENTIALS_PRESENT:
-             {
-                 patients_const.IF_NULL: [
-                     '$' + patients_const.OCR_CHARTS_ATTESTATION_CREDENTIALS, None]
-             },
-             patients_const.DATE_OF_SERVICE:
-             {
-                 patients_const.IF_NULL:
-                 ['$' + patients_const.OCR_CHARTS_DOS, None]
-             },
-             patients_const.HCC_FOUND:
-             {
-                 patients_const.IF_NULL: [
-                     '$' + patients_const.OCR_CHARTS_ATTESTATION_HCCPRESENT, None]
-             },
-             patients_const.ICD_DX_CODE:
-             {
-                 patients_const.IF_NULL:
-                 ['$' + patients_const.OCR_CHARTS_ICDS_ICD, '']
-             },
-             patients_const.HCC_CATEGORY:
-             {
-                 patients_const.IF_NULL:
-                 ['$' + patients_const.OCR_CHARTS_ICDS_HCC, '']
-             },
-             patients_const.STATUS:
-             {
-                 patients_const.IF_NULL: [
-                     '$' + patients_const.OCR_CHARTS_ICDS_STATUS, None]
-             }
-         }}
+            {
+                const.MONGO_ID: 0,
+                patients_const.ENCOUNTER_ID: '$' + patients_const.OCR_CHARTS_ID,
+                patients_const.DELETED: {patients_const.IF_NULL: ['$' + patients_const.OCR_CHARTS_ICDS_DELETED, None]},
+                patients_const.FILENAME:
+                    {
+                        patients_const.IF_NULL:
+                            ['$' + patients_const.PATIENT_ID, None]
+                    },
+                patients_const.PAGECOUNT:
+                    {
+                        patients_const.IF_NULL:
+                            ['$' + patients_const.PDF_PAGES, None]
+                    },
+                patients_const.YEAR:
+                    {
+                        patients_const.IF_NULL:
+                            ['$' + patients_const.YEAR, None]},
+                patients_const.PATIENT_NAME:
+                    {
+                        patients_const.IF_NULL: [
+                            '$' + patients_const.OCR_CHARTS_PATIENTNAME, None]
+                    },
+                patients_const.PATIENT_NAME_MATCH:
+                    {
+                        patients_const.IF_NULL: [
+                            '$' + patients_const.OCR_CHARTS_ATTESTATION_PATIENTNAME, None]
+                    },
+                patients_const.PATIENT_DOB:
+                    {
+                        patients_const.IF_NULL:
+                            ['$' + patients_const.OCR_CHARTS_DOB, None]
+                    },
+                patients_const.PATIENT_DOB_MATCH:
+                    {
+                        patients_const.IF_NULL: [
+                            '$' + patients_const.OCR_CHARTS_ATTESTATION_PATIENTDOB, None]
+                    },
+                patients_const.PROVIDER:
+                    {
+                        patients_const.IF_NULL:
+                            ['$' + patients_const.OCR_CHARTS_PROVIDER, None]
+                    },
+                patients_const.SIG_PRESENT:
+                    {
+                        patients_const.IF_NULL: [
+                            '$' + patients_const.OCR_CHARTS_ATTESTATION_CLINICIANSIGNATURE, None]
+                    },
+                patients_const.CREDENTIALS_PRESENT:
+                    {
+                        patients_const.IF_NULL: [
+                            '$' + patients_const.OCR_CHARTS_ATTESTATION_CREDENTIALS, None]
+                    },
+                patients_const.DATE_OF_SERVICE:
+                    {
+                        patients_const.IF_NULL:
+                            ['$' + patients_const.OCR_CHARTS_DOS, None]
+                    },
+                patients_const.HCC_FOUND:
+                    {
+                        patients_const.IF_NULL: [
+                            '$' + patients_const.OCR_CHARTS_ATTESTATION_HCCPRESENT, None]
+                    },
+                patients_const.ICD_DX_CODE:
+                    {
+                        patients_const.IF_NULL:
+                            ['$' + patients_const.OCR_CHARTS_ICDS_ICD, '']
+                    },
+                patients_const.HCC_CATEGORY:
+                    {
+                        patients_const.IF_NULL:
+                            ['$' + patients_const.OCR_CHARTS_ICDS_HCC, '']
+                    },
+                patients_const.STATUS:
+                    {
+                        patients_const.IF_NULL: [
+                            '$' + patients_const.OCR_CHARTS_ICDS_STATUS, None]
+                    }
+            }}
     ]
 
     charts = list(
         microservice_db[const.PATIENT_COLLECTION].aggregate(report_pipeline))
     return_charts = []
-# Get the ids of charts whcih have status rejected
+    # Get the ids of charts whcih have status rejected
     worlflow_ids = microservice_db[const.STAGES_COLLECTION].find(
         {patients_const.LABEL:
-         {'$in': [patients_const.REJECTED_STAGES_LIST]}},
+             {'$in': [patients_const.REJECTED_STAGES_LIST]}},
         {const.MONGO_ID: 1}
     )
     worlflow_id = []
@@ -498,7 +519,7 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
         return_charts = microservice_db[const.PATIENT_COLLECTION].find_one(
             {const.MONGO_ID: ObjectId(patient_id)},
             {patients_const.PATIENT_ID: 1,
-                patients_const.PDF_PAGES: 1, patients_const.YEAR: 1}
+             patients_const.PDF_PAGES: 1, patients_const.YEAR: 1}
         )
         file_name = return_charts.get(patients_const.PATIENT_ID)
         page_count = return_charts.get(patients_const.PDF_PAGES)
@@ -517,6 +538,6 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
             patients_const.HCC_FOUND: None,
             patients_const.ICD_DX_CODE: '',
             patients_const.HCC_CATEGORY: '',
-            patients_const.YEAR : year
+            patients_const.YEAR: year
         }
         return [keys]

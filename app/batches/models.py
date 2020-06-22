@@ -80,29 +80,3 @@ def get_batch(obid) -> (Dict[str, str] or None):
     except AttributeError as identifier:
         raise identifier("ATTRIBUTE_ERROR")
 
-def update_batch(update_set_raw):
-    """
-    :param batch_id:
-    :param key:
-    :param value:
-    Takes the batch id, info to update the batch's key into that value and update it in database.
-    :return:
-    """
-    for i in range(len(update_set_raw)):
-        try:
-            batch_object_id = ObjectId(update_set_raw[i][const.MONGO_ID])
-            batch = microservice_db[constants.BATCHES_COLLECTION].find({const.MONGO_ID: batch_object_id})
-        except Exception as e:
-            return ValueError(const.BATCH_ID_NOT_FOUND)
-
-    for i in range(len(update_set_raw)):
-        batch_object_id = ObjectId(update_set_raw[i][const.MONGO_ID])
-        update_set = dict([(k, update_set_raw[i][k]) for k in const.EDIT_BATCH_WHITELIST if k in update_set_raw[i]])
-        if not update_set:
-            return ValueError(const.NO_REQUIRED_FIELD)
-        else:
-            microservice_db[constants.BATCHES_COLLECTION].update_one(
-                {const.MONGO_ID: ObjectId(batch_object_id)},
-                {constants.SET: update_set}
-            ).matched_count
-    return len(update_set_raw)

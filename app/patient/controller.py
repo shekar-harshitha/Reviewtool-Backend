@@ -41,7 +41,7 @@ def get_pages(patient_id):
     return get_all_pages_text(patient_id)
 
 
-@patient.route("/get-page-text/<patient_id>/<page_number>", methods=[const.GET])
+@patient.route("/get-page/<patient_id>/<page_number>", methods=[const.GET])
 @jwt_required
 def get_text(patient_id, page_number):
     """

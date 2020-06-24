@@ -34,6 +34,7 @@ USER_ID_NOT_FOUND = "User ID is not found"
 FORGOT_PASSWORD = "FORGOT PASSWORD"
 RESET_PASSWORD_KEY = "RESET_PASSWORD_KEY"
 NO_TOKEN_RESPONSE = "<h4>No Token Supplied</h4>"
+PASSWORD_CHANGED = "Password Changed"
 DATETIME_FORMAT = "%m-%d-%Y %H:%M"
 EXPIRED_LINK_RESPONSE = {
     "response": "false",

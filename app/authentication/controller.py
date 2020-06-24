@@ -1,5 +1,5 @@
 from flask import request, Blueprint, render_template
-from flask_jwt_extended import jwt_required
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from manage import app, admin_required
 
 import authentication.constants as auth_const
@@ -13,7 +13,8 @@ from authentication.views import (
     get_user_response,
     add_user_response,
     delete_user_response,
-    update_user_response
+    update_user_response,
+    change_password_response
 )
 
 auth = Blueprint(
@@ -92,3 +93,10 @@ def remove_user(user_id) -> (str, int):
 @admin_required
 def update_user(user_id) -> (str, int):
     return update_user_response(user_id, request)
+
+
+@auth.route("/change-password", methods=[const.PUT])
+@jwt_required
+def change_password() -> (str, int):
+    identity = get_jwt_identity()
+    return change_password_response(identity, request)

@@ -38,7 +38,7 @@ def get_users() -> list:
     return list(dict(user) for user in users)
 
 
-def update_user_password(user_email, password):
+def update_user_password_email(user_email, password):
     """
     :param user_email:
     :param password:
@@ -49,6 +49,19 @@ def update_user_password(user_email, password):
     password_hash = bcrypt.generate_password_hash(password).decode(const.UTF_8)
     microservice_db[constants.USERS_COLLECTION].update_one(
         {const.EMAIL: user_email}, {"$set": {const.PASSWORD: password_hash}}
+    )
+
+def update_user_password_id(user_id, password):
+    """
+    :param user_id:
+    :param password:
+    Takes the email and username of the user and generates the password hash against the password provided and
+    update it in database.
+    :return:
+    """
+    password_hash = bcrypt.generate_password_hash(password).decode(const.UTF_8)
+    microservice_db[constants.USERS_COLLECTION].update_one(
+        {const.MONGO_ID: user_id}, {"$set": {const.PASSWORD: password_hash}}
     )
 
 

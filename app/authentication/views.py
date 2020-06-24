@@ -12,7 +12,8 @@ from authentication.models import (
     create_dict,
     response_user,
     get_user,
-    update_user_password,
+    update_user_password_email,
+    update_user_password_id,
     get_users,
     add_user,
     delete_user,
@@ -175,8 +176,17 @@ def reset_password_response(request):
     """
     user_email = request.form.get(const.EMAIL)
     password = request.form.get(const.PASSWORD)
-    update_user_password(user_email, password)
+    update_user_password_email(user_email, password)
     return redirect(app.config.get(const.HOMEPAGE_URL))
+
+
+def change_password_response(identity, request):
+    try:
+        password = request.json.get(const.PASSWORD)
+        update_user_password_id(ObjectId(identity), password)
+        return make_response(const.PASSWORD_CHANGED), status.HTTP_202_ACCEPTED
+    except Exception as e:
+        return make_response({ERROR: str(e)}), status.HTTP_404_NOT_FOUND
 
 
 def get_users_response():

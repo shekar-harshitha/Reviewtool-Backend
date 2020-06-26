@@ -26,7 +26,7 @@ def create_app():
     mongo_client = MongoClient(
         flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)
     )
-    redis_connection = redis.Redis(host= os.environ['REDIS_HOST'], port=os.environ['REDIS_PORT'])
+    redis_connection = redis.Redis(host= flask_app.config.get(const.REDIS_HOST), port=flask_app.config.get(const.REDIS_PORT))
     return flask_app, mongo_client, redis_connection
 
 

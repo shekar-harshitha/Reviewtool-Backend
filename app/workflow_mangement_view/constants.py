@@ -69,6 +69,7 @@ OCR_CHARTS_STATEHISTORY = '$ocr_charts.stateHistory'
 SORT = '$sort'
 OCR_CHARTS_STATEHISTORY_TIME = 'ocr_charts.stateHistory.timestamp'
 GROUP = '$group'
+MATCH = '$match'
 
 PDF_PAGES = 'numberOfPages'
 PUSH_PDF = {'$push': '$pdfPages'}

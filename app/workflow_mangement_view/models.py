@@ -68,7 +68,7 @@ def update_comment_model(query, values):
 # GetAllMedicalCharts
 
 
-def make_medical_charts():
+def make_medical_charts(status_id = None):
     """
     This function queries the `Patient collection` in db to get Patient_ID
     and PDF_PAGES and Object_id on the basis of Object_id from `Patient Collections`
@@ -125,8 +125,10 @@ def make_medical_charts():
                       const.COMMENT: {const.ARRAY_ELEMENT_AT: [
                           '$' + const.COMMENT, 0]}
                       }
-                     },
+                     }
                     ]
+        if status_id != None:
+            pipeline.append({ const.MATCH : { const.STATE : status_id } })
         charts = list(db[constant.PATIENT_COLLECTION].aggregate(pipeline))
         return_charts = []
         worlflow_ids = db.workflows.find(

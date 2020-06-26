@@ -60,14 +60,14 @@ def medical_charts():
 
     return get_all_medical_charts(user_id, user_type)
 
-@update_workflow.route("/get-charts-status", methods=[const.GET])
+@update_workflow.route("/get-charts-status/<status_id>", methods=[const.GET])
 @jwt_required
 @admin_required
-def medical_charts_status():
+def medical_charts_status(status_id):
     """
     API Call to look up the charts with the given status
     """
-    return get_medical_charts_by_status(request)
+    return get_medical_charts_by_status(status_id)
 
 #UPDTAE STATE WITHOUT TOKEN
 @update_workflow.route("/update-patient-state/<patientId>", methods=[const.PUT])

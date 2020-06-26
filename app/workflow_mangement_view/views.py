@@ -257,27 +257,20 @@ def get_all_medical_charts(user_id, user_type):
     resp = JSONEncoder().encode(resp)
     return resp, status.HTTP_200_OK
 
-def get_medical_charts_by_status(request):
+def get_medical_charts_by_status(status_id):
     """
     This function get all the reocrds from collections and return in
     the form of medical charts
     """
-    status_str = request.json.get(STATUS)
-    if status_str == "":
-        return make_response({const.ERROR: STATUS + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND)
+    try: 
+        status_id = ObjectId(status_id)
+        resp = make_medical_charts(status_id = status_id)
 
-    try:
-        status_object_id = get_status_id(status_str)
+        resp = JSONEncoder().encode(resp)
+
+        return resp, status.HTTP_200_OK
     except Exception as e:
-        return make_response(
-            {const.ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND
-        )
-        
-    resp = make_medical_charts()
-    resp = list(filter(lambda chart: str(chart.get(const.STATE)) == str(status_object_id), resp))
-
-    resp = JSONEncoder().encode(resp)
-    return resp, status.HTTP_200_OK
+        return make_response({ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND)
 
 
 # UPDATE ATTESTATION

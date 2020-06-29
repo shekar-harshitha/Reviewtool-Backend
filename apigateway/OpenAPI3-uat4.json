@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "title": "uat4-rest-api-tst",
+    "title": "uat4-iquartic-workflow-backend-api",
     "description": "This is API for Workflow Microservice",
     "version": "2020-06-24T20:58:26Z"
   },

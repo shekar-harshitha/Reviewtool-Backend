@@ -8,19 +8,19 @@ pipeline {
     
     stages { 
 
-        //stage('Clone') {
-        //    steps {
-        //        git branch: 'master', credentialsId: '295d04b3-6473-40de-970f-20d17a71b58d',
-        //          url: 'https://newwaveio.visualstudio.com/iQuartic/_git/Workflow-Microservice'
-        //    }
-        //}
+        // stage('Clone') {
+        //     steps {
+        //         git branch: 'master',
+        //           credentialsId: '7bdf7414-065b-483c-9335-fb1d60981f65',
+        //           url: 'https://newwaveio.visualstudio.com/iQuartic/_git/Workflow-Microservice'
+        //     }
+        // }
 
         stage('Configuration') {
             environment { 
                            
                 SFTP_BUCKET_NAME        = "${env.ENV}-${env.TEAM}-${env.TF_SFTP_BUCKET}"
                 KINESIS_STREAM_NAME     = "${env.ENV}-${env.TEAM}-${env.TF_KINESIS_DATA_STREAM_STATUS}"
-
             }
 
             steps {
@@ -84,11 +84,11 @@ pipeline {
                 script {
                     if (env.ENV == 'uat4') {
                         echo 'uat4'
-                        aws apigateway put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file:///./apigateway/OpenAPI3-uat4.json'
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file://./apigateway/OpenAPI3-uat4.json'"
 
                     } else if (env.ENV == 'uat2') {
                         echo 'uat2'
-                        aws apigateway put-rest-api --rest-api-id xf1yjx5jk9 --mode overwrite --body 'file:///./apigateway/OpenAPI3-uat2.json'
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id xf1yjx5jk9 --mode overwrite --body 'file://./apigateway/OpenAPI3-uat2.json'"
 
                     } else {
                         echo 'uat not found '

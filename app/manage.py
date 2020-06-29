@@ -223,7 +223,7 @@ if __name__ == "__main__":
     app.register_blueprint(encounter_controller.encounter, url_prefix="/encounter")
 
     app.register_blueprint(icd_controller.icd, url_prefix="/icd")
-    app.register_blueprint(nlp_controller.nlp, url_prefix="/nlp") master
+    app.register_blueprint(nlp_controller.nlp, url_prefix="/nlp") 
 
     app.register_blueprint(batches_controller.batches, url_prefix="/batches")
     app.register_blueprint(mapping_controller.mapping, url_prefix="/mapping")

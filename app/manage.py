@@ -13,6 +13,7 @@ from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims
 import authentication.constants as auth_const
 from flask_script import Manager
 from flask_mail import Mail
+import flask_excel
 
 from pymongo import MongoClient
 import redis
@@ -31,6 +32,9 @@ def create_app():
 
 
 app, mongo, redis_client = create_app()
+
+#Initilaize Excel
+flask_excel.init_excel(app)
 
 # Initialize Database
 microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]
@@ -190,6 +194,7 @@ if __name__ == "__main__":
     from icd import controller as icd_controller
     from nlp import controller as nlp_controller
     from batches import controller as batches_controller
+    from mapping import controller as mapping_controller
 
     # Initialize Routes
     app.register_blueprint(customer_controller.customer, url_prefix="/customer")
@@ -218,8 +223,9 @@ if __name__ == "__main__":
     app.register_blueprint(encounter_controller.encounter, url_prefix="/encounter")
 
     app.register_blueprint(icd_controller.icd, url_prefix="/icd")
-    app.register_blueprint(nlp_controller.nlp, url_prefix="/nlp")
+    app.register_blueprint(nlp_controller.nlp, url_prefix="/nlp") master
 
     app.register_blueprint(batches_controller.batches, url_prefix="/batches")
+    app.register_blueprint(mapping_controller.mapping, url_prefix="/mapping")
 
     manager.run()

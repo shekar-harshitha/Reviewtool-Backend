@@ -272,6 +272,21 @@ def get_medical_charts_by_status(status_id):
     except Exception as e:
         return make_response({ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND)
 
+def get_medical_charts_by_chartid(chart_id):
+    """
+    This function get all the reocrds from collections and return in
+    the form of medical charts
+    """
+    try: 
+        chart_id = ObjectId(chart_id)
+        resp = make_medical_charts(chart_id = chart_id)
+
+        resp = JSONEncoder().encode(resp)
+
+        return resp, status.HTTP_200_OK
+    except Exception as e:
+        return make_response({ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND)
+
 
 # UPDATE ATTESTATION
 def update_attestation_view(request, patient_id):

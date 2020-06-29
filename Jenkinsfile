@@ -7,6 +7,14 @@ pipeline {
     }
     
     stages { 
+
+        //stage('Clone') {
+        //    steps {
+        //        git branch: 'master', credentialsId: '295d04b3-6473-40de-970f-20d17a71b58d',
+        //          url: 'https://newwaveio.visualstudio.com/iQuartic/_git/Workflow-Microservice'
+        //    }
+        //}
+
         stage('Configuration') {
             environment { 
                            
@@ -14,8 +22,8 @@ pipeline {
                 KINESIS_STREAM_NAME     = "${env.ENV}-${env.TEAM}-${env.TF_KINESIS_DATA_STREAM_STATUS}"
 
             }
+
             steps {
-			
             	echo "Updating Configs"
                 sh "sed -i 's@<APP_WORKFLOW_SECRET_KEY>@$APP_WORKFLOW_SECRET_KEY@g' app/config.py"
                 sh "sed -i 's@<APP_WORKFLOW_RESET_PASSWORD_KEY>@$APP_WORKFLOW_RESET_PASSWORD_KEY@g' app/config.py"
@@ -46,6 +54,7 @@ pipeline {
                 
             }
         }
+
         stage('Build') {
             steps {
                 echo "Building Docker"
@@ -55,7 +64,7 @@ pipeline {
             }
         }
                 
-        stage('Deploy') {
+        stage('Deploy k8s') {
             steps {
             	echo "Deploying"
                 sh "sed -i 's@<ACCOUNT>@$AWS_ACCOUNT@g' kubernetes_scripts/workflow-microservice-deployment.yaml"
@@ -66,5 +75,27 @@ pipeline {
                 sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW_NLB>@$MICROSERVICE_PORT_WORKFLOW_NLB@g' kubernetes_scripts/workflow-microservice-service.yaml"
                 sh 'kubectl apply -f kubernetes_scripts/ -n $ENV'          }
         }
+
+        stage('Update ApiGateway ') {
+ 
+            steps {
+            	echo "Deploying"
+
+                script {
+                    if (env.ENV == 'uat4') {
+                        echo 'uat4'
+                        aws apigateway put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file:///./apigateway/OpenAPI3-uat4.json'
+
+                    } else if (env.ENV == 'uat2') {
+                        echo 'uat2'
+                        aws apigateway put-rest-api --rest-api-id xf1yjx5jk9 --mode overwrite --body 'file:///./apigateway/OpenAPI3-uat2.json'
+
+                    } else {
+                        echo 'uat not found '
+                        exit(1);
+                    }
+                }
+            }
+       }
     }
 }

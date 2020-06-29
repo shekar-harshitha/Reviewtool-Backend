@@ -26,6 +26,10 @@ DATA_NOT_EXISTS = {
     "message": " entry does not exist against provided object id "
 }
 
+LINK_NOT_FOUND = {
+    "message":" 404 URL Not Found "
+}
+
 # Database Constants
 REDIS_PORT = "REDIS_PORT"
 REDIS_HOST = "REDIS_HOST"

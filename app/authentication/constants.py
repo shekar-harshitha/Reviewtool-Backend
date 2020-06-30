@@ -25,6 +25,7 @@ FIRST_NAME = 'first_name'
 LAST_NAME = 'last_name'
 USER_ROLE = 'role'
 USER_TYPE = 'type'
+ACCOUNT_FREQUENCY = 'account_frequency'
 
 DUPLICATE_ERROR = "Update value already exists"
 NOT_ALLOWED_UPDATE = "No Field is allowed to update"

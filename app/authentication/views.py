@@ -194,7 +194,7 @@ def get_users_response():
         users = [response_user(user) for user in get_users()]
         return jsonify(dict(users=users)), status.HTTP_200_OK
     except Exception as e:
-        return jsonify(e), status.HTTP_400_BAD_REQUEST
+        return make_response(({ERROR: str(e)}), status.HTTP_400_BAD_REQUEST)
 
 
 def get_user_response(user_id):

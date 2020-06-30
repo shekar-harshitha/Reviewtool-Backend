@@ -130,7 +130,7 @@ def make_medical_charts(status_id = None, chart_id = None):
         if status_id != None:
             pipeline.append({ const.MATCH : { const.STATE : status_id } })
         if chart_id != None:
-            pipeline.append({ const.MATCH : { const.MONGO_ID : chart_id }})
+            pipeline.insert(0,{ const.MATCH : { const.MONGO_ID : chart_id }})
         charts = list(db[constant.PATIENT_COLLECTION].aggregate(pipeline))
         return_charts = []
         worlflow_ids = db.workflows.find(

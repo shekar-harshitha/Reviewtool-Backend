@@ -2,5 +2,24 @@
 Update apigateway 
 ------------------
 
+    aws --profile iq --region us-east-1 apigateway get-deployments --rest-api-id 79jdbw8qq6
 
-aws --profile iq --region us-east-1 apigateway put-rest-api --rest-api-id 79jdbw8qq6 --mode overwrite --body 'file:///home/me/work-toptal/iquartic/Workflow-Microservice/apigateway/OpenAPI3.json'
+    aws --profile iq --region us-east-1 apigateway put-rest-api --rest-api-id 79jdbw8qq6 --mode overwrite --body 'file:///home/me/work-toptal/iquartic/Workflow-Microservice/apigateway/OpenAPI3.json'
+
+    aws --profile iq --region us-east-1 apigateway update-deployment --rest-api-id 79jdbw8qq6 --deployment-id 7ox7ey --patch-operations op='replace',path='/description',value='newDescription'
+
+    aws --profile iq --region us-east-1 apigateway create-deployment --rest-api-id 79jdbw8qq6 --stage-name dev 
+
+Test api 
+----------
+
+    TOKEN=$(curl -s -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -H 'Authorization:Basic b2xpdmVyOm9saXZlcg==' https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/auth/login | jq -r '.token')
+
+    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/batches/get-batches/
+
+
+    TOKEN=$(curl -s -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -H 'Authorization: Basic cGF1bDpwYXVs' https://xf1yjx5jk9.execute-api.us-east-1.amazonaws.com/uat2/auth/login | jq -r '.token')
+
+    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://xf1yjx5jk9.execute-api.us-east-1.amazonaws.com/uat2/batches/get-batches/
+
+Authorization: Basic Y2FzZXk6Y2FzZXk=

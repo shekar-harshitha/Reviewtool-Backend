@@ -85,11 +85,11 @@ pipeline {
                     if (env.ENV == 'uat4') {
                         echo 'uat4'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file://./apigateway/OpenAPI3-uat4.json'"
-
+                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id ejnul6cm5i --stage-name uat4"
                     } else if (env.ENV == 'uat2') {
                         echo 'uat2'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id xf1yjx5jk9 --mode overwrite --body 'file://./apigateway/OpenAPI3-uat2.json'"
-
+                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id xf1yjx5jk9 --stage-name uat2"
                     } else {
                         echo 'uat not found '
                         exit(1);

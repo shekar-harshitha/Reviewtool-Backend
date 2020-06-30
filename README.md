@@ -22,4 +22,8 @@ Test api
 
     curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://xf1yjx5jk9.execute-api.us-east-1.amazonaws.com/uat2/batches/get-batches/
 
-Authorization: Basic Y2FzZXk6Y2FzZXk=
+Update mongo
+-------------
+
+    kubectl exec -it mongo-db-deployment-5bc4b4f4ff-mgh49 /bin/bash -n uat2 
+    mongo < ./devops/mongodb/user.js

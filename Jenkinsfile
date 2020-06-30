@@ -67,13 +67,13 @@ pipeline {
         stage('Deploy k8s') {
             steps {
             	echo "Deploying"
-                sh "sed -i 's@<ACCOUNT>@$AWS_ACCOUNT@g' kubernetes_scripts/deployment.yaml"
-                sh "sed -i 's@<REGION>@$AWS_REGION@g' kubernetes_scripts/deployment.yaml"
-                sh "sed -i 's@<REPO>@$ECR_REPO@g' kubernetes_scripts/deployment.yaml"
-                sh "sed -i 's@<TAG>@$IMAGE_TAG@g' kubernetes_scripts/deployment.yaml"
-                sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW>@$MICROSERVICE_PORT_WORKFLOW@g' kubernetes_scripts/service.yaml"
-                sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW_NLB>@$MICROSERVICE_PORT_WORKFLOW_NLB@g' kubernetes_scripts/service.yaml"
-                sh 'kubectl apply -f kubernetes_scripts/ -n $ENV'          }
+                sh "sed -i 's@<ACCOUNT>@$AWS_ACCOUNT@g' devops/k8s/deployment.yaml"
+                sh "sed -i 's@<REGION>@$AWS_REGION@g' devops/k8s/deployment.yaml"
+                sh "sed -i 's@<REPO>@$ECR_REPO@g' devops/k8s/deployment.yaml"
+                sh "sed -i 's@<TAG>@$IMAGE_TAG@g' devops/k8s/deployment.yaml"
+                sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW>@$MICROSERVICE_PORT_WORKFLOW@g' devops/k8s/service.yaml"
+                sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW_NLB>@$MICROSERVICE_PORT_WORKFLOW_NLB@g' devops/k8s/service.yaml"
+                sh 'kubectl apply -f devops/k8s/ -n $ENV'          }
         }
 
         stage('Update ApiGateway ') {
@@ -84,11 +84,11 @@ pipeline {
                 script {
                     if (env.ENV == 'uat4') {
                         echo 'uat4'
-                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file://./apigateway/OpenAPI3-uat4.json'"
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat4.json'"
                         sh "aws apigateway --region us-east-1 create-deployment --rest-api-id ejnul6cm5i --stage-name uat4"
                     } else if (env.ENV == 'uat2') {
                         echo 'uat2'
-                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id xf1yjx5jk9 --mode overwrite --body 'file://./apigateway/OpenAPI3-uat2.json'"
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id xf1yjx5jk9 --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat2.json'"
                         sh "aws apigateway --region us-east-1 create-deployment --rest-api-id xf1yjx5jk9 --stage-name uat2"
                     } else {
                         echo 'uat not found '

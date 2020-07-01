@@ -77,7 +77,7 @@ pipeline {
                 sh "kubectl rollout status deployment/workflow-microservice-deployment -n uat4"}
         }
 
-        stage('Update ApiGateway ') {
+        stage('Update ApiGateway') {
  
             steps {
             	echo "Deploying"

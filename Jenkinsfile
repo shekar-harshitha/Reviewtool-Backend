@@ -73,7 +73,8 @@ pipeline {
                 sh "sed -i 's@<TAG>@$IMAGE_TAG@g' devops/k8s/deployment.yaml"
                 sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW>@$MICROSERVICE_PORT_WORKFLOW@g' devops/k8s/service.yaml"
                 sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW_NLB>@$MICROSERVICE_PORT_WORKFLOW_NLB@g' devops/k8s/service.yaml"
-                sh 'kubectl apply -f devops/k8s/ -n $ENV'          }
+                sh "kubectl apply -f devops/k8s/ -n $ENV"}
+                sh "kubectl rollout status deployment/workflow-microservice-deployment -n uat4"}
         }
 
         stage('Update ApiGateway ') {

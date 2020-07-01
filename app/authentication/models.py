@@ -35,7 +35,7 @@ def get_user(key_arg) -> (Dict[str, str] or None):
 
 def get_users() -> list:
 
-    users = microservice_db[constants.USERS_COLLECTION].find({})
+    users = microservice_db[constants.USERS_COLLECTION].find({ const.STATUS: { const.NE: const.DELETED} })
     return list(dict(user) for user in users)
 
 

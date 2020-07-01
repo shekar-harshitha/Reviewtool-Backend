@@ -27,6 +27,7 @@ USER_ROLE = 'role'
 USER_TYPE = 'type'
 STATUS = 'status'
 
+NE = '$ne'
 DELETED = 'Deleted'
 ACCOUNT_FREQUENCY = 'account_frequency'
 

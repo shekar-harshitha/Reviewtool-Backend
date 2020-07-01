@@ -25,6 +25,9 @@ FIRST_NAME = 'first_name'
 LAST_NAME = 'last_name'
 USER_ROLE = 'role'
 USER_TYPE = 'type'
+STATUS = 'status'
+
+DELETED = 'Deleted'
 ACCOUNT_FREQUENCY = 'account_frequency'
 
 DUPLICATE_ERROR = "Update value already exists"

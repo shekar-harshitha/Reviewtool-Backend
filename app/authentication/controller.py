@@ -81,7 +81,7 @@ def add_user() -> (str, int):
     return add_user_response(request)
 
 
-@auth.route("/remove-user/<user_id>", methods=[const.DELETE])
+@auth.route("/remove-user/<user_id>", methods=[const.PUT])
 @jwt_required
 @admin_required
 def remove_user(user_id) -> (str, int):

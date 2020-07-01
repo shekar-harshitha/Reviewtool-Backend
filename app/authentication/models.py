@@ -68,7 +68,7 @@ def update_user_password_id(user_id, password):
 
 def add_user(user_raw):
     """
-
+    
     """
     required = [const.USER_ROLE, const.USER_TYPE, const.PASSWORD, const.EMAIL, const.USERNAME]
     if all([user_raw.get(k) for k in required]):
@@ -83,10 +83,14 @@ def add_user(user_raw):
 
 def delete_user(user_object_id):
     """
-
+    :param user_object_id:
+    Takes the user object id to mark the user's status in mongodb as deleted.
+    :return: the number of user has marked as deleted
     """
-    return microservice_db[constants.USERS_COLLECTION].delete_one(
-        {const.MONGO_ID: ObjectId(user_object_id)}).deleted_count
+    return microservice_db[constants.USERS_COLLECTION].update_one(
+        {const.MONGO_ID: ObjectId(user_object_id)},
+        {constants.SET: {const.STATUS: const.DELETED}}
+    ).matched_count
 
 
 def update_user(user_object_id, update_set_raw):

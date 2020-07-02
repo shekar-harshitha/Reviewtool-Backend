@@ -31,3 +31,9 @@ spec:
             value: "redis-master"
           - name: REDIS_PORT
             value: "6379"
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 5000
+          initialDelaySeconds: 3
+          periodSeconds: 3

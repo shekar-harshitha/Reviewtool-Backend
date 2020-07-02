@@ -3,6 +3,7 @@ import logging.handlers as handlers
 import os
 import sys
 import unittest
+import json 
 from functools import wraps
 from datetime import datetime
 from typing import Dict
@@ -167,6 +168,17 @@ def redis_test():
         return make_response('publish success', status.HTTP_200_OK)
     except:
         return make_response('no redis connected', status.HTTP_400_BAD_REQUEST)
+
+@app.route("/healthz", methods=[const.GET])
+def healthz():
+    """
+    This method retrun http 200
+    :return: json, success
+    """
+
+    return json.dumps({'success':True}), 200, {'ContentType':'application/json'} 
+
+
 
 #url not found
 @app.errorhandler(status.HTTP_404_NOT_FOUND)

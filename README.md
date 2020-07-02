@@ -28,3 +28,10 @@ Update mongo
 
     kubectl exec -it mongo-db-deployment-5bc4b4f4ff-mgh49 /bin/bash -n uat2 
     mongo < ./devops/mongodb/user.js
+
+
+Build local 
+---------------
+
+    docker build -t app .
+    docker run -it app 

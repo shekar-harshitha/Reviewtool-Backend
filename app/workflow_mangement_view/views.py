@@ -41,6 +41,7 @@ def update_assignee_view(request, patientId):
     try:
         userId = payload[const.USER_ID]
         state = payload[const.STATE]
+        time_stamp = datetime.datetime.today()
         assigned_date = datetime.datetime.today().strftime('%Y-%m-%d')
 
     except Exception as e:
@@ -95,6 +96,12 @@ def update_assignee_view(request, patientId):
         return make_response(const.PATIENT_INVALID, status.HTTP_404_NOT_FOUND)
 
     logger.info('assignee updated successfully')
+    if redis_client is not None:
+        new_state = dict(payload)
+        new_state[const.ASSIGNEE] = new_state.pop(const.USER_ID)
+        new_state.update({'chart_id': patientId})
+        new_state.update({'time_stamp': time_stamp.timestamp()})
+        redis_client.publish('chart', json.dumps(new_state))
     return (
         jsonify({const.ASSIGNED_DATE_MONGO_KEY: assigned_date}),
         status.HTTP_200_OK,

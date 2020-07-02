@@ -150,4 +150,6 @@ ELEM_MATCH = "$elemMatch"
 
 MONGO_UPDATED = "updatedExisting"
 
+MONGO_LEFTOUT = "leftNotProcessed"
+
 S3 = 's3'

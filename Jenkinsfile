@@ -79,7 +79,7 @@ pipeline {
             }
         }
 
-        stage('Update ApiGateway ') {
+        stage('Update ApiGateway') {
  
             steps {
             	echo "Deploying"
@@ -100,5 +100,6 @@ pipeline {
                 }
             }
        }
-    }
+   }
+
 }

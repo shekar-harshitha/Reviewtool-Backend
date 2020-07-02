@@ -10,7 +10,8 @@ from manage import microservice_db
 from bson.objectid import ObjectId
 from batches.models import (
     get_batches, 
-    get_batch
+    get_batch,
+    update_batch
 )
 from pymongo.errors import (
     CollectionInvalid, 
@@ -54,3 +55,11 @@ def get_batch_response(batch_id) -> (str, {str, str or bool}):
         return make_response({ERROR: const.BATCH_ID_NOT_FOUND}, status.HTTP_404_NOT_FOUND)
     except Exception as e:
         return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
+
+def update_batch_response(request: Request):
+    try:
+        matched = update_batch(request.json)
+        return make_response({MONGO_UPDATED: matched}, status.HTTP_202_ACCEPTED)
+   
+    except Exception as e:
+        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)

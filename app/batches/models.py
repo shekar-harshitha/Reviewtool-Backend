@@ -22,13 +22,16 @@ def get_batches() -> list:
             }},
             {const.PROJECT: {
                 const.MONGO_ID: 1,
-                const.BATCH_NAME: "$" + const.BATCH_ID,
+                const.BATCH_NAME: "$" + const.BATCHID,
                 const.RECEIVED: "$" + const.CREATED_DATE,
                 const.TOTAL_CHARTS: "$" + const.TOTAL_CHARTS,
                 const.TOTAL_PAGES: "$" + const.TOTAL_PAGES,
                 const.PRIORITY: {
                                     const.IFNULL: ["$" + const.PRIORITY, "-"]
-                                }
+                                },
+                const.TYPE: {
+                                const.IFNULL: ["$" + const.TYPE, "-"]
+                            }
             }}
         ]
         batches = list(microservice_db[constants.BATCHES_COLLECTION].aggregate(pipeline))
@@ -65,13 +68,16 @@ def get_batch(obid) -> (Dict[str, str] or None):
             {const.PROJECT: 
                 {
                     const.MONGO_ID: 1,
-                    const.BATCH_NAME: "$" + const.BATCH_ID,
+                    const.BATCH_NAME: "$" + const.BATCHID,
                     const.RECEIVED: "$" + const.CREATED_DATE,
                     const.TOTAL_CHARTS: "$" + const.TOTAL_CHARTS,
                     const.TOTAL_PAGES: "$" + const.TOTAL_PAGES,
                     const.PRIORITY: {
                                         const.IFNULL: ["$" + const.PRIORITY, "-"]
-                                    }
+                                    },
+                    const.TYPE: {
+                                    const.IFNULL: ["$" + const.TYPE, "-"]
+                                }
                 }
             }
         ]
@@ -80,3 +86,31 @@ def get_batch(obid) -> (Dict[str, str] or None):
     except AttributeError as identifier:
         raise identifier("ATTRIBUTE_ERROR")
 
+def update_batch(update_set_raw):
+    """
+    :param batch_id:
+    :param key:
+    :param value:
+    Takes the batch id, info to update the batch's key into that value and update it in database.
+    :return:
+    """
+    update_rs = 0
+    editable_fields = ['type','priority']
+    update_set = dict([(field,{}) for field in editable_fields])
+    # group batch_id by editable_fields
+    for item in update_set_raw:
+        if item.get(const.BATCH_ID) is None:
+            break
+        for key in editable_fields:
+            if item.get(key):
+                res[key].setdefault(item[key], []).append(item[const.BATCH_ID])
+    # update each set per group
+    for field,group in update_batch.items():
+        if bool(group):
+            for val, id_list in group.items():
+                update_rs += microservice_db[constants.BATCHES_COLLECTION].update_many(
+                            {const.MONGO_ID: {const.IN: id_list}},
+                            {constants.SET: {field:val}}
+                        ).matched_count
+    
+    return update_rs

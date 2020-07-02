@@ -29,7 +29,7 @@ STATUS = 'status'
 
 NE = '$ne'
 DELETED = 'Deleted'
-ACCOUNT_FREQUENCY = 'account_frequency'
+AUDIT_FREQUENCY = 'audit_frequency'
 
 DUPLICATE_ERROR = "Update value already exists"
 NOT_ALLOWED_UPDATE = "No Field is allowed to update"

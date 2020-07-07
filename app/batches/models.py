@@ -103,9 +103,9 @@ def update_batch(update_set_raw):
             break
         for key in editable_fields:
             if item.get(key):
-                res[key].setdefault(item[key], []).append(item[const.BATCH_ID])
+                update_set[key].setdefault(item[key], []).append(ObjectId(item[const.BATCH_ID]))
     # update each set per group
-    for field,group in update_batch.items():
+    for field,group in update_set.items():
         if bool(group):
             for val, id_list in group.items():
                 update_rs += microservice_db[constants.BATCHES_COLLECTION].update_many(

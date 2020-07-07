@@ -294,10 +294,13 @@ def get_pages_text(patient_id):
                       patients_const.FORIEGN_FILED: patients_const._ID,
                       'as': 'page_detail'
                       }},
+                {'$unwind':'$page_detail'},
                 {'$project':
                      {'_id': 0,
+                      'page_id': {"$toString":"$_id"},
                       'page': '$' + patients_const.RECORDCONTENT_PAGE,
-                      'content': '$page_detail.content'
+                      'content': '$page_detail.content',
+                      'page_id':{"$toString":"$page_detail._id"},
                       }
                  }]
     rs = list(microservice_db[const.PATIENT_COLLECTION].aggregate(pipeline))

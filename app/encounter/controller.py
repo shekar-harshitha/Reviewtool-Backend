@@ -6,7 +6,7 @@ from encounter.views import (
     get_patient_encounters,
     initialize_encounter,
     initialize_encounter_finalreviewtool,
-    edit_encounter,
+    edit_encounter_response,
     update_encounter_end_position,
     get_encounter_attestations,
     add_dos_encounters,

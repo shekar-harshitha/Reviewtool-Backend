@@ -224,7 +224,7 @@ def delete_user_response(user_id):
     """
     try:
         deleted = change_status_user({const.MONGO_ID: ObjectId(user_id)}, const.DELETED)
-        return make_response({MESSAGE: str(user_id)}, status.HTTP_202_ACCEPTED)
+        return make_response({MESSAGE: str(user_id)}, status.HTTP_200_OK)
     except Exception as e:
         return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
 
@@ -232,7 +232,7 @@ def delete_user_response(user_id):
 def update_user_response(user_id, request: Request):
     try:
         matched = update_user(user_id, request.json)
-        return make_response({MONGO_UPDATED: matched}, status.HTTP_202_ACCEPTED)
+        return make_response({MESSAGE: MONGO_UPDATED}, status.HTTP_200_OK)
     except ValueError as e:
         return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
     except errors.DuplicateKeyError as e:

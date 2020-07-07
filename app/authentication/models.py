@@ -1,9 +1,19 @@
 from typing import Dict
 import authentication.constants as const
 import constants as constants
-from manage import microservice_db, bcrypt
+from manage import microservice_db, bcrypt, app
 from bson.objectid import ObjectId
+from datetime import timedelta, datetime
+from flask import jsonify
+from pymongo import ReturnDocument
 
+def login_user(username, password) -> dict or None:
+    user = get_user({const.USERNAME: username})
+    if user and user[const.STATUS]!= const.DELETED and bcrypt.check_password_hash(user[const.PASSWORD], password):
+        if user[const.STATUS] == const.INACTIVE:
+            change_status_user({const.EMAIL: user[const.EMAIL]}, const.ACTIVE) 
+        return user
+    return None 
 
 def create_dict(old_dict, new_list) -> dict:
     """
@@ -70,27 +80,26 @@ def add_user(user_raw):
     """
     
     """
-    required = [const.USER_ROLE, const.USER_TYPE, const.PASSWORD, const.EMAIL, const.USERNAME]
-    if all([user_raw.get(k) for k in required]):
-        user = create_dict(user_raw, required + [const.NAME])
-        user[const.PASSWORD] = bcrypt.generate_password_hash(user[const.PASSWORD]).decode(const.UTF_8)
-        if user.get(const.FULL_NAME):
-            user[const.NAME] = user[const.FULL_NAME]
-        return microservice_db[constants.USERS_COLLECTION].insert_one(user)
-    else:
-        raise ValueError(const.NO_REQUIRED_FIELD)
+    required = [const.USER_ROLE, const.USER_TYPE, const.EMAIL, const.PASSWORD, const.USERNAME]
+    user = get_user({const.EMAIL: user_raw[const.EMAIL]})
+    if not user or user.get(const.STATUS) == const.DELETED:
+        new_user = create_dict(user_raw, required + [const.NAME])
+        if user and user.get(const.USERNAME):
+            new_user[const.USERNAME] = user.get(const.USERNAME)
+        new_user[const.PASSWORD] = bcrypt.generate_password_hash(user_raw[const.PASSWORD]).decode(const.UTF_8)
+        new_user[const.STATUS] = const.INACTIVE
+        if new_user.get(const.FULL_NAME):
+            new_user[const.NAME] = new_user[const.FULL_NAME]
+        if microservice_db[constants.USERS_COLLECTION].find_one_and_update({const.EMAIL: new_user[const.EMAIL]}, {const.SET: new_user}, upsert = True, return_document=ReturnDocument.AFTER):
+            return new_user[const.USERNAME]
+    return None
 
 
-def delete_user(user_object_id):
+def change_status_user(key_arg, state) -> (Dict[str, str] or None):
     """
-    :param user_object_id:
-    Takes the user object id to mark the user's status in mongodb as deleted.
-    :return: the number of user has marked as deleted
+
     """
-    return microservice_db[constants.USERS_COLLECTION].update_one(
-        {const.MONGO_ID: ObjectId(user_object_id)},
-        {constants.SET: {const.STATUS: const.DELETED}}
-    ).matched_count
+    return microservice_db[constants.USERS_COLLECTION].update_one(key_arg, {const.SET : {const.STATUS: state}})
 
 
 def update_user(user_object_id, update_set_raw):

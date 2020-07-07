@@ -25,17 +25,24 @@ FIRST_NAME = 'first_name'
 LAST_NAME = 'last_name'
 USER_ROLE = 'role'
 USER_TYPE = 'type'
+ACTIVE = 'Active'
+INACTIVE = 'Inactive'
+DELETED = 'Deleted'
 STATUS = 'status'
+SET = '$set'
 
 NE = '$ne'
 DELETED = 'Deleted'
 AUDIT_FREQUENCY = 'audit_frequency'
 
+CREATED = " is created, email is sent"
 DUPLICATE_ERROR = "Update value already exists"
 NOT_ALLOWED_UPDATE = "No Field is allowed to update"
 NO_REQUIRED_FIELD = "Some Required Value missed"
 INVALID_USER_OBJECT_ID = "Invalid User ObjectID"
 USER_ID_NOT_FOUND = "User ID is not found"
+ACCOUNT_EXIST = "Account is already exist."
+REACTIVATED = " is reactivated, reset password email is sent"
 FORGOT_PASSWORD = "FORGOT PASSWORD"
 RESET_PASSWORD_KEY = "RESET_PASSWORD_KEY"
 NO_TOKEN_RESPONSE = "<h4>No Token Supplied</h4>"
@@ -521,7 +528,7 @@ PASSWORD_RESET_TEMPLATE = Template(
                               <table width="100%" border="0" cellspacing="0" cellpadding="0" role="presentation">
                                 <tr>
                                   <td align="center">
-                                    <a href="$password_link" class="f-fallback button button--green" target="_blank" style="color:white;">Reset your password</a>
+                                    <h1>Please use this password to reset your password: $password</h1>
                                   </td>
                                 </tr>
                               </table>
@@ -532,14 +539,6 @@ PASSWORD_RESET_TEMPLATE = Template(
                         <p>Thanks,
                           <br>The iQuartic Team</p>
                         <!-- Sub copy -->
-                        <table class="body-sub" role="presentation">
-                          <tr>
-                            <td>
-                              <p class="f-fallback sub">If you’re having trouble with the button above, copy and paste the URL below into your web browser.</p>
-                              <p class="f-fallback sub">$password_link</p>
-                            </td>
-                          </tr>
-                        </table>
                       </div>
                     </td>
                   </tr>

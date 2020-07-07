@@ -5,10 +5,10 @@ from pymongo import errors
 import jwt
 from flask import jsonify, Request, redirect, make_response
 from flask_api import status
-from flask_jwt_extended import create_access_token
 from flask_mail import Message
 import authentication.constants as const
 from authentication.models import (
+    login_user,
     create_dict,
     response_user,
     get_user,
@@ -16,13 +16,14 @@ from authentication.models import (
     update_user_password_id,
     get_users,
     add_user,
-    delete_user,
-    update_user
+    update_user,
+    change_status_user
 )
 from constants import *
 from logger import AuthenticationLogger as logger
 from manage import app, mail, bcrypt
 from bson.objectid import ObjectId
+from flask_jwt_extended import create_access_token
 
 
 def login_response(request: Request) -> (str, int):
@@ -38,44 +39,31 @@ def login_response(request: Request) -> (str, int):
     :return json_response, status:
     """
     auth = request.authorization
-    if not auth or not auth.username or not auth.password:
+    if not auth or not auth.password or not auth.username:
         logger.info("Username or password not found in request.")
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
-
-    user = get_user({const.USERNAME: auth.username})
+    user = login_user(auth.username, auth.password)
     if not user:
-        logger.error(
-            "No User found against the provided username. Please verify the credentials again!"
-        )
+        logger.info("Username or password not found in request.")
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
-
-    if bcrypt.check_password_hash(user[const.PASSWORD], auth.password):
+    else:
         token = create_access_token(
             identity=str(user[const.MONGO_ID]),
             user_claims=create_dict(user, [const.USER_TYPE, const.USER_ROLE]),
             expires_delta=timedelta(minutes=app.config[const.TOKEN_EXPIRE_DELTA]),
         )
-        logger.info(
-            "Token has been created successfully against the user. Returning the response now"
-        )
-        return (
-            jsonify(
+        user = jsonify(
                 {**response_user(user),
                  **{
                      const.TOKEN: token,
                      const.USER_ID: str(user[const.MONGO_ID]),
                      const.TOKEN_EXPIRY_MINUTES: app.config[const.TOKEN_EXPIRE_DELTA] * 60,
-                 }}),
-            status.HTTP_200_OK,
-        )
-
-    logger.error(
-        f"Passwords do not match for {auth.username}. Please check the password and try again!"
-    )
-    return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
+                 }})
+        
+        return user, status.HTTP_200_OK
 
 
-def get_message_body(username: str, user_email: str) -> Template:
+def get_message_body(username: str, user_email: str, password: str) -> Template:
     """
     :param username:
     :param user_email:
@@ -91,13 +79,12 @@ def get_message_body(username: str, user_email: str) -> Template:
         },
         app.config.get(const.RESET_PASSWORD_KEY),
     ).decode(const.UTF_8)
-    reset_password_link = f"{app.config.get(const.RESET_PASSWORD_LINK)}?token={token}"
     return const.PASSWORD_RESET_TEMPLATE.substitute(
-        name=username.title(), password_link=reset_password_link
+        name=username.title(), password=password
     )
 
 
-def send_email(username: str, user_email: str) -> None:
+def send_email(username: str, user_email: str, password: str) -> None:
     """
     :param username:
     :param user_email:
@@ -110,7 +97,7 @@ def send_email(username: str, user_email: str) -> None:
         sender=app.config.get(const.MAIL_SENDER),
         recipients=[user_email],
     )
-    msg.html = get_message_body(username, user_email)
+    msg.html = get_message_body(username, user_email, password)
     msg.msgId = msg.msgId.split(const.MSG_ID_SEPARATOR)[0] + const.SYSTEM_NAME
     mail.send(msg)
 
@@ -215,15 +202,20 @@ def add_user_response(request: Request):
     """
 
     """
+    required = [const.USER_ROLE, const.USER_TYPE, const.EMAIL, const.PASSWORD, const.USERNAME]
+    user_raw = request.json
+    if not all([user_raw.get(k) for k in required]):
+        return make_response({ERROR: const.NO_REQUIRED_FIELD}, status.HTTP_400_BAD_REQUEST)
     try:
-        user = add_user(request.json)
-        return make_response({const.USER_ID: str(user.inserted_id)}, status.HTTP_201_CREATED)
-    except ValueError as e:
-        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
-    except errors.DuplicateKeyError as e:
-        return make_response({ERROR: str(e)}, status.HTTP_409_CONFLICT)
+        new_username = add_user(user_raw)
+
+        if new_username:
+            send_email(new_username, user_raw[const.EMAIL], user_raw[const.PASSWORD])
+            return make_response({MESSAGE: str(user_raw[const.EMAIL]) + const.CREATED}, status.HTTP_200_OK)
+        return make_response({ERROR: const.ACCOUNT_EXIST}, status.HTTP_409_CONFLICT)
     except errors.WriteError as e:
         return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
+
 
 
 def delete_user_response(user_id):
@@ -231,8 +223,8 @@ def delete_user_response(user_id):
 
     """
     try:
-        deleted = delete_user(user_id)
-        return make_response({DELETE: deleted}, status.HTTP_202_ACCEPTED)
+        deleted = change_status_user({const.MONGO_ID: ObjectId(user_id)}, const.DELETED)
+        return make_response({MESSAGE: str(user_id)}, status.HTTP_202_ACCEPTED)
     except Exception as e:
         return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
 

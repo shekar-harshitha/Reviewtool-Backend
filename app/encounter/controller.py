@@ -6,7 +6,7 @@ from encounter.views import (
     get_patient_encounters,
     initialize_encounter,
     initialize_encounter_finalreviewtool,
-    update_encounter_finalreviewtool,
+    edit_encounter,
     update_encounter_end_position,
     get_encounter_attestations,
     add_dos_encounters,
@@ -50,11 +50,11 @@ def add_encounter_finalreviewtool(patient_object_id):
 
 
 @encounter.route(
-    "/final-review-tool/update/<encounter_object_id>",
+    "/edit/<encounter_object_id>",
     methods=[microservice_constants.PUT],
 )
 @jwt_required
-def update_encounter_finalreviewtool_view(encounter_object_id):
+def edit_encounter(encounter_object_id):
     """
     This API will update encounter in encounter collection with the given dos, dob,
     patient_name and provider.
@@ -62,7 +62,7 @@ def update_encounter_finalreviewtool_view(encounter_object_id):
     in encounter collection
     :return: JSON
     """
-    return update_encounter_finalreviewtool(request, encounter_object_id)
+    return edit_encounter_response(request, encounter_object_id)
 
 
 @encounter.route("/last/<patient_object_id>", methods=[microservice_constants.GET])

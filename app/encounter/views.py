@@ -101,7 +101,7 @@ class JSONEncoder(json.JSONEncoder):
         return json.JSONEncoder.default(self, o)
 
 
-def update_encounter_finalreviewtool(request, encounter_object_id):
+def edit_encounter_response(request, encounter_object_id):
     """
     This function will update an existing encounter with DOS, DOB, Provider, PatientName and
     upon request from finalreviewtool.
@@ -135,7 +135,7 @@ def update_encounter_finalreviewtool(request, encounter_object_id):
     try:
         dos = payload[app_constants.DOS]
         dob = payload[app_constants.DOB]
-        provider = payload[app_constants.PROVIDER]
+        providerCred = payload[app_constants.PROVIDER_CRED]
         patient_name = payload[app_constants.PATIENT_NAME]
     except Exception as identifier:
         logger.error(str(identifier))
@@ -149,7 +149,7 @@ def update_encounter_finalreviewtool(request, encounter_object_id):
         app_constants.SET_FUNCTION: {
             app_constants.DOS: dos,
             app_constants.DOB: dob,
-            app_constants.PROVIDER: provider,
+            app_constants.PROVIDER_CRED: providerCred,
             app_constants.PATIENT_NAME: patient_name,
         }
     }

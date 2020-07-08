@@ -82,17 +82,18 @@ def add_user(user_raw):
     """
     required = [const.USER_ROLE, const.USER_TYPE, const.EMAIL, const.PASSWORD, const.USERNAME]
     user = get_user({const.EMAIL: user_raw[const.EMAIL]})
-    if not user or user.get(const.STATUS) == const.DELETED:
-        new_user = create_dict(user_raw, required + [const.NAME])
-        if user and user.get(const.USERNAME):
-            new_user[const.USERNAME] = user.get(const.USERNAME)
-        new_user[const.PASSWORD] = bcrypt.generate_password_hash(user_raw[const.PASSWORD]).decode(const.UTF_8)
-        new_user[const.STATUS] = const.INACTIVE
-        if new_user.get(const.FULL_NAME):
-            new_user[const.NAME] = new_user[const.FULL_NAME]
-        if microservice_db[constants.USERS_COLLECTION].find_one_and_update({const.EMAIL: new_user[const.EMAIL]}, {const.SET: new_user}, upsert = True, return_document=ReturnDocument.AFTER):
-            return new_user[const.USERNAME]
-    return None
+    if user and user.get(const.STATUS) != const.DELETED:
+        return None
+    
+    new_user = create_dict(user_raw, required + [const.NAME])
+    if new_user.get(const.FULL_NAME):
+        new_user[const.NAME] = new_user.get(const.FULL_NAME)
+    if user and user.get(const.USERNAME):
+        new_user[const.USERNAME] = user.get(const.USERNAME)
+    new_user[const.PASSWORD] = bcrypt.generate_password_hash(user_raw[const.PASSWORD]).decode(const.UTF_8)
+    new_user[const.STATUS] = const.INACTIVE
+    if microservice_db[constants.USERS_COLLECTION].find_one_and_update({const.EMAIL: new_user[const.EMAIL]}, {const.SET: new_user}, upsert = True, return_document=ReturnDocument.AFTER):
+        return new_user[const.USERNAME]
 
 
 def change_status_user(key_arg, state) -> (Dict[str, str] or None):

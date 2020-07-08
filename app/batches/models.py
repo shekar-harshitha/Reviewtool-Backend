@@ -100,7 +100,7 @@ def update_batch(update_set_raw):
     # group batch_id by editable_fields
     for item in update_set_raw:
         if item.get(const.BATCH_ID) is None:
-            break
+            continue
         for key in editable_fields:
             if item.get(key):
                 update_set[key].setdefault(item[key], []).append(ObjectId(item[const.BATCH_ID]))

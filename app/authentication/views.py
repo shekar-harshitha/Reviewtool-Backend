@@ -213,7 +213,7 @@ def add_user_response(request: Request):
             send_email(new_username, user_raw[const.EMAIL], user_raw[const.PASSWORD])
             return make_response({MESSAGE: str(user_raw[const.EMAIL]) + const.CREATED}, status.HTTP_200_OK)
         return make_response({ERROR: const.ACCOUNT_EXIST}, status.HTTP_409_CONFLICT)
-    except errors.WriteError as e:
+    except Exception as e:
         return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
 
 

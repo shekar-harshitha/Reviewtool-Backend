@@ -29,7 +29,7 @@ DATA_NOT_EXISTS = {
 }
 
 LINK_NOT_FOUND = {
-    "message":" 404 URL Not Found "
+    "error":" 404 URL Not Found "
 }
 
 # Database Constants

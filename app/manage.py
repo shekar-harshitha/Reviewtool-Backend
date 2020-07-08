@@ -183,7 +183,7 @@ def healthz():
 #url not found
 @app.errorhandler(status.HTTP_404_NOT_FOUND)
 def not_found(e):
-    return make_response(const.LINK_NOT_FOUND.get(const.MESSAGE), status.HTTP_404_NOT_FOUND)
+    return make_response(const.LINK_NOT_FOUND, status.HTTP_404_NOT_FOUND)
 
 if __name__ == "__main__":
     """

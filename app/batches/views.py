@@ -59,7 +59,7 @@ def get_batch_response(batch_id) -> (str, {str, str or bool}):
 def update_batch_response(request: Request):
     try:
         matched = update_batch(request.json)
-        return make_response({MONGO_UPDATED: matched}, status.HTTP_202_ACCEPTED)
+        return make_response({MESSAGE: MONGO_UPDATED}, status.HTTP_200_OK)
    
     except Exception as e:
         return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)

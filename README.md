@@ -30,6 +30,17 @@ Update mongo
     mongo < ./devops/mongodb/user.js
 
 
+Import from file 
+--------------------
+
+    wget https://customer-iquartic.s3.amazonaws.com/Mongoimport/modelMappings.json
+    kubectl cp modelMappings.json mongo-db-deployment-6dc759d459-dlr5v:/modelMappings.json -n uat4
+    kubectl cp modelMappings.json mongo-db-deployment-5bc4b4f4ff-mgh49:/modelMappings.json -n uat2
+
+    kubectl exec -it mongo-db-deployment-5bc4b4f4ff-mgh49 /bin/bash -n uat2
+
+    mongoimport --collection=modelMappings --db=iquartic --jsonArray --file=modelMappings.json
+
 Build local 
 ---------------
 

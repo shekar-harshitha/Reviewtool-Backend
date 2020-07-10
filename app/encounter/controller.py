@@ -23,6 +23,7 @@ encounter = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
 
 
 @encounter.route("/add/<patient_object_id>", methods=[microservice_constants.PUT])
+@jwt_required
 def add_encounter(patient_object_id):
     """
     This API will add encounter in encounter collection with the given dos

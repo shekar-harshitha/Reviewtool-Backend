@@ -11,6 +11,7 @@ from workflow_mangement_view.models import (
     update_state_model,
     update_comment_model,
     make_medical_charts,
+    make_medical_charts_batch,
     update_attestation_model,
     update_time_to_review_model,
     get_status_id
@@ -248,6 +249,11 @@ class JSONEncoder(json.JSONEncoder):
         if isinstance(o, ObjectId):
             return str(o)
         return json.JSONEncoder.default(self, o)
+        if isinstance(o, datetime):
+            if o.utcoffset() is not None:
+                o = o - o.utcoffset()
+            return o.strftime("%Y-%m-%d")
+        return json.JSONEncoder.default(self, o)
 
 def get_all_medical_charts(user_id, user_type):
     """
@@ -272,6 +278,21 @@ def get_medical_charts_by_status(status_id):
     try: 
         status_id = ObjectId(status_id)
         resp = make_medical_charts(status_id = status_id)
+
+        resp = JSONEncoder().encode(resp)
+
+        return resp, status.HTTP_200_OK
+    except Exception as e:
+        return make_response({ERROR: str(e) + const.NOT_FOUND}, status.HTTP_404_NOT_FOUND)
+
+def get_medical_charts_by_batch(batch_id):
+    """
+    This function get all the reocrds from collections and return in
+    the form of medical charts
+    """
+    try: 
+        batch_id = ObjectId(batch_id)
+        resp = make_medical_charts_batch(batch_id)
 
         resp = JSONEncoder().encode(resp)
 

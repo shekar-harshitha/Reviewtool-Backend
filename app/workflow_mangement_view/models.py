@@ -81,7 +81,7 @@ def make_medical_charts(status_id = None, chart_id = None):
                      {
                          'from': constant.PATIENT_RECORD_COLLECTION,
                          const.LOCALFIELD: const.MONGO_ID,
-                         const.FORIEGN_FILED: const.PATIENT_MSID,
+                         const.FORIEGN_FIELD: const.PATIENT_MSID,
                          'as': const.OCR_CHARTS
                      }},
                     {const.UNWIND: '$' + const.OCR_CHARTS},
@@ -142,6 +142,82 @@ def make_medical_charts(status_id = None, chart_id = None):
             if state[const.STATE] not in worlflow_id:
                 return_charts.append(state)
         return return_charts
+    except AttributeError as identifier:
+        logger.error(str(identifier))
+        return None
+
+def make_medical_charts_batch(batchID):
+    """
+    This function queries the `Patient collection` in db to get Patient_ID
+    and PDF_PAGES and Object_id on the basis of Object_id from `Patient Collections`
+    it will get some attirbutes from ` Patient Record Status Collection`
+    and make a medical charts
+    """
+    try:
+
+        pipeline = [{const.MATCH: {const.MONGO_ID: batchID}},
+                    {const.LOOKUP:
+                     {
+                         'from': constant.PATIENT_COLLECTION,
+                         const.LOCALFIELD: constant.PATIENT_COLLECTION + "." + const.PATIENT_OBJECT_ID,
+                         const.FORIEGN_FIELD: const.MONGO_ID,
+                         'as': const.OCR_CHARTS
+                     }},
+                     {const.UNWIND: '$' + const.OCR_CHARTS},
+                     {const.LOOKUP:
+                     {
+                         'from': constant.PATIENT_RECORD_COLLECTION,
+                         const.LOCALFIELD: const.OCR_CHARTS + "." + const.MONGO_ID,
+                         const.FORIEGN_FIELD: const.PATIENT_MSID,
+                         'as': const.RECORD_STATUS
+                     }},
+                    {const.UNWIND: '$' + const.RECORD_STATUS},
+                    {const.UNWIND: '$' + const.RECORD_STATUS + "." + const.STATEHISTORY},
+                    {const.SORT: {
+                        const.OCR_CHARTS + "." + const.STATEHISTORY + "." + const.TIME_STAMP_MONGO_KEY: -1
+                    }},
+                    {const.GROUP:
+                     {
+                         const.MONGO_ID: '$' + const.OCR_CHARTS + "." + const.MONGO_ID,
+                         const.BATCH_ID: {'$push': "$" + const.BATCH_ID},
+                         const.ASSIGNEE: {
+                             '$push': {
+                                 '$ifNull': ['$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.ASSIGNEE, None]}
+                         },
+                         const.ASSIGNED_DATE_MONGO_KEY: {
+                             '$push': {
+                                 '$ifNull': ['$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.ASSIGNED_DATE_MONGO_KEY, None]}},
+                        const.COMMENT: {
+                             '$push': {
+                                 '$ifNull': ['$' + const.OCR_CHARTS + "." + const.COMMENT, None]}
+                         },
+                         const.PDF_PAGES: {
+                             '$push': {
+                                 '$ifNull': ['$' + const.OCR_CHARTS + "." + const.PAGES, None]}
+                         },
+                         const.PATIENT_ID: {'$push': '$' + const.OCR_CHARTS + "." + const.PATIENTID},
+                         const.STATE: {
+                             '$push': {
+                                 '$ifNull': ['$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.STATE, None]}
+                         },
+                         const.PRIORITY: {"$push": '$' + const.PRIORITY}
+                     }},
+                    {const.PROJECT:
+                     {
+                        const.MONGO_ID: 1,
+                        const.BATCH_ID: {const.ARRAY_ELEMENT_AT: ['$' + const.BATCH_ID, 0]}, 
+                        const.ASSIGNEED: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNEE, 0]},
+                        const.ASSIGNED_DATE: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNED_DATE_MONGO_KEY, 0]},
+                        const.COMMENT: {const.ARRAY_ELEMENT_AT: ['$' + const.COMMENT, 0]},
+                        const.PDF_PAGES: {const.ARRAY_ELEMENT_AT: ['$' + const.PDF_PAGES, 0]},
+                        const.PATIENT_ID: {const.ARRAY_ELEMENT_AT: ['$' + const.PATIENT_ID, 0]},
+                        const.STATE: {const.ARRAY_ELEMENT_AT: ['$' + const.STATE, -1]},
+                        const.PRIORITY: {const.ARRAY_ELEMENT_AT: ['$' + const.PRIORITY, 0]}
+                     }
+                    }
+                    ]
+        charts = list(db[constant.BATCHES_COLLECTION].aggregate(pipeline))
+        return charts
     except AttributeError as identifier:
         logger.error(str(identifier))
         return None

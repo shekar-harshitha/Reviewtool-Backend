@@ -11,11 +11,14 @@ ERROR = "error"
 NOT_FOUND = " not found"
 
 USER_ID = "userId"
+BATCH_ID = "batchID"
 STATE = "state"
 ASSIGNEE = "assignee"
 ASSIGNED_DATE = "assigned_date"
 PATIENT_ID = "patientId"
+PATIENTID = "patientID"
 PATIENT_MSID = "patientMSID"
+PATIENT_OBJECT_ID = "patientObjectId"
 STATEHISTORY_STATE = "stateHistory.state"
 STATEHISTORY_TIMESTAMP = "stateHistory.timestamp"
 STATEHISTORY_SET_ASSIGNEE = "stateHistory.$.assignee"
@@ -30,6 +33,8 @@ STATEHISTORY = "stateHistory"
 COMMENT = "comment"
 COMMENTS = "comments"
 VALID = "valid"
+RECORD_STATUS = "RecordStatus"
+PRIORITY = "priority"
 
 ATTESTOR = "attestor"
 ATTESTATION_STATE = "attestationState"
@@ -61,7 +66,7 @@ ASSIGNEED = 'assigned'
 
 LOOKUP = '$lookup'
 LOCALFIELD = 'localField'
-FORIEGN_FILED = 'foreignField'
+FORIEGN_FIELD = 'foreignField'
 OCR_CHARTS = 'ocr_charts'
 UNWIND = '$unwind'
 PUSH_PATIENT_ID = {'$push': '$patientID'}
@@ -98,6 +103,6 @@ OCR_CHARTS_STATEHISTORY_ASSIGNEE = '$ocr_charts.stateHistory.assignee'
 OCR_CHARTS_STATEHISTORY_STATE = '$ocr_charts.stateHistory.state'
 
 OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE = '$ocr_charts.stateHistory.assignedDate'
-PAGES = '$pdfPages'
+PAGES = 'pdfPages'
 LABEL = 'label'
 IGNORE_STATES = ['Accepted']

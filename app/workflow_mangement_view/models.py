@@ -96,7 +96,7 @@ def make_medical_charts(status_id = None, chart_id = None):
                          const.PATIENT_ID: const.PUSH_PATIENT_ID,
                          const.PDF_PAGES: {
                              '$push': {
-                                 '$ifNull': [const.PAGES, None]}
+                                 '$ifNull': ['$' + const.PAGES, None]}
                          },
 
                          const.COMMENT: {

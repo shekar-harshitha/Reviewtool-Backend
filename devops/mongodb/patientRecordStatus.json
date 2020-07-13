@@ -1,0 +1,1830 @@
+[
+    {
+        "_id": {
+            "$oid": "5e188c27181f25122004aa33"
+        },
+        "patientMSID": {
+            "$oid": "5e188c27181f25122004aa32"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-10T14:45:36.367Z"
+                },
+                "assignedDate": "2020-01-10",
+                "assignee": "5e187aa5d623dcebb059f498"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-10T14:51:30.766Z"
+                },
+                "assigned_date": "2020-01-10",
+                "assignee": "5e187aa5d623dcebb059f498",
+                "assignedDate": "2020-01-10"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-10T14:57:10.104Z"
+                }
+            }
+        ],
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-10T14:57:10.101Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e1c35afc90257394e491048"
+        },
+        "patientMSID": {
+            "$oid": "5e1c35afc90257394e491047"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-13T14:19:52.832Z"
+                },
+                "assignedDate": "2020-01-14",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f498"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T11:55:47.679Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T11:44:47.833Z"
+                },
+                "assignedDate": "2020-01-14",
+                "assignee": "5e187aa5d623dcebb059f491"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-01-14T09:36:44.216Z"
+                },
+                "assigned_date": "2020-01-13",
+                "assignee": "5e187aa5d623dcebb059f491",
+                "assignedDate": "2020-01-14"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f412"
+                },
+                "timestamp": {
+                    "$date": "2020-01-14T09:36:40.051Z"
+                },
+                "assigned_date": "2020-01-13",
+                "assignee": "5e187aa5d623dcebb059f491",
+                "assignedDate": "2020-01-14"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa5d623dcebb059f484"
+                },
+                "timestamp": {
+                    "$date": "2020-01-13T10:50:21.252Z"
+                },
+                "assigned_date": "2020-01-13",
+                "assignee": "5e187aa5d623dcebb059f491"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa5d623dcebb059f47e"
+                },
+                "timestamp": {
+                    "$date": "2020-01-13T10:50:26.056Z"
+                },
+                "assigned_date": "2020-01-13",
+                "assignee": "5e187aa5d623dcebb059f491"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa5d623dcebb059f472"
+                },
+                "timestamp": {
+                    "$date": "2020-01-13T10:50:30.536Z"
+                },
+                "assigned_date": "2020-01-13",
+                "assignee": "5e187aa5d623dcebb059f491"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f430"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T10:35:29.649Z"
+                },
+                "assigned_date": "2020-01-13",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                },
+                "assignedDate": "2020-01-24"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f42a"
+                },
+                "timestamp": {
+                    "$date": "2020-01-14T09:38:58.255Z"
+                },
+                "assigned_date": "2020-01-13",
+                "assignee": "5e187aa5d623dcebb059f491",
+                "assignedDate": "2020-01-14"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T20:30:53.019Z"
+                }
+            }
+        ],
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-24T20:30:53.184Z"
+            }
+        },
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 56
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e1c9283dae810c4a25324fb"
+        },
+        "patientMSID": {
+            "$oid": "5e1c9283dae810c4a25324fa"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-13T15:54:27.194Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-17T15:37:21.013Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-05-17T21:05:22.464Z"
+                },
+                "assignedDate": "2020-06-12",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f430"
+                },
+                "timestamp": {
+                    "$date": "2020-01-17T15:36:28.887Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T17:22:45.743Z"
+                },
+                "assignedDate": "2020-01-29",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f498"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-02-26T13:57:01.328Z"
+                }
+            }
+        ],
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa3d623dcebb059f3fa"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-27T21:19:09.037Z"
+            }
+        },
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 11
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e1ea069dae810c4a253258f"
+        },
+        "patientMSID": {
+            "$oid": "5e1ea069dae810c4a253258e"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-02-26T13:59:22.819Z"
+                },
+                "assignedDate": "2020-02-26",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa5d623dcebb059f472"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T16:30:38.073Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-02-04T23:51:09.601Z"
+                },
+                "assignedDate": "2020-02-04",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-03-30T22:33:34.842Z"
+                },
+                "assignedDate": "2020-03-30",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-02-26T14:00:58.816Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 91
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e20781cdae810c4a25325a3"
+        },
+        "patientMSID": {
+            "$oid": "5e20781cdae810c4a25325a2"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T16:24:43.338Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e1c6f60149489968b084571"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-17T15:20:32.31Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e1c6f60149489968b084571"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-02-26T14:01:22.552Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-03-30T22:32:17.558Z"
+                },
+                "assignedDate": "2020-03-30",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 44
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e2078bbdae810c4a25325bb"
+        },
+        "patientMSID": {
+            "$oid": "5e2078bbdae810c4a25325ba"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-16T14:56:55.508Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-03-02T10:23:13.221Z"
+                },
+                "assignedDate": "2020-02-29",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T19:56:21.074Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f49f"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-03-02T10:22:52.504Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 6
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e2078bddae810c4a25325bf"
+        },
+        "patientMSID": {
+            "$oid": "5e2078bddae810c4a25325be"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T17:15:15.873Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e1c6f60149489968b084571"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f466"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T11:33:40.969Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T14:47:43.561Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e1c6f60149489968b084571"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T15:57:46.379Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e1c6f60149489968b084571"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T17:19:55.548Z"
+                },
+                "assignedDate": "2020-06-12",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T15:04:51.388Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f430"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T15:05:48.036Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e1c6f60149489968b084571"
+                }
+            }
+        ],
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f430"
+            },
+            "attestor": {
+                "$oid": "5e1c6f60149489968b084571"
+            },
+            "timestamp": {
+                "$date": "2020-01-25T15:05:48.046Z"
+            }
+        },
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 2
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e2078bddae810c4a25325c3"
+        },
+        "patientMSID": {
+            "$oid": "5e2078bddae810c4a25325c2"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T12:11:08.427Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T17:35:52.745Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e1c6f60149489968b084571"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T16:47:37.036Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e1c6f60149489968b084571"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T21:22:08.392Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f42a"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T16:07:35.462Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f430"
+                },
+                "timestamp": {
+                    "$date": "2020-01-25T16:22:48.573Z"
+                },
+                "assignedDate": "2020-01-25",
+                "assignee": {
+                    "$oid": "5e1c6f60149489968b084571"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-27T18:26:35.659Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 4
+        },
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-27T18:26:35.881Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e2079a8dae810c4a253260c"
+        },
+        "patientMSID": {
+            "$oid": "5e2079a8dae810c4a253260b"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-28T14:46:51.868Z"
+                },
+                "assignedDate": "2020-01-28",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-02-10T21:54:04.402Z"
+                },
+                "assignedDate": "2020-02-10",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f412"
+                },
+                "timestamp": {
+                    "$date": "2020-01-17T15:41:49.399Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-02-10T21:51:29.037Z"
+                },
+                "assignedDate": "2020-02-10",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-03-30T22:31:59.265Z"
+                },
+                "assigned_date": "2020-01-23",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                },
+                "assignedDate": "2020-03-30"
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f466"
+                },
+                "timestamp": {
+                    "$date": "2020-02-10T21:51:20.908Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 8
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e21dbb2810a276366172545"
+        },
+        "patientMSID": {
+            "$oid": "5e21dbb2810a276366172544"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-17T16:10:57.73Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T21:28:22.195Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f430"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T22:01:49.969Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T22:06:51.722Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 8
+        },
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-24T22:06:51.753Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e21dc97810a27636617255f"
+        },
+        "patientMSID": {
+            "$oid": "5e21dc97810a27636617255e"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T20:05:56.519Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-27T09:49:47.412Z"
+                },
+                "assignedDate": "2020-02-04",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f498"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f42a"
+                },
+                "timestamp": {
+                    "$date": "2020-01-23T23:15:52.502Z"
+                },
+                "assignedDate": "2020-01-23",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f430"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T09:29:56.622Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-03-28T20:13:45.71Z"
+                },
+                "assignedDate": "2020-03-28",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f498"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 50
+        },
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f430"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-24T09:29:56.616Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e21ddca810a276366172583"
+        },
+        "patientMSID": {
+            "$oid": "5e21ddca810a276366172582"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-17T16:22:33.317Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f42a"
+                },
+                "timestamp": {
+                    "$date": "2020-01-23T23:15:41.319Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f412"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T06:59:18.685Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f49f"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa5d623dcebb059f484"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T07:10:54.67Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T07:11:05.605Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T07:17:15.682Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 218
+        },
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-24T07:17:16.05Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e2836f8810a2763661725af"
+        },
+        "patientMSID": {
+            "$oid": "5e2836f8810a2763661725ae"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-22T11:50:25.28Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T07:54:00.928Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa5d623dcebb059f484"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T07:10:46.07Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T07:54:36.632Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 56
+        },
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-24T07:54:36.996Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e2aa6bfa01c8f669a8c301e"
+        },
+        "patientMSID": {
+            "$oid": "5e2aa6bfa01c8f669a8c301d"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T08:13:45.156Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T08:26:16.045Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T08:19:52.738Z"
+                },
+                "assignedDate": "2020-01-24",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f430"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T08:25:36.904Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-24T08:27:17.629Z"
+                }
+            }
+        ],
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-24T08:27:17.637Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e2e0f8ba01c8f669a8c308e"
+        },
+        "patientMSID": {
+            "$oid": "5e2e0f8ba01c8f669a8c308d"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-26T22:19:23.826Z"
+                },
+                "assignedDate": "2020-01-27",
+                "assignee": ""
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-02-05T00:00:01.868Z"
+                },
+                "assignedDate": "2020-02-05",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f42a"
+                },
+                "timestamp": {
+                    "$date": "2020-02-04T23:46:38.948Z"
+                },
+                "assignedDate": "2020-02-04",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-04-01T21:36:35.168Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 3
+        },
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-04-01T21:36:35.169Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e308600a01c8f669a8c3116"
+        },
+        "patientMSID": {
+            "$oid": "5e308600a01c8f669a8c3115"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-28T19:05:47.452Z"
+                },
+                "assignedDate": "2020-01-28",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f412"
+                },
+                "timestamp": {
+                    "$date": "2020-01-28T19:25:01.153Z"
+                },
+                "assignedDate": "2020-01-28",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 13
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e315bc424227a43fd04aee7"
+        },
+        "patientMSID": {
+            "$oid": "5e315bc424227a43fd04aee6"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T10:18:18.59Z"
+                },
+                "assignedDate": "2020-02-04",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-03-03T23:29:48.885Z"
+                },
+                "assignedDate": "2020-03-03",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-03-24T16:48:40.791Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 68
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e31615624227a43fd04aeea"
+        },
+        "patientMSID": {
+            "$oid": "5e31615624227a43fd04aee9"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T10:56:29.532Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 63
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e3161d224227a43fd04aeec"
+        },
+        "patientMSID": {
+            "$oid": "5e3161d224227a43fd04aeeb"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T10:44:21.447Z"
+                },
+                "assignedDate": "2020-02-04",
+                "assignee": {
+                    "$oid": "5e1c6f3c149489968b08456f"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-05-29T15:50:13.721Z"
+                },
+                "assignedDate": "2020-05-29",
+                "assignee": {
+                    "$oid": "5e1c6f3c149489968b08456f"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 2
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e316685a01c8f669a8c313d"
+        },
+        "patientMSID": {
+            "$oid": "5e316685a01c8f669a8c313c"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T11:07:16.735Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T11:13:40.21Z"
+                },
+                "assignedDate": "2020-02-07",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f491"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 245
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e317c69a01c8f669a8c314b"
+        },
+        "patientMSID": {
+            "$oid": "5e317c69a01c8f669a8c314a"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:37:36.179Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:44:11.617Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:49:41.052Z"
+                }
+            }
+        ],
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-29T12:49:41.892Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e318048a01c8f669a8c3155"
+        },
+        "patientMSID": {
+            "$oid": "5e318048a01c8f669a8c3154"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:54:06.475Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 1
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e318049a01c8f669a8c3159"
+        },
+        "patientMSID": {
+            "$oid": "5e318049a01c8f669a8c3158"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:54:07.565Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 2
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e31805f24227a43fd04af0a"
+        },
+        "patientMSID": {
+            "$oid": "5e31805f24227a43fd04af09"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-02-05T22:08:31.761Z"
+                },
+                "assignedDate": "2020-02-05",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f49f"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T17:22:25.486Z"
+                },
+                "assignedDate": "2020-01-29",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f49f"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 2
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e318074a01c8f669a8c3162"
+        },
+        "patientMSID": {
+            "$oid": "5e318074a01c8f669a8c3161"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:54:51.14Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 2
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e31807724227a43fd04af14"
+        },
+        "patientMSID": {
+            "$oid": "5e31807724227a43fd04af13"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:54:54.311Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-06-02T16:13:57.967Z"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 2
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e31808d24227a43fd04af1a"
+        },
+        "patientMSID": {
+            "$oid": "5e31808d24227a43fd04af19"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:55:15.932Z"
+                },
+                "assignedDate": "2020-01-29",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f41e"
+                },
+                "timestamp": {
+                    "$date": "2020-02-10T21:48:57.91Z"
+                },
+                "assignedDate": "2020-02-10",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-05-25T19:00:34.153Z"
+                },
+                "assignedDate": "2020-05-25",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 4
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e3180a0a01c8f669a8c3170"
+        },
+        "patientMSID": {
+            "$oid": "5e3180a0a01c8f669a8c316f"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:55:34.267Z"
+                },
+                "assignedDate": "2020-06-12",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 5
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e3180b9a01c8f669a8c3177"
+        },
+        "patientMSID": {
+            "$oid": "5e3180b9a01c8f669a8c3176"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:56:00.73Z"
+                },
+                "assignedDate": "2020-02-29",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 12
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e3180cc24227a43fd04af27"
+        },
+        "patientMSID": {
+            "$oid": "5e3180cc24227a43fd04af26"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T12:56:18.732Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-03-30T22:32:36.474Z"
+                },
+                "assignedDate": "2020-03-30",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-03-03T23:41:15.921Z"
+                },
+                "assignedDate": "2020-03-03",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            }
+        ],
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 5
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e31b05fa01c8f669a8c317c"
+        },
+        "patientMSID": {
+            "$oid": "5e31b05fa01c8f669a8c317b"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T16:19:17.725Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T16:23:59.167Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-29T16:26:22.024Z"
+                }
+            }
+        ],
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-01-29T16:26:28.716Z"
+            }
+        }
+    },
+    {
+        "_id": {
+            "$oid": "5e3314aca01c8f669a8c31a3"
+        },
+        "patientMSID": {
+            "$oid": "5e3314aca01c8f669a8c31a2"
+        },
+        "stateHistory": [
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f418"
+                },
+                "timestamp": {
+                    "$date": "2020-01-30T17:41:10.959Z"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f40c"
+                },
+                "timestamp": {
+                    "$date": "2020-01-30T17:42:33.285Z"
+                },
+                "assignedDate": "2020-01-30",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f424"
+                },
+                "timestamp": {
+                    "$date": "2020-01-30T17:42:57.906Z"
+                },
+                "assignedDate": "2020-01-30",
+                "assignee": {
+                    "$oid": "5e187aa5d623dcebb059f48a"
+                }
+            },
+            {
+                "state": {
+                    "$oid": "5e187aa4d623dcebb059f43c"
+                },
+                "timestamp": {
+                    "$date": "2020-02-04T23:38:36.693Z"
+                }
+            }
+        ],
+        "attestation": {
+            "attestationState": {
+                "$oid": "5e187aa4d623dcebb059f43c"
+            },
+            "attestor": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "timestamp": {
+                "$date": "2020-02-04T23:38:36.673Z"
+            }
+        },
+        "timeToReview": {
+            "reviewer": {
+                "$oid": "5e187aa5d623dcebb059f48a"
+            },
+            "time": 7
+        }
+    }
+]

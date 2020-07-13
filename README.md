@@ -15,12 +15,13 @@ Test api
 
     TOKEN=$(curl -s -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -H 'Authorization:Basic b2xpdmVyOm9saXZlcg==' https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/auth/login | jq -r '.token')
 
-    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/patient-status/get-chart/5e20781cdae810c4a25325a2
+    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/patient/get-pages/5e20781cdae810c4a25325a2
 
 
     TOKEN=$(curl -s -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -H 'Authorization: Basic cGF1bDpwYXVs' https://xf1yjx5jk9.execute-api.us-east-1.amazonaws.com/uat2/auth/login | jq -r '.token')
 
     curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://xf1yjx5jk9.execute-api.us-east-1.amazonaws.com/uat2/patient/get-pages/5e20781cdae810c4a25325a2
+
 
 Update mongo
 -------------
@@ -46,3 +47,25 @@ Build local
 
     docker build -t app .
     docker run -it app 
+
+
+Dump / Restore
+---------------
+
+    uat2$ mongoexport -d iquartic -c patientRecordStatus -o patientRecordStatus.json --jsonArray
+    uat2$ kubectl cp  mongo-db-deployment-5bc4b4f4ff-mgh49:/patientRecordStatus.json patietRecordStatus.json -n uat2
+    uat2$ aws s3 cp patientRecordStatus.json s3://customer-iquartic/patientRecordStatus.json
+    
+    uat4$ wget https://customer-iquartic.s3.amazonaws.com/patientRecordStatus.json
+    uat4$ kubectl cp patientRecordStatus.json mongo-db-deployment-6dc759d459-dlr5v:/patientRecordStatus.json -n uat4
+    uat4$ kubectl exec -it mongo-db-deployment-6dc759d459-dlr5v /bin/bash -n uat4 
+    uat4$ mongoimport --collection=patientRecordStatus --db=iquartic --jsonArray --file=patientRecordStatus.json
+
+    uat2$ mongoexport -d iquartic -c pages -o pages.json --jsonArray
+    uat2$ kubectl cp  mongo-db-deployment-5bc4b4f4ff-mgh49:/pages.json pages.json -n uat2
+    uat2$ aws s3 cp pages.json s3://customer-iquartic/pages.json
+
+    uat4$ wget https://customer-iquartic.s3.amazonaws.com/pages.json
+    uat4$ kubectl cp pages.json mongo-db-deployment-6dc759d459-dlr5v:/pages.json -n uat4
+    uat4$ kubectl exec -it mongo-db-deployment-6dc759d459-dlr5v /bin/bash -n uat4 
+    uat4$ mongoimport --collection=pages --db=iquartic --jsonArray --file=pages.json

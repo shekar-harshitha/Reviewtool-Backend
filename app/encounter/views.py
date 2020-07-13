@@ -135,7 +135,7 @@ def edit_encounter_response(request, encounter_object_id):
     try:
         dos = payload[app_constants.DOS]
         dob = payload[app_constants.DOB]
-        providerCred = payload[app_constants.PROVIDER_CRED]
+        provider = payload[app_constants.PROVIDER]
         patient_name = payload[app_constants.PATIENT_NAME]
     except Exception as identifier:
         logger.error(str(identifier))
@@ -149,7 +149,7 @@ def edit_encounter_response(request, encounter_object_id):
         app_constants.SET_FUNCTION: {
             app_constants.DOS: dos,
             app_constants.DOB: dob,
-            app_constants.PROVIDER_CRED: providerCred,
+            app_constants.PROVIDER: provider,
             app_constants.PATIENT_NAME: patient_name,
         }
     }

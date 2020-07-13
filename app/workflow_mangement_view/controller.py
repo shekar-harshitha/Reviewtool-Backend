@@ -11,6 +11,7 @@ from workflow_mangement_view.views import (
     update_time_to_review_view,
     update_attestation_view,
     get_medical_charts_by_status,
+    get_medical_charts_by_batch,
     get_medical_charts_by_chartid
 )
 
@@ -69,6 +70,16 @@ def medical_charts_status(status_id):
     API Call to look up the charts with the given status
     """
     return get_medical_charts_by_status(status_id)
+
+@update_workflow.route("/get-charts-batch/<batch_id>", methods=[const.GET])
+@jwt_required
+@admin_required
+def medical_charts_batch(batch_id):
+    """
+    API Call to look up the charts with the given batch
+    """
+    return get_medical_charts_by_batch(batch_id)
+
 
 @update_workflow.route("/get-chart/<chart_id>", methods=[const.GET])
 @jwt_required

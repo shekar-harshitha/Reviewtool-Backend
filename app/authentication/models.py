@@ -104,7 +104,7 @@ def change_status_user(key_arg, state) -> (Dict[str, str] or None):
 
 
 def update_user(user_object_id, update_set_raw):
-    allowed = [const.EMAIL, const.USER_TYPE, const.USER_ROLE]
+    allowed = [const.EMAIL, const.USER_TYPE, const.USER_ROLE, const.AUDIT_FREQUENCY]
     update_set = dict([(k, update_set_raw[k]) for k in allowed if k in update_set_raw])
     if const.FULL_NAME in update_set_raw:
         update_set[const.NAME]=update_set_raw.get(const.FULL_NAME)

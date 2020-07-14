@@ -25,7 +25,7 @@ def get_encounters(patient_msid):
                 microservice_constants.MONGO_ID: app_constants.ENCOUNTER_OBJECT_ID,
                 app_constants.DOS: app_constants.DATE_OF_SERVICE,
                 app_constants.PATIENT_NAME: app_constants.PATIENT_NAME,
-                app_constants.PROVIDER_CRED: app_constants.PROVIDER,
+                app_constants.PROVIDER: app_constants.PROVIDER,
                 app_constants.DOB: app_constants.DATE_OF_BIRTH,
                 app_constants.DOS_BOUNDARY_ID: app_constants.DOS_BOUNDARY_ID,
                 app_constants.ATTESTATION: app_constants.ATTESTATION,

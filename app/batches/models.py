@@ -31,7 +31,10 @@ def get_batches() -> list:
                                 },
                 const.TYPE: {
                                 const.IFNULL: ["$" + const.TYPE, "-"]
-                            }
+                            },
+                const.STATUS: {
+                    const.IFNULL: ["$" + const.STATUS, "-"]
+                }
             }}
         ]
         batches = list(microservice_db[constants.BATCHES_COLLECTION].aggregate(pipeline))
@@ -77,7 +80,10 @@ def get_batch(obid) -> (Dict[str, str] or None):
                                     },
                     const.TYPE: {
                                     const.IFNULL: ["$" + const.TYPE, "-"]
-                                }
+                                },
+                    const.STATUS: {
+                                    const.IFNULL: ["$" + const.STATUS, "-"]
+                                    }
                 }
             }
         ]
@@ -95,7 +101,7 @@ def update_batch(update_set_raw):
     :return:
     """
     update_rs = 0
-    editable_fields = ['type','priority']
+    editable_fields = ['type','priority', const.STATUS]
     update_set = dict([(field,{}) for field in editable_fields])
     # group batch_id by editable_fields
     for item in update_set_raw:

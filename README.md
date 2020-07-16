@@ -15,9 +15,12 @@ Test api
 
     TOKEN=$(curl -s -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -H 'Authorization:Basic b2xpdmVyOm9saXZlcg==' https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/auth/login | jq -r '.token')
 
-    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/encounter/show-pages/5e2f459ac09dc1f3cece980a
+    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/encounter/show-pages/5e5682a3c09dc1f3ceef0f08
 
+    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/encounter/show-pages/5e29a26bda60a14493bc0e34
 
+    
+    
     TOKEN=$(curl -s -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -H 'Authorization: Basic cGF1bDpwYXVs' https://xf1yjx5jk9.execute-api.us-east-1.amazonaws.com/uat2/auth/login | jq -r '.token')
 
     curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://xf1yjx5jk9.execute-api.us-east-1.amazonaws.com/uat2/patient/get-pages/5e20781cdae810c4a25325a2
@@ -69,3 +72,11 @@ Dump / Restore
     uat4$ kubectl cp pages.json mongo-db-deployment-6dc759d459-dlr5v:/pages.json -n uat4
     uat4$ kubectl exec -it mongo-db-deployment-6dc759d459-dlr5v /bin/bash -n uat4 
     uat4$ mongoimport --collection=pages --db=iquartic --jsonArray --file=pages.json
+
+Mongo Profiling
+-----------
+
+    { "_id" : ObjectId("5e5682a3c09dc1f3ceef0f08") }      
+    use iquartic
+    db.setProfilingLevel(2)
+    db.system.profile.find()

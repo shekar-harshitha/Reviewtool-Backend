@@ -32,5 +32,6 @@ def add_mapping():
     :param request: files, model_type, Year, valid_from, valid_to
     :return:
     """
+    print(request.__dict__.items()) 
     return add_model_mapping_excel(request)
 

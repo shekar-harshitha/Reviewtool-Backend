@@ -17,9 +17,14 @@ Test api
 
     curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/encounter/show-pages/5e5682a3c09dc1f3ceef0f08
 
-    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/encounter/show-pages/5e29a26bda60a14493bc0e34
+    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/patient/get-pdf/5ea88d951e920bf81ee41774
 
-    
+    curl -X POST  -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/mapping/add_mapping \
+        --form 'files=@/home/me/Desktop/Commercial-Model-Mappings.xlsx' \
+        --form 'model_type=Medicare' \
+        --form 'year=FY2020' \
+        --form 'valid_from=10/01/2020' \
+        --form 'valid_until=09/30/2020'
     
     TOKEN=$(curl -s -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -H 'Authorization: Basic cGF1bDpwYXVs' https://xf1yjx5jk9.execute-api.us-east-1.amazonaws.com/uat2/auth/login | jq -r '.token')
 

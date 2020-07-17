@@ -11,6 +11,7 @@ from flask_api import status
 from logger import EncounterLogger as logger
 from save_page.views import add_page, update_page_id, get_current_page_id
 from patient.views import get_current_page_text
+from patient.models import get_patient
 from nlp.models import update_page_positions
 
 
@@ -164,7 +165,7 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
     """
     This function will add a new encounter with DOS, DOB, Provider, PatientName and patient
     object id upon request from finalreviewtool.
-    :param request: DOS, DOB, Provider, PatientName
+    :param request: DOS, DOB, Provider, PatientName, startPageId, endPageId(optional)
     :param patient_object_id: patient_object_id from patient collection
     :return: JSON
     """
@@ -189,6 +190,7 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
         return make_response(
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
+    
 
     payload = json.loads(request.data)
     try:
@@ -196,12 +198,25 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
         dob = payload[app_constants.DOB]
         provider = payload[app_constants.PROVIDER]
         patient_name = payload[app_constants.PATIENT_NAME]
+        startPageId = payload[app_constants.START_PAGE_ID]
+        if not payload[app_constants.END_PAGE_ID]:
+            endPageId = payload[app_constants.START_PAGE_ID]
+        else:
+            endPageId = payload[app_constants.END_PAGE_ID]
     except Exception as identifier:
         logger.error(str(identifier))
         return make_response(
             {microservice_constants.MESSAGE: str(identifier)},
             status.HTTP_400_BAD_REQUEST,
         )
+    
+    # Check if the page Id is in that patient's record Content
+    patient_entry_start = models.get_page_number(ObjectId(patient_object_id), ObjectId(startPageId))
+    patient_entry_end = models.get_page_number(ObjectId(patient_object_id), ObjectId(endPageId))
+                    
+    if not patient_entry_start:
+        logger.error(app_constants.INVALID_PAGE)
+        return make_response(app_constants.INVALID_PAGE, status.HTTP_404_NOT_FOUND)
 
     query = {
         app_constants.DOS: dos,
@@ -209,6 +224,8 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
         app_constants.PROVIDER: provider,
         app_constants.PATIENT_NAME: patient_name,
         app_constants.PATIENT_MSID: make_object_id(patient_object_id),
+        app_constants.POSITIONS_LIST: {app_constants.START_PAGE_ID: make_object_id(startPageId),
+        app_constants.END_PAGE_ID: make_object_id(endPageId)}
     }
     is_inserted = models.add_encounter(query=query)
     if not is_inserted:

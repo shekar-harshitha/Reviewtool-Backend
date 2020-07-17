@@ -33,5 +33,36 @@ def add_mapping():
     :return:
     """
     print(request.__dict__.items()) 
+
+
+    req = request.form
+    print(req)
+
+    # Get individual form values based on the name attribute
+    model_type = request.form.get("model_type")
+    print(model_type)
+    year = request.form.get("year")
+    print(year)
+    valid_from = request.form.get("valid_from")
+    print(year)
+    valid_to = request.form.get("valid_to")
+    print(year)
+
+    file_name = request.form.get("file_name")
+    print(file_name)
+
+    content_length = request.content_length
+    print(f"Content length: {content_length}")
+
+    content_type = request.content_type
+    print(f"Content type: {content_type}")
+
+    mimetype = request.mimetype
+    print(mimetype)
+
+    file = request.files
+    print(file)
+
+
     return add_model_mapping_excel(request)
 

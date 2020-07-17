@@ -44,11 +44,11 @@ def add_mapping():
     year = request.form.get("year")
     print(year)
     valid_from = request.form.get("valid_from")
-    print(year)
+    print(valid_from)
     valid_to = request.form.get("valid_to")
-    print(year)
+    print(valid_to)
 
-    file_name = request.form.get("file_name")
+    file_name = request.form.get("file")
     print(file_name)
 
     content_length = request.content_length

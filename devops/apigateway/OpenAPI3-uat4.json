@@ -7134,16 +7134,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Empty"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "description": "200 response",
@@ -7167,20 +7157,14 @@
           "uri": "http://uat4-iquartic-nlb-73a7fa1e8643ea11.elb.us-east-1.amazonaws.com:5000/mapping/add_mapping",
           "responses": {
             "default": {
-              "statusCode": "200",
-              "responseParameters": {
-                "method.response.header.Access-Control-Allow-Origin": "'*'"
-              }
+              "statusCode": "200"
             }
-          },
-          "requestParameters": {
-            "integration.request.header.Authorization": "method.request.header.Authorization"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
           "connectionId": "d87l9f",
           "httpMethod": "POST",
-          "type": "http"
+          "type": "http_proxy"
         }
       },
       "options": {
@@ -8831,5 +8815,8 @@
         }
       }
     ]
-  }
+  },
+  "x-amazon-apigateway-binary-media-types": [
+    "multipart/form-data"
+  ]
 }

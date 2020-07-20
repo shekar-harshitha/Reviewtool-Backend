@@ -199,7 +199,7 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
         provider = payload[app_constants.PROVIDER]
         patient_name = payload[app_constants.PATIENT_NAME]
         startPageId = payload[app_constants.START_PAGE_ID]
-        if not payload[app_constants.END_PAGE_ID]:
+        if app_constants.END_PAGE_ID not in payload:
             endPageId = payload[app_constants.START_PAGE_ID]
         else:
             endPageId = payload[app_constants.END_PAGE_ID]
@@ -214,7 +214,7 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
     patient_entry_start = models.get_page_number(ObjectId(patient_object_id), ObjectId(startPageId))
     patient_entry_end = models.get_page_number(ObjectId(patient_object_id), ObjectId(endPageId))
                     
-    if not patient_entry_start:
+    if not patient_entry_start or not patient_entry_end:
         logger.error(app_constants.INVALID_PAGE)
         return make_response(app_constants.INVALID_PAGE, status.HTTP_404_NOT_FOUND)
 

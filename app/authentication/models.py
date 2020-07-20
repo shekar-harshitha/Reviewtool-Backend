@@ -26,7 +26,7 @@ def create_dict(old_dict, new_list) -> dict:
 
 
 def response_user(m_user):
-    new_user = create_dict(m_user, [const.EMAIL, const.USER_TYPE, const.USER_ROLE, const.USERNAME, const.AUDIT_FREQUENCY])
+    new_user = create_dict(m_user, [const.EMAIL, const.USER_TYPE, const.USER_ROLE, const.USERNAME, const.AUDIT_FREQUENCY, const.STATUS])
     new_user[const.FULL_NAME] = m_user[const.NAME]
     new_user[const.USER_ID] = str(m_user[const.MONGO_ID])
     new_user[const.CREATION_TIME] = ObjectId(m_user[const.MONGO_ID]).generation_time.strftime("%m/%d/%Y, %H:%M")

@@ -64,6 +64,7 @@ def add_mapping():
     file = request.files
     print(file)
 
-
-    return add_model_mapping_excel(request)
+    response = add_model_mapping_excel(request)
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    return response
 

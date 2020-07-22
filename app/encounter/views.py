@@ -195,8 +195,9 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
     payload = json.loads(request.data)
     try:
         dos = payload[app_constants.DOS]
-        dob = payload[app_constants.DOB]
-        provider = payload[app_constants.PROVIDER]
+        dosBoundaryId = payload[app_constants.DOS_BOUNDARY_ID]
+        dob = payload[app_constants.DATE_OF_BIRTH]
+        provider = payload[app_constants.PROVIDER_NAME]
         patient_name = payload[app_constants.PATIENT_NAME]
         startPageId = payload[app_constants.START_PAGE_ID]
         if app_constants.END_PAGE_ID not in payload:
@@ -221,7 +222,8 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
     query = {
         app_constants.DOS: dos,
         app_constants.DOB: dob,
-        app_constants.PROVIDER: provider,
+        app_constants.DOS_BOUNDARY_ID: dosBoundaryId,
+        app_constants.PROVIDER_NAME: provider,
         app_constants.PATIENT_NAME: patient_name,
         app_constants.PATIENT_MSID: make_object_id(patient_object_id),
         app_constants.POSITIONS_LIST: {app_constants.START_PAGE_ID: make_object_id(startPageId),

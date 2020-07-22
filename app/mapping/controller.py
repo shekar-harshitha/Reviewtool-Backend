@@ -5,6 +5,7 @@ This script contains the route for model mapping related APIs
 from flask import request, Blueprint
 from flask_jwt_extended import jwt_required
 
+import flask
 import constants as microservice_constants
 import mapping.constants as app_constants
 from mapping.views import get_mapping, add_model_mapping, add_model_mapping_excel
@@ -35,21 +36,24 @@ def add_mapping():
     """
     print(request.__dict__.items()) 
 
-
     req = request.form
     print(req)
 
     # Get individual form values based on the name attribute
     model_type = request.form.get("model_type")
-    print(model_type)
+    print("model_type: "+ model_type)
+
     year = request.form.get("year")
-    print(year)
+    print("year: "+ year)
+
     valid_from = request.form.get("valid_from")
-    print(valid_from)
-    valid_to = request.form.get("valid_to")
-    print(valid_to)
+    print("valid_from: "+ valid_from)
+
+    valid_until = request.form.get("valid_until")
+    print("valid_until: "+ valid_until)
 
     file_name = request.form.get("file")
+    print("file_name: ")
     print(file_name)
 
     content_length = request.content_length
@@ -59,12 +63,17 @@ def add_mapping():
     print(f"Content type: {content_type}")
 
     mimetype = request.mimetype
+    print("mimetype: ")
     print(mimetype)
 
     file = request.files
+    print("file: ")
     print(file)
+    
+    add_model_mapping_excel(request)
 
-    response = add_model_mapping_excel(request)
-    response.headers['Access-Control-Allow-Origin'] = '*'
+    response = flask.Response()
+    response.headers["Access-Control-Allow-Origin"] = "*"
+
     return response
 

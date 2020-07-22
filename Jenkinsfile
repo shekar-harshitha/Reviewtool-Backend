@@ -2,7 +2,7 @@ pipeline {
     agent any
     environment { 
         ECR_REPO    = "${env.ENV}-${env.TEAM}-${env.TF_ECR_WORKFLOW}"
-        IMAGE_TAG   = "${env.BUILD_NUMBER}"
+        IMAGE_TAG   = "from-branch-${env.BUILD_NUMBER}"
 
     }
     

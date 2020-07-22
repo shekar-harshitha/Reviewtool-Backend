@@ -25,7 +25,8 @@ def get_icd(model, year):
 
 
 @mapping.route('/add_mapping', methods=[microservice_constants.GET, microservice_constants.POST])
-@jwt_required
+# comment out for testing 
+# @jwt_required
 def add_mapping():
     """
     This method adds an mapping object in the modelMappings collection

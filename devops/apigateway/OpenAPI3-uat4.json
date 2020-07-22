@@ -7160,6 +7160,9 @@
               "statusCode": "200"
             }
           },
+          "requestParameters": {
+            "integration.request.header.Authorization": "method.request.header.Authorization"
+          },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
           "connectionId": "d87l9f",

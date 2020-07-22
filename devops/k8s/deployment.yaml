@@ -4,7 +4,7 @@ metadata:
   name: workflow-microservice-deployment
 spec:
   revisionHistoryLimit: 2
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       component: workflow-microservice-pod

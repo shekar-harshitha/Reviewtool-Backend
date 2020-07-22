@@ -123,7 +123,7 @@ def save_page_data(request):
             },
             status.HTTP_400_BAD_REQUEST)
 
-    return jsonify(SUCCESS_MESSAGE), status.HTTP_200_OK
+    return jsonify({"message": str(page_object_id)}), status.HTTP_200_OK
 
 
 def get_patient_entry(patient_object_id):

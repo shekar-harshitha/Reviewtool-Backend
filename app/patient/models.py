@@ -544,3 +544,15 @@ def make_report_of_patient(patient_id, customer_name, customer_id):
             patients_const.YEAR: year
         }
         return [keys]
+
+
+#GET PATIENT INFO FROM PATIENT ID
+def get_patient(key_arg):
+    """
+    This function search for the patient in patient collection and return the json data
+
+    :param: key_arg
+    :return: json 
+    """
+    patient = microservice_db[const.PATIENT_COLLECTION].find_one(key_arg)
+    return patient

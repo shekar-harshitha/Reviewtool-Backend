@@ -30,17 +30,13 @@ def login() -> (str, int):
     return login_response(request)
 
 
-@auth.route("/forgot-password", methods=[const.POST, const.GET])
+@auth.route("/forgot-password", methods=[const.POST])
 def forgot_password() -> (str, int):
     """
     Forgot Password API Call
     """
-    if request.method == "GET":
-        return render_template(auth_const.FORGOT_PASSWORD_HTML, result={
-            const.URL: app.config.get(const.FORGOT_PASSWORD_LINK)})
 
-    response = forgot_password_response(request)
-    return render_template(auth_const.FORGOT_PASSWORD_HTML, result=response)
+    return forgot_password_response(request)
 
 
 @auth.route("/reset-password", methods=[const.POST, const.GET])

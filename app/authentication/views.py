@@ -114,11 +114,22 @@ def forgot_password_response(request: Request) -> (str, int):
     user = get_user({const.EMAIL: user_email})
     if not user:
         logger.error(
-            "No User found against the provided username. Please verify the credentials again!"
+            "No User found against the provided email. Please verify the credentials again!"
         )
         return const.INVALID_USER_RESPONSE
+    
+    
+    if user.get(const.STATUS) == const.DELETED:
+        logger.error(
+            "User deleted, please contact admin for reactivation"
+        )
+        return make_response({const.MESSAGE: "User deleted, please contact admin for reactivation"}, status.HTTP_404_NOT_FOUND)
 
-    send_email(user[const.USERNAME], user_email)
+    password = request.form.get(const.PASSWORD)
+    update_user_password_email(user_email, password)
+    change_status_user({const.EMAIL: user_email}, const.INACTIVE)
+
+    send_email(user[const.USERNAME], user_email, password)
     return const.EMAIL_SUCCESS_RESPONSE
 
 

@@ -29,6 +29,7 @@ ACTIVE = 'Active'
 INACTIVE = 'Inactive'
 DELETED = 'Deleted'
 STATUS = 'status'
+MESSAGE = 'message'
 SET = '$set'
 
 NE = '$ne'

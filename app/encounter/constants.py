@@ -42,6 +42,7 @@ REQUEST_BODY_EMPTY = {"message": "Request body is empty"}
 INVALID_PATIENT_OBJECT_ID = {"message": "Invalid patient object id is provided"}
 INVALID_PAGE_OBJECT_ID = {"message": "Invalid page object id is provided"}
 INVALID_ENCOUNTER_OBJECT_ID = {"message": "Invalid encounter object id is provided"}
+PATIENT_FINISHED = {"message": "patient is already finished, encounter request refused"}
 
 PATIENT_DATA_NOT_EXIST = {
     "message": "Patient entry does not exist against provided patient object id"

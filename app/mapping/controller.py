@@ -2,7 +2,7 @@
 This script contains the route for model mapping related APIs
 """
 
-from flask import request, Blueprint
+from flask import request, Blueprint, jsonify
 from flask_jwt_extended import jwt_required
 
 import flask
@@ -69,11 +69,8 @@ def add_mapping():
     file = request.files
     print("file: ")
     print(file)
-    
-    add_model_mapping_excel(request)
 
-    response = flask.Response()
-    response.headers["Access-Control-Allow-Origin"] = "*"
-
+    response = jsonify(add_model_mapping_excel(request))
+    response.headers.add('Access-Control-Allow-Origin','*')
     return response
 

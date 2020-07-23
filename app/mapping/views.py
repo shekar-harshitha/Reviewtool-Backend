@@ -29,7 +29,7 @@ def object_id_validation(object_id):
 
 def check_get_mapping_request_error(mapping_id):
     """
-    This method receives the encounter_id  and validates them via the used methods
+    This method receives the mapping_id  and validates them via the used methods
     :param mapping_id: value for objectId of mapping_id
     :return: bool, json and status_code
     """
@@ -38,7 +38,7 @@ def check_get_mapping_request_error(mapping_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.INVALID_MAPPING_ID
             }
-        ), status.HTTP_400_BAD_REQUEST
+            , status.HTTP_400_BAD_REQUEST)
 
         return False, api_response
 
@@ -47,7 +47,7 @@ def check_get_mapping_request_error(mapping_id):
             {
                 microservice_constants.MESSAGE: microservice_constants.NOT_EXIST_MAPPING_ID
             }
-        ), status.HTTP_404_NOT_FOUND
+            , status.HTTP_404_NOT_FOUND)
 
         return False, api_response
 
@@ -63,27 +63,37 @@ def get_mapping(model, year):
     """
     try:
         mapping_id = models.get_mapping_id(model, year)
-        request_true, api_response = check_get_mapping_request_error(mapping_id)
-        if request_true:
-            mapping_entry = models.get_mapping_by_id(ObjectId(mapping_id))
+        if not mapping_id:
             return make_response(
                 {
-                    microservice_constants.MESSAGE: app_constants.MAPPING_GET_SUCCESS,
-                    app_constants.MODEL: mapping_entry[app_constants.MODEL],
-                    app_constants.YEAR: mapping_entry[app_constants.YEAR],
-                    app_constants.VALID_FROM: mapping_entry[app_constants.VALID_FROM],
-                    app_constants.VALID_TO: mapping_entry[app_constants.VALID_TO],
-                    app_constants.ICD_RESPONSE: mapping_entry[app_constants.ICDS]
+                    microservice_constants.MESSAGE: app_constants.MAPPING_NOT_FOUND
                 }
-            ), status.HTTP_200_OK
-        return api_response
+                , status.HTTP_404_NOT_FOUND
+            )
+
+        request_true, api_response = check_get_mapping_request_error(mapping_id)
+        if not request_true:
+            return api_response
+
+        mapping_entry = models.get_mapping_by_id(ObjectId(mapping_id))
+        return make_response(
+            {
+                microservice_constants.MESSAGE: app_constants.MAPPING_GET_SUCCESS,
+                app_constants.MODEL: mapping_entry[app_constants.MODEL],
+                app_constants.YEAR: mapping_entry[app_constants.YEAR],
+                app_constants.VALID_FROM: mapping_entry[app_constants.VALID_FROM],
+                app_constants.VALID_TO: mapping_entry[app_constants.VALID_TO],
+                app_constants.ICD_RESPONSE: mapping_entry[app_constants.ICDS]
+            }
+            , status.HTTP_200_OK)
+
     except Exception as identifier:
         logger.error(str(identifier))
         return make_response(
             {
                 microservice_constants.MESSAGE: microservice_constants.INTERNAL_ERROR
             }
-        ), status.HTTP_500_INTERNAL_SERVER_ERROR
+            , status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 def allowed_file(filename):
@@ -178,7 +188,7 @@ def add_model_mapping(request):
             microservice_constants.MESSAGE: app_constants.MAPPING_ADD_SUCCESS,
 
         }
-    ), status.HTTP_200_OK
+        , status.HTTP_200_OK)
 
 
 def add_model_mapping_excel(request):
@@ -227,4 +237,56 @@ def add_model_mapping_excel(request):
             microservice_constants.MESSAGE: app_constants.MAPPING_ADD_SUCCESS,
 
         }
-    , status.HTTP_200_OK)
+        , status.HTTP_200_OK)
+
+
+def get_mapping_icd(model, year, icd):
+    """
+    This method returns hcc,rxhcc and pace/esrd values for ICD code objects for a given mapping_id (derived from year/model combo)
+    :param year: value for year of mapping_id
+    :param model: value for model of mapping_id
+    :param model: value for icd of mapping_id
+    :return: json and status_code
+    """
+    try:
+        mapping_id = models.get_mapping_id(model, year)
+        if not mapping_id:
+            return make_response(
+                {
+                    microservice_constants.MESSAGE: app_constants.MAPPING_NOT_FOUND
+                }
+                , status.HTTP_404_NOT_FOUND
+            )
+
+        request_true, api_response = check_get_mapping_request_error(mapping_id)
+        if not request_true:
+            return api_response
+
+        mapping_entry = models.get_mapping_by_id(ObjectId(mapping_id))
+        hcc_vals, rxhcc_vals, pace_vals = models.get_icd_values_from_mapping(mapping_entry, icd)
+
+        if not hcc_vals and not rxhcc_vals and not pace_vals:
+            return make_response(
+                {
+                    microservice_constants.MESSAGE: app_constants.ICD_NOT_FOUND_IN_MAPPING
+                }
+                , status.HTTP_404_NOT_FOUND
+            )
+
+        return make_response(
+            {
+                microservice_constants.MESSAGE: app_constants.MAPPING_GET_ICD_VALUES_SUCCESS,
+                app_constants.ICD: icd,
+                app_constants.ICD_VALS_HCC: repr(hcc_vals)[1:-1] if len(hcc_vals) > 0 else "",
+                app_constants.ICD_VALS_PACE: repr(pace_vals)[1:-1] if len(pace_vals) > 0 else "",
+                app_constants.ICD_VALS_RXHCC: repr(rxhcc_vals)[1:-1] if len(rxhcc_vals) > 0 else ""
+            }
+            , status.HTTP_200_OK)
+
+    except Exception as identifier:
+        logger.error(str(identifier))
+        return make_response(
+            {
+                microservice_constants.MESSAGE: microservice_constants.INTERNAL_ERROR
+            }
+            , status.HTTP_500_INTERNAL_SERVER_ERROR)

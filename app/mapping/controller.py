@@ -8,9 +8,22 @@ from flask_jwt_extended import jwt_required
 import flask
 import constants as microservice_constants
 import mapping.constants as app_constants
-from mapping.views import get_mapping, add_model_mapping, add_model_mapping_excel
+from mapping.views import get_mapping, add_model_mapping_excel, get_mapping_icd
 
 mapping = Blueprint(app_constants.BLUEPRINT_NAME, __name__)
+
+
+@mapping.route("/get_icd_values/<year>/<model>/<icd>", methods=[microservice_constants.GET])
+@jwt_required
+def get_icd_values(model, year, icd):
+    """
+    This method adds an ICD code object in the specified encounter object
+    :param year: value for model attribute of mapping object
+    :param model: value for year attribute of mapping object
+    :param model: value for icd to match within mapping object
+    :return: json, status_code
+    """
+    return get_mapping_icd(model, year, icd)
 
 
 @mapping.route("/get_icds/<year>/<model>", methods=[microservice_constants.GET])
@@ -34,7 +47,7 @@ def add_mapping():
     :param request: files, model_type, Year, valid_from, valid_to
     :return:
     """
-    print(request.__dict__.items()) 
+    print(request.__dict__.items())
 
     req = request.form
     print(req)
@@ -73,4 +86,3 @@ def add_mapping():
     response = jsonify(add_model_mapping_excel(request))
     response.headers.add('Access-Control-Allow-Origin','*')
     return response
-

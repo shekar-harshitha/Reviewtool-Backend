@@ -172,3 +172,34 @@ def add_mapping_entry(data):
     except Exception as e:
         logger.error("Invalid attributes")
         return app_constants.INVALID_PARAMETERS[microservice_constants.ERROR]
+
+
+def get_icd_values_from_mapping(mapping_entry, icd):
+    """
+    This method takes the mapping_entry fetched from mappings collection (dictionary item)
+    as well as an icd, and then looks for icd within each object in its ICDs element (array of icd objects)
+    will return 3 empty sets if ICD is not found
+    :param icd: diagnostic code / ICD
+    :param mapping_entry: mapping object fetched by mapping_id from mappings collection
+    :return: 3 sets, containing values for hcc, rxhcc, pace
+    """
+    hcc_vals = set()
+    rxhcc_vals = set()
+    pace_vals = set()
+
+    try:
+        for icd_obj in mapping_entry[app_constants.ICDS]:
+            if icd_obj[app_constants.ICD_MAPPING_HEADING] == icd:
+                for key in icd_obj:
+                    if icd_obj[key]:
+                        if app_constants.ICD_VALS_RXHCC in key.lower():
+                            rxhcc_vals.add(icd_obj[key])
+                        elif (app_constants.ICD_VALS_PACE in key.lower()) or (app_constants.ICD_VALS_ESRD in key.lower()):
+                            pace_vals.add(icd_obj[key])
+                        elif app_constants.ICD_VALS_HCC in key.lower():
+                            hcc_vals.add(icd_obj[key])
+
+    except Exception as e:
+        logger.error("invalid mapping_entry received")
+
+    return hcc_vals, rxhcc_vals, pace_vals

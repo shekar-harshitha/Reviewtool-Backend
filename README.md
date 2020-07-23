@@ -15,7 +15,10 @@ Test api
 
     TOKEN=$(curl -s -X POST -H 'Accept: application/json' -H 'Content-Type: application/json' -H 'Authorization:Basic b2xpdmVyOm9saXZlcg==' https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/auth/login | jq -r '.token')
 
-    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/encounter/show-pages/5e5682a3c09dc1f3ceef0f08
+    curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/encounter/show-pages/5f08a59ca62f8f0cfb99b8dc
+
+    encounter_id
+    
 
     curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/patient/get-pdf/5ea88d951e920bf81ee41774
 

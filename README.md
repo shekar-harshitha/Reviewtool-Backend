@@ -17,9 +17,7 @@ Test api
 
     curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/encounter/show-pages/5f08a59ca62f8f0cfb99b8dc
 
-    encounter_id
     
-
     curl -H 'Accept: application/json' -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/patient/get-pdf/5ea88d951e920bf81ee41774
 
     curl -v -X POST  -H "Authorization: Bearer ${TOKEN}" https://ejnul6cm5i.execute-api.us-east-1.amazonaws.com/uat4/mapping/add_mapping \

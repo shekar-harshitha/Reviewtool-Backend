@@ -106,11 +106,11 @@ def forgot_password_response(request: Request) -> (str, int):
     """
     :param request:
         This function will take username from the user and then check if the user is valid.
-        If user is valid, then get his email and send him reset_password link on that email
+        If user is not deleted, then get his email and send him a temporary password on that email
         which will have expiry time.
     :return:
     """
-    user_email = request.form.get(const.EMAIL)
+    user_email = request.json.get(const.EMAIL)
     user = get_user({const.EMAIL: user_email})
     if not user:
         logger.error(
@@ -125,7 +125,7 @@ def forgot_password_response(request: Request) -> (str, int):
         )
         return make_response({const.MESSAGE: "User deleted, please contact admin for reactivation"}, status.HTTP_404_NOT_FOUND)
 
-    password = request.form.get(const.PASSWORD)
+    password = request.json.get(const.PASSWORD)
     update_user_password_email(user_email, password)
     change_status_user({const.EMAIL: user_email}, const.INACTIVE)
 

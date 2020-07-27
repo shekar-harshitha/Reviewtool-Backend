@@ -200,7 +200,8 @@ def make_medical_charts_batch(batchID):
                              '$push': {
                                  '$ifNull': ['$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.STATE, None]}
                          },
-                         const.PRIORITY: {"$push": '$' + const.PRIORITY}
+                         const.PRIORITY: {"$push": '$' + const.PRIORITY},
+                         const.TYPE: {'$push': "$" + const.TYPE}
                      }},
                     {const.PROJECT:
                      {
@@ -212,7 +213,8 @@ def make_medical_charts_batch(batchID):
                         const.PDF_PAGES: {const.ARRAY_ELEMENT_AT: ['$' + const.PDF_PAGES, 0]},
                         const.PATIENT_ID: {const.ARRAY_ELEMENT_AT: ['$' + const.PATIENT_ID, 0]},
                         const.STATE: {const.ARRAY_ELEMENT_AT: ['$' + const.STATE, -1]},
-                        const.PRIORITY: {const.ARRAY_ELEMENT_AT: ['$' + const.PRIORITY, 0]}
+                        const.PRIORITY: {const.ARRAY_ELEMENT_AT: ['$' + const.PRIORITY, 0]},
+                        const.TYPE: {const.ARRAY_ELEMENT_AT: ['$' + const.TYPE, 0]}
                      }
                     }
                     ]

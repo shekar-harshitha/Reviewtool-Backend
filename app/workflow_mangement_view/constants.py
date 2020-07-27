@@ -35,6 +35,7 @@ COMMENTS = "comments"
 VALID = "valid"
 RECORD_STATUS = "RecordStatus"
 PRIORITY = "priority"
+TYPE = "type"
 
 ATTESTOR = "attestor"
 ATTESTATION_STATE = "attestationState"

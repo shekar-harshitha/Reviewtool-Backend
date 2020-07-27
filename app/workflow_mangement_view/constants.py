@@ -11,7 +11,9 @@ ERROR = "error"
 NOT_FOUND = " not found"
 
 USER_ID = "userId"
-BATCH_ID = "batchID"
+BATCH_ID = 'batch_id'
+BATCHID = "batchID" #represents batchName
+BATCHNAME = "batchName"
 STATE = "state"
 ASSIGNEE = "assignee"
 ASSIGNED_DATE = "assigned_date"

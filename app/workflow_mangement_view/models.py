@@ -66,14 +66,25 @@ def update_comment_model(query, values):
         return None
 
 # GetAllMedicalCharts
-
-
 def make_medical_charts(status_id = None, chart_id = None):
     """
-    This function queries the `Patient collection` in db to get Patient_ID
-    and PDF_PAGES and Object_id on the basis of Object_id from `Patient Collections`
-    it will get some attirbutes from ` Patient Record Status Collection`
-    and make a medical charts
+    This function queries the `Patients collection` for all patients, We then query the
+    'Patient Record Status collection' based on the <_id>, We then query the 'Batch collection' based on
+    <batch_id>. This metod also allows filtering based on <status_id> or <chart_id>
+
+    response:
+    [{
+    "_id": "String as patients._id",
+    "patientId": "String",
+    "numberOfPages": int,
+    "assigned_date": "string",
+    "state": "String as state._id",
+    "assigned": "string",
+    "comment": "string",
+    "priority": "string",
+    "type": "string",
+    "batchName": "String"
+    }]
     """
     try:
 
@@ -89,7 +100,13 @@ def make_medical_charts(status_id = None, chart_id = None):
                     {const.SORT: {
                         const.OCR_CHARTS_STATEHISTORY_TIME: -1
                     }},
-                    # {'$limit':1},
+                    {const.LOOKUP:
+                    {
+                        'from': constant.BATCHES_COLLECTION,
+                        const.LOCALFIELD: const.BATCH_ID,
+                        const.FORIEGN_FIELD: const.MONGO_ID,
+                        'as': constant.BATCHES_COLLECTION
+                    }},
                     {const.GROUP:
                      {
                          const.MONGO_ID: '$' + const.MONGO_ID,
@@ -113,7 +130,10 @@ def make_medical_charts(status_id = None, chart_id = None):
                          },
                          const.ASSIGNED_DATE_MONGO_KEY: {
                              '$push': {
-                                 '$ifNull': [const.OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE, None]}}
+                                 '$ifNull': [const.OCR_CHARTS_STATEHISTORY_ASSIGNED_DATE, None]}},
+                         const.PRIORITY: {"$push": '$' + constant.BATCHES_COLLECTION + "." + const.PRIORITY},
+                         const.TYPE: {"$push": '$' + constant.BATCHES_COLLECTION + "." + const.TYPE},
+                         const.BATCHID: {'$push': "$" + constant.BATCHES_COLLECTION + "." + const.BATCHID},
                      }},
                     {const.PROJECT:
                      {const.PATIENT_ID: {const.ARRAY_ELEMENT_AT: ['$' + const.PATIENT_ID, 0]},
@@ -123,7 +143,18 @@ def make_medical_charts(status_id = None, chart_id = None):
                       const.STATE: {const.ARRAY_ELEMENT_AT: ['$' + const.STATE, 0]},
                       const.ASSIGNEED: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNEE, 0]},
                       const.COMMENT: {const.ARRAY_ELEMENT_AT: [
-                          '$' + const.COMMENT, 0]}
+                          '$' + const.COMMENT, 0]},
+                      const.PRIORITY: {const.ARRAY_ELEMENT_AT: [{
+                          const.ARRAY_ELEMENT_AT: ['$' + const.PRIORITY, 0]},
+                      0]},
+                      const.TYPE: {
+                          const.ARRAY_ELEMENT_AT: [{
+                              const.ARRAY_ELEMENT_AT: ['$' + const.TYPE, 0]},
+                      0]},
+                      const.BATCHNAME: {
+                          const.ARRAY_ELEMENT_AT: [
+                               {const.ARRAY_ELEMENT_AT: ['$' + const.BATCHID, 0]},
+                      0]}
                       }
                      }
                     ]
@@ -148,10 +179,23 @@ def make_medical_charts(status_id = None, chart_id = None):
 
 def make_medical_charts_batch(batchID):
     """
-    This function queries the `Patient collection` in db to get Patient_ID
-    and PDF_PAGES and Object_id on the basis of Object_id from `Patient Collections`
-    it will get some attirbutes from ` Patient Record Status Collection`
-    and make a medical charts
+    This function queries the `Batches collection` based on the given <batchID>, We then query the 'Patients collection'
+    based on the <patients.patientObjectId>, We then query the 'Patient Record Status collection' based on
+    <patients._id>.
+
+    returns:
+    [{
+        "_id": "String as patients._id",
+        "batchName": "String",
+        "assigned": null,
+        "assigned_date": null,
+        "comment": "String",
+        "numberOfPages": int,
+        "patientId": "String",
+        "state": "String as state._id",
+        "priority": "String",
+        "type": "String"
+    }]
     """
     try:
 
@@ -179,7 +223,7 @@ def make_medical_charts_batch(batchID):
                     {const.GROUP:
                      {
                          const.MONGO_ID: '$' + const.OCR_CHARTS + "." + const.MONGO_ID,
-                         const.BATCH_ID: {'$push': "$" + const.BATCH_ID},
+                         const.BATCHID: {'$push': "$" + const.BATCHID},
                          const.ASSIGNEE: {
                              '$push': {
                                  '$ifNull': ['$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.ASSIGNEE, None]}
@@ -206,7 +250,7 @@ def make_medical_charts_batch(batchID):
                     {const.PROJECT:
                      {
                         const.MONGO_ID: 1,
-                        const.BATCH_ID: {const.ARRAY_ELEMENT_AT: ['$' + const.BATCH_ID, 0]}, 
+                        const.BATCHNAME: {const.ARRAY_ELEMENT_AT: ['$' + const.BATCHID, 0]},
                         const.ASSIGNEED: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNEE, 0]},
                         const.ASSIGNED_DATE: {const.ARRAY_ELEMENT_AT: ['$' + const.ASSIGNED_DATE_MONGO_KEY, 0]},
                         const.COMMENT: {const.ARRAY_ELEMENT_AT: ['$' + const.COMMENT, 0]},

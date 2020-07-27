@@ -83,7 +83,6 @@ def medical_charts_batch(batch_id):
 
 @update_workflow.route("/get-chart/<chart_id>", methods=[const.GET])
 @jwt_required
-@admin_required
 def medical_charts_chartid(chart_id):
     """
     API Call to look up the charts with the given patient id

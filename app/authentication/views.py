@@ -218,11 +218,15 @@ def add_user_response(request: Request):
     if not all([user_raw.get(k) for k in required]):
         return make_response({ERROR: const.NO_REQUIRED_FIELD}, status.HTTP_400_BAD_REQUEST)
     try:
-        new_username = add_user(user_raw)
+        new_user = add_user(user_raw)
 
-        if new_username:
-            send_email(new_username, user_raw[const.EMAIL], user_raw[const.PASSWORD])
-            return make_response({MESSAGE: str(user_raw[const.EMAIL]) + const.CREATED}, status.HTTP_200_OK)
+        if new_user:
+            send_email(new_user[const.USERNAME], new_user[const.EMAIL], new_user[const.PASSWORD])
+            return make_response(
+                {
+                    MESSAGE: str(new_user[const.EMAIL]) + const.CREATED,
+                    const.USER_ID: str(new_user["_id"])
+                 }, status.HTTP_200_OK)
         return make_response({ERROR: const.ACCOUNT_EXIST}, status.HTTP_409_CONFLICT)
     except Exception as e:
         return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)

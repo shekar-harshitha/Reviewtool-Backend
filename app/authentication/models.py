@@ -92,7 +92,8 @@ def add_user(user_raw):
         new_user[const.USERNAME] = user.get(const.USERNAME)
     new_user[const.PASSWORD] = bcrypt.generate_password_hash(user_raw[const.PASSWORD]).decode(const.UTF_8)
     new_user[const.STATUS] = const.INACTIVE
-    return microservice_db[constants.USERS_COLLECTION].find_one_and_update({const.EMAIL: new_user[const.EMAIL]}, {const.SET: new_user}, upsert = True, return_document=ReturnDocument.AFTER)
+    if microservice_db[constants.USERS_COLLECTION].find_one_and_update({const.EMAIL: new_user[const.EMAIL]}, {const.SET: new_user}, upsert = True, return_document=ReturnDocument.AFTER):
+        return new_user[const.USERNAME]
 
 
 def change_status_user(key_arg, state) -> (Dict[str, str] or None):

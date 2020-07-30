@@ -45,6 +45,7 @@ USER_ID_NOT_FOUND = "User ID is not found"
 ACCOUNT_EXIST = "Account is already exist."
 REACTIVATED = " is reactivated, reset password email is sent"
 FORGOT_PASSWORD = "FORGOT PASSWORD"
+RESET_PASSWORD = "RESET PASSWORD"
 RESET_PASSWORD_KEY = "RESET_PASSWORD_KEY"
 NO_TOKEN_RESPONSE = "<h4>No Token Supplied</h4>"
 PASSWORD_CHANGED = "Password Changed"
@@ -65,7 +66,9 @@ RESET_PASSWORD_HTML = "reset_password.html"
 FORGOT_PASSWORD_HTML = "forgot_password.html"
 RESET_PASSWORD_LINK = "RESET_PASSWORD_LINK"
 HOMEPAGE_URL = "HOMEPAGE_URL"
+HOME_PAGE_URL = "http://a96194be7786611ea9f4c12250138b44-970293074.us-east-1.elb.amazonaws.com/"
 MAIL_SENDER = "MAIL_SENDER"
+
 
 MSG_ID_SEPARATOR = "@"
 SYSTEM_NAME = "@iquartic_email>"
@@ -519,7 +522,7 @@ PASSWORD_RESET_TEMPLATE = Template(
                     <td class="content-cell">
                       <div class="f-fallback">
                         <h1>Hi $name,</h1>
-                        <p>You recently requested to reset your password for your iQuartic account. Use the button below to reset it. <strong>This password reset is only valid for the next 10 minutes.</strong></p>
+                        <p>You recently requested to reset your password for your iQuartic account. Use the password below to reset it. <strong>This password reset is only valid for the next 10 minutes.</strong></p>
                         <!-- Action -->
                         <table class="body-action" align="center" width="100%" cellpadding="0" cellspacing="0" role="presentation">
                           <tr>
@@ -530,6 +533,7 @@ PASSWORD_RESET_TEMPLATE = Template(
                                 <tr>
                                   <td align="center">
                                     <h1>Please use this password to reset your password: $password</h1>
+                                    <h1>Please use this link to <a href= $homePageURL>login the website</a></h1>
                                   </td>
                                 </tr>
                               </table>

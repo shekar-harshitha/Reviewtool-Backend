@@ -80,7 +80,7 @@ def get_message_body(username: str, user_email: str, password: str) -> Template:
         app.config.get(const.RESET_PASSWORD_KEY),
     ).decode(const.UTF_8)
     return const.PASSWORD_RESET_TEMPLATE.substitute(
-        name=username.title(), password=password
+        name=username.title(), password=password, homePageURL= const.HOME_PAGE_URL
     )
 
 
@@ -93,7 +93,7 @@ def send_email(username: str, user_email: str, password: str) -> None:
     :return:
     """
     msg = Message(
-        const.FORGOT_PASSWORD,
+        const.RESET_PASSWORD,
         sender=app.config.get(const.MAIL_SENDER),
         recipients=[user_email],
     )

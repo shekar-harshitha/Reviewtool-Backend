@@ -312,7 +312,7 @@ def process_encounters(patient_object_id, page_object_id, page_number,
 
         # Getting ICD codes.
         get_icds_response = get_icd_codes(encounter_object_id)
-        icd_codes = get_icds_response[0].get_json()
+        icd_codes = get_icds_response.get_json()
         logger.info(GETTING_ICD_CODES)
 
         # Looping through ICD codes for soft deletion.

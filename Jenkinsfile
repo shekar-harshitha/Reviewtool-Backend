@@ -1,9 +1,8 @@
 pipeline {
     agent any
     environment { 
-        ECR_REPO    = "${env.ENV}-${env.TEAM}-${env.TF_ECR_WORKFLOW}"
+        ECR_REPO    = "${env.ENV}-${env.TEAM}-workflow-microservice"
         IMAGE_TAG   = "master-${env.BUILD_NUMBER}"
-
     }
     
     stages { 
@@ -18,9 +17,11 @@ pipeline {
 
         stage('Configuration') {
             environment { 
-                           
                 SFTP_BUCKET_NAME        = "${env.ENV}-${env.TEAM}-${env.TF_SFTP_BUCKET}"
                 KINESIS_STREAM_NAME     = "${env.ENV}-${env.TEAM}-${env.TF_KINESIS_DATA_STREAM_STATUS}"
+                MICROSERVICE_PORT_MONGODB      = "27017"
+                APP_WORKFLOW_MAIL_PORT         = "587"
+                MICROSERVICE_PORT_REVIEW_TOOL  = "80"
             }
 
             steps {
@@ -65,6 +66,10 @@ pipeline {
         }
                 
         stage('Deploy k8s') {
+            environment { 
+                MICROSERVICE_PORT_WORKFLOW     = "5000"
+                MICROSERVICE_PORT_WORKFLOW_NLB = "30010"
+            }
             steps {
             	echo "Deploying"
                 sh "sed -i 's@<ACCOUNT>@$AWS_ACCOUNT@g' devops/k8s/deployment.yaml"
@@ -74,7 +79,7 @@ pipeline {
                 sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW>@$MICROSERVICE_PORT_WORKFLOW@g' devops/k8s/service.yaml"
                 sh "sed -i 's@<MICROSERVICE_PORT_WORKFLOW_NLB>@$MICROSERVICE_PORT_WORKFLOW_NLB@g' devops/k8s/service.yaml"
                 sh "kubectl apply -f devops/k8s/ -n $ENV"
-                sh "kubectl rollout status deployment/workflow-microservice-deployment -n uat4"
+                sh "kubectl rollout status deployment/workflow-microservice-deployment -n $ENV"
                 sh "sleep 30"
                 sh "kubectl rollout status deployment/workflow-microservice-deployment --timeout=30s -n $ENV"
             }
@@ -84,9 +89,12 @@ pipeline {
  
             steps {
             	echo "Deploying"
-
                 script {
-                    if (env.ENV == 'uat4') {
+                    if (env.ENV == 'uat5') {
+                        echo 'uat5'
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id 4ftv5femo4 --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat5.json'"
+                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id 4ftv5femo4 --stage-name uat5"
+                    } else if (env.ENV == 'uat4') {
                         echo 'uat4'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat4.json'"
                         sh "aws apigateway --region us-east-1 create-deployment --rest-api-id ejnul6cm5i --stage-name uat4"
@@ -102,5 +110,4 @@ pipeline {
             }
        }
    }
-
 }

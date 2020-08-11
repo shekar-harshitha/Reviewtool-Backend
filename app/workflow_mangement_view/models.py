@@ -218,20 +218,12 @@ def make_medical_charts_batch(batchID):
                     {const.UNWIND: '$' + const.RECORD_STATUS},
                     {const.UNWIND: '$' + const.RECORD_STATUS + "." + const.STATEHISTORY},
                     {const.SORT: {
-                        const.OCR_CHARTS + "." + const.STATEHISTORY + "." + const.TIME_STAMP_MONGO_KEY: -1
+                        const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.TIME_STAMP_MONGO_KEY: -1
                     }},
                     {const.GROUP:
                      {
                          const.MONGO_ID: '$' + const.OCR_CHARTS + "." + const.MONGO_ID,
-                         const.BATCHID: {'$push': "$" + const.BATCHID},
-                         const.ASSIGNEE: {
-                             '$push': {
-                                 '$ifNull': ['$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.ASSIGNEE, None]}
-                         },
-                         const.ASSIGNED_DATE_MONGO_KEY: {
-                             '$push': {
-                                 '$ifNull': ['$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.ASSIGNED_DATE_MONGO_KEY, None]}},
-                        const.COMMENT: {
+                         const.COMMENT: {
                              '$push': {
                                  '$ifNull': ['$' + const.OCR_CHARTS + "." + const.COMMENT, None]}
                          },
@@ -240,9 +232,21 @@ def make_medical_charts_batch(batchID):
                                  '$ifNull': ['$' + const.OCR_CHARTS + "." + const.PAGES, None]}
                          },
                          const.PATIENT_ID: {'$push': '$' + const.OCR_CHARTS + "." + const.PATIENTID},
+                         const.BATCHID: {'$push': "$" + const.BATCHID},
+                         const.ASSIGNEE: {
+                             '$push': {
+                                 '$ifNull': [
+                                     '$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.ASSIGNEE, None]}
+                         },
+                         const.ASSIGNED_DATE_MONGO_KEY: {
+                             '$push': {
+                                 '$ifNull': [
+                                     '$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.ASSIGNED_DATE_MONGO_KEY,
+                                     None]}},
                          const.STATE: {
                              '$push': {
-                                 '$ifNull': ['$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.STATE, None]}
+                                 '$ifNull': ['$' + const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.STATE,
+                                             None]}
                          },
                          const.PRIORITY: {"$push": '$' + const.PRIORITY},
                          const.TYPE: {'$push': "$" + const.TYPE}

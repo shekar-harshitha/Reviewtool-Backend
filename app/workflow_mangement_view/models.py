@@ -218,7 +218,7 @@ def make_medical_charts_batch(batchID):
                     {const.UNWIND: '$' + const.RECORD_STATUS},
                     {const.UNWIND: '$' + const.RECORD_STATUS + "." + const.STATEHISTORY},
                     {const.SORT: {
-                        const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.TIME_STAMP_MONGO_KEY: -1
+                        const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.TIME_STAMP_MONGO_KEY: 1
                     }},
                     {const.GROUP:
                      {

@@ -270,10 +270,14 @@ def get_page_number(patient_object_id, page_id):
                 app_constants.PATIENT_PAGE_ID: 1
             }
         )
-        return patient_entry
     except Exception as identifier:
         logger.error(str(identifier))
         return None
+
+    for Page in patient_entry[app_constants.RECORD_CONTENT]:
+        if Page[app_constants.PAGE_ID] == page_id:
+            return Page[app_constants.PAGE_NUMBER]
+    return None
 
 
 def get_encounter_object_id(patient_object_id, dos_id):

@@ -218,7 +218,7 @@ def make_medical_charts_batch(batchID):
                     {const.UNWIND: '$' + const.RECORD_STATUS},
                     {const.UNWIND: '$' + const.RECORD_STATUS + "." + const.STATEHISTORY},
                     {const.SORT: {
-                        const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.TIME_STAMP_MONGO_KEY: 1
+                        const.RECORD_STATUS + "." + const.STATEHISTORY + "." + const.TIME_STAMP_MONGO_KEY: -1
                     }},
                     {const.GROUP:
                      {
@@ -260,7 +260,7 @@ def make_medical_charts_batch(batchID):
                         const.COMMENT: {const.ARRAY_ELEMENT_AT: ['$' + const.COMMENT, 0]},
                         const.PDF_PAGES: {const.ARRAY_ELEMENT_AT: ['$' + const.PDF_PAGES, 0]},
                         const.PATIENT_ID: {const.ARRAY_ELEMENT_AT: ['$' + const.PATIENT_ID, 0]},
-                        const.STATE: {const.ARRAY_ELEMENT_AT: ['$' + const.STATE, -1]},
+                        const.STATE: {const.ARRAY_ELEMENT_AT: ['$' + const.STATE, 0]},
                         const.PRIORITY: {const.ARRAY_ELEMENT_AT: ['$' + const.PRIORITY, 0]},
                         const.TYPE: {const.ARRAY_ELEMENT_AT: ['$' + const.TYPE, 0]}
                      }

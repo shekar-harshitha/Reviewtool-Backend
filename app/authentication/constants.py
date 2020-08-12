@@ -35,6 +35,7 @@ SET = '$set'
 NE = '$ne'
 DELETED = 'Deleted'
 AUDIT_FREQUENCY = 'audit_frequency'
+DEFAULT_AUDIT_FREQUENCY = "100%"
 
 CREATED = " is created, email is sent"
 DUPLICATE_ERROR = "Update value already exists"

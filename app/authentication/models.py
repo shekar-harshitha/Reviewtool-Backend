@@ -86,10 +86,15 @@ def add_user(user_raw):
         return None
     
     new_user = create_dict(user_raw, required + [const.NAME])
-    if new_user.get(const.FULL_NAME):
-        new_user[const.NAME] = new_user.get(const.FULL_NAME)
+    if user_raw.get(const.FULL_NAME):
+        new_user[const.NAME] = user_raw.get(const.FULL_NAME)
     if user and user.get(const.USERNAME):
         new_user[const.USERNAME] = user.get(const.USERNAME)
+    if user_raw.get(const.AUDIT_FREQUENCY):
+        new_user[const.AUDIT_FREQUENCY] = user_raw.get(const.AUDIT_FREQUENCY)
+    else:
+        new_user[const.AUDIT_FREQUENCY] = const.DEFAULT_AUDIT_FREQUENCY
+    
     new_user[const.PASSWORD] = bcrypt.generate_password_hash(user_raw[const.PASSWORD]).decode(const.UTF_8)
     new_user[const.STATUS] = const.INACTIVE
     return microservice_db[constants.USERS_COLLECTION].find_one_and_update({const.EMAIL: new_user[const.EMAIL]}, {const.SET: new_user}, upsert=True, return_document=ReturnDocument.AFTER)

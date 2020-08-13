@@ -251,8 +251,7 @@ def find_encounter(query, projection):
 
 def get_page_number(patient_object_id, page_id):
     """
-    This function will return page number for a given patient object id and
-    page id
+    This function will return page's number for the page_id inside the patient's recordContent
     :param patient_object_id: patient collection's object id
     :param page_id: page collection object id
     :return: int or None
@@ -274,11 +273,12 @@ def get_page_number(patient_object_id, page_id):
         logger.error(str(identifier))
         return None
 
-    for Page in patient_entry[app_constants.RECORD_CONTENT]:
-        if Page[app_constants.PAGE_ID] == page_id:
-            return Page[app_constants.PAGE_NUMBER]
-    return None
-
+    if patient_entry == None:
+        return None
+    for child in patient_entry[app_constants.RECORD_CONTENT]:
+        if child[app_constants.PAGE_ID] == ObjectId(page_id):
+            return int(child[app_constants.PAGE_NUMBER])
+    return app_constants.PAGE_VALUE_NOT_FOUND
 
 def get_encounter_object_id(patient_object_id, dos_id):
     """

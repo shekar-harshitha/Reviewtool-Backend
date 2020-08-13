@@ -214,12 +214,18 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
         )
     
     # Check if the page Id is in that patient's record Content
-    patient_entry_start = models.get_page_number(ObjectId(patient_object_id), ObjectId(startPageId))
-    patient_entry_end = models.get_page_number(ObjectId(patient_object_id), ObjectId(endPageId))
-                    
-    if not patient_entry_start or not patient_entry_end:
+    start_page_number = models.get_page_number(ObjectId(patient_object_id),
+                                               ObjectId(startPageId))
+    end_page_number = models.get_page_number(ObjectId(patient_object_id),
+                                               ObjectId(endPageId))
+    if not start_page_number or not end_page_number:
         logger.error(app_constants.INVALID_PAGE)
-        return make_response(app_constants.INVALID_PAGE, status.HTTP_404_NOT_FOUND)
+        return app_constants.INVALID_PAGE
+
+    if start_page_number == app_constants.PAGE_VALUE_NOT_FOUND or \
+            end_page_number == app_constants.PAGE_VALUE_NOT_FOUND:
+        logger.error(app_constants.PAGE_VALUE_NOT_FOUND)
+        return app_constants.PAGE_VALUE_NOT_FOUND
 
     query = {
         app_constants.DOS: dos,
@@ -681,17 +687,15 @@ def delete_encounter_text(properties):
     except Exception as identifier:
         logger.error(str(identifier))
         return app_constants.INVALID_PARAMETERS[microservice_constants.ERROR]
-    # get start_page_number
-    patient_entry = models.get_page_number(patient_object_id,
-                                               start_page_id)
-    if not patient_entry:
+    # get start_page_number and end_page_number
+    start_page_number = models.get_page_number(ObjectId(patient_object_id),
+                                               ObjectId(start_page_id))
+    end_page_number = models.get_page_number(ObjectId(patient_object_id),
+                                               ObjectId(end_page_id))
+    if not start_page_number or not end_page_number:
         logger.error(app_constants.INVALID_PAGE)
         return app_constants.INVALID_PAGE
 
-    start_page_number = get_page_index_against_page_id(patient_entry,
-                                                       start_page_id)
-    end_page_number = get_page_index_against_page_id(patient_entry,
-                                                        end_page_id)
     if start_page_number == app_constants.PAGE_VALUE_NOT_FOUND or \
             end_page_number == app_constants.PAGE_VALUE_NOT_FOUND:
         logger.error(app_constants.PAGE_VALUE_NOT_FOUND)
@@ -753,19 +757,6 @@ def delete_encounter_text(properties):
         # increment indexer
         index += 1
     return True
-
-
-def get_page_index_against_page_id(patient_entry, page_id):
-    """
-
-    :param patient_entry:
-    :param page_id:
-    :return:
-    """
-    for child in patient_entry[app_constants.RECORD_CONTENT]:
-        if child[app_constants.PAGE_ID] == page_id:
-            return int(child[app_constants.PAGE_NUMBER])
-    return app_constants.PAGE_VALUE_NOT_FOUND
 
 
 def remove_dos_boundary_tags(page_text, index):
@@ -1218,16 +1209,14 @@ def get_encounter_pages(properties):
         return app_constants.INVALID_PARAMETERS[microservice_constants.ERROR]
 
     # get start_page_number and end_page_number
-    patient_entry = models.get_page_number(patient_object_id,
-                                               start_page_id)
-    if not patient_entry:
+    start_page_number = models.get_page_number(ObjectId(patient_object_id),
+                                               ObjectId(start_page_id))
+    end_page_number = models.get_page_number(ObjectId(patient_object_id),
+                                               ObjectId(end_page_id))
+    if not start_page_number or not end_page_number:
         logger.error(app_constants.INVALID_PAGE)
         return app_constants.INVALID_PAGE
 
-    start_page_number = get_page_index_against_page_id(patient_entry,
-                                                       start_page_id)
-    end_page_number = get_page_index_against_page_id(patient_entry,
-                                                        end_page_id)
     if start_page_number == app_constants.PAGE_VALUE_NOT_FOUND or \
             end_page_number == app_constants.PAGE_VALUE_NOT_FOUND:
         logger.error(app_constants.PAGE_VALUE_NOT_FOUND)

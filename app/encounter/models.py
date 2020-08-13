@@ -9,9 +9,9 @@ from logger import EncounterLogger as logger
 def get_encounters(patient_msid):
     """
     This function queries the customer collection in db to get a particular
-    customer which matches the key_arg
+    customer which matches the key_arg, return encounter_list or None if error happens
     :param patient_msid: Patient Object Id
-    :return: dict object
+    :return: dict object or None
     """
     try:
         encounters_list = []
@@ -60,7 +60,6 @@ def get_encounters(patient_msid):
 
     except Exception as identifier:
         logger.error(str(identifier))
-        raise identifier
         return None
 
 def is_entry_exist(query, collection_name):

@@ -48,6 +48,8 @@ def get_patient_encounters(patient_id):
         )
 
     encounters = models.get_encounters(patient_object_id)
+    if encounters == None:
+        return make_response(app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND)
     resp = JSONEncoder().encode(encounters)
     logger.info(app_constants.LOG_ENCOUNTER_RETRIEVED)
     return resp, status.HTTP_200_OK
@@ -1126,8 +1128,9 @@ def attestation_verification_view(patient_object_id):
             app_constants.PATIENT_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND
         )
 
-    encounters_list = get_patient_encounters(patient_object_id)
-    encounters_list = json.loads(encounters_list[0].get_data())
+    encounters_list = models.get_encounters(ObjectId(patient_object_id))
+    if encounters_list == None:
+        return make_response(app_constants.ENCOUNTER_DATA_NOT_EXIST, status.HTTP_404_NOT_FOUND)
     encounters_ids = [data.get(app_constants.ENCOUNTER_OBJECT_ID) for data in encounters_list]
     attestations = []
     for id in encounters_ids:

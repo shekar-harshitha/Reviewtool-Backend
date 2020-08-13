@@ -94,23 +94,23 @@ def save_page_data(request):
         return make_response(PATIENT_ATTRIBUTES_INVALID,
                              status.HTTP_400_BAD_REQUEST)
 
-    try:
-        dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
-            page_text, int(page_number)
-        )
-
-        if dos_boundary_dict:
-            _ = process_encounters(
-                patient_object_id,
-                page_object_id,
-                int(page_number),
-                dos_boundary_dict,
-                patient_info_dict,
-                providers_dict
-            )
-
-    except etree.ParseError as e:
-        logger.error(e)
+    # try:
+    #     dos_boundary_dict, patient_info_dict, providers_dict = invoke_parser(
+    #         page_text, int(page_number)
+    #     )
+    #
+    #     if dos_boundary_dict:
+    #         _ = process_encounters(
+    #             patient_object_id,
+    #             page_object_id,
+    #             int(page_number),
+    #             dos_boundary_dict,
+    #             patient_info_dict,
+    #             providers_dict
+    #         )
+    #
+    # except etree.ParseError as e:
+    #     logger.error(e)
     pages_updated = update_page_positions(patient_object_id,
                                           current_page_id,
                                           page_object_id, logger)

@@ -241,10 +241,7 @@ def initialize_encounter_finalreviewtool(request, patient_object_id):
         app_constants.POSITIONS_LIST: {app_constants.START_PAGE_ID: make_object_id(startPageId),
         app_constants.END_PAGE_ID: make_object_id(endPageId)}
     }
-
-    is_inserted = models.add_or_update_encounter(query={"patientMSID": make_object_id(patient_object_id),
-                                                        "dosBoundaryId": dosBoundaryId},
-                                                 update=query, upsert=True)
+    is_inserted = models.add_or_update_encounter(query=query)
     if not is_inserted:
         return make_response(
             app_constants.FAILED_TO_INSERT_IN_DB, status.HTTP_400_BAD_REQUEST

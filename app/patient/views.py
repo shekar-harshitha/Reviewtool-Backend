@@ -1,11 +1,10 @@
 from ocr.views import check_patient_reference
 import json
 import re
-import boto3
 
 from botocore.client import Config as botocore_config
 from bson.objectid import ObjectId
-from flask import jsonify, make_response
+from flask import jsonify, make_response, Request
 from flask_api import status
 from global_metadata.views import get_customer_data
 from constants import *
@@ -18,7 +17,7 @@ import os
 import boto3
 
 
-def add_patient_data(request):
+def add_patient_data(request: Request):
     """
         Adds patient data to patient collection, local meta data collection
         and global meta data collection.

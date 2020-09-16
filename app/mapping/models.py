@@ -3,7 +3,6 @@ This model is for mapping related APIs
 """
 import xlrd
 
-from bson import ObjectId
 import os
 from manage import microservice_db
 import constants as microservice_constants

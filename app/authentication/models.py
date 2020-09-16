@@ -25,26 +25,38 @@ def create_dict(old_dict, new_list) -> dict:
     return dict(map(lambda k: (k, old_dict[k] if k in old_dict else None), new_list))
 
 
-def response_user(m_user):
-    new_user = create_dict(m_user, [const.EMAIL, const.USER_TYPE, const.USER_ROLE, const.USERNAME, const.AUDIT_FREQUENCY, const.STATUS])
-    new_user[const.FULL_NAME] = m_user[const.NAME]
-    new_user[const.USER_ID] = str(m_user[const.MONGO_ID])
-    new_user[const.CREATION_TIME] = ObjectId(m_user[const.MONGO_ID]).generation_time.strftime("%m/%d/%Y, %H:%M")
+def response_user(user:dict):
+    """
+    Generate user Object form userDAO object.
+    Args:
+        user: UserDAO
+
+    Returns: User
+
+    """
+    new_user = create_dict(user, [const.EMAIL, const.USER_TYPE, const.USER_ROLE, const.USERNAME, const.AUDIT_FREQUENCY, const.STATUS])
+    new_user[const.FULL_NAME] = user[const.NAME]
+    new_user[const.USER_ID] = str(user[const.MONGO_ID])
+    new_user[const.CREATION_TIME] = ObjectId(user[const.MONGO_ID]).generation_time.strftime("%m/%d/%Y, %H:%M")
     return new_user
 
 
-def get_user(key_arg) -> (Dict[str, str] or None):
+def get_user(id_by_key: dict) -> (Dict[str, str] or None):
     """
-    :param key_arg:
-    Takes an input key value pair and search the users database against that kay value pair and returns the record.
-    :return:
+    Query the users collection by <id_by_key> and return the user object.
+    Args:
+        id_by_key: dict
+    Returns: UserDAO
     """
-    user = microservice_db[constants.USERS_COLLECTION].find_one(key_arg)
+    user = microservice_db[constants.USERS_COLLECTION].find_one(id_by_key)
     return user
 
 
 def get_users() -> list:
-
+    """
+    Get all Users from the user collection without status "Deleted".
+    Returns: [UserDAO]
+    """
     users = microservice_db[constants.USERS_COLLECTION].find({ const.STATUS: { const.NE: const.DELETED} })
     return list(dict(user) for user in users)
 
@@ -62,23 +74,39 @@ def update_user_password_email(user_email, password):
         {const.EMAIL: user_email}, {"$set": {const.PASSWORD: password_hash}}
     )
 
-def update_user_password_id(user_id, password):
+
+def update_user_password_id(user_id: ObjectId, password: str):
     """
-    :param user_id:
-    :param password:
-    Takes the email and username of the user and generates the password hash against the password provided and
-    update it in database.
-    :return:
+    Generates the password hash against the password provided.
+    Updates the user collection matching the _id with user_id and updating the document's password field with newly
+    hashed password.
+    Args:
+        user_id: Object
+        password: String
+
+    Returns: None
     """
     password_hash = bcrypt.generate_password_hash(password).decode(const.UTF_8)
     microservice_db[constants.USERS_COLLECTION].update_one(
         {const.MONGO_ID: user_id}, {"$set": {const.PASSWORD: password_hash}}
     )
+    return None
 
 
 def add_user(user_raw):
     """
-    
+    Validate <user_raw> has required UserDAO keys.
+    Validate user email does not exist in user collection.
+    Insert user into User collection
+
+    Returns UserDAO object if successful or None if users email is found in the users collection.
+
+    Args:
+        user_raw: dict
+
+    Returns:
+        UserDAO or None
+
     """
     required = [const.USER_ROLE, const.USER_TYPE, const.EMAIL, const.PASSWORD, const.USERNAME]
     user = get_user({const.EMAIL: user_raw[const.EMAIL]})
@@ -88,8 +116,10 @@ def add_user(user_raw):
     new_user = create_dict(user_raw, required + [const.NAME])
     if user_raw.get(const.FULL_NAME):
         new_user[const.NAME] = user_raw.get(const.FULL_NAME)
+
     if user and user.get(const.USERNAME):
         new_user[const.USERNAME] = user.get(const.USERNAME)
+
     if user_raw.get(const.AUDIT_FREQUENCY):
         new_user[const.AUDIT_FREQUENCY] = user_raw.get(const.AUDIT_FREQUENCY)
     else:
@@ -97,17 +127,75 @@ def add_user(user_raw):
     
     new_user[const.PASSWORD] = bcrypt.generate_password_hash(user_raw[const.PASSWORD]).decode(const.UTF_8)
     new_user[const.STATUS] = const.INACTIVE
-    return microservice_db[constants.USERS_COLLECTION].find_one_and_update({const.EMAIL: new_user[const.EMAIL]}, {const.SET: new_user}, upsert=True, return_document=ReturnDocument.AFTER)
+
+    return microservice_db[constants.USERS_COLLECTION].find_one_and_update(
+        {const.EMAIL: new_user[const.EMAIL]},
+        {const.SET: new_user},
+        upsert=True,
+        return_document=ReturnDocument.AFTER
+    )
 
 
-def change_status_user(key_arg, state) -> (Dict[str, str] or None):
+def change_status_user(key_arg: dict, state: str) -> (Dict[str, str] or None):
     """
+    Updates status of user in the User collection.
+    Args:
+        key_arg: dict
+        state: string
+
+    Returns: dict or None
+    """
+    return microservice_db[constants.USERS_COLLECTION].update_one(key_arg, {const.SET: {const.STATUS: state}})
+
+
+def update_user(user_object_id: str, update_set_raw: dict) -> int:
+    """
+    Validate update_set_raw is a UserDAO object,
+    Update user in user collection by setting update_set_raw as new values
+    Args:
+        user_object_id: String
+        update_set_raw: {
+            "email": {
+                "type": "string",
+                "format": "email",
+                "example": "oliver_escobar@mailinator.com"
+            },
+            "type": {
+                "type": "string",
+                "example": "Admin",
+                "enum": [
+                  "Admin",
+                  "Reviewer"
+                ]
+            },
+            "role": {
+                "type": "string",
+                "example": "Admin",
+                "enum": [
+                    "Admin",
+                    "OCR Specialist",
+                    "OCR Auditor",
+                    "RA Coder",
+                    "RA Auditor"
+                ]
+            },
+            "audit_frequency": {
+                "type": "string",
+                "example": "0%",
+                "enum": [
+                     "0%",
+                    "5%",
+                    "25%",
+                    "50%",
+                    "75%",
+                    "100%"
+                ]
+            }
+        }
+
+    Returns: int
 
     """
-    return microservice_db[constants.USERS_COLLECTION].update_one(key_arg, {const.SET : {const.STATUS: state}})
-
-
-def update_user(user_object_id, update_set_raw):
     allowed = [const.EMAIL, const.USER_TYPE, const.USER_ROLE, const.AUDIT_FREQUENCY]
     update_set = dict([(k, update_set_raw[k]) for k in allowed if k in update_set_raw])
     if const.FULL_NAME in update_set_raw:

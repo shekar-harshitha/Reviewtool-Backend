@@ -21,7 +21,7 @@ from authentication.models import (
 )
 from constants import *
 from logger import AuthenticationLogger as logger
-from manage import app, mail, bcrypt
+from manage import app, mail
 from bson.objectid import ObjectId
 from flask_jwt_extended import create_access_token
 
@@ -30,11 +30,13 @@ def login_response(request: Request) -> (str, int):
     """
     :param request:
 
-    We are using Basic Auth to validate the user login. This function takes the request object and get
-    the username and password from request.authorization object. Then it verifies the user object and
-    checks the password against the password hash of that user.
-    If the password hashes matches with the password provided, it will return a response containing token
-    Else a user friendly error message will be returned that can help user to identify the mistake he is doing.
+    We are using Basic Auth to validate the user login. This function takes the request object and
+    get the username and password from request.authorization object. Then it verifies the user
+    object and checks the password against the password hash of that user.
+    If the password hashes matches with the password provided, it will return a response containing
+    token
+    Else a user friendly error message will be returned that can help user to identify the mistake
+    he is doing.
 
     :return json_response, status:
     """
@@ -65,10 +67,14 @@ def login_response(request: Request) -> (str, int):
 
 def get_message_body(username: str, user_email: str, password: str) -> Template:
     """
-    :param username:
-    :param user_email:
     Compiles the body of the email with the reset link for the user ∂∂and returns that email body.
-    :return:
+    Args:
+        username: Username
+        user_email: Email
+        password: Password
+
+    Returns:
+        HTML Template
     """
     token = jwt.encode(
         {
@@ -80,17 +86,21 @@ def get_message_body(username: str, user_email: str, password: str) -> Template:
         app.config.get(const.RESET_PASSWORD_KEY),
     ).decode(const.UTF_8)
     return const.PASSWORD_RESET_TEMPLATE.substitute(
-        name=username.title(), password=password, homePageURL= const.HOME_PAGE_URL
+        name=username.title(), password=password, homePageURL=const.HOME_PAGE_URL
     )
 
 
 def send_email(username: str, user_email: str, password: str) -> None:
     """
-    :param username:
-    :param user_email:
-    This function will take the email of user and send an email on that email address
-    containing the link to reset the password.
-    :return:
+    Generate and send reset password email,
+    Send email message with updated password to users email.
+    Args:
+        username: string
+        user_email: string
+        password: string
+
+    Returns: None
+
     """
     msg = Message(
         const.RESET_PASSWORD,
@@ -104,11 +114,24 @@ def send_email(username: str, user_email: str, password: str) -> None:
 
 def forgot_password_response(request: Request) -> (str, int):
     """
-    :param request:
-        This function will take username from the user and then check if the user is valid.
-        If user is not deleted, then get his email and send him a temporary password on that email
-        which will have expiry time.
-    :return:
+    Get user email and password from Request object. Validates get user by email and update password
+    field.
+    If user is not found Invalid user response, 404
+    If user is deleted, contact admin for reactivation message, 403
+    which will have expiry time.
+    Args:
+        request: {
+            "email": "string",
+            "password": "string
+        }
+
+    Returns:
+        "200", {"message": "Email has been sent to your provided email address. Please check your
+        email now."}
+        or
+        "403", {message: User deleted, please contact admin for reactivation}
+        or
+        "404", {"message": "Email does not exist. Please try again!"}
     """
     user_email = request.json.get(const.EMAIL)
     user = get_user({const.EMAIL: user_email})
@@ -116,32 +139,38 @@ def forgot_password_response(request: Request) -> (str, int):
         logger.error(
             "No User found against the provided email. Please verify the credentials again!"
         )
-        return const.INVALID_USER_RESPONSE
-    
+        return make_response(const.INVALID_USER_RESPONSE, status.HTTP_404_NOT_FOUND)
     
     if user.get(const.STATUS) == const.DELETED:
         logger.error(
             "User deleted, please contact admin for reactivation"
         )
-        return make_response({const.MESSAGE: "User deleted, please contact admin for reactivation"}, status.HTTP_404_NOT_FOUND)
+        return make_response(
+            {const.MESSAGE: "User deleted, please contact admin for reactivation"},
+            status.HTTP_403_FORBIDDEN
+        )
 
     password = request.json.get(const.PASSWORD)
     update_user_password_email(user_email, password)
     change_status_user({const.EMAIL: user_email}, const.INACTIVE)
 
     send_email(user[const.USERNAME], user_email, password)
-    return const.EMAIL_SUCCESS_RESPONSE
+    return make_response(const.EMAIL_SUCCESS_RESPONSE, status.HTTP_200_OK)
 
 
 def reset_password_view(request: Request) -> (str, Dict[str, str or bool]):
     """
-    :param request:
-    This function gets the token for the request and then decode that token and extract the username and expiry time
-    from the token. Then it checks if the expiry time is not less than the current time. If not we return the
-    reset password template along with True response.
-    If at any point the token seems to appear invalid, we return the False response indicating that link might have
-    expired or is invalid.
-    :return:
+    DEPRECATED
+    Decode and validate JWT, and extract the user's email.
+
+    Args:
+        "request": {
+            "values": {
+                "token": String
+            }
+        }
+    Returns: tuple(URL, {response=bool, email=string})
+
     """
     if not request.values.get(const.TOKEN):
         data = const.EXPIRED_LINK_RESPONSE
@@ -165,12 +194,26 @@ def reset_password_view(request: Request) -> (str, Dict[str, str or bool]):
     return const.RESET_PASSWORD_HTML, data
 
 
-def reset_password_response(request):
+def reset_password_response(request: Request):
     """
-    :param request:
-    This view just takes the email and password and reset the password against the email provided and then redirects
-    to the homepage_url
-    :return:
+    Get email and password from Request object, update user password field by matching the email
+    from the request. Redirect to the homepage_url.
+
+    Args:
+        request: {
+            "email": {
+                "type":String,
+                "format": "email",
+                "required": true
+            }
+            "password": {
+                "type": String,
+                "required": true
+            }
+        }
+
+    Returns: 302, {redirect to home page}
+
     """
     user_email = request.form.get(const.EMAIL)
     password = request.form.get(const.PASSWORD)
@@ -178,31 +221,64 @@ def reset_password_response(request):
     return redirect(app.config.get(const.HOMEPAGE_URL))
 
 
-def change_password_response(identity, request):
+def change_password_response(_id: str, request: Request):
+    """
+    Update users password based on <_id> lookup as database _id.
+
+    Get password from Request object, then update user and return a response 202
+    Args:
+        _id: String
+        request: {
+            "password": {
+                "type": String,
+                "required": true
+            }
+        }
+
+    Returns:
+        202, {"message":"Password Changed"}
+        Or
+        404, {"error": "python error"}
+    """
     try:
         password = request.json.get(const.PASSWORD)
-        update_user_password_id(ObjectId(identity), password)
-        return make_response(const.PASSWORD_CHANGED), status.HTTP_202_ACCEPTED
+        update_user_password_id(ObjectId(_id), password)
+        return make_response(const.PASSWORD_CHANGED, status.HTTP_202_ACCEPTED)
     except Exception as e:
-        return make_response({ERROR: str(e)}), status.HTTP_404_NOT_FOUND
+        return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
 
 
 def get_users_response():
+    """
+    Get all Users in the user collection as User Objects.
+    Returns:
+        "200", {"users":[User]}
+        "400", {"error":"python error"}
+    """
     try:
         users = [response_user(user) for user in get_users()]
-        return jsonify(dict(users=users)), status.HTTP_200_OK
+        return make_response(dict(users=users), status.HTTP_200_OK)
     except Exception as e:
-        return make_response(({ERROR: str(e)}), status.HTTP_400_BAD_REQUEST)
+        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
 
 
 def get_user_response(user_id):
     """
-        Get user data against customer object Id
+    Get User from users collection,
+    Args:
+        user_id: string
+
+    Returns:
+        200, User
+        or
+        404, User ID is not found
+        or
+        400, python error
     """
     try:
         user_id = ObjectId(user_id)
         user = get_user({const.MONGO_ID: user_id})
-        return jsonify(response_user(user)), status.HTTP_200_OK
+        return make_response(response_user(user), status.HTTP_200_OK)
     except TypeError:
         return make_response({ERROR: const.USER_ID_NOT_FOUND}, status.HTTP_404_NOT_FOUND)
     except Exception as e:
@@ -211,7 +287,75 @@ def get_user_response(user_id):
 
 def add_user_response(request: Request):
     """
+    Validate request keys and Add user to the user collection.
+    Send an email to the new user.
 
+    Args:
+        request: {
+            "full_name": {
+                "type": "string",
+                "example": "oliver oliver",
+                "required": true
+            },
+            "password": {
+                "type": "string",
+                "example": "12345",
+                "required": true
+            },
+            "username": {
+                "type": "string",
+                "example": "Oliver",
+                "required": true
+            },
+            "email": {
+                "type": "string",
+                "format": "email",
+                "example": "oliver_escobar@mailinator.com",
+                "required": true
+            },
+            "type": {
+                "type": "string",
+                "example": "Admin",
+                "enum": [
+                    "Admin",
+                    "Reviewer"
+                ],
+                "required": true
+            },
+            "role": {
+                "type": "string",
+                "example": "Admin",
+                "enum": [
+                    "Admin",
+                    "OCR Specialist",
+                    "OCR Auditor",
+                    "RA Coder",
+                    "RA Auditor"
+                ],
+                "required": true
+            },
+            "audit_frequency": {
+                "type": "string",
+                "example": "0%",
+                "enum": [
+                    "0%",
+                    "5%",
+                    "25%",
+                    "50%",
+                    "75%",
+                    "100%"
+                ]
+            }
+        }
+    Returns:
+        "200": { user_id: "5e8a6de0db1031ac2e224e57",
+                message: "{USER EMAIL} is created, email is sent"}
+        or
+        "400": { error: "Some Required Value missed" }
+        or
+        "409": { error: "Account is already exist." }
+        or
+        "500": { error: "python error" }
     """
     required = [const.USER_ROLE, const.USER_TYPE, const.EMAIL, const.PASSWORD, const.USERNAME]
     user_raw = request.json
@@ -221,7 +365,7 @@ def add_user_response(request: Request):
         new_user = add_user(user_raw)
 
         if new_user:
-            send_email(new_user[const.USERNAME], new_user[const.EMAIL], new_user[const.PASSWORD])
+            send_email(new_user[const.USERNAME], new_user[const.EMAIL], user_raw[const.PASSWORD])
             return make_response(
                 {
                     MESSAGE: str(new_user[const.EMAIL]) + const.CREATED,
@@ -229,28 +373,45 @@ def add_user_response(request: Request):
                 }, status.HTTP_200_OK)
         return make_response({ERROR: const.ACCOUNT_EXIST}, status.HTTP_409_CONFLICT)
     except Exception as e:
-        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
+        return make_response({ERROR: str(e)}, status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
-
-def delete_user_response(user_id):
+def delete_user_response(user_id: str):
     """
+    Update the status of a user to "deleted"
+    Args:
+        user_id: string
 
+    Returns:
+        "200", {message: "Object id"}
+        or
+        "500", {error: "python error"}
     """
     try:
         deleted = change_status_user({const.MONGO_ID: ObjectId(user_id)}, const.DELETED)
         return make_response({MESSAGE: str(user_id)}, status.HTTP_200_OK)
     except Exception as e:
-        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
+        return make_response({ERROR: str(e)}, status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
-def update_user_response(user_id, request: Request):
+def update_user_response(user_id: str, request: Request):
+    """
+    Update user based on request values.
+    Args:
+        user_id: string
+        request: string
+
+    Returns:
+        200, { message: updatedExisting}
+        or
+        409, { error: "Update value already exists"}
+        or
+        500, { error: "python error"}
+    """
     try:
         matched = update_user(user_id, request.json)
         return make_response({MESSAGE: MONGO_UPDATED}, status.HTTP_200_OK)
-    except ValueError as e:
-        return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
-    except errors.DuplicateKeyError as e:
+    except errors.DuplicateKeyError:
         return make_response({ERROR: const.DUPLICATE_ERROR}, status.HTTP_409_CONFLICT)
     except Exception as e:
         return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)

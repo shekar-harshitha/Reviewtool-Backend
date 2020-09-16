@@ -37,20 +37,17 @@ def add_page_data(data):
         return None
 
 
-def get_current_page_id(pipeline: list) -> list or None:
+def get_current_page_id(pipeline):
     """
-    Run a pipeline on the patient collection.
-    Args:
-        pipeline: data base mongo pipeline
-
-    Returns:
-        list of patients
-
+    This function will get the current page id from patient collection
+    :param pipeline: pipeline to execute
+    :return: objectID or False
     """
     try:
-        current_page_id = microservice_db[const.PATIENT_COLLECTION].aggregate(pipeline)
+        current_page_id = microservice_db[const.PATIENT_COLLECTION].aggregate(
+            pipeline)
         return list(current_page_id)
-    except Exception:
+    except Exception as e:
         return None
 
 

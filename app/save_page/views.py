@@ -415,20 +415,16 @@ def add_page(time_stamp, patient_id, page_text):
     return page_object_id
 
 
-def get_current_page_id(medical_record_id: ObjectId, page_number: int) -> ObjectId or False:
+def get_current_page_id(patient_object_id, page_number):
     """
-    This will get the current page id for the given MedicalRecord's page number
-    Args:
-        medical_record_id: MedicalRecord id
-        page_number: page number on of a MedicalRecord
-
-    Returns:
-        ObjectId - pageId
-        False - the MedicalRecord id and page number dont exist.
+    This will get the current page id for the given page number
+    :param patient_object_id: patient's collection object id
+    :param page_number: updated page number
+    :return: current_page_id or false
     """
     pipeline = [
         {AGGREGATE_UNWIND: AGGREGATE_RECORD_CONTENT},
-        {AGGREGATE_MATCH: {MONGO_ID: medical_record_id,
+        {AGGREGATE_MATCH: {MONGO_ID: patient_object_id,
                            RECORD_CONTENT_PAGE: int(page_number)}},
         {
             AGGREGATE_PROJECT: {

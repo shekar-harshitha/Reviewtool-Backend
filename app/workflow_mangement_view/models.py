@@ -1,89 +1,33 @@
-from typing import Dict
+from bson.objectid import ObjectId
 from logger import WorkflowManagementViewLogger as logger
 import constants as constant
 import workflow_mangement_view.constants as const
 from manage import microservice_db as db
+from pymongo.results import UpdateResult
 
-# UPDTAE ASSIGNEE
-
-
-def update_assignee_model(query, values):
-    """
-    This function updates the assugnee with reference to particular patientID and state
-    :param key_arg: query to match, values to update
-    :return: updateResult object
-    """
-
-    try:
-        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
-            query, values)
-
-        return updateResult
-    except Exception:
-        logger.exception(
-            f"Exception occurred while updating assignee against patient"
-        )
-        return None
-
-
-# UPDTAE STATE
-def update_state_model(query, values):
-    """
-    This function updates the document in workflow-management-view collection by updating an object's attribute in the list
-    :param key_arg: query to match, values to update
-    :return: updateResult object
-    """
-
-    try:
-        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
-            query, values)
-
-        return updateResult
-    except Exception:
-        logger.exception(
-            f"Exception occurred while updating assignee against patient"
-        )
-        return None
-
-
-# UPDTAE COMMENT
-def update_comment_model(query, values):
-    """
-    This function updates the comment with reference to particular patientID
-    :param key_arg: query to match, values to update
-    :return: updateResult object
-    """
-
-    try:
-        updateResult = db[constant.PATIENT_COLLECTION].update_one(
-            query, values)
-
-        return updateResult
-    except Exception:
-        logger.exception(
-            f"Exception occurred while updating assignee against patient"
-        )
-        return None
 
 # GetAllMedicalCharts
-def make_medical_charts(status_id = None, chart_id = None):
+def make_medical_charts(status_id: ObjectId = None, chart_id: ObjectId = None) -> list or None:
     """
-    This function queries the `Patients collection` for all patients, We then query the
+    queries the `Patients collection` for all patients, We then query the
     'Patient Record Status collection' based on the <_id>, We then query the 'Batch collection' based on
-    <batch_id>. This metod also allows filtering based on <status_id> or <chart_id>
+    <batch_id>. This method also allows filtering based on <status_id> or <chart_id>
 
-    response:
-    [{
-    "_id": "String as patients._id",
-    "patientId": "String",
-    "numberOfPages": int,
-    "assigned_date": "string",
-    "state": "String as state._id",
-    "assigned": "string",
-    "comment": "string",
-    "priority": "string",
-    "type": "string",
-    "batchName": "String"
+    Args:
+        status_id: status id of medical charts to sort by
+        chart_id: Medical_Record id to sort by
+
+    Returns:[{
+        "_id": "String as patients._id",
+        "patientId": "String",
+        "numberOfPages": int,
+        "assigned_date": "string",
+        "state": "String as state._id",
+        "assigned": "string",
+        "comment": "string",
+        "priority": "string",
+        "type": "string",
+        "batchName": "String"
     }]
     """
     try:
@@ -177,14 +121,17 @@ def make_medical_charts(status_id = None, chart_id = None):
         logger.error(str(identifier))
         return None
 
-def make_medical_charts_batch(batchID):
+
+def make_medical_charts_batch(batch_id: ObjectId) -> list or None:
     """
     This function queries the `Batches collection` based on the given <batchID>, We then query the 'Patients collection'
     based on the <patients.patientObjectId>, We then query the 'Patient Record Status collection' based on
     <patients._id>.
 
-    returns:
-    [{
+    Args:
+        batch_id: id to filter by
+
+    Returns:[{
         "_id": "String as patients._id",
         "batchName": "String",
         "assigned": null,
@@ -199,7 +146,7 @@ def make_medical_charts_batch(batchID):
     """
     try:
 
-        pipeline = [{const.MATCH: {const.MONGO_ID: batchID}},
+        pipeline = [{const.MATCH: {const.MONGO_ID: batch_id}},
                     {const.LOOKUP:
                      {
                          'from': constant.PATIENT_COLLECTION,
@@ -272,6 +219,113 @@ def make_medical_charts_batch(batchID):
         logger.error(str(identifier))
         return None
 
+
+def update_assignee_model(query: dict, values: dict) -> (UpdateResult or None):
+    """
+    Update assignee model in the patientRecordStatus
+    Args:
+        query: query to match
+        values: values to update
+
+    Returns: UpdateResult or None
+    """
+    try:
+        update_result = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return update_result
+    except Exception:
+        logger.exception(f"Exception occurred while updating assignee against patient")
+        return None
+
+
+def update_state_model(query: dict, values: dict) -> UpdateResult or None:
+    """
+    Updates the document in workflow-management-view collection
+    by updating an object's attribute in the list
+
+    Args:
+        query: query to match
+        values: values to update
+
+    Returns: UpdateResult or None
+    """
+
+    try:
+        update_result = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return update_result
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating state against patient"
+        )
+        return None
+
+
+def update_comment_model(query: dict, values: dict) -> UpdateResult or None:
+    """
+    Updates the comment with reference to particular patientID
+    Args:
+        query: query to match
+        values: values to update
+
+    Returns: UpdateResult or None
+    """
+    try:
+        update_result = db[constant.PATIENT_COLLECTION].update_one(
+            query, values)
+
+        return update_result
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating comment against patient"
+        )
+        return None
+
+
+def update_attestation_model(query: dict, values: dict) -> UpdateResult or None:
+    """
+    Update the patientRecordStatus collection attestation field.
+    Args:
+        query: value to query the patientRecordStatus by.
+        values: values to update patientRecordStatus record with.
+
+    Returns: UpdateResult or None
+    """
+
+    try:
+        update_result = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return update_result
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating attestation against patient"
+        )
+        return None
+
+
+def update_time_to_review_model(query: dict, values: dict) -> UpdateResult or None:
+    """
+    This function updates the comment with reference to particular patientID
+    Args:
+        query: value to query the patientRecordStatus by.
+        values: values to update patientRecordStatus record with.
+
+    Returns: UpdateResult or None
+    """
+    try:
+        update_result = db[constant.PATIENT_RECORD_COLLECTION].update_one(
+            query, values)
+
+        return update_result
+    except Exception:
+        logger.exception(
+            f"Exception occurred while updating time to review against patient"
+        )
+        return None
+
 # GET STATUS ID FROM WORKFLOW COLLECTION
 def get_status_id(status_str):
     try:
@@ -283,49 +337,8 @@ def get_status_id(status_str):
         )
         return None
 
-# UPDTAE ATTESTATION
-def update_attestation_model(query, values):
-    """
-    This function updates the comment with reference to particular patientID
-    :param key_arg: query to match, values to update
-    :return: updateResult object
-    """
-
-    try:
-        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
-            query, values)
-
-        return updateResult
-    except Exception:
-        logger.exception(
-            f"Exception occurred while updating attestation against patient"
-        )
-        return None
-
-
-# ADD TIME TO REVIEW
-def update_time_to_review_model(query, values):
-    """
-    This function updates the comment with reference to particular patientID
-    :param key_arg: query to match, values to update
-    :return: updateResult object
-    """
-
-    try:
-        updateResult = db[constant.PATIENT_RECORD_COLLECTION].update_one(
-            query, values)
-
-        return updateResult
-    except Exception:
-        logger.exception(
-            f"Exception occurred while updating attestation against patient"
-        )
-        return None
-
-
 
 #STANDARD FUNCTION
-
 def is_entry_exist(query, collection_name):
     """
     This will check if collection entry exist against the given object id or not

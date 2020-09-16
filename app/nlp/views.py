@@ -14,10 +14,12 @@ from workflow.constants import WORKFLOW_OBJECT_ID
 
 
 from bson import ObjectId
-from nlp.kinesis_producer.src.kinesis_producer import KinesisProducer
+from nlp.kinesis_producer.src.kinesis_producer import \
+    KinesisProducer
 from config import Config
 from logger import KinesisProducerLogger
-from local_metadata.views import getConfigurations, update_local_metadata_with_service
+from local_metadata.views import getConfigurations,\
+    update_local_metadata_with_service
 
 
 # INVOKE NLP API

@@ -3,13 +3,10 @@ import logging.handlers as handlers
 import os
 import sys
 import unittest
-import json
+import json 
 from functools import wraps
 from datetime import datetime
 from typing import Dict
-from apispec import APISpec
-from apispec.ext.marshmallow import MarshmallowPlugin
-from apispec_webframeworks.flask import FlaskPlugin
 from flask import Flask, jsonify, make_response
 from flask_api import status
 from flask_bcrypt import Bcrypt
@@ -18,7 +15,6 @@ import authentication.constants as auth_const
 from flask_script import Manager
 from flask_mail import Mail
 import flask_excel
-from flask_swagger_ui import get_swaggerui_blueprint
 
 from pymongo import MongoClient
 import redis
@@ -32,16 +28,13 @@ def create_app():
     mongo_client = MongoClient(
         flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)
     )
-    redis_connection = redis.Redis(
-        host=flask_app.config.get(const.REDIS_HOST),
-        port=flask_app.config.get(const.REDIS_PORT)
-    )
+    redis_connection = redis.Redis(host= flask_app.config.get(const.REDIS_HOST), port=flask_app.config.get(const.REDIS_PORT))
     return flask_app, mongo_client, redis_connection
 
 
 app, mongo, redis_client = create_app()
 
-# Initialize Excel
+#Initilaize Excel
 flask_excel.init_excel(app)
 
 # Initialize Database
@@ -74,42 +67,6 @@ try:
 except:
     redis_client = None
 
-# Create an APISpec
-spec = APISpec(
-    title="workflow microservice",
-    version="1.0.0",
-    openapi_version="3.0.2",
-    plugins=[FlaskPlugin(), MarshmallowPlugin()],
-)
-
-# security scheme support
-basic_auth = {"type": "http", "scheme": "basic"}
-spec.components.security_scheme("basicAuth", basic_auth)
-bearer_auth = {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
-spec.components.security_scheme("bearerAuth", bearer_auth)
-
-# Initialize Swagger
-SWAGGER_URL = "/swagger"  # URL for exposing Swagger UI (without trailing '/')
-API_URL = "/open-api"  # Our API url
-
-# Call factory function to create our blueprint
-swaggerui_blueprint = get_swaggerui_blueprint(
-    SWAGGER_URL,  # Swagger UI static files will be mapped to '{SWAGGER_URL}/dist/'
-    API_URL,
-    config={  # Swagger UI config overrides
-        "app_name": "workflow microservice"
-    }
-)
-
-# Register blueprint at URL
-app.register_blueprint(swaggerui_blueprint, url_prefix=SWAGGER_URL)
-
-
-def init_apispec(_app: Flask) -> None:
-    with _app.test_request_context():
-        for rule in _app.url_map.iter_rules():
-            spec.path(view=_app.view_functions[rule.endpoint])
-
 
 @jwt.invalid_token_loader
 def my_invalid_token_callback(invalid_token) -> (str, int):
@@ -122,6 +79,7 @@ def my_invalid_token_callback(invalid_token) -> (str, int):
 
     :return json_response, status:
     """
+
     app.logger.error(
         f"Workflow - Authentication - Invalid Token provided by user."
         f" Please check your token and try again."
@@ -167,7 +125,6 @@ def run():
     """
     Main Function that starts the Flask App.
     """
-    # init_apispec(app)
     app.run(
         debug=app.config.get(const.DEBUG),
         host=app.config.get(const.HOST_IP),
@@ -212,29 +169,21 @@ def redis_test():
     except:
         return make_response('no redis connected', status.HTTP_400_BAD_REQUEST)
 
-
 @app.route("/healthz", methods=[const.GET])
 def healthz():
     """
     This method retrun http 200
     :return: json, success
     """
-    return json.dumps({'success': True}), 200, {'ContentType': 'application/json'}
+
+    return json.dumps({'success':True}), 200, {'ContentType':'application/json'} 
 
 
-@app.route("/open-api", methods=[const.GET])
-def open_api():
-    """
-    This method returns Open api 3 swagger documentation.
-    :return: json, success
-    """
-    return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
 
-
+#url not found
 @app.errorhandler(status.HTTP_404_NOT_FOUND)
 def not_found(e):
     return make_response(const.LINK_NOT_FOUND, status.HTTP_404_NOT_FOUND)
-
 
 if __name__ == "__main__":
     """
@@ -260,86 +209,35 @@ if __name__ == "__main__":
     from mapping import controller as mapping_controller
 
     # Initialize Routes
+    app.register_blueprint(customer_controller.customer, url_prefix="/customer")
+    app.register_blueprint(workflow_controller.workflow, url_prefix="/workflow")
     app.register_blueprint(
-        customer_controller.customer, url_prefix="/customer"
-    )
-    app.register_blueprint(
-        workflow_controller.workflow, url_prefix="/workflow"
-    )
-    app.register_blueprint(
-        authentication_contoller.auth, url_prefix="/auth"
+        authentication_contoller.auth,
+        url_prefix="/auth"
     )
     app.register_blueprint(
         login_configuration_controller.login_config, url_prefix="/user-config"
     )
-    app.register_blueprint(
-        configuration_controller.config, url_prefix="/config"
-    )
+    app.register_blueprint(configuration_controller.config, url_prefix="/config")
     app.register_blueprint(
         global_metadata_controller.global_metadata, url_prefix="/global-metadata"
     )
-    app.register_blueprint(
-        patient_controller.patient, url_prefix="/patient"
-    )
+    app.register_blueprint(patient_controller.patient, url_prefix="/patient")
     app.register_blueprint(
         local_metadata_controller.local_metadata, url_prefix="/local-metadata"
     )
-    app.register_blueprint(
-        save_page_controller.save_page, url_prefix="/save"
-    )
+    app.register_blueprint(save_page_controller.save_page, url_prefix="/save")
     app.register_blueprint(
         workflow_mangement_view_controller.update_workflow, url_prefix="/patient-status"
     )
-    app.register_blueprint(
-        ocr_controller.ocr, url_prefix="/ocr"
-    )
-    app.register_blueprint(
-        encounter_controller.encounter, url_prefix="/encounter"
-    )
-    app.register_blueprint(
-        icd_controller.icd, url_prefix="/icd"
-    )
-    app.register_blueprint(
-        nlp_controller.nlp, url_prefix="/nlp"
-    )
-    app.register_blueprint(
-        batches_controller.batches, url_prefix="/batches"
-    )
-    app.register_blueprint(
-        mapping_controller.mapping, url_prefix="/mapping"
-    )
 
-    with app.test_request_context():
-        spec.path(view=authentication_contoller.login)
-        spec.path(view=authentication_contoller.forgot_password)
-        spec.path(view=authentication_contoller.reset_password)
-        spec.path(view=authentication_contoller.change_password)
-        spec.path(view=authentication_contoller.get_users)
-        spec.path(view=authentication_contoller.get_user)
-        spec.path(view=authentication_contoller.add_user)
-        spec.path(view=authentication_contoller.update_user)
-        spec.path(view=authentication_contoller.remove_user)
-        spec.path(view=batches_controller.get_batches)
-        spec.path(view=batches_controller.get_batch)
-        spec.path(view=batches_controller.update_batch)
-        spec.path(view=workflow_mangement_view_controller.medical_charts)
-        spec.path(view=workflow_mangement_view_controller.medical_charts_chartid)
-        spec.path(view=workflow_mangement_view_controller.medical_charts_batch)
-        spec.path(view=workflow_mangement_view_controller.medical_charts_status)
-        spec.path(view=workflow_mangement_view_controller.update_assignee)
-        spec.path(view=workflow_mangement_view_controller.update_state)
-        spec.path(view=workflow_mangement_view_controller.update_patient_state)
-        spec.path(view=workflow_mangement_view_controller.update_comment)
-        spec.path(view=workflow_mangement_view_controller.update_attestation)
-        spec.path(view=workflow_mangement_view_controller.update_time_to_review)
-        spec.path(view=encounter_controller.add_encounter)
-        spec.path(view=encounter_controller.add_encounter_final_review_tool)
-        spec.path(view=encounter_controller.edit_encounter)
-        spec.path(view=encounter_controller.get_encounters_last_dos_boundary)
-        spec.path(view=encounter_controller.get_attestations)
-        spec.path(view=encounter_controller.get_encounters)
-        spec.path(view=encounter_controller.update_encounter_end_page)
-        spec.path(view=encounter_controller.delete_encounter)
-        spec.path(view=encounter_controller.update_attestation)
+    app.register_blueprint(ocr_controller.ocr, url_prefix="/ocr")
+    app.register_blueprint(encounter_controller.encounter, url_prefix="/encounter")
+
+    app.register_blueprint(icd_controller.icd, url_prefix="/icd")
+    app.register_blueprint(nlp_controller.nlp, url_prefix="/nlp") 
+
+    app.register_blueprint(batches_controller.batches, url_prefix="/batches")
+    app.register_blueprint(mapping_controller.mapping, url_prefix="/mapping")
 
     manager.run()

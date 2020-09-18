@@ -11,11 +11,43 @@ patient = Blueprint("patient", __name__)
 @patient.route("/add-patient", methods=[const.PUT])
 def add_patient():
     """
-        This API will add patient data to patient collection and create its
-        references
-    
-    Returns:
-        JSON -- Patient Collection object ID
+    This API will add patient data to patient collection and create its
+    references
+    ---
+    "PUT: {
+        "parameters": []
+        request: {
+            "globalMetadataID": {
+                "type": "string",
+                "format": "bson.objectId",
+                "example": "5e188c27d623dcebb059fd81"
+            },
+            "localMetadataID": {
+                "type": "string",
+                "format": "bson.objectId",
+                "example": "5e188c27181f25122004aa30"
+            },
+            "patientID": {
+                "type": "string",
+                "example": "iQuarticDemo"
+                "description": "Medical Record Name"
+            }
+            "year": {
+                "type": "int",
+                "example": 2020,
+            },
+            "s3Url": {
+                "type": "string",
+                "format": "s3 URL"
+                "example": "s3://uat2-iquartic-sftp-s3-bucket/home/5e187aa3d623dcebb059f3f4/2020/iQuarticDemo.pdf"
+            }
+        },
+        response: {
+            404: { message: Invalid ID}
+            400: { error: "Invalid attributes"}
+            500: { error: "python error"}
+        }
+    }
     """
     return add_patient_data(request)
 
@@ -28,17 +60,6 @@ def undo_page(patient_id, page_number):
     """
 
     return get_page(request, patient_id, int(page_number))
-
-
-@patient.route("/get-pages/<patient_id>", methods=[const.GET])
-@jwt_required
-def get_pages(patient_id):
-    """
-    This API will return the text from all pages collection for given patient id
-    :param page_number:
-    :return: JSON
-    """
-    return get_all_pages_text(patient_id)
 
 
 @patient.route("/get-page/<patient_id>/<page_number>", methods=[const.GET])

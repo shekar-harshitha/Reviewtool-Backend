@@ -10,7 +10,7 @@ from typing import Dict
 from apispec import APISpec
 from apispec.ext.marshmallow import MarshmallowPlugin
 from apispec_webframeworks.flask import FlaskPlugin
-from flask import Flask, jsonify, make_response
+from flask import Flask, jsonify, make_response, Response
 from flask_api import status
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims
@@ -100,9 +100,6 @@ swaggerui_blueprint = get_swaggerui_blueprint(
         "app_name": "workflow microservice"
     }
 )
-
-# Register blueprint at URL
-app.register_blueprint(swaggerui_blueprint, url_prefix=SWAGGER_URL)
 
 
 def init_apispec(_app: Flask) -> None:
@@ -236,6 +233,23 @@ def not_found(e):
     return make_response(const.LINK_NOT_FOUND, status.HTTP_404_NOT_FOUND)
 
 
+@app.after_request
+def add_cors_headers(response: Response) -> Response:
+    """
+    Adds [Access-Control-Allow-Origin: *, Access-Control-Allow-Headers: 'Content-Type,Authorization,
+    and Access-Control-Allow-Methods: * to all responses.
+    Args:
+        response: Response
+
+    Returns:
+        Response
+    """
+    response.headers.add('Access-Control-Allow-Origin', '*')
+    response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+    response.headers.add('Access-Control-Allow-Methods', '*')
+    return response
+
+
 if __name__ == "__main__":
     """
     Register all the Apps Routes and Run Flask Manager 
@@ -307,6 +321,9 @@ if __name__ == "__main__":
     )
     app.register_blueprint(
         mapping_controller.mapping, url_prefix="/mapping"
+    )
+    app.register_blueprint(
+        swaggerui_blueprint, url_prefix=SWAGGER_URL
     )
 
     with app.test_request_context():

@@ -61,6 +61,16 @@ def undo_page(patient_id, page_number):
 
     return get_page(request, patient_id, int(page_number))
 
+@patient.route("/get-pages/<patient_id>", methods=[const.GET])
+@jwt_required
+def get_pages(patient_id):
+    """
+    This API will return the text from all pages collection for given patient id
+    :param page_number:
+    :return: JSON
+    """
+    return get_all_pages_text(patient_id)
+
 
 @patient.route("/get-page/<patient_id>/<page_number>", methods=[const.GET])
 @jwt_required

@@ -1,9 +1,20 @@
+# -*- coding: utf-8 -*-
+"""patient.controller.py
+
+This module handles the api layer for all user authentication and CRUD methods.
+"""
 from flask import request, Blueprint
-from patient.views import add_patient_data, get_page, make_report
 from flask_jwt_extended import jwt_required
-from patient.views import add_patient_data, get_current_page_text, signed_url, get_all_pages_text
+from patient.views import (
+    add_patient_data,
+    get_page,
+    make_report,
+    get_current_page_text,
+    signed_url,
+    get_all_pages_text,
+    ocr_status
+)
 import constants as const
-from patient.views import ocr_status
 
 patient = Blueprint("patient", __name__)
 
@@ -20,7 +31,7 @@ def add_patient():
             "globalMetadataID": {
                 "type": "string",
                 "format": "bson.objectId",
-                "example": "5e188c27d623dcebb059fd81"
+                "example": "5e188c27d623deb059fd81"
             },
             "localMetadataID": {
                 "type": "string",
@@ -39,7 +50,7 @@ def add_patient():
             "s3Url": {
                 "type": "string",
                 "format": "s3 URL"
-                "example": "s3://uat2-iquartic-sftp-s3-bucket/home/5e187aa3d623dcebb059f3f4/2020/iQuarticDemo.pdf"
+                "example": "s3://bucket/home/5e1859f3f4/2020/iQuarticDemo.pdf"
             }
         },
         response: {
@@ -56,17 +67,17 @@ def add_patient():
 @jwt_required
 def undo_page(patient_id, page_number):
     """
-    This api  will retrun the previous pages on the basis of  `patient_id` and `page number`
+    This api  will return the previous pages on the basis of  `patient_id` and `page number`
     """
 
     return get_page(request, patient_id, int(page_number))
+
 
 @patient.route("/get-pages/<patient_id>", methods=[const.GET])
 @jwt_required
 def get_pages(patient_id):
     """
     This API will return the text from all pages collection for given patient id
-    :param page_number:
     :return: JSON
     """
     return get_all_pages_text(patient_id)
@@ -119,7 +130,7 @@ def check_ocr_status(file_name, year):
 
 @patient.route('/generate-report/<patient_id>', methods=['GET'])
 @jwt_required
-def genarate_report(patient_id):
+def generate_report(patient_id):
     """
     API Call to check if file with the given year exist
     in `patient` collection

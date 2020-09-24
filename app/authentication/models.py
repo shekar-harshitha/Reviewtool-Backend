@@ -1,19 +1,23 @@
 from typing import Dict
 import authentication.constants as const
 import constants as constants
-from manage import microservice_db, bcrypt, app
+from manage import microservice_db, bcrypt
 from bson.objectid import ObjectId
-from datetime import timedelta, datetime
-from flask import jsonify
 from pymongo import ReturnDocument
+
 
 def login_user(username, password) -> dict or None:
     user = get_user({const.USERNAME: username})
-    if user and user[const.STATUS]!= const.DELETED and bcrypt.check_password_hash(user[const.PASSWORD], password):
+    if (
+        user
+        and user[const.STATUS] != const.DELETED
+        and bcrypt.check_password_hash(user[const.PASSWORD], password)
+    ):
         if user[const.STATUS] == const.INACTIVE:
-            change_status_user({const.EMAIL: user[const.EMAIL]}, const.ACTIVE) 
+            change_status_user({const.EMAIL: user[const.EMAIL]}, const.ACTIVE)
         return user
-    return None 
+    return None
+
 
 def create_dict(old_dict, new_list) -> dict:
     """
@@ -25,7 +29,7 @@ def create_dict(old_dict, new_list) -> dict:
     return dict(map(lambda k: (k, old_dict[k] if k in old_dict else None), new_list))
 
 
-def response_user(user:dict):
+def response_user(user: dict):
     """
     Generate user Object form userDAO object.
     Args:
@@ -34,10 +38,12 @@ def response_user(user:dict):
     Returns: User
 
     """
-    new_user = create_dict(user, [const.EMAIL, const.USER_TYPE, const.USER_ROLE, const.USERNAME, const.AUDIT_FREQUENCY, const.STATUS])
+    new_user = create_dict(user, [const.EMAIL, const.USER_TYPE, const.USER_ROLE, const.USERNAME,
+                                  const.AUDIT_FREQUENCY, const.STATUS])
     new_user[const.FULL_NAME] = user[const.NAME]
     new_user[const.USER_ID] = str(user[const.MONGO_ID])
-    new_user[const.CREATION_TIME] = ObjectId(user[const.MONGO_ID]).generation_time.strftime("%m/%d/%Y, %H:%M")
+    new_user[const.CREATION_TIME] = ObjectId(user[const.MONGO_ID]).generation_time.strftime(
+        "%m/%d/%Y, %H:%M")
     return new_user
 
 
@@ -57,7 +63,8 @@ def get_users() -> list:
     Get all Users from the user collection without status "Deleted".
     Returns: [UserDAO]
     """
-    users = microservice_db[constants.USERS_COLLECTION].find({ const.STATUS: { const.NE: const.DELETED} })
+    users = microservice_db[constants.USERS_COLLECTION].find(
+        {const.STATUS: {const.NE: const.DELETED}})
     return list(dict(user) for user in users)
 
 
@@ -65,8 +72,8 @@ def update_user_password_email(user_email, password):
     """
     :param user_email:
     :param password:
-    Takes the email and username of the user and generates the password hash against the password provided and
-    update it in database.
+    Takes the email and username of the user and generates the password hash against the password
+    provided and update it in database.
     :return:
     """
     password_hash = bcrypt.generate_password_hash(password).decode(const.UTF_8)
@@ -78,8 +85,8 @@ def update_user_password_email(user_email, password):
 def update_user_password_id(user_id: ObjectId, password: str):
     """
     Generates the password hash against the password provided.
-    Updates the user collection matching the _id with user_id and updating the document's password field with newly
-    hashed password.
+    Updates the user collection matching the _id with user_id and updating the document's password
+    field with newly hashed password.
     Args:
         user_id: Object
         password: String
@@ -112,7 +119,7 @@ def add_user(user_raw):
     user = get_user({const.EMAIL: user_raw[const.EMAIL]})
     if user and user.get(const.STATUS) != const.DELETED:
         return None
-    
+
     new_user = create_dict(user_raw, required + [const.NAME])
     if user_raw.get(const.FULL_NAME):
         new_user[const.NAME] = user_raw.get(const.FULL_NAME)
@@ -124,8 +131,9 @@ def add_user(user_raw):
         new_user[const.AUDIT_FREQUENCY] = user_raw.get(const.AUDIT_FREQUENCY)
     else:
         new_user[const.AUDIT_FREQUENCY] = const.DEFAULT_AUDIT_FREQUENCY
-    
-    new_user[const.PASSWORD] = bcrypt.generate_password_hash(user_raw[const.PASSWORD]).decode(const.UTF_8)
+
+    new_user[const.PASSWORD] = bcrypt.generate_password_hash(user_raw[const.PASSWORD]).decode(
+        const.UTF_8)
     new_user[const.STATUS] = const.INACTIVE
 
     return microservice_db[constants.USERS_COLLECTION].find_one_and_update(
@@ -145,7 +153,8 @@ def change_status_user(key_arg: dict, state: str) -> (Dict[str, str] or None):
 
     Returns: dict or None
     """
-    return microservice_db[constants.USERS_COLLECTION].update_one(key_arg, {const.SET: {const.STATUS: state}})
+    return microservice_db[constants.USERS_COLLECTION].update_one(key_arg, {
+        const.SET: {const.STATUS: state}})
 
 
 def update_user(user_object_id: str, update_set_raw: dict) -> int:
@@ -199,7 +208,7 @@ def update_user(user_object_id: str, update_set_raw: dict) -> int:
     allowed = [const.EMAIL, const.USER_TYPE, const.USER_ROLE, const.AUDIT_FREQUENCY]
     update_set = dict([(k, update_set_raw[k]) for k in allowed if k in update_set_raw])
     if const.FULL_NAME in update_set_raw:
-        update_set[const.NAME]=update_set_raw.get(const.FULL_NAME)
+        update_set[const.NAME] = update_set_raw.get(const.FULL_NAME)
     if not update_set:
         raise ValueError(const.NO_REQUIRED_FIELD)
     else:

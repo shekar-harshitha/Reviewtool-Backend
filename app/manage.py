@@ -272,6 +272,10 @@ if __name__ == "__main__":
     from nlp import controller as nlp_controller
     from batches import controller as batches_controller
     from mapping import controller as mapping_controller
+    from v2.errors import errors
+
+    # Initialize Exception handling
+    app.register_blueprint(errors.errors)
 
     # Initialize Routes
     app.register_blueprint(

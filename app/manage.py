@@ -275,7 +275,7 @@ if __name__ == "__main__":
     from v2.errors import errors
 
     # Initialize Exception handling
-    app.register_blueprint(errors)
+    app.register_blueprint(errors.errors)
 
     # Initialize Routes
     app.register_blueprint(

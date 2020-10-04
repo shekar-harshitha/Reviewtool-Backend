@@ -1,0 +1,37 @@
+# -*- coding: utf-8 -*-
+"""Flask Application error handlers."""
+from flask import Blueprint, Response, make_response
+from marshmallow import ValidationError
+
+errors = Blueprint('errors', __name__)
+
+
+@errors.app_errorhandler(ValidationError)
+def handle_error(error) -> Response:
+    message = [str(x) for x in error.args]
+    status_code = 400
+    success = False
+    response = {
+        'success': success,
+        'error': {
+            'type': error.__class__.__name__,
+            'message': message
+        }
+    }
+
+    return make_response(response, status_code)
+
+
+@errors.app_errorhandler(Exception)
+def handle_unexpected_error(error) -> Response:
+    status_code = 500
+    success = False
+    response = {
+        'success': success,
+        'error': {
+            'type': 'UnexpectedException',
+            'message': 'An unexpected error has occurred.'
+        }
+    }
+
+    return make_response(response, status_code)

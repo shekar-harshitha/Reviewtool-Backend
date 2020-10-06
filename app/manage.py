@@ -272,12 +272,17 @@ if __name__ == "__main__":
     from nlp import controller as nlp_controller
     from batches import controller as batches_controller
     from mapping import controller as mapping_controller
+    from v2.encounter import controller as v2_encounter_controller
     from v2.errors import errors
 
     # Initialize Exception handling
     app.register_blueprint(errors.errors)
 
     # Initialize Routes
+    app.register_blueprint(
+        v2_encounter_controller.encounter, url_prefix="/v2/encounter"
+    )
+
     app.register_blueprint(
         customer_controller.customer, url_prefix="/customer"
     )
@@ -362,5 +367,6 @@ if __name__ == "__main__":
         spec.path(view=encounter_controller.update_encounter_end_page)
         spec.path(view=encounter_controller.delete_encounter)
         spec.path(view=encounter_controller.update_attestation)
+        spec.path(view=v2_encounter_controller.add_encounter)
 
     manager.run()

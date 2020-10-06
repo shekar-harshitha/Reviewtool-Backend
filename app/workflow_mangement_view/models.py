@@ -1,4 +1,6 @@
 from bson.objectid import ObjectId
+from bson.errors import InvalidId
+from marshmallow import ValidationError
 from logger import WorkflowManagementViewLogger as logger
 import constants as constant
 import workflow_mangement_view.constants as const
@@ -352,3 +354,35 @@ def is_entry_exist(query, collection_name):
     except Exception as identifier:
         logger.error(str(identifier))
         return None
+
+
+def is_valid_medical_record_id(medical_record_id: str, raise_exception: bool = False) -> bool:
+    """Validate MedicalRecord id exist.
+
+    Args:
+        medical_record_id: data base id
+        raise_exception: Defaults to None.
+            If True will raise a ValidationError.
+
+    Returns:
+        True if the id is found. False if the id is NOT found.
+
+    Raises:
+        ValidationError({medical_record_id} is not a valid MedicalRecord id.)
+    """
+    try:
+        medical_record_object_id = ObjectId(medical_record_id)
+    except InvalidId:
+        raise ValidationError(f"{medical_record_id} is not a valid MedicalRecord id.")
+
+    is_valid = db[constant.PATIENT_COLLECTION].find(
+        {const.MONGO_ID: medical_record_object_id},
+        {constant.MONGO_ID: 1}
+    )
+    if is_valid.count():
+        return True
+
+    if raise_exception:
+        raise ValidationError(f"{medical_record_id} is not a valid MedicalRecord id.")
+
+    return False

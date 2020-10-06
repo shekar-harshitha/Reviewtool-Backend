@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Flask Application error handlers."""
-from flask import Blueprint, Response, make_response
+from flask import Blueprint, Response, make_response, current_app
 from marshmallow import ValidationError
 
 errors = Blueprint('errors', __name__)
@@ -8,6 +8,7 @@ errors = Blueprint('errors', __name__)
 
 @errors.app_errorhandler(ValidationError)
 def handle_error(error) -> Response:
+    current_app.logger.exception(error)
     message = [str(x) for x in error.args]
     status_code = 400
     success = False
@@ -24,6 +25,7 @@ def handle_error(error) -> Response:
 
 @errors.app_errorhandler(Exception)
 def handle_unexpected_error(error) -> Response:
+    current_app.logger.exception(error)
     status_code = 500
     success = False
     response = {

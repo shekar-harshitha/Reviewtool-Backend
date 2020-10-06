@@ -1,3 +1,6 @@
+from bson.objectid import ObjectId
+from bson.errors import InvalidId
+from marshmallow import ValidationError
 from manage import microservice_db
 from save_page.constants import *
 import encounter.constants as encounter_constants
@@ -123,3 +126,35 @@ def get_max_page_number(page_object_id) -> int:
                        [encounter_constants.PAGE_NUMBER])
     except Exception as e:
         return 0
+
+
+def is_valid_page_id(page_id: str, raise_exception=False) -> bool:
+    """Validate Page id exist.
+
+    Args:
+        page_id: data base id
+        raise_exception: Defaults to None.
+            If True will raise a ValidationError.
+
+    Returns:
+        True if the id is found. False if the id is NOT found.
+
+    Raises:
+        ValidationError({page_id} is not a valid MedicalRecord id.)
+    """
+    try:
+        page_object_id = ObjectId(page_id)
+    except InvalidId:
+        raise ValidationError(f"{page_id} is not a valid MedicalRecord id.")
+
+    is_valid = microservice_db[const.PAGE_COLLECTION].find(
+        {const.MONGO_ID: page_object_id},
+        {const.MONGO_ID: 1}
+    )
+    if is_valid.count():
+        return True
+
+    if raise_exception:
+        raise ValidationError(f"{page_id} is not a valid MedicalRecord id.")
+
+    return False

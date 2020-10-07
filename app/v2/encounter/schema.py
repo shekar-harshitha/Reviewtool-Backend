@@ -29,13 +29,6 @@ class CamelCaseSchema(Schema):
 
 
 # API Schemas
-class APIAddEncounterRequestSchema(CamelCaseSchema):
-    """Schema used to validate an incoming create encounter api request"""
-    medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
-    encounter_start_page_id = fields.Str(required=True, validate=must_not_be_blank)
-    encounter_end_page_id = fields.Str(required=True, validate=must_not_be_blank)
-
-
 class LabelLocation(Schema):
     """Encounter Label Location Schema"""
     page_id = fields.Str(required=True, validate=must_not_be_blank)
@@ -46,7 +39,9 @@ class LabelLocation(Schema):
 class Label(Schema):
     """Encounter Label Schema"""
     label_id = fields.Str(required=True, validate=must_not_be_blank)
-    locations = fields.List(fields.Nested(LabelLocation))
+    locations = fields.List(fields.Nested(LabelLocation), required=True)
+    name = fields.Str(required=False)  # TODO: 23210 remove
+    description = fields.Str(required=False)  # TODO: 23210 remove
 
 
 class Attestation(Schema):
@@ -72,6 +67,19 @@ class Encounter(Schema):
     vr_attestations = fields.List(fields.Nested(Attestation))
     icd_recognition_labels = fields.List(fields.Nested(Label))
     icd_attestations = fields.List(fields.Nested(Attestation))
+
+
+class ListOfEncounters(Schema):
+    """List of Encounters Schema"""
+    encounters = fields.List(fields.Nested(Encounter), required=True)
+
+
+class APIAddEncounterRequestSchema(CamelCaseSchema):
+    """Schema used to validate an incoming create encounter api request"""
+    medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
+    encounter_start_page_id = fields.Str(required=True, validate=must_not_be_blank)
+    encounter_end_page_id = fields.Str(required=True, validate=must_not_be_blank)
+    vr_recognition_labels = fields.List(fields.Nested(Label), required=False)
 
 
 class ListOfEncounters(Schema):

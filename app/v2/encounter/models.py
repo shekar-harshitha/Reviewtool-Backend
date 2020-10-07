@@ -35,6 +35,8 @@ class LabelDAO:
     """EncounterDAO Label Object"""
     label_id: str
     locations: List[LabelLocationDAO]
+    name: str = field(default='')  # TODO: 23210 remove
+    description: str = field(default='')  # TODO: 23210 remove
 
 
 @dataclass
@@ -82,7 +84,10 @@ class EncounterDAO:
 
 
 def add_encounter(
-        medical_record_id: str, encounter_start_page_id: str, encounter_end_page_id: str
+        medical_record_id: str,
+        encounter_start_page_id: str,
+        encounter_end_page_id: str,
+        vr_recognition_labels: List[dict]
 ) -> str:
     """Add Encounter to the encounter collection
 
@@ -101,7 +106,8 @@ def add_encounter(
         )
         encounter_dao = EncounterDAO(
             ObjectId(medical_record_id),
-            encounter_position
+            encounter_position,
+            vr_recognition_labels=[LabelDAO(**label) for label in vr_recognition_labels]
         )
         raw_encounter = encounter_dao.as_dao_dic()
         encounter_entry = microservice_db[

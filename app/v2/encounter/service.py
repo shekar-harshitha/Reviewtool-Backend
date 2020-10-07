@@ -30,6 +30,8 @@ class Label:
     """Encounter Label Object"""
     label_id: str
     locations: List[LabelLocation]
+    name: str = field(default='')  # TODO: 23210 remove
+    description: str = field(default='')  # TODO: 23210 remove
 
 
 @dataclass
@@ -61,33 +63,45 @@ class Encounter:
 
 
 def create_encounter(
-        medical_record_id: str, encounter_start_page_id: str, encounter_end_page_id: str
+        medical_record_id: str,
+        encounter_start_page_id: str,
+        encounter_end_page_id: str,
+        vr_recognition_labels: List[dict]
 ) -> dict:
     """Create an encounter.
 
-    Validate that medical_record_id, encounter_start_page_id, and encounter_end_page_id are valid
-    ids. Create an Encounter with the given arguments and return the new Encounter dict.
+    Validate that medical_record_id, encounter_start_page_id, and encounter_end_page_id and
+    vr_recognition_labels[n].label_ids are valid ids. Create an Encounter with the given arguments
+    and return the new Encounter dict.
+
     Args:
         medical_record_id: MedicalRecord id
         encounter_start_page_id: Page id
         encounter_end_page_id: Page id
+        vr_recognition_labels: list of labels for vr_recognition
 
     Returns:
         asdict(Encounter)
+
+    TODO: 23210 Create labels collection table.
     """
     ids_are_valid = (
         is_valid_medical_record_id(medical_record_id, raise_exception=True) and
         is_valid_page_id(encounter_start_page_id, raise_exception=True) and
         is_valid_page_id(encounter_end_page_id, raise_exception=True)
+        # TODO: 23210 add label collection validation
     )
     if ids_are_valid:
         encounter_id = add_encounter(
             medical_record_id,
             encounter_start_page_id,
-            encounter_end_page_id
+            encounter_end_page_id,
+            vr_recognition_labels
         )
-        encounter = get_encounter_by_id(encounter_id)
-        return asdict(encounter)
+
+        if encounter_id:
+            encounter = get_encounter_by_id(encounter_id)
+            return asdict(encounter)
 
     raise Exception
 

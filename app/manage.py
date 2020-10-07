@@ -368,5 +368,6 @@ if __name__ == "__main__":
         spec.path(view=encounter_controller.delete_encounter)
         spec.path(view=encounter_controller.update_attestation)
         spec.path(view=v2_encounter_controller.add_encounter)
+        spec.path(view=v2_encounter_controller.get_encounters_by_medical_record)
 
     manager.run()

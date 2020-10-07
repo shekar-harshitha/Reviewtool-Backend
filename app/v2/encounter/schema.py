@@ -13,9 +13,9 @@ def must_not_be_blank(data):
         raise ValidationError("Data not provided.")
 
 
-def camelcase(s):
+def camel_case(_str):
     """comel-case to snake-case"""
-    parts = iter(s.split("_"))
+    parts = iter(_str.split("_"))
     return next(parts) + "".join(i.title() for i in parts)
 
 
@@ -25,7 +25,7 @@ class CamelCaseSchema(Schema):
     """
 
     def on_bind_field(self, field_name, field_obj):
-        field_obj.data_key = camelcase(field_obj.data_key or field_name)
+        field_obj.data_key = camel_case(field_obj.data_key or field_name)
 
 
 # API Schemas
@@ -72,3 +72,8 @@ class Encounter(Schema):
     vr_attestations = fields.List(fields.Nested(Attestation))
     icd_recognition_labels = fields.List(fields.Nested(Label))
     icd_attestations = fields.List(fields.Nested(Attestation))
+
+
+class ListOfEncounters(Schema):
+    """List of Encounters Schema"""
+    encounters = fields.List(fields.Nested(Encounter), required=True)

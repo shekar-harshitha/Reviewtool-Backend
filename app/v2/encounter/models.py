@@ -2,6 +2,8 @@
 """v2.encounter.models.py
 
 This module perform data base operations.
+
+TODO: 23209 clean up exception handling
 """
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
@@ -106,8 +108,8 @@ def add_encounter(
             const.ENCOUNTER_COLLECTION
         ].insert_one(raw_encounter)
         return str(encounter_entry.inserted_id)
-    except Exception as e:
-        encounter_v2_logger.exception(e)
+    except Exception as error:
+        encounter_v2_logger.exception(error)
 
 
 def get_encounter_dao_by_id(_id: str) -> EncounterDAO:
@@ -126,5 +128,25 @@ def get_encounter_dao_by_id(_id: str) -> EncounterDAO:
             const.ENCOUNTER_COLLECTION
         ].find_one(db_filter)
         return EncounterDAO(**encounter_raw)
-    except Exception as e:
-        encounter_v2_logger.exception(e)
+    except Exception as error:
+        encounter_v2_logger.exception(error)
+
+
+def get_encounter_dao_by_medical_record_id(medical_record_id: str) -> List[EncounterDAO]:
+    """Get all Encounters for a given MedicalRecord id as a list of EncounterDAOs
+
+    Args:
+        medical_record_id: MedicalRecord id
+
+    Returns:
+        list of EcounterDAOs
+    """
+    try:
+        medical_record_object_id = ObjectId(medical_record_id)
+        db_filter = {MEDICAL_RECORD_ID: medical_record_object_id}
+        raw_encounters = microservice_db[
+            const.ENCOUNTER_COLLECTION
+        ].find(db_filter)
+        return [EncounterDAO(**raw_encounter) for raw_encounter in raw_encounters]
+    except Exception as error:
+        encounter_v2_logger.exception(error)

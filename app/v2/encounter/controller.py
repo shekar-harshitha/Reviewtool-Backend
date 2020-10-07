@@ -7,8 +7,9 @@ from flask import Blueprint, Response, request, make_response
 from flask_jwt_extended import jwt_required
 
 import constants as const
-from v2.encounter.schema import APIAddEncounterRequestSchema
-from v2.encounter.service import create_encounter
+from v2.encounter.constants import ENCOUNTERS
+from v2.encounter.schema import APIAddEncounterRequestSchema, ListOfEncounters, Encounter
+from v2.encounter.service import create_encounter, get_encounters_by_medical_record_id
 
 
 encounter = Blueprint('encounter_v2', __name__)
@@ -34,7 +35,7 @@ def add_encounter() -> Response:
                     schema: APIAddEncounterRequestSchema
         responses:
             "200":
-                description: 200 get largest DOS id used was successful
+                description: created encounter data
                 content:
                     application/json:
                         schema: Encounter
@@ -42,7 +43,42 @@ def add_encounter() -> Response:
             - bearerAuth: []
     """
 
-    schema = APIAddEncounterRequestSchema()
-    validated_request = schema.load(request.json)
-    encounter_dict = create_encounter(**validated_request)
-    return make_response(encounter_dict, 200)
+    request_schema = APIAddEncounterRequestSchema()
+    response_schema = Encounter()
+    validated_request = request_schema.load(request.json)
+    response_dict = create_encounter(**validated_request)
+    validated_response = response_schema.load(response_dict)
+    return make_response(validated_response, 200)
+
+
+@encounter.route("/<medical_record_id>", methods=[const.GET])
+@jwt_required
+def get_encounters_by_medical_record(medical_record_id: str) -> Response:
+    """
+    Get Encounters for a given MedicalRecord id
+    ---
+    get:
+        tags:
+            - Encounter-v2
+        description: Get Encounters for a medical record.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: Encounters for given MedicalRecord id.
+                content:
+                    application/json:
+                        schema: ListOfEncounters
+        security:
+            - bearerAuth: []
+    """
+    response_schema = ListOfEncounters()
+    encounters = get_encounters_by_medical_record_id(medical_record_id)
+    request_envelope = {ENCOUNTERS: encounters}
+    validated_request = response_schema.load(request_envelope)
+    return make_response(validated_request, 200)

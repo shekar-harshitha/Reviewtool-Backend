@@ -9,7 +9,11 @@ from typing import List
 
 from save_page.models import is_valid_page_id
 from workflow_mangement_view.models import is_valid_medical_record_id
-from v2.encounter.models import add_encounter, get_encounter_dao_by_id
+from v2.encounter.models import (
+    add_encounter,
+    get_encounter_dao_by_id,
+    get_encounter_dao_by_medical_record_id,
+)
 
 
 # Domain Schemas
@@ -100,3 +104,21 @@ def get_encounter_by_id(_id: str) -> Encounter:
     encounter_dao = get_encounter_dao_by_id(_id)
     encounter = Encounter(**encounter_dao.as_simple_dict())
     return encounter
+
+
+def get_encounters_by_medical_record_id(medical_record_id: str) -> List[dict]:
+    """Get Encounters for a given MedicalRecord id.
+
+    Args:
+        medical_record_id: MedicalRecord id
+
+    Returns:
+        list of Encounters belonging to a given MedicalRecord.
+    """
+    if is_valid_medical_record_id(medical_record_id, raise_exception=True):
+        encounter_daos = get_encounter_dao_by_medical_record_id(medical_record_id)
+        return [
+            asdict(Encounter(**encounter_dao.as_simple_dict())) for encounter_dao in encounter_daos
+        ]
+
+    raise Exception

@@ -4,6 +4,10 @@
 This module contains contents for the encounter package.
 """
 
+# Response Envelopes
+ENCOUNTERS = "encounters"
+
+# Schema
 MEDICAL_RECORD_ID = "medical_record_id"
 POSITIONS = "positions"
 START_PAGE_ID = "start_page_id"

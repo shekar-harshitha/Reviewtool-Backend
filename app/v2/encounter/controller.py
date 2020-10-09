@@ -8,9 +8,14 @@ from flask_jwt_extended import jwt_required
 
 import constants as const
 from v2.encounter.constants import ENCOUNTERS, ENCOUNTERV2
-from v2.encounter.schema import APIAddEncounterRequestSchema, ListOfEncounters, Encounter
-from v2.encounter.service import create_encounter, get_encounters_by_medical_record_id
-
+from v2.encounter.schema import (
+    APIAddEncounterRequestSchema,
+    APIIsEncounterValidRequestSchema,
+    ListOfEncounters,
+    Encounter
+)
+from v2.encounter.service import create_encounter, get_encounters_by_medical_record_id, \
+    update_encounter_validation
 
 encounter = Blueprint(ENCOUNTERV2, __name__)
 
@@ -78,9 +83,44 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
     """
     response_schema = ListOfEncounters()
     encounters = get_encounters_by_medical_record_id(medical_record_id)
-    from pprint import pprint
-    if encounters:
-        pprint(encounters[0])
     request_envelope = {ENCOUNTERS: encounters}
     validated_request = response_schema.dump(request_envelope)
     return make_response(validated_request, 200)
+
+
+@encounter.route("/<encounter_id>/is-valid", methods=[const.PUT])
+# @jwt_required
+def is_encounter_valid(encounter_id: str) -> Response:
+    """
+    Update is_valid field on an encounter.
+    ---
+    put:
+        tags:
+            - Encounter-v2
+        description: Update is_valid field on an encounter.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIIsEncounterValidRequestSchema
+        responses:
+            "200":
+                description: Encounter was updated.
+                content: {}
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIIsEncounterValidRequestSchema()
+
+    encounters = update_encounter_validation(
+        encounter_id,
+        **request_schema.load(
+            request.json
+        )
+    )
+    return make_response({}, 200)

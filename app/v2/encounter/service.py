@@ -16,6 +16,7 @@ from v2.encounter.models import (
     add_encounter,
     get_encounter_dao_by_id,
     get_encounter_dao_by_medical_record_id,
+    set_is_valid
 )
 
 
@@ -59,10 +60,15 @@ class Encounter:
     _id: str
     medical_record_id: str
     positions: Position
+    is_valid: bool = field(default=False)
     vr_recognition_labels: List[Label] = field(default_factory=list)
     vr_attestations: List[Attestation] = field(default_factory=list)
     icd_recognition_labels: List[Label] = field(default_factory=list)
     icd_attestations: List[Attestation] = field(default_factory=list)
+
+    def update_is_valid(self, is_valid: bool):
+        self.is_valid = is_valid
+        return True
 
 
 def create_encounter(
@@ -89,24 +95,6 @@ def create_encounter(
         dict - representation of an encounter.
 
     TODO: 23209 clean up exception handling
-    Validate Medical Record
-
-    if vr_recognition_labels has content.
-        Validate given label id's exist in label collection
-        Validate given page id's exist in the pages collection
-        validate given page id's belong to given medical record
-        Validate Encounter Start and Encounter End labels are present
-        Populate encounter_start_page with data in labels
-        Populate encounter_end_page with data in labels
-    else
-        Validate encounter encounter_start_page
-        Validate encounter encounter_end_page
-        Validate given page id's exist in the pages collection
-        Validate given page id's belong to given medical record
-        Create/Populate vr_label_recognition_labels with encounter_start_page
-        Create/Populate vr_label_recognition_labels with encounter_end_page
-
-    Insert into encounter collection
     """
     encounter_start_page_label = None
     encounter_end_page_label = None
@@ -225,3 +213,20 @@ def get_encounters_by_medical_record_id(medical_record_id: str) -> List[dict]:
         ]
 
     raise Exception
+
+
+def update_encounter_validation(encounter_id: str, is_valid: bool) -> bool:
+    """Update encounter is_valid field.
+
+    Args:
+        encounter_id: Encounter id
+        is_valid: value for is_valid
+
+    Returns:
+        True if encounter was updated.
+
+    """
+    encounter = get_encounter_by_id(encounter_id)
+    encounter.update_is_valid(is_valid)
+    encounter_updated = set_is_valid(asdict(encounter))
+    return encounter_updated

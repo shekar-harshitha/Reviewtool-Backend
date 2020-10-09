@@ -63,6 +63,7 @@ class Encounter(CamelCaseSchema):
     _id = fields.Str(required=True, validate=must_not_be_blank)
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
     positions = fields.Nested(Position, required=True)
+    is_valid = fields.Boolean(default=False)
     vr_recognition_labels = fields.List(fields.Nested(Label))
     vr_attestations = fields.List(fields.Nested(Attestation))
     icd_recognition_labels = fields.List(fields.Nested(Label))
@@ -81,11 +82,16 @@ class PositionRequestSchema(CamelCaseSchema):
 
 
 class APIAddEncounterRequestSchema(CamelCaseSchema):
-    """Schema used to validate an incoming create encounter api request"""
+    """Schema used to validate a create encounter request"""
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
     encounter_start_page = fields.Nested(PositionRequestSchema)
     encounter_end_page = fields.Nested(PositionRequestSchema)
     vr_recognition_labels = fields.List(fields.Nested(Label))
+
+
+class APIIsEncounterValidRequestSchema(CamelCaseSchema):
+    """Schema used to validate a is encounter valid request"""
+    is_valid = fields.Boolean(required=True)
 
 
 class ListOfEncounters(CamelCaseSchema):

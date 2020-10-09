@@ -67,13 +67,117 @@ class PositionDAO(DAOAbstract):
 @dataclass
 class EncounterDAO(DAOAbstract):
     """EncounterDAO Object"""
-    medical_record_id: ObjectId
+    medical_record_id: ObjectId or str
     positions: PositionDAO
-    _id: ObjectId = field(default=-1)
+    is_valid: bool = field(default=False)
+    _id: ObjectId or str = field(default=-1)
     vr_recognition_labels: List[LabelDAO] = field(default_factory=list)
     vr_attestations: List[AttestationDAO] = field(default_factory=list)
     icd_recognition_labels: List[LabelDAO] = field(default_factory=list)
     icd_attestations: List[AttestationDAO] = field(default_factory=list)
+
+
+def generate_label_location(page_id: str, start_idx: int, end_idx: int) -> LabelLocationDAO:
+    """Generate a LabelLocation DAO
+
+    Args:
+        page_id: database id
+        start_idx: start index for label
+        end_idx: end index for label
+
+    Returns:
+        LabelLocationDAO
+
+    """
+    return LabelLocationDAO(
+        page_id=ObjectId(page_id),
+        start_idx=start_idx,
+        end_idx=end_idx
+    )
+
+
+def generate_label(label_id: str, locations: List[dict]) -> LabelDAO:
+    """Generate Label
+
+    Args:
+        label_id: database id
+        locations: list of LabelLocationDAO
+
+    Returns:
+        LabelDAO
+
+    """
+    return LabelDAO(
+        label_id=ObjectId(label_id),
+        locations=[LabelLocationDAO(**location) for location in locations]
+    )
+
+
+def generate_position(start_page: dict, end_page: dict) -> PositionDAO:
+    """Generate PositionDAO
+
+    Args:
+        start_page: Label as dict
+        end_page: Label as dict
+
+    Returns:
+        PositionDAO
+
+    """
+    return PositionDAO(
+        start_page=generate_label(**start_page),
+        end_page=generate_label(**end_page)
+    )
+
+
+def generate_encounter(
+    medical_record_id: str,
+    positions: dict,
+    vr_recognition_labels: List[dict] = None,
+    is_valid: bool = False,
+    vr_attestations: List[dict] = None,
+    icd_recognition_labels: List[dict] = None,
+    icd_attestations: List[dict] = None,
+    _id: str = -1,
+) -> EncounterDAO:
+    """Generate EncounterDAO
+
+    Args:
+        medical_record_id: database id
+        positions: PositionDAO as dict
+        is_valid: bool
+        vr_recognition_labels: list of Labels DAO as dicts
+        vr_attestations:  list of AttestationDAO as dicts
+        icd_recognition_labels: list of Labels DAO as dicts
+        icd_attestations: list of AttestationDAO as dicts
+        _id: defaults to -1 identifies a newly generated encounter
+
+    Returns:
+        EncounterDAO
+
+    """
+    if not vr_recognition_labels:
+        vr_recognition_labels = []
+
+    if not vr_attestations:
+        vr_attestations = []
+
+    if not icd_recognition_labels:
+        icd_recognition_labels = []
+
+    if not icd_attestations:
+        icd_attestations = []
+
+    return EncounterDAO(
+        medical_record_id=ObjectId(medical_record_id),
+        positions=PositionDAO(**positions),
+        is_valid=is_valid,
+        vr_recognition_labels=[LabelDAO(**label) for label in vr_recognition_labels],
+        vr_attestations=[AttestationDAO(**attestation) for attestation in vr_attestations],
+        icd_recognition_labels=[LabelDAO(**label) for label in icd_recognition_labels],
+        icd_attestations=[AttestationDAO(**attestation) for attestation in icd_attestations],
+        _id=_id
+    )
 
 
 def add_encounter(
@@ -94,44 +198,13 @@ def add_encounter(
         objectId as string (hexadecimal)
     """
     try:
-        start_page_location = LabelLocationDAO(
-            page_id=ObjectId(encounter_start_page['locations'][0]["page_id"]),
-            start_idx=encounter_start_page['locations'][0]["start_idx"],
-            end_idx=encounter_start_page['locations'][0]["end_idx"]
-        )
-        start_page = LabelDAO(
-            label_id=ObjectId(encounter_start_page['label_id']),
-            locations=[start_page_location]
-        )
-        end_page_location = LabelLocationDAO(
-            page_id=ObjectId(encounter_end_page['locations'][0]["page_id"]),
-            start_idx=encounter_end_page['locations'][0]["start_idx"],
-            end_idx=encounter_end_page['locations'][0]["end_idx"]
-        )
-        end_page = LabelDAO(
-            label_id=ObjectId(encounter_end_page['label_id']),
-            locations=[end_page_location]
-        )
-        encounter_position = PositionDAO(
-            start_page=start_page,
-            end_page=end_page
-        )
-        encounter_dao = EncounterDAO(
-            ObjectId(medical_record_id),
-            encounter_position,
-            vr_recognition_labels=[
-                LabelDAO(
-                    label_id=ObjectId(label["label_id"]),
-                    locations=[
-                        LabelLocationDAO(
-                            page_id=ObjectId(location["page_id"]),
-                            start_idx=location["start_idx"],
-                            end_idx=location["end_idx"]
-                        ) for location in label["locations"]
-                    ],
-                    is_valid=label["is_valid"]
-                ) for label in vr_recognition_labels
-            ]
+        encounter_dao = generate_encounter(
+            medical_record_id,
+            {
+                "start_page": encounter_start_page,
+                "end_page": encounter_end_page
+            },
+            vr_recognition_labels
         )
         raw_encounter = encounter_dao.as_dao_dic()
         encounter_entry = microservice_db[
@@ -140,6 +213,7 @@ def add_encounter(
         return str(encounter_entry.inserted_id)
     except Exception as error:
         encounter_v2_logger.exception(error)
+        raise Exception(error)
 
 
 def get_encounter_dao_by_id(_id: str) -> dict:
@@ -180,3 +254,29 @@ def get_encounter_dao_by_medical_record_id(medical_record_id: str) -> List[dict]
         return list(raw_encounters)
     except Exception as error:
         encounter_v2_logger.exception(error)
+
+
+def set_is_valid(encounter: dict) -> bool:
+    """
+
+    Args:
+        encounter:
+
+    Returns:
+
+    """
+    try:
+        encounter_dao = generate_encounter(**encounter)
+        db_filter = {const.MONGO_ID: encounter_dao.__getattribute__("_id")}
+        raw_encounters = microservice_db[
+            const.ENCOUNTER_COLLECTION
+        ].update_one(
+            db_filter,
+            {
+                "$set": encounter_dao.as_dao_dic()
+            }
+        )
+        return raw_encounters.modified_count
+    except Exception as error:
+        encounter_v2_logger.exception(error)
+        raise Exception

@@ -14,7 +14,7 @@ def must_not_be_blank(data):
 
 
 def camel_case(_str):
-    """comel-case to snake-case"""
+    """camelCase to snake_case"""
     parts = iter(_str.split("_"))
     return next(parts) + "".join(i.title() for i in parts)
 
@@ -29,59 +29,65 @@ class CamelCaseSchema(Schema):
 
 
 # API Schemas
-class LabelLocation(Schema):
+class LabelLocation(CamelCaseSchema):
     """Encounter Label Location Schema"""
     page_id = fields.Str(required=True, validate=must_not_be_blank)
     start_idx = fields.Int(required=True)
     end_idx = fields.Int(required=True)
 
 
-class Label(Schema):
+class Label(CamelCaseSchema):
     """Encounter Label Schema"""
     label_id = fields.Str(required=True, validate=must_not_be_blank)
     locations = fields.List(fields.Nested(LabelLocation), required=True)
-    name = fields.Str(required=False)  # TODO: 23210 remove
-    description = fields.Str(required=False)  # TODO: 23210 remove
+    is_valid = fields.Boolean(default=False)
 
 
-class Attestation(Schema):
+class Attestation(CamelCaseSchema):
     """Encounter Attestation Schema"""
     user_id = fields.Str(required=True, validate=must_not_be_blank)
     phase = fields.Str(required=True, validate=must_not_be_blank)
-    labels = fields.List(fields.Nested(LabelLocation))
+    labels = fields.List(fields.Nested(Label), required=True)
+    is_valid = fields.Boolean(default=False)
     created_at = fields.DateTime()
 
 
-class Position(Schema):
+class Position(CamelCaseSchema):
     """Encounter Position Schema"""
-    start_page_id = fields.Str(required=True, validate=must_not_be_blank)
-    end_page_id = fields.Str(required=True, validate=must_not_be_blank)
+    start_page = fields.Nested(Label, required=True)
+    end_page = fields.Nested(Label, required=True)
 
 
-class Encounter(Schema):
+class Encounter(CamelCaseSchema):
     """Encounter Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
-    positions = fields.Nested(Position, required=True, validate=must_not_be_blank)
+    positions = fields.Nested(Position, required=True)
     vr_recognition_labels = fields.List(fields.Nested(Label))
     vr_attestations = fields.List(fields.Nested(Attestation))
     icd_recognition_labels = fields.List(fields.Nested(Label))
     icd_attestations = fields.List(fields.Nested(Attestation))
 
 
-class ListOfEncounters(Schema):
+class ListOfEncounters(CamelCaseSchema):
     """List of Encounters Schema"""
     encounters = fields.List(fields.Nested(Encounter), required=True)
+
+
+class PositionRequestSchema(CamelCaseSchema):
+    page_id = fields.Str(required=True, validate=must_not_be_blank)
+    start_idx = fields.Integer(required=True)
+    end_idx = fields.Integer(required=True)
 
 
 class APIAddEncounterRequestSchema(CamelCaseSchema):
     """Schema used to validate an incoming create encounter api request"""
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
-    encounter_start_page_id = fields.Str(required=True, validate=must_not_be_blank)
-    encounter_end_page_id = fields.Str(required=True, validate=must_not_be_blank)
-    vr_recognition_labels = fields.List(fields.Nested(Label), required=False)
+    encounter_start_page = fields.Nested(PositionRequestSchema)
+    encounter_end_page = fields.Nested(PositionRequestSchema)
+    vr_recognition_labels = fields.List(fields.Nested(Label))
 
 
-class ListOfEncounters(Schema):
+class ListOfEncounters(CamelCaseSchema):
     """List of Encounters Schema"""
     encounters = fields.List(fields.Nested(Encounter), required=True)

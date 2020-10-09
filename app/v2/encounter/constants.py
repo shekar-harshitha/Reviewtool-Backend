@@ -4,6 +4,10 @@
 This module contains contents for the encounter package.
 """
 
+# API layer constants
+ENCOUNTERV2 = 'encounter_v2'
+
+
 # Response Envelopes
 ENCOUNTERS = "encounters"
 

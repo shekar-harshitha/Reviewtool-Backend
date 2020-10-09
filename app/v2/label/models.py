@@ -1,0 +1,86 @@
+# -*- coding: utf-8 -*-
+"""v2.label.models.py
+
+This module perform data CRUD base operations for the encounter collection.
+
+TODO: 23209 clean up exception handling
+"""
+from dataclasses import dataclass, field, asdict
+from typing import List
+
+from bson.objectid import ObjectId
+from bson.errors import InvalidId
+from marshmallow import ValidationError
+
+import constants as constant
+from manage import microservice_db as db
+
+
+# Domain Schemas
+@dataclass
+class LabelLocationDAO:
+    """Encounter Label Location DAO Object"""
+    page_id: str
+    start_idx: int
+    end_idx: int
+
+
+@dataclass
+class LabelDAO:
+    """Encounter Label DAO Object"""
+    label_id: str
+    locations: List[LabelLocationDAO]
+    is_valid: bool = field(default=False)
+
+
+def get_id_for_label_by_label_name(label_name: str) -> str:
+    """Get label from label collection by label name"""
+    label_id = db[constant.LABEL_COLLECTION].find_one(
+        {constant.LABEL: label_name},
+        {constant.MONGO_ID: 1}
+    )
+    return str(label_id[constant.MONGO_ID])
+
+
+def generate_label_location(page_id, start_idx, end_idx) -> LabelLocationDAO:
+    """Generate an instance of a LabelLocation data class"""
+    return LabelLocationDAO(page_id=page_id, start_idx=start_idx, end_idx=end_idx)
+
+
+def generate_label(label_id, locations) -> LabelDAO:
+    """Generate an instance of a Label data class"""
+    label_locations = [generate_label_location(**location) for location in locations]
+    return LabelDAO(label_id=label_id, locations=label_locations)
+
+
+def is_valid_label_id(label_id: str, raise_exception: bool = False):
+    """Validate Label id exist.
+
+    Args:
+        label_id: data base id
+        raise_exception: Defaults to None.
+            If True will raise a ValidationError.
+
+    Returns:
+        True if the id is found. False if the id is NOT found.
+
+    Raises:
+        ValidationError({medical_record_id} is not a valid MedicalRecord id.)
+
+    """
+    try:
+        label_object_id = ObjectId(label_id)
+    except InvalidId:
+        raise ValidationError(f"{label_id} is not a valid MedicalRecord id.")
+
+    is_valid = db[constant.LABEL_COLLECTION].find(
+        {constant.MONGO_ID: label_object_id},
+        {constant.MONGO_ID: 1}
+    )
+    if is_valid.count():
+        return True
+
+    if raise_exception:
+        raise ValidationError(f"{label_object_id} is not a valid MedicalRecord id.")
+
+    return False

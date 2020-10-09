@@ -7,12 +7,12 @@ from flask import Blueprint, Response, request, make_response
 from flask_jwt_extended import jwt_required
 
 import constants as const
-from v2.encounter.constants import ENCOUNTERS
+from v2.encounter.constants import ENCOUNTERS, ENCOUNTERV2
 from v2.encounter.schema import APIAddEncounterRequestSchema, ListOfEncounters, Encounter
 from v2.encounter.service import create_encounter, get_encounters_by_medical_record_id
 
 
-encounter = Blueprint('encounter_v2', __name__)
+encounter = Blueprint(ENCOUNTERV2, __name__)
 
 
 @encounter.route("/", methods=[const.POST])
@@ -42,12 +42,11 @@ def add_encounter() -> Response:
         security:
             - bearerAuth: []
     """
-
     request_schema = APIAddEncounterRequestSchema()
     response_schema = Encounter()
     validated_request = request_schema.load(request.json)
     response_dict = create_encounter(**validated_request)
-    validated_response = response_schema.load(response_dict)
+    validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
 
 
@@ -79,6 +78,9 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
     """
     response_schema = ListOfEncounters()
     encounters = get_encounters_by_medical_record_id(medical_record_id)
+    from pprint import pprint
+    if encounters:
+        pprint(encounters[0])
     request_envelope = {ENCOUNTERS: encounters}
-    validated_request = response_schema.load(request_envelope)
+    validated_request = response_schema.dump(request_envelope)
     return make_response(validated_request, 200)

@@ -1,0 +1,55 @@
+# -*- coding: utf-8 -*-
+"""v2.label.service.py
+
+This module contains the business logic
+"""
+from dataclasses import dataclass, field
+from typing import List
+
+from v2.label.models import get_id_for_label_by_label_name
+
+
+# Domain Schemas
+@dataclass
+class LabelLocation:
+    """Encounter Label Location Object"""
+    page_id: str
+    start_idx: int
+    end_idx: int
+
+
+@dataclass
+class Label:
+    """Encounter Label Object"""
+    label_id: str
+    locations: List[LabelLocation]
+    is_valid: bool = field(default=False)
+
+
+def generate_label_location(page_id, start_idx, end_idx) -> LabelLocation:
+    """Generate an instance of a LabelLocation data class"""
+    return LabelLocation(page_id=page_id, start_idx=start_idx, end_idx=end_idx)
+
+
+def generate_label(label_id, locations) -> Label:
+    """Generate an instance of a Label data class"""
+    label_locations = [generate_label_location(**location) for location in locations]
+    return Label(label_id=label_id, locations=label_locations)
+
+
+def get_id_for_label_name(label_name:str) -> str:
+    """Get id for given label name"""
+    return get_id_for_label_by_label_name(label_name)
+
+
+def generate_label_by_label_name(
+        label_name: str, page_id: str, start_idx: int, end_idx: int
+) -> Label:
+    """Generate an label with given label name as id"""
+    label_id = get_id_for_label_name(label_name)
+    locations = [
+        {"page_id": page_id, "start_idx": start_idx, "end_idx": end_idx}
+    ]
+    label = generate_label(label_id, locations)
+
+    return label

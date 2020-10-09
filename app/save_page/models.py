@@ -128,7 +128,7 @@ def get_max_page_number(page_object_id) -> int:
         return 0
 
 
-def is_valid_page_id(page_id: str, raise_exception=False) -> bool:
+def is_valid_page_id(page_id: str, raise_exception: bool = False) -> bool:
     """Validate Page id exist.
 
     Args:
@@ -145,7 +145,7 @@ def is_valid_page_id(page_id: str, raise_exception=False) -> bool:
     try:
         page_object_id = ObjectId(page_id)
     except InvalidId:
-        raise ValidationError(f"{page_id} is not a valid MedicalRecord id.")
+        raise ValidationError(f"{page_id} is not a valid Object id.")
 
     is_valid = microservice_db[const.PAGE_COLLECTION].find(
         {const.MONGO_ID: page_object_id},
@@ -155,6 +155,41 @@ def is_valid_page_id(page_id: str, raise_exception=False) -> bool:
         return True
 
     if raise_exception:
-        raise ValidationError(f"{page_id} is not a valid MedicalRecord id.")
+        raise ValidationError(f"{page_id} is not a valid page id.")
+
+    return False
+
+
+def is_page_linked_to_medical_record(page_id: str, medical_record_id: str) -> bool:
+    """Validate page and medical record are linked.
+
+    Args:
+        page_id: data base id for page
+        medical_record_id: data base id for page
+
+    Returns:
+        bool - True if records are linked, False otherwise.
+
+    """
+    try:
+        page_object_id = ObjectId(page_id)
+    except InvalidId:
+        raise ValidationError(f"{page_id} is not a valid Object id.")
+
+    try:
+        medical_record_object_id = ObjectId(medical_record_id)
+    except InvalidId:
+        raise ValidationError(f"{medical_record_id} is not a valid Object id.")
+
+    is_valid = microservice_db[const.PAGE_COLLECTION].find(
+        {
+            const.MONGO_ID: page_object_id,
+            const.PATIENT_ID: medical_record_object_id
+        },
+        {const.MONGO_ID: 1}
+    )
+
+    if is_valid.count():
+        return True
 
     return False

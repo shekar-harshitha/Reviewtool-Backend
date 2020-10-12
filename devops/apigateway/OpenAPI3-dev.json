@@ -9742,7 +9742,7 @@
       }
     },
     "/v2/encounter/{medical_record_id}": {
-      "post": {
+      "get": {
         "parameters": [
           {
             "name": "medical_record_id",

@@ -9,8 +9,11 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import List
 
-from v2.ocr.models import get_ocr_page_data_by_id, get_ocr_page_number_for_page_id, \
+from v2.ocr.models import (
+    get_ocr_page_data_by_id,
+    get_ocr_page_number_for_page_id,
     get_ocr_page_data_by_page_number
+)
 
 
 @dataclass
@@ -72,7 +75,7 @@ def get_ocr_page_by_page_number(page_number: int, medical_record_id: str) -> OCR
 
     """
     raw_ocr_page = get_ocr_page_data_by_page_number(page_number, medical_record_id)
-    return generate_ocr_page(**raw_ocr_page)
+    return generate_ocr_page(**raw_ocr_page, page_number=page_number)
 
 
 def get_ocr_page_number(ocr_page_id: str, medical_record_id: str) -> int:
@@ -115,7 +118,7 @@ def get_ocr_pages(
         start_page_number = get_ocr_page_number(start_ocr_page_id, medical_record_id)
         end_page_number = get_ocr_page_number(end_ocr_page_id, medical_record_id)
         for page_number in range(start_page_number, end_page_number):
-            ocr_page = get_ocr_page_by_id(start_ocr_page_id, page_number)
+            ocr_page = get_ocr_page_by_page_number(page_number, medical_record_id)
             ocr_pages.append(ocr_page)
 
     return ocr_pages

@@ -36,6 +36,7 @@ class OCRPageDAO(DAOAbstract):
     time_stamp: datetime = field(default_factory=datetime.now())
 
 
+# noinspection PyPep8Naming
 def generate_ocr_page_dao(
     content,
     medical_record_id=None,
@@ -91,11 +92,14 @@ def get_ocr_page_data_by_id(ocr_page_id: str) -> dict:
 
 def get_ocr_page_data_by_page_number(page_number: int, medical_record_id: str) -> dict:
     """Get OCRPageDAO from medical record record content"""
-    from pprint import pprint
     raw_record_content = get_medical_records_record_content(medical_record_id)
     for record in raw_record_content:
         if record[const.PAGE] == page_number:
             return get_ocr_page_data_by_id(record[const.PAGE_ID])
+
+    raise Exception(
+        f'PageNumber {page_number} was not found in MedicalRecord with id {medical_record_id}'
+    )
 
 
 def get_ocr_page_number_for_page_id(medical_record_id: str, ocr_page_id: str) -> int:

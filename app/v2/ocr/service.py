@@ -5,7 +5,7 @@ This module contains the business logic for OCR.
 
 TODO: 23209 clean up exception handling
 """
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import List
 
@@ -23,6 +23,7 @@ class OCRPage:
     time_stamp: datetime = field(default_factory=datetime.now())
 
 
+# noinspection PyPep8Naming
 def generate_ocr_page(
     content,
     page_number,
@@ -55,7 +56,7 @@ def get_ocr_page_by_id(ocr_page_id: str, page_number: int) -> OCRPage:
         OCRPage
 
     """
-    raw_ocr_page = get_ocr_page_data_by_id(ocr_page_id, page_number)
+    raw_ocr_page = get_ocr_page_data_by_id(ocr_page_id)
     return generate_ocr_page(**raw_ocr_page, page_number=page_number)
 
 

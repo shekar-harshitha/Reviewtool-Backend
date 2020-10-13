@@ -19,11 +19,13 @@ class OCRPage:
     _id: str
     medical_record_id: str
     content: str
+    page_number: int
     time_stamp: datetime = field(default_factory=datetime.now())
 
 
 def generate_ocr_page(
     content,
+    page_number,
     medical_record_id=None,
     _id="-1",
     time_stamp=None,
@@ -34,22 +36,27 @@ def generate_ocr_page(
     medical_record_id = patientID if patientID else medical_record_id
     time_stamp = timeStamp if timeStamp else time_stamp
     return OCRPage(
-        _id=_id, medical_record_id=medical_record_id, content=content, time_stamp=time_stamp
+        _id=_id,
+        medical_record_id=medical_record_id,
+        content=content,
+        page_number=page_number,
+        time_stamp=time_stamp
     )
 
 
-def get_ocr_page_by_id(ocr_page_id: str) -> OCRPage:
+def get_ocr_page_by_id(ocr_page_id: str, page_number: int) -> OCRPage:
     """Get an OCRPage data for give OCRPage id.
 
     Args:
         ocr_page_id: OCRPage id
+        page_number: OCRPage number
 
     Returns:
         OCRPage
 
     """
-    raw_ocr_page = get_ocr_page_data_by_id(ocr_page_id)
-    return generate_ocr_page(**raw_ocr_page)
+    raw_ocr_page = get_ocr_page_data_by_id(ocr_page_id, page_number)
+    return generate_ocr_page(**raw_ocr_page, page_number=page_number)
 
 
 def get_ocr_page_by_page_number(page_number: int, medical_record_id: str) -> OCRPage:
@@ -100,15 +107,14 @@ def get_ocr_pages(
     """
     ocr_pages = []
     if start_ocr_page_id == end_ocr_page_id:
-        ocr_page = get_ocr_page_by_id(start_ocr_page_id)
+        start_page_number = get_ocr_page_number(start_ocr_page_id, medical_record_id)
+        ocr_page = get_ocr_page_by_id(start_ocr_page_id, start_page_number)
         ocr_pages.append(ocr_page)
     else:
         start_page_number = get_ocr_page_number(start_ocr_page_id, medical_record_id)
         end_page_number = get_ocr_page_number(end_ocr_page_id, medical_record_id)
         for page_number in range(start_page_number, end_page_number):
-            ocr_page = get_ocr_page_by_id(start_ocr_page_id)
+            ocr_page = get_ocr_page_by_id(start_ocr_page_id, page_number)
             ocr_pages.append(ocr_page)
 
     return ocr_pages
-
-

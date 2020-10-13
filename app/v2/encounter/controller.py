@@ -94,44 +94,6 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
     return make_response(validated_request, 200)
 
 
-@encounter.route("/<encounter_id>/is-valid", methods=[const.PUT])
-@jwt_required
-def is_encounter_valid(encounter_id: str) -> Response:
-    """
-    Update is_valid field on an encounter.
-    ---
-    put:
-        tags:
-            - Encounter-v2
-        description: Update is_valid field on an encounter.
-        parameters:
-            - name: encounter_id
-              in: path
-              required: true
-              schema:
-                type: string
-        requestBody:
-            content:
-                application/json:
-                    schema: APIIsEncounterValidRequestSchema
-        responses:
-            "200":
-                description: Encounter was updated.
-                content: {}
-        security:
-            - bearerAuth: []
-    """
-    request_schema = APIIsEncounterValidRequestSchema()
-
-    encounters = update_encounter_validation(
-        encounter_id,
-        **request_schema.load(
-            request.json
-        )
-    )
-    return make_response({}, 200)
-
-
 @encounter.route("/ocr/<medical_record_id>/<encounter_id>", methods=[const.GET])
 @jwt_required
 def get_ocr_pages_by_encounter(medical_record_id: str, encounter_id: str) -> Response:
@@ -171,3 +133,41 @@ def get_ocr_pages_by_encounter(medical_record_id: str, encounter_id: str) -> Res
         return make_response(validated_request, 200)
     except Exception as e:
         raise Exception(e)
+
+
+@encounter.route("/is-valid/<encounter_id>", methods=[const.PUT])
+@jwt_required
+def is_encounter_valid(encounter_id: str) -> Response:
+    """
+    Update is_valid field on an encounter.
+    ---
+    put:
+        tags:
+            - Encounter-v2
+        description: Update is_valid field on an encounter.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIIsEncounterValidRequestSchema
+        responses:
+            "200":
+                description: Encounter was updated.
+                content: {}
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIIsEncounterValidRequestSchema()
+
+    encounters = update_encounter_validation(
+        encounter_id,
+        **request_schema.load(
+            request.json
+        )
+    )
+    return make_response({}, 200)

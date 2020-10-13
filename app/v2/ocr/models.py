@@ -37,18 +37,21 @@ class OCRPageDAO(DAOAbstract):
 
 
 def generate_ocr_page_dao(
-        content,
-        medical_record_id=None,
-        _id="-1",
-        time_stamp=None,
-        timeStamp=None,
-        patientID=None
+    content,
+    medical_record_id=None,
+    _id="-1",
+    time_stamp=None,
+    timeStamp=None,
+    patientID=None
 ) -> OCRPageDAO:
     """Generate an instance of a LabelLocation data class"""
     medical_record_id = patientID if patientID else medical_record_id
     time_stamp = timeStamp if timeStamp else time_stamp
     return OCRPageDAO(
-        _id=_id, medical_record_id=medical_record_id, content=content, time_stamp=time_stamp
+        _id=_id,
+        medical_record_id=medical_record_id,
+        content=content,
+        time_stamp=time_stamp
     )
 
 
@@ -74,7 +77,6 @@ def get_ocr_page_data_by_id(ocr_page_id: str) -> dict:
 
     Args:
         ocr_page_id: OCRPage id
-
     Returns:
         dict representation of an OCRPage
     """

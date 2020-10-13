@@ -20,7 +20,7 @@ from manage import microservice_db as db
 @dataclass
 class LabelLocationDAO:
     """Encounter Label Location DAO Object"""
-    page_id: str
+    page_id: str or ObjectId
     start_idx: int
     end_idx: int
 
@@ -28,7 +28,7 @@ class LabelLocationDAO:
 @dataclass
 class LabelDAO:
     """Encounter Label DAO Object"""
-    label_id: str
+    label_id: str or ObjectId
     locations: List[LabelLocationDAO]
     is_valid: bool = field(default=False)
 

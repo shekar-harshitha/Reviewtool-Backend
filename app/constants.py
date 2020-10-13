@@ -102,8 +102,11 @@ AGGREGATE_UNWIND = '$unwind'
 AGGREGATE_RECORD_CONTENT = '$recordContent'
 AGGREGATE_MATCH = '$match'
 RECORD_CONTENT_PAGE = 'recordContent.page'
+
 AGGREGATE_PROJECT = '$project'
 PAGE_ID = 'pageId'
+PAGE = 'page'
+RECORD_CONTENT = 'recordContent'
 AGGREGATE_RECORD_PAGE_ID = '$recordContent.pageId'
 INDEX = 0
 CONTENT = 'content'

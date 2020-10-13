@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 """v2.encounter.service.py
 
-This module contains the business logic
+This module contains the business logic for encounters.
 """
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
 from typing import List
 
 from save_page.models import is_valid_page_id, is_page_linked_to_medical_record
+from v2.ocr.service import get_ocr_pages
 from workflow_mangement_view.models import is_valid_medical_record_id
 from v2.label.service import generate_label_by_label_name, generate_label, generate_label_location
 from v2.label.models import is_valid_label_id, get_id_for_label_by_label_name
@@ -16,7 +17,7 @@ from v2.encounter.models import (
     add_encounter,
     get_encounter_dao_by_id,
     get_encounter_dao_by_medical_record_id,
-    set_is_valid
+    update_encounter
 )
 
 
@@ -69,6 +70,18 @@ class Encounter:
     def update_is_valid(self, is_valid: bool):
         self.is_valid = is_valid
         return True
+
+    def get_position_page_id(self) -> (str, str):
+        """Get position for current Encounter.
+
+        Returns:
+            (start OCRPage id, end OCRPage id)
+        """
+        positions = self.positions
+        start_page_id = positions['start_page']['locations'][0]['page_id']
+        end_page_id = positions['end_page']['locations'][0]['page_id']
+
+        return start_page_id, end_page_id
 
 
 def create_encounter(
@@ -228,5 +241,23 @@ def update_encounter_validation(encounter_id: str, is_valid: bool) -> bool:
     """
     encounter = get_encounter_by_id(encounter_id)
     encounter.update_is_valid(is_valid)
-    encounter_updated = set_is_valid(asdict(encounter))
+    encounter_updated = update_encounter(asdict(encounter))
     return encounter_updated
+
+
+def get_ocr_text_for_encounter_id(medical_record_id: str, encounter_id: str):
+    """Get all OCRPages for a given Encounter
+
+    Args:
+        medical_record_id: MedicalRecord id
+        encounter_id: Encounter id
+
+    Returns:
+        OCRPages
+
+    """
+    encounter = get_encounter_by_id(encounter_id)
+    start_page, end_page = encounter.get_position_page_id()
+    ocr_pages = get_ocr_pages(start_page, end_page, medical_record_id)
+
+    return [asdict(ocr_page) for ocr_page in ocr_pages]

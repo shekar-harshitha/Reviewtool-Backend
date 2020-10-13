@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """v2.label.service.py
 
-This module contains the business logic
+This module contains the business logic for Labels
 """
 from dataclasses import dataclass, field
 from typing import List

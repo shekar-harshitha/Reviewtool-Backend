@@ -14,9 +14,8 @@ from bson.objectid import ObjectId
 import constants as const
 from manage import microservice_db
 from v2.encounter import encounter_v2_logger
-from v2.encounter.constants import (
-    MEDICAL_RECORD_ID,
-)
+from v2.encounter.constants import MEDICAL_RECORD_ID
+from v2.label.models import LabelDAO, LabelLocationDAO
 
 
 @dataclass
@@ -29,22 +28,6 @@ class DAOAbstract:
         if encounter[const.MONGO_ID] == -1:
             del encounter[const.MONGO_ID]
         return encounter
-
-
-@dataclass
-class LabelLocationDAO(DAOAbstract):
-    """EncounterDAO Label Location Object"""
-    page_id: ObjectId
-    start_idx: int
-    end_idx: int
-
-
-@dataclass
-class LabelDAO(DAOAbstract):
-    """EncounterDAO Label Object"""
-    label_id: ObjectId
-    locations: List[LabelLocationDAO]
-    is_valid: bool = field(default=False)
 
 
 @dataclass
@@ -231,7 +214,7 @@ def get_encounter_dao_by_id(_id: str) -> dict:
         encounter_raw = microservice_db[
             const.ENCOUNTER_COLLECTION
         ].find_one(db_filter)
-        return asdict(EncounterDAO(**encounter_raw))
+        return asdict(generate_encounter(**encounter_raw))
     except Exception as error:
         encounter_v2_logger.exception(error)
 
@@ -256,14 +239,14 @@ def get_encounter_dao_by_medical_record_id(medical_record_id: str) -> List[dict]
         encounter_v2_logger.exception(error)
 
 
-def set_is_valid(encounter: dict) -> bool:
-    """
+def update_encounter(encounter: dict) -> bool:
+    """update is_valid field on a given encounter
 
     Args:
-        encounter:
+        encounter: encounter dict
 
     Returns:
-
+        True if updated
     """
     try:
         encounter_dao = generate_encounter(**encounter)

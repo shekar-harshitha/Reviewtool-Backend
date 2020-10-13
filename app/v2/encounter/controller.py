@@ -14,8 +14,14 @@ from v2.encounter.schema import (
     ListOfEncounters,
     Encounter
 )
-from v2.encounter.service import create_encounter, get_encounters_by_medical_record_id, \
-    update_encounter_validation
+from v2.encounter.service import (
+    create_encounter,
+    get_encounters_by_medical_record_id,
+    update_encounter_validation,
+    get_ocr_text_for_encounter_id
+)
+from v2.ocr.constants import PAGES
+from v2.ocr.schema import ListOfOCRPageSchema
 
 encounter = Blueprint(ENCOUNTERV2, __name__)
 
@@ -83,13 +89,13 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
     """
     response_schema = ListOfEncounters()
     encounters = get_encounters_by_medical_record_id(medical_record_id)
-    request_envelope = {ENCOUNTERS: encounters}
-    validated_request = response_schema.dump(request_envelope)
+    response_envelope = {ENCOUNTERS: encounters}
+    validated_request = response_schema.dump(response_envelope)
     return make_response(validated_request, 200)
 
 
 @encounter.route("/<encounter_id>/is-valid", methods=[const.PUT])
-# @jwt_required
+@jwt_required
 def is_encounter_valid(encounter_id: str) -> Response:
     """
     Update is_valid field on an encounter.
@@ -124,3 +130,44 @@ def is_encounter_valid(encounter_id: str) -> Response:
         )
     )
     return make_response({}, 200)
+
+
+@encounter.route("/ocr/<medical_record_id>/<encounter_id>", methods=[const.GET])
+@jwt_required
+def get_ocr_pages_by_encounter(medical_record_id: str, encounter_id: str) -> Response:
+    """
+    Get OCR pages for a given Encounter.
+    ---
+    get:
+        tags:
+            - Encounter-v2
+        description: Get OCR pages for a given Encounter.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: OCR pages found.
+                content:
+                    application/json:
+                        schema: ListOfOCRPageSchema
+        security:
+            - bearerAuth: []
+    """
+    try:
+        ocr_text = get_ocr_text_for_encounter_id(medical_record_id, encounter_id)
+        response_schema = ListOfOCRPageSchema()
+        response_envelope = {PAGES: ocr_text}
+        validated_request = response_schema.dump(response_envelope)
+        return make_response(validated_request, 200)
+    except Exception as e:
+        raise Exception(e)

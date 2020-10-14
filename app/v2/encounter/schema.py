@@ -92,6 +92,7 @@ class APIAddEncounterRequestSchema(CamelCaseSchema):
 class APIIsEncounterValidRequestSchema(CamelCaseSchema):
     """Schema used to validate a is encounter valid request"""
     is_valid = fields.Boolean(required=True)
+    label_id = fields.Str(required=False)
 
 
 class ListOfEncounters(CamelCaseSchema):

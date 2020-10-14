@@ -18,7 +18,7 @@ from v2.encounter.service import (
     create_encounter,
     get_encounters_by_medical_record_id,
     update_encounter_validation,
-    get_ocr_text_for_encounter_id
+    get_ocr_text_for_encounter_id, get_encounter_by_id
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -59,6 +59,38 @@ def add_encounter() -> Response:
     response_dict = create_encounter(**validated_request)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
+
+
+@encounter.route("/get-encounter/<encounter_id>", methods=[const.GET])
+@jwt_required
+def get_encounter_by_id_request(encounter_id: str) -> Response:
+    """
+    Get encounter by encounter_id
+    ---
+    get:
+        tags:
+            - Encounter-v2
+        description: Get encounter by encounter_id
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: Encounter was found.
+                content:
+                    application/json:
+                        schema: Encounter
+        security:
+            - bearerAuth: []
+    """
+    response_schema = Encounter()
+    encounters = get_encounter_by_id(encounter_id, return_raw=True)
+    validated_request = response_schema.dump(encounters)
+    return make_response(validated_request, 200)
 
 
 @encounter.route("/<medical_record_id>", methods=[const.GET])

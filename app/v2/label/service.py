@@ -25,6 +25,10 @@ class Label:
     locations: List[LabelLocation]
     is_valid: bool = field(default=False)
 
+    def update_is_valid(self, is_valid: bool) -> bool:
+        self.is_valid = is_valid
+        return True
+
 
 def generate_label_location(page_id, start_idx, end_idx) -> LabelLocation:
     """Generate an instance of a LabelLocation data class"""

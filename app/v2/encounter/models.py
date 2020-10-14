@@ -15,7 +15,7 @@ import constants as const
 from manage import microservice_db
 from v2.encounter import encounter_v2_logger
 from v2.encounter.constants import MEDICAL_RECORD_ID
-from v2.label.models import LabelDAO, LabelLocationDAO
+from v2.label.models import LabelDAO, LabelLocationDAO, generate_label
 
 
 @dataclass
@@ -58,42 +58,6 @@ class EncounterDAO(DAOAbstract):
     vr_attestations: List[AttestationDAO] = field(default_factory=list)
     icd_recognition_labels: List[LabelDAO] = field(default_factory=list)
     icd_attestations: List[AttestationDAO] = field(default_factory=list)
-
-
-def generate_label_location(page_id: str, start_idx: int, end_idx: int) -> LabelLocationDAO:
-    """Generate a LabelLocation DAO
-
-    Args:
-        page_id: database id
-        start_idx: start index for label
-        end_idx: end index for label
-
-    Returns:
-        LabelLocationDAO
-
-    """
-    return LabelLocationDAO(
-        page_id=ObjectId(page_id),
-        start_idx=start_idx,
-        end_idx=end_idx
-    )
-
-
-def generate_label(label_id: str, locations: List[dict]) -> LabelDAO:
-    """Generate Label
-
-    Args:
-        label_id: database id
-        locations: list of LabelLocationDAO
-
-    Returns:
-        LabelDAO
-
-    """
-    return LabelDAO(
-        label_id=ObjectId(label_id),
-        locations=[LabelLocationDAO(**location) for location in locations]
-    )
 
 
 def generate_position(start_page: dict, end_page: dict) -> PositionDAO:

@@ -9840,7 +9840,7 @@
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
           "connectionId": "9h7uj2",
-          "httpMethod": "POST",
+          "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
       },

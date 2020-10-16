@@ -273,6 +273,7 @@ if __name__ == "__main__":
     from batches import controller as batches_controller
     from mapping import controller as mapping_controller
     from v2.encounter import controller as v2_encounter_controller
+    from v2.label import controller as v2_label_controller
     from v2.errors import errors
 
     # Initialize Exception handling
@@ -281,6 +282,9 @@ if __name__ == "__main__":
     # Initialize Routes
     app.register_blueprint(
         v2_encounter_controller.encounter, url_prefix="/v2/encounter"
+    )
+    app.register_blueprint(
+        v2_label_controller.label, url_prefix="/v2/label"
     )
 
     app.register_blueprint(
@@ -372,5 +376,6 @@ if __name__ == "__main__":
         spec.path(view=v2_encounter_controller.get_encounters_by_medical_record)
         spec.path(view=v2_encounter_controller.is_encounter_valid)
         spec.path(view=v2_encounter_controller.get_ocr_pages_by_encounter)
+        spec.path(view=v2_label_controller.get_label_data)
 
     manager.run()

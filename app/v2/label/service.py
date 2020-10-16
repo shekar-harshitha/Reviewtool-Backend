@@ -3,10 +3,10 @@
 
 This module contains the business logic for Labels
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from typing import List
 
-from v2.label.models import get_id_for_label_by_label_name
+from v2.label.models import get_id_for_label_by_label_name, get_label_dao_by_id
 
 
 # Domain Schemas
@@ -28,6 +28,12 @@ class Label:
     def update_is_valid(self, is_valid: bool) -> bool:
         self.is_valid = is_valid
         return True
+
+@dataclass
+class LabelMetaData:
+    _id: str
+    label: str
+    description: str
 
 
 def generate_label_location(page_id, start_idx, end_idx) -> LabelLocation:
@@ -57,3 +63,16 @@ def generate_label_by_label_name(
     label = generate_label(label_id, locations)
 
     return label
+
+
+def get_label_meta_data(label_id: str) -> dict:
+    """Get Label Meta Data for Given Label id
+
+    Args:
+        label_id: LabelMetaData id
+
+    Returns:
+        dict representation of LabelMetaData
+    """
+    raw_label = get_label_dao_by_id(label_id)
+    return raw_label

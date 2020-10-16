@@ -84,3 +84,20 @@ def is_valid_label_id(label_id: str, raise_exception: bool = False):
         raise ValidationError(f"{label_object_id} is not a valid MedicalRecord id.")
 
     return False
+
+
+def get_label_dao_by_id(label_id: str, raise_exception=False) -> dict or bool:
+    try:
+        label_object_id = ObjectId(label_id)
+    except InvalidId:
+        raise ValidationError(f"{label_id} is not a valid MedicalRecord id.")
+
+    raw_label = db[constant.LABEL_COLLECTION].find_one({constant.MONGO_ID: label_object_id})
+
+    if raw_label:
+        return raw_label
+
+    if raise_exception:
+        raise ValidationError(f"{label_object_id} is not a valid MedicalRecord id.")
+
+    return False

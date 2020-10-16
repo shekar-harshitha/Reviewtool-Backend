@@ -115,6 +115,7 @@ def generate_encounter(
         _id=_id
     )
 
+
 def create_encounter(
         medical_record_id: str,
         encounter_start_page: dict = None,

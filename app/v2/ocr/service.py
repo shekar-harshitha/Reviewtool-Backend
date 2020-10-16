@@ -117,7 +117,7 @@ def get_ocr_pages(
     else:
         start_page_number = get_ocr_page_number(start_ocr_page_id, medical_record_id)
         end_page_number = get_ocr_page_number(end_ocr_page_id, medical_record_id)
-        for page_number in range(start_page_number, end_page_number):
+        for page_number in range(start_page_number, end_page_number + 1):
             ocr_page = get_ocr_page_by_page_number(page_number, medical_record_id)
             ocr_pages.append(ocr_page)
 

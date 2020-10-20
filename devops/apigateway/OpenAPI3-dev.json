@@ -1003,7 +1003,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/v2/encounter/{medical_record_id}/{encounter_id}",
+          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -1020,7 +1020,7 @@
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
           "connectionId": "9h7uj2",
-          "httpMethod": "POST",
+          "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
       },

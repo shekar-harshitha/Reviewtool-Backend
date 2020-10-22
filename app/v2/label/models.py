@@ -71,7 +71,7 @@ def is_valid_label_id(label_id: str, raise_exception: bool = False):
     try:
         label_object_id = ObjectId(label_id)
     except InvalidId:
-        raise ValidationError(f"{label_id} is not a valid MedicalRecord id.")
+        raise ValidationError(f"{label_id} is not a valid Object id.")
 
     is_valid = db[constant.LABEL_COLLECTION].find(
         {constant.MONGO_ID: label_object_id},
@@ -81,7 +81,7 @@ def is_valid_label_id(label_id: str, raise_exception: bool = False):
         return True
 
     if raise_exception:
-        raise ValidationError(f"{label_object_id} is not a valid MedicalRecord id.")
+        raise ValidationError(f"{label_object_id} is not a valid label id.")
 
     return False
 

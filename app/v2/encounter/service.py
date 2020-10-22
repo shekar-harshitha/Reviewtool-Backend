@@ -285,14 +285,8 @@ def update_encounter_validation(
     """
     encounter = get_encounter_by_id(encounter_id)
     if label_id:
-        from pprint import pprint
         encounters_label = encounter.get_label(label_id, is_icd_label)
-        pprint("get")
-        pprint(asdict(encounters_label))
         encounters_label.update_is_valid(is_valid)
-        pprint("SET")
-        encounters_label = encounter.get_label(label_id, is_icd_label)
-        pprint(asdict(encounters_label))
     else:
         encounter.update_is_valid(is_valid)
 

@@ -13,21 +13,10 @@ from bson.objectid import ObjectId
 
 import constants as const
 from manage import microservice_db
+from v2.models import DAOAbstract
 from v2.encounter import encounter_v2_logger
 from v2.encounter.constants import MEDICAL_RECORD_ID
-from v2.label.models import LabelDAO, LabelLocationDAO, generate_label
-
-
-@dataclass
-class DAOAbstract:
-    """Abstract for a DAO dataclass"""
-
-    def as_dao_dic(self):
-        """Generate a dict with _id removed if its set to -1 to store into the database"""
-        encounter = asdict(self)
-        if encounter[const.MONGO_ID] == -1:
-            del encounter[const.MONGO_ID]
-        return encounter
+from v2.label.models import LabelDAO, generate_label
 
 
 @dataclass

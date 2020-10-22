@@ -13,18 +13,7 @@ from bson import ObjectId
 
 import constants as const
 from manage import microservice_db
-
-
-@dataclass
-class DAOAbstract:
-    """Abstract for a DAO dataclass"""
-
-    def as_dao_dic(self):
-        """Generate a dict with _id removed if its set to -1 to store into the database"""
-        encounter = asdict(self)
-        if encounter[const.MONGO_ID] == -1:
-            del encounter[const.MONGO_ID]
-        return encounter
+from v2.models import DAOAbstract
 
 
 @dataclass

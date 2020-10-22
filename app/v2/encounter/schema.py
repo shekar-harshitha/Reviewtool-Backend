@@ -3,29 +3,9 @@
 
 This module contains the schemas for the different application layers.
 """
-from marshmallow import Schema, fields, ValidationError
+from marshmallow import fields
 
-
-# Custom validator
-def must_not_be_blank(data):
-    """Validates data is not a falsy value"""
-    if not data:
-        raise ValidationError("Data not provided.")
-
-
-def camel_case(_str):
-    """camelCase to snake_case"""
-    parts = iter(_str.split("_"))
-    return next(parts) + "".join(i.title() for i in parts)
-
-
-class CamelCaseSchema(Schema):
-    """Schema that uses camel-case for its external representation and snake-case for its internal
-    representation.
-    """
-
-    def on_bind_field(self, field_name, field_obj):
-        field_obj.data_key = camel_case(field_obj.data_key or field_name)
+from v2.schema import must_not_be_blank, CamelCaseSchema
 
 
 # API Schemas
@@ -76,6 +56,7 @@ class ListOfEncounters(CamelCaseSchema):
 
 
 class PositionRequestSchema(CamelCaseSchema):
+    """Schema used to validate a Position request"""
     page_id = fields.Str(required=True, validate=must_not_be_blank)
     start_idx = fields.Integer(required=True)
     end_idx = fields.Integer(required=True)
@@ -93,8 +74,3 @@ class APIIsEncounterValidRequestSchema(CamelCaseSchema):
     """Schema used to validate a is encounter valid request"""
     is_valid = fields.Boolean(required=True)
     label_id = fields.Str(required=False)
-
-
-class ListOfEncounters(CamelCaseSchema):
-    """List of Encounters Schema"""
-    encounters = fields.List(fields.Nested(Encounter), required=True)

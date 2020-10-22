@@ -274,12 +274,16 @@ if __name__ == "__main__":
     from mapping import controller as mapping_controller
     from v2.encounter import controller as v2_encounter_controller
     from v2.label import controller as v2_label_controller
+    from v2.batch import controller as v2_batch_controller
     from v2.errors import errors
 
     # Initialize Exception handling
     app.register_blueprint(errors.errors)
 
     # Initialize Routes
+    app.register_blueprint(
+        v2_batch_controller.batches, url_prefix="/v2/batch"
+    )
     app.register_blueprint(
         v2_encounter_controller.encounter, url_prefix="/v2/encounter"
     )
@@ -377,5 +381,9 @@ if __name__ == "__main__":
         spec.path(view=v2_encounter_controller.is_encounter_valid)
         spec.path(view=v2_encounter_controller.get_ocr_pages_by_encounter)
         spec.path(view=v2_label_controller.get_label_data)
+        spec.path(view=v2_batch_controller.add_batch)
+        spec.path(view=v2_batch_controller.get_batches)
+        spec.path(view=v2_batch_controller.get_batch)
+        spec.path(view=v2_batch_controller.update_batch)
 
     manager.run()

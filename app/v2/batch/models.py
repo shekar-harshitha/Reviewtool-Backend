@@ -26,6 +26,7 @@ class BatchDAO(DAOAbstract):
     batch_name: str
     year: int
     _id: ObjectId or str = field(default=-1)
+    type: str = field(default='')
     medical_records: list = field(default_factory=list)
 
 
@@ -36,6 +37,7 @@ def generate_batch(
     customer: str,
     priority: str,
     batch_name: str,
+    type: str = None,
     medical_records: list = None,
     _id: str = -1,
 ) -> BatchDAO:
@@ -43,7 +45,8 @@ def generate_batch(
 
     Args:
         year: plan year for batch
-        plan: type
+        plan: medical plan
+        type: defaults to none plan type HCC, HXCC
         provider: customers customer
         customer: our customer
         priority: enum for priority values
@@ -62,16 +65,18 @@ def generate_batch(
         priority=priority,
         batch_name=batch_name,
         _id=_id,
+        type=type or '',
         medical_records=[ObjectId(_id) for _id in medical_records],
     )
 
 
 def add_batch(
-    year,
-    plan,
-    provider,
-    customer,
-    priority,
+    year: int,
+    plan: str,
+    provider: str,
+    customer: str,
+    priority: str,
+    type: str,
     batch_name,
     medical_records=None,
 ) -> str:
@@ -83,6 +88,7 @@ def add_batch(
         provider: customers customer
         customer: our customer
         priority: enum for priority
+        type: defaults to none plan type HCC, HXCC
         batch_name: Human readable batch identifier
         medical_records: default None or List of MedicalRecordIds
 
@@ -97,6 +103,7 @@ def add_batch(
             customer=customer,
             priority=priority,
             batch_name=batch_name,
+            type=type,
             medical_records=medical_records,
         )
         raw_batch = batch_dao.as_dao_dic()
@@ -141,7 +148,7 @@ def filtered_batch_daos(raw_batch_daos: list) -> Generator:
     Returns:
         list of filtered raw_batch_daos
     """
-    keys_to_filter = ('patients', 'type', 'localmetaData', 'batchID')
+    keys_to_filter = ('patients', 'localmetaData', 'batchID')
     for raw_batch in raw_batch_daos:
         should_continue = False
         for key in keys_to_filter:

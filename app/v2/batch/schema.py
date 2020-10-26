@@ -10,13 +10,17 @@ from v2.schema import must_not_be_blank, CamelCaseSchema, must_be_int
 
 # API Schemas
 class Batch(CamelCaseSchema):
-    """Label Schema"""
+    """Batch Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
     year = fields.Int(required=True)
     plan = fields.Str(required=True, validate=must_not_be_blank)
     provider = fields.Str(required=True, validate=must_not_be_blank)
     customer = fields.Str(required=True, validate=must_not_be_blank)
     priority = fields.Str(required=True, validate=must_not_be_blank)
+    batch_name = fields.Str(required=True, validate=must_not_be_blank)
+    total_charts = fields.Int(required=False)
+    total_pages = fields.Int(required=False)
+    type = fields.Str(required=False)
     medical_records = fields.List(
         fields.Str(required=True, validate=must_not_be_blank),
         required=True
@@ -30,10 +34,12 @@ class APIAddBatchRequestSchema(CamelCaseSchema):
     provider = fields.Str(required=True, validate=must_not_be_blank)
     customer = fields.Str(required=True, validate=must_not_be_blank)
     priority = fields.Str(required=False, validate=must_not_be_blank)
+    type = fields.Str(required=False)
     medical_records = fields.List(
         fields.Str(required=True, validate=must_not_be_blank),
         required=False
     )
+
 
 class APIUpdateBatchRequestSchema(CamelCaseSchema):
     """Update Batch Request Schema"""

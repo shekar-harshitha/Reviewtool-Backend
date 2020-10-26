@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v2.batche.service.py
+"""v2.batch.service.py
 
 This module contains the business logic for Batches
 """
@@ -19,6 +19,9 @@ class Batch:
     provider: str
     year: int
     medical_records: list = field(default_factory=list)
+    total_charts: int = field(default=0)
+    total_pages: int = field(default=0)
+    type: str = field(default='')
     batch_name: str = field(default='client_plan_customer_model')
 
     def add_medical_records(self, medical_record_ids):
@@ -39,13 +42,15 @@ def generate_batch(
     priority: str,
     batch_name: str,
     _id: str,
-    medical_records: list = None,
+    type: str = None,
+    medical_records: list = None
 ):
     """Generate Batch
 
     Args:
         year: plan year for batch
-        plan: type
+        plan: medical plan
+        type: defaults to none plan type HCC, HXCC
         provider: customers customer
         customer: our customer
         priority: enum for priority values
@@ -56,6 +61,12 @@ def generate_batch(
     Returns:
         Batch
     """
+    total_charts = 0
+    total_pages = 0
+    if medical_records:
+        total_charts = len(medical_records)
+        total_pages = 0  # TODO: Add MR Pages
+
     return Batch(
         year=year,
         plan=plan,
@@ -64,28 +75,35 @@ def generate_batch(
         priority=priority,
         batch_name=batch_name,
         _id=_id,
+        type=type or '',
         medical_records=medical_records,
+        total_charts=total_charts,
+        total_pages=total_pages
     )
 
 
-def validated_medical_record_id(medical_record_ids) -> list:
+def validated_medical_record_id(medical_record_ids :list = None) -> list:
     """Validates a list of medical record ids
 
     Args:
-        medical_record_ids:
+        medical_record_ids: list of MedicalRecord ids or None
 
     Returns:
         List of validated medical record ids
     """
+    if not medical_record_ids:
+        return []
+
     return [_id for _id in medical_record_ids if is_valid_medical_record_id(_id, True)]
 
 
 def create_batch(
-    year,
-    plan,
-    provider,
-    customer,
-    priority=None,
+    year: int,
+    plan: str,
+    provider: str,
+    customer: str,
+    type: str = None,
+    priority='Low',
     medical_records=None,
 ) -> dict:
     """Create a batch
@@ -100,7 +118,8 @@ def create_batch(
         plan: type
         provider: customers customer
         customer: our customer
-        priority: enum for priority values
+        type: defaults to none plan type HCC, HXCC
+        priority: defaults to Low if not provided
         medical_records: default None or List of MedicalRecordIds
 
     Returns:
@@ -116,6 +135,7 @@ def create_batch(
         provider,
         customer,
         priority,
+        type=type,
         batch_name=batch_name,
         medical_records=validated_medical_record_ids,
     )
@@ -124,7 +144,7 @@ def create_batch(
         batch = get_batch_by_id(batch_id, return_raw=True)
         return batch
 
-    raise Exception('unable to find batch after creation')
+    raise Exception(f'unable to find batch with id:{batch_id} after creation')
 
 
 def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:

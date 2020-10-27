@@ -20,8 +20,9 @@ from v2.batch.service import (
     create_batch,
     get_all_batches,
     get_batch_by_id,
-    update_batch_by_batch_id,
+    update_batch_by_batch_id, get_medical_records,
 )
+from v2.medical_record.schema import APIListOfMedicalRecordResponseSchema
 
 batches = Blueprint(BATCHES_V2, __name__)
 
@@ -161,5 +162,36 @@ def update_batch(batch_id: str) -> Response:
     response_schema = APIUpdateBatchResponseSchema()
     validated_request = request_schema.load(request.json)
     response_dict = update_batch_by_batch_id(batch_id=batch_id, **validated_request)
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+
+@batches.route("/<batch_id>/medical-records")
+def get_batches_medical_records(batch_id: str) -> Response:
+    """
+    Get a MedicalRecord by MedicalRecord Id as a list of batches.
+    ---
+    get:
+        tags:
+            - Medical Records-v2
+        description: Get MedicalRecord by MedicalRecord ID.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: retrieved Medical Record
+                content:
+                    application/json:
+                        schema: APIListOfMedicalRecordResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    response_schema = APIListOfMedicalRecordResponseSchema()
+    response_dict = get_medical_records(batch_id)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)

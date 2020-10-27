@@ -272,6 +272,7 @@ if __name__ == "__main__":
     from nlp import controller as nlp_controller
     from batches import controller as batches_controller
     from mapping import controller as mapping_controller
+    from v2.medical_record import controller as v2_medical_record_controller
     from v2.encounter import controller as v2_encounter_controller
     from v2.label import controller as v2_label_controller
     from v2.batch import controller as v2_batch_controller
@@ -285,12 +286,14 @@ if __name__ == "__main__":
         v2_batch_controller.batches, url_prefix="/v2/batch"
     )
     app.register_blueprint(
+        v2_label_controller.label, url_prefix="/v2/label"
+    )
+    app.register_blueprint(
         v2_encounter_controller.encounter, url_prefix="/v2/encounter"
     )
     app.register_blueprint(
-        v2_label_controller.label, url_prefix="/v2/label"
+        v2_medical_record_controller.medical_record, url_prefix="/v2/medical-record"
     )
-
     app.register_blueprint(
         customer_controller.customer, url_prefix="/customer"
     )
@@ -384,6 +387,10 @@ if __name__ == "__main__":
         spec.path(view=v2_batch_controller.add_batch)
         spec.path(view=v2_batch_controller.get_batches)
         spec.path(view=v2_batch_controller.get_batch)
+        spec.path(view=v2_batch_controller.get_batches_medical_records)
         spec.path(view=v2_batch_controller.update_batch)
+        spec.path(view=v2_medical_record_controller.add_medical_record)
+        spec.path(view=v2_medical_record_controller.get_medical_record_by_id_request)
+        spec.path(view=v2_medical_record_controller.update_medical_record)
 
     manager.run()

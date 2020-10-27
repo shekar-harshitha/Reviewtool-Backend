@@ -12,7 +12,7 @@ from v2.encounter.schema import (
     APIAddEncounterRequestSchema,
     APIIsEncounterValidRequestSchema,
     ListOfEncounters,
-    Encounter
+    Encounter, APIUpdateEncounterResponseSchema
 )
 from v2.encounter.service import (
     create_encounter,
@@ -190,16 +190,18 @@ def is_encounter_valid(encounter_id: str) -> Response:
         responses:
             "200":
                 description: Encounter was updated.
-                content: {}
+                content:
+                    application/json:
+                        schema: APIUpdateEncounterResponseSchema
         security:
             - bearerAuth: []
     """
     request_schema = APIIsEncounterValidRequestSchema()
-
-    encounters = update_encounter_validation(
+    response_schema = APIUpdateEncounterResponseSchema()
+    validated_request = request_schema.load(request.json)
+    updated_encounter_id = update_encounter_validation(
         encounter_id,
-        **request_schema.load(
-            request.json
-        )
+        **validated_request
     )
-    return make_response({}, 200)
+    validated_response = response_schema.dump(updated_encounter_id)
+    return make_response(validated_response, 200)

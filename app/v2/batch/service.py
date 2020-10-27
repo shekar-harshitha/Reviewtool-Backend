@@ -5,8 +5,15 @@ This module contains the business logic for Batches
 """
 from dataclasses import dataclass, field, asdict
 
-from v2.batch.models import get_batch_dao_by_id, add_batch, get_all_batches_daos, update_batch
-from v2.medical_record.models import is_valid_medical_record_id
+from v2.batch.models import (
+    get_batch_dao_by_id,
+    add_batch,
+    get_all_batches_daos,
+    update_batch,
+    is_valid_batch_id,
+)
+from v2.medical_record.models import get_medical_records_by_batch_id
+from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record
 
 
 @dataclass
@@ -26,7 +33,7 @@ class Batch:
 
     def add_medical_records(self, medical_record_ids):
         """Validate and add all medical record id's"""
-        validated_medical_record_ids = validated_medical_record_id(medical_record_ids)
+        validated_medical_record_ids = validate_list_of_medical_record_id(medical_record_ids)
         self.medical_records += validated_medical_record_ids
 
     def update_priority(self, priority):
@@ -82,21 +89,6 @@ def generate_batch(
     )
 
 
-def validated_medical_record_id(medical_record_ids :list = None) -> list:
-    """Validates a list of medical record ids
-
-    Args:
-        medical_record_ids: list of MedicalRecord ids or None
-
-    Returns:
-        List of validated medical record ids
-    """
-    if not medical_record_ids:
-        return []
-
-    return [_id for _id in medical_record_ids if is_valid_medical_record_id(_id, True)]
-
-
 def create_batch(
     year: int,
     plan: str,
@@ -125,7 +117,7 @@ def create_batch(
     Returns:
         dict - representation of a Batch
     """
-    validated_medical_record_ids = validated_medical_record_id(medical_records)
+    validated_medical_record_ids = validate_list_of_medical_record_id(medical_records)
 
     batch_name = f"{customer}_{plan}_{provider}_{year}"
 
@@ -196,7 +188,6 @@ def update_batch_by_batch_id(
     Returns:
 
     """
-
     batch = get_batch_by_id(batch_id)
 
     if medical_records:
@@ -210,3 +201,38 @@ def update_batch_by_batch_id(
     )
 
     return get_batch_by_id(batch_id, True)
+
+
+def validate_batch_id(batch_id: str, raise_exception=False) -> bool:
+    """Validate a Batch id
+
+    Args:
+        batch_id: Database id
+        raise_exception: Defaults to None.
+            If True will raise a ValidationError.
+
+    Returns:
+        True if batch_id is found in the Data base
+    """
+
+    return is_valid_batch_id(batch_id, raise_exception)
+
+
+def get_medical_records(batch_id: str) -> list:
+    """Get MedicalRecords for given Batch Id
+
+    Args:
+        batch_id: data base id for a Batch
+
+    Returns:
+        list of all MedicalRecords
+    """
+    validated_batch_id = batch_id if validate_batch_id(batch_id, True) else None
+
+    raw_medical_records = get_medical_records_by_batch_id(validated_batch_id)
+
+    validated_medical_records = [
+        generate_medical_record(**medical_record) for medical_record in raw_medical_records
+    ]
+
+    return validated_medical_records

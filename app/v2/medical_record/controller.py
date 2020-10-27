@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+"""v2.batch.controller.py
+
+This module handles the api layer for all batch CRUD methods.
+"""
+from flask import request, Blueprint, Response, make_response
+from flask_jwt_extended import jwt_required
+
+import constants as const
+from manage import admin_required
+from v2.medical_record.schema import (
+    APIAddMedicalRecordRequestSchema,
+    APIAddMedicalRecordResponseSchema, APIListOfMedicalRecordResponseSchema,
+    APIUpdateMedicalRecordRequestSchema, APIUpdateMedicalRecordResponseSchema
+)
+from v2.medical_record.constants import MEDICAL_RECORD_V2, MEDICAL_RECORDS
+from v2.medical_record.service import create_medical_record, get_medical_record_by_id, \
+    update_medical_record_by_id
+
+medical_record = Blueprint(MEDICAL_RECORD_V2, __name__)
+
+
+@medical_record.route("/", methods=[const.POST])
+@jwt_required
+@admin_required
+def add_medical_record() -> Response:
+    """
+    add a MedicalRecord object to the database.
+    ---
+    post:
+        tags:
+            - Medical Records-v2
+        description: Create a Batch. optionally provide a list of Medical Record id to link.
+        parameters: []
+        requestBody:
+            content:
+                application/json:
+                    schema: APIAddMedicalRecordRequestSchema
+        responses:
+            "200":
+                description: created batch data
+                content:
+                    application/json:
+                        schema: APIAddMedicalRecordResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIAddMedicalRecordRequestSchema()
+    response_schema = APIAddMedicalRecordResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_dict = create_medical_record(**validated_request)
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+
+@medical_record.route("/<medical_record_id>", methods=[const.GET])
+@jwt_required
+def get_medical_record_by_id_request(medical_record_id: str) -> Response:
+    """
+    Get a MedicalRecord by MedicalRecord Id as a list of batches.
+    ---
+    get:
+        tags:
+            - Medical Records-v2
+        description: Get MedicalRecord by MedicalRecord ID.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: retrieved Medical Record
+                content:
+                    application/json:
+                        schema: APIListOfMedicalRecordResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    response_schema = APIListOfMedicalRecordResponseSchema()
+    response_list = get_medical_record_by_id(medical_record_id, return_raw=True)
+    response_envelope = {MEDICAL_RECORDS: [response_list]}
+    validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)
+
+
+@medical_record.route("/<medical_record_id>", methods=[const.PUT])
+@jwt_required
+def update_medical_record(medical_record_id: str) -> Response:
+    """
+    Update MedicalRecord by MedicalRecord id.
+    ---
+    put:
+        tags:
+            - Medical Records-v2
+        description: Update MedicalRecord by Id.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateMedicalRecordRequestSchema
+        responses:
+            "200":
+                description: updated MedicalRecord
+                content:
+                    application/json:
+                        schema: APIUpdateMedicalRecordResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIUpdateMedicalRecordRequestSchema()
+    response_schema = APIUpdateMedicalRecordResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_dict = update_medical_record_by_id(medical_record_id, **validated_request)
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)

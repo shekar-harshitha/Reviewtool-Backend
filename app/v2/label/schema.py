@@ -7,6 +7,7 @@ from marshmallow import fields
 
 from v2.schema import must_not_be_blank, CamelCaseSchema
 
+
 # API Schemas
 class LabelMetaData(CamelCaseSchema):
     """Label Schema"""

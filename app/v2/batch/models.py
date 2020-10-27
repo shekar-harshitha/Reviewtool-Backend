@@ -8,9 +8,11 @@ TODO: 23209 clean up exception handling
 from collections import Generator
 from dataclasses import dataclass, field, asdict
 
+from bson.errors import InvalidId
 from bson.objectid import ObjectId
+from marshmallow import ValidationError
 
-from manage import microservice_db
+from manage import microservice_db as db
 from v2.batch import batch_v2_logger
 from v2.models import DAOAbstract, MONGO_ID
 from v2.batch.constants import BATCHES_COLLECTION
@@ -107,7 +109,7 @@ def add_batch(
             medical_records=medical_records,
         )
         raw_batch = batch_dao.as_dao_dic()
-        batch_entry = microservice_db[
+        batch_entry = db[
             BATCHES_COLLECTION
         ].insert_one(raw_batch)
         return str(batch_entry.inserted_id)
@@ -124,12 +126,10 @@ def get_all_batches_daos() -> list:
     Returns:
         list of BatchDAO as dict
 
-    TODO: remove workaround once db is cleaned of patient in the batches collection.
+    TODO: remove work around once db is cleaned of patient in the batches collection.
     """
     try:
-        batch_raw = microservice_db[
-            BATCHES_COLLECTION
-        ].find({})
+        batch_raw = db[BATCHES_COLLECTION].find({})
         # TECH DEBT FILTERING OUT UNUSED BATCHES INCORRECT DATA MODELS
         filtered_batches = filtered_batch_daos(batch_raw)
         return_list = [asdict(generate_batch(**raw_batch)) for raw_batch in filtered_batches]
@@ -178,7 +178,7 @@ def get_batch_dao_by_id(_id: str) -> dict:
     try:
         batch_object_id = ObjectId(_id)
         db_filter = {MONGO_ID: batch_object_id}
-        batch_raw = microservice_db[
+        batch_raw = db[
             BATCHES_COLLECTION
         ].find_one(db_filter)
         return asdict(generate_batch(**batch_raw))
@@ -199,7 +199,7 @@ def update_batch(batch: dict) -> str or None:
     try:
         batch_dao = generate_batch(**batch)
         db_filter = {MONGO_ID: batch_dao.__getattribute__("_id")}
-        raw_encounters = microservice_db[
+        raw_encounters = db[
             BATCHES_COLLECTION
         ].update_one(
             db_filter,
@@ -214,3 +214,35 @@ def update_batch(batch: dict) -> str or None:
     except Exception as error:
         batch_v2_logger.exception(error)
         raise Exception(error)
+
+
+def is_valid_batch_id(batch_id: str, raise_exception: bool = False) -> bool:
+    """Validate Batch id.
+
+    Args:
+        batch_id: data base id
+        raise_exception: Defaults to None.
+            If True will raise a ValidationError.
+
+    Returns:
+        True if the id is found. False if the id is NOT found.
+
+    Raises:
+        ValidationError({batch_id} is not a valid Batch id.)
+    """
+    try:
+        batch_object_id = ObjectId(batch_id)
+    except InvalidId:
+        raise ValidationError(f"{batch_id} is not a valid Batch id.")
+
+    is_valid = db[BATCHES_COLLECTION].find(
+        {MONGO_ID: batch_object_id},
+        {MONGO_ID: 1}
+    )
+    if is_valid.count():
+        return True
+
+    if raise_exception:
+        raise ValidationError(f"{batch_object_id} is not a valid Batch id.")
+
+    return False

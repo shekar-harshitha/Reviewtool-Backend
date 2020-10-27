@@ -12,7 +12,7 @@ from typing import List
 from v2.ocr.models import (
     get_ocr_page_data_by_id,
     get_ocr_page_number_for_page_id,
-    get_ocr_page_data_by_page_number
+    get_ocr_page_data_by_page_number, is_valid_ocr_page_id
 )
 
 
@@ -122,3 +122,18 @@ def get_ocr_pages(
             ocr_pages.append(ocr_page)
 
     return ocr_pages
+
+
+def validate_list_of_record_content_id(ocr_page_ids: list = None) -> list:
+    """Validates a list of OCR page id
+
+    Args:
+        ocr_page_ids: list of OCR Page ids
+
+    Returns:
+        List of validated OCR pag ids
+    """
+    if not ocr_page_ids:
+        return []
+
+    return [_id for _id in ocr_page_ids if is_valid_ocr_page_id(_id, True)]

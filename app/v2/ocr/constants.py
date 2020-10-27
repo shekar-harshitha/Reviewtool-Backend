@@ -6,3 +6,6 @@ This module contains contents for the OCR package.
 
 # Response Envelopes
 PAGES = "pages"
+
+# model layer constants
+PAGES_COLLECTION = "pages"

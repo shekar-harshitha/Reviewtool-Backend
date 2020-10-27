@@ -89,7 +89,7 @@ bearer_auth = {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
 spec.components.security_scheme("bearerAuth", bearer_auth)
 
 # Initialize Swagger
-SWAGGER_URL = "/swagger"  # URL for exposing Swagger UI (without trailing '/')
+SWAGGER_URL = "/dev/swagger"  # URL for exposing Swagger UI (without trailing '/')
 API_URL = "/open-api"  # Our API url
 
 # Call factory function to create our blueprint

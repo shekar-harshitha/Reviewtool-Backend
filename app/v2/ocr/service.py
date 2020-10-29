@@ -61,7 +61,7 @@ def create_ocr_page(
     Returns:
         OCRPage as dict
     """
-    from v2.medical_record.service import get_medical_record_by_id
+    from v2.medical_record.service import get_medical_record_by_id, update_medical_record
     validated_medical_record_id = (
         medical_record_id
         if is_valid_medical_record_id(medical_record_id, True)
@@ -77,6 +77,7 @@ def create_ocr_page(
     if ocr_page_id:
         medical_record = get_medical_record_by_id(validated_medical_record_id)
         medical_record.add_record_content_ids([ocr_page_id])
+        medical_record = update_medical_record(medical_record)
         ocr_page = get_ocr_page_by_id(ocr_page_id, return_raw=True)
         return ocr_page
 

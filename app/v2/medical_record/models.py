@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v2.label.models.py
+"""v2.medical_record.models.py
 
-This module perform data CRUD base operations for the encounter collection.
+This module perform data CRUD base operations for the medical_record collection.
 
 TODO: 23209 clean up exception handling
 """
@@ -196,7 +196,7 @@ def is_valid_medical_record_id(medical_record_id: str, raise_exception: bool = F
     return False
 
 
-def update_medical_record(medical_record: dict) -> str or None:
+def update_medical_record_dao(medical_record: dict) -> str or None:
     """Update MedicalRecord document in the patients collection
 
     Args:

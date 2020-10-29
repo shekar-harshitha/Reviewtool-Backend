@@ -5,8 +5,13 @@ This module contains the business logic for MedicalRecords
 """
 from dataclasses import dataclass, field, asdict
 
-from v2.medical_record.models import is_valid_medical_record_id, add_medical_record, \
-    get_medical_record_doa_by_id, update_medical_record
+from v2.medical_record.models import (
+    is_valid_medical_record_id,
+    add_medical_record,
+    get_medical_record_doa_by_id,
+    update_medical_record_dao,
+)
+from v2.models import MONGO_ID
 from v2.ocr.service import validate_list_of_record_content_id
 
 
@@ -161,11 +166,21 @@ def update_medical_record_by_id(
     if comment:
         medical_record.update_comment(comment)
 
-    updated_medical_record_id = update_medical_record(
-        asdict(medical_record)
-    )
+    updated_medical_record = update_medical_record_dao(medical_record)
 
-    if updated_medical_record_id:
-        return get_medical_record_by_id(updated_medical_record_id, True)
+    return asdict(updated_medical_record)
 
-    raise Exception(f"MedicalRecord Id {medical_record_id} was not updated")
+
+def update_medical_record(medical_record) -> MedicalRecord:
+    """Update MedicalRecord
+
+    Returns:
+        Updated MedicalRecord
+    """
+    raw_medical_record = asdict(medical_record)
+    medical_record_id = update_medical_record_dao(raw_medical_record)
+
+    if medical_record_id:
+        return get_medical_record_by_id(medical_record_id)
+
+    raise Exception(f"MedicalRecord Id:{raw_medical_record[MONGO_ID]} was not updated")

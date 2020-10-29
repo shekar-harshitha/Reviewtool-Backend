@@ -119,8 +119,8 @@ def get_batch(batch_id: str) -> Response:
             - bearerAuth: []
     """
     response_schema = APIGetBatchesResponseSchema()
-    response_list = get_batch_by_id(batch_id, True)
-    response_envelope = {BATCHES: [response_list]}
+    raw_batch = get_batch_by_id(batch_id, True)
+    response_envelope = {BATCHES: [raw_batch]}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 

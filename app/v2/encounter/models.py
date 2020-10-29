@@ -12,7 +12,7 @@ from typing import List
 from bson.objectid import ObjectId
 
 import constants as const
-from manage import microservice_db
+from manage import microservice_db as db
 from v2.models import DAOAbstract
 from v2.encounter import encounter_v2_logger
 from v2.encounter.constants import MEDICAL_RECORD_ID
@@ -143,7 +143,7 @@ def add_encounter(
             vr_recognition_labels
         )
         raw_encounter = encounter_dao.as_dao_dic()
-        encounter_entry = microservice_db[
+        encounter_entry = db[
             const.ENCOUNTER_COLLECTION
         ].insert_one(raw_encounter)
         return str(encounter_entry.inserted_id)
@@ -164,7 +164,7 @@ def get_encounter_dao_by_id(_id: str) -> dict:
     try:
         encounter_object_id = ObjectId(_id)
         db_filter = {const.MONGO_ID: encounter_object_id}
-        encounter_raw = microservice_db[
+        encounter_raw = db[
             const.ENCOUNTER_COLLECTION
         ].find_one(db_filter)
         return asdict(generate_encounter(**encounter_raw))
@@ -184,7 +184,7 @@ def get_encounter_dao_by_medical_record_id(medical_record_id: str) -> List[dict]
     try:
         medical_record_object_id = ObjectId(medical_record_id)
         db_filter = {MEDICAL_RECORD_ID: medical_record_object_id}
-        raw_encounters = microservice_db[
+        raw_encounters = db[
             const.ENCOUNTER_COLLECTION
         ].find(db_filter)
         return list(raw_encounters)
@@ -204,7 +204,7 @@ def update_encounter(encounter: dict) -> bool:
     try:
         encounter_dao = generate_encounter(**encounter)
         db_filter = {const.MONGO_ID: encounter_dao.__getattribute__("_id")}
-        raw_encounters = microservice_db[
+        raw_encounters = db[
             const.ENCOUNTER_COLLECTION
         ].update_one(
             db_filter,

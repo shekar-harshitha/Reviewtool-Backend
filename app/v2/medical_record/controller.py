@@ -13,9 +13,15 @@ from v2.medical_record.schema import (
     APIAddMedicalRecordResponseSchema, APIListOfMedicalRecordResponseSchema,
     APIUpdateMedicalRecordRequestSchema, APIUpdateMedicalRecordResponseSchema
 )
-from v2.medical_record.constants import MEDICAL_RECORD_V2, MEDICAL_RECORDS
-from v2.medical_record.service import create_medical_record, get_medical_record_by_id, \
-    update_medical_record_by_id
+from v2.medical_record.constants import (
+    MEDICAL_RECORD_V2,
+    MEDICAL_RECORDS,
+)
+from v2.medical_record.service import (
+    create_medical_record,
+    get_medical_record_by_id,
+    update_medical_record_by_id,
+)
 
 medical_record = Blueprint(MEDICAL_RECORD_V2, __name__)
 
@@ -25,7 +31,7 @@ medical_record = Blueprint(MEDICAL_RECORD_V2, __name__)
 @admin_required
 def add_medical_record() -> Response:
     """
-    add a MedicalRecord object to the database.
+    Add a MedicalRecord object to the database.
     ---
     post:
         tags:

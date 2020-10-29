@@ -9,7 +9,7 @@ global_metadata = Blueprint("global_metadata", __name__)
 
 
 @global_metadata.route("/add-global-metadata", methods=[const.PUT])
-# @jwt_required
+@jwt_required
 def add_global_metadata():
     """
     API Call to upsert the global metadata collection

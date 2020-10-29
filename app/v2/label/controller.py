@@ -14,7 +14,7 @@ label = Blueprint('label_v2', __name__)
 
 
 @label.route("/<label_id>", methods=[const.GET])
-# @jwt_required
+@jwt_required
 def get_label_data(label_id: str) -> Response:
     """
     Get label name and description.

@@ -11,10 +11,9 @@ from bson.errors import InvalidId
 from marshmallow import ValidationError
 
 from manage import microservice_db as db
-from v2.medical_record.constants import PAGE_ID, PAGE
-from v2.medical_record.models import get_medical_records_record_content
 from v2.models import DAOAbstract, MONGO_ID
-from v2.ocr.constants import PAGES_COLLECTION
+from v2.ocr import ocr_v2_logger
+from v2.ocr.constants import PAGES_COLLECTION, MEDICAL_RECORD_ID, PAGE_NUMBER
 
 
 @dataclass
@@ -22,12 +21,14 @@ class OCRPageDAO(DAOAbstract):
     """OCR content of a medical_record"""
     medical_record_id: str
     content: str
+    page_number: int
     _id: ObjectId or str = field(default=-1)
 
 
 def generate_ocr_page_dao(
-    content,
-    medical_record_id,
+    medical_record_id: ObjectId or str,
+    content: str,
+    page_number: int,
     _id="-1",
 ) -> OCRPageDAO:
     """Generate an instance of a LabelLocation data class"""
@@ -35,7 +36,39 @@ def generate_ocr_page_dao(
         _id=_id,
         medical_record_id=medical_record_id,
         content=content,
+        page_number=page_number,
     )
+
+
+def add_ocr_page(
+    medical_record_id: str,
+    content: str,
+    page_number: int,
+) -> str:
+    """Add OCR Page to the OCRPage collection
+
+    Args:
+        medical_record_id: MedicalRecord database id
+        content:  Ocr output for a given MedicalRecord page
+        page_number: page number for content on a MedicalRecord
+
+    Returns:
+        database id as a string
+    """
+    try:
+        ocr_page_dao = generate_ocr_page_dao(
+            medical_record_id,
+            content,
+            page_number,
+        )
+        raw_encounter = ocr_page_dao.as_dao_dic()
+        encounter_entry = db[
+            PAGES_COLLECTION
+        ].insert_one(raw_encounter)
+        return str(encounter_entry.inserted_id)
+    except Exception as error:
+        ocr_v2_logger.exception(error)
+        raise Exception(error)
 
 
 def get_ocr_page_data_by_id(ocr_page_id: str) -> dict:
@@ -55,35 +88,23 @@ def get_ocr_page_data_by_id(ocr_page_id: str) -> dict:
         raise Exception(e)
 
 
-def get_ocr_page_data_by_page_number(page_number: int, medical_record_id: str) -> dict:
-    """Get OCRPageDAO from medical record record content"""
-    raw_record_content = get_medical_records_record_content(medical_record_id)
-    for record in raw_record_content:
-        if record[PAGE] == page_number:
-            return get_ocr_page_data_by_id(record[PAGE_ID])
-
-    raise Exception(
-        f'PageNumber {page_number} was not found in MedicalRecord with id {medical_record_id}'
-    )
-
-
-def get_ocr_page_number_for_page_id(medical_record_id: str, ocr_page_id: str) -> int:
-    """Get page number for given OCRPage id from MedicalRecord.
+def get_ocr_page_dao_by_page_number(page_number: int, medical_record_id: str) -> dict:
+    """Get an OCRPage for a given OCRPage number and MedicalRecord Id
 
     Args:
-        medical_record_id: MedicalRecord id
-        ocr_page_id: OCRPage id
+        page_number: page number for OCRPage
+        medical_record_id: MedicalRecord OCR page belongs to
 
     Returns:
-        page number for given OCRPage
-
+        dict representation of an OCR Page
     """
     try:
-        for page in get_medical_records_record_content(medical_record_id):
-            if page[PAGE_ID] == ObjectId(ocr_page_id):
-                return page[PAGE]
-
-        raise Exception(f'ocr page id {ocr_page_id} was not found in {medical_record_id}')
+        _filter = {
+            PAGE_NUMBER: page_number,
+            MEDICAL_RECORD_ID: ObjectId(medical_record_id),
+        }
+        raw_ocr_page = db[PAGES_COLLECTION].find_one(_filter)
+        return asdict(generate_ocr_page_dao(**raw_ocr_page))
     except Exception as e:
         print(e)
         raise Exception(e)

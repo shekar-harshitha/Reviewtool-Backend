@@ -120,6 +120,10 @@ def create_medical_record(
 def get_medical_record_by_id(_id: str, return_raw: bool = False) -> MedicalRecord or dict:
     """Get MedicalRecord by ID
 
+    Args:
+        _id: OCR page id
+        return_raw: should be returned as a dict
+
     Returns:
         MedicalRecord or dict representation
     """

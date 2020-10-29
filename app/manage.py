@@ -276,6 +276,7 @@ if __name__ == "__main__":
     from v2.encounter import controller as v2_encounter_controller
     from v2.label import controller as v2_label_controller
     from v2.batch import controller as v2_batch_controller
+    from v2.ocr import controller as v2_ocr_controller
     from v2.errors import errors
 
     # Initialize Exception handling
@@ -293,6 +294,9 @@ if __name__ == "__main__":
     )
     app.register_blueprint(
         v2_medical_record_controller.medical_record, url_prefix="/v2/medical-record"
+    )
+    app.register_blueprint(
+        v2_ocr_controller.ocr, url_prefix="/v2/ocr"
     )
     app.register_blueprint(
         customer_controller.customer, url_prefix="/customer"
@@ -392,5 +396,6 @@ if __name__ == "__main__":
         spec.path(view=v2_medical_record_controller.add_medical_record)
         spec.path(view=v2_medical_record_controller.get_medical_record_by_id_request)
         spec.path(view=v2_medical_record_controller.update_medical_record)
+        spec.path(view=v2_ocr_controller.add_ocr_page)
 
     manager.run()

@@ -144,7 +144,11 @@ def create_encounter(
     encounter_start_page_label = None
     encounter_end_page_label = None
     validated_labels = []
-    valid_medical_record_id = is_valid_medical_record_id(medical_record_id, raise_exception=True)
+    valid_medical_record_id = (
+        medical_record_id
+        if is_valid_medical_record_id(medical_record_id, raise_exception=True)
+        else None
+    )
 
     if vr_recognition_labels:
         encounter_start_id = get_id_for_label_by_label_name("Encounter_Start")
@@ -155,27 +159,32 @@ def create_encounter(
             label_id = label["label_id"]
 
             label_locations = label["locations"]
-            valid_label_id = is_valid_label_id(label_id, raise_exception=True)
+            valid_label_id = (
+                label_id
+                if is_valid_label_id(label_id, raise_exception=True)
+                else None
+            )
             for location in label_locations:
                 page_id = location["page_id"]
                 valid_page_id = is_valid_page_id(page_id, raise_exception=True)
-                if not is_page_linked_to_medical_record(page_id, medical_record_id):
+                if not is_page_linked_to_medical_record(page_id, valid_medical_record_id):
                     encounter_v2_logger.exception(
-                        f'page: {page_id} does not belong to MedicalRecord: {medical_record_id}'
+                        f'page:{valid_page_id} does not belong to MedicalRecord:'
+                        + f'{valid_medical_record_id}'
                     )
                     raise Exception
 
             validated_labels.append(
                 generate_label(
-                    label_id,
+                    valid_label_id,
                     label_locations
                 )
             )
 
-            if label_id == encounter_start_id:
+            if valid_label_id == encounter_start_id:
                 encounter_start_page_label = generate_label(**label)
 
-            if label_id == encounter_end_id:
+            if valid_label_id == encounter_end_id:
                 encounter_end_page_label = generate_label(**label)
 
         if not encounter_end_page_label or not encounter_start_page_label:
@@ -188,17 +197,26 @@ def create_encounter(
         encounter_start_page_id = encounter_start_page["page_id"]
         encounter_start_start_idx = encounter_start_page["start_idx"]
         encounter_start_end_idx = encounter_start_page["end_idx"]
-        valid_encounter_start_page_id = is_valid_page_id(encounter_start_page_id,
-                                                         raise_exception=True)
-        if not is_page_linked_to_medical_record(encounter_start_page_id, medical_record_id):
+        valid_encounter_start_page_id = (
+            encounter_start_page_id
+            if is_valid_page_id(encounter_start_page_id, raise_exception=True)
+            else None
+        )
+        if not is_page_linked_to_medical_record(
+            valid_encounter_start_page_id,
+            valid_medical_record_id
+        ):
             raise Exception
 
         encounter_end_page_id = encounter_end_page["page_id"]
         encounter_end_start_idx = encounter_end_page["start_idx"]
         encounter_end_end_idx = encounter_end_page["end_idx"]
-        valid_encounter_end_page_id = is_valid_page_id(encounter_end_page_id,
-                                                       raise_exception=True)
-        if not is_page_linked_to_medical_record(encounter_end_page_id, medical_record_id):
+        valid_encounter_end_page_id = (
+            encounter_end_page_id
+            if is_valid_page_id(encounter_end_page_id, raise_exception=True)
+            else None
+        )
+        if not is_page_linked_to_medical_record(valid_encounter_end_page_id, valid_medical_record_id):
             raise Exception
 
         encounter_start_page_label = generate_label_by_label_name(
@@ -209,13 +227,13 @@ def create_encounter(
         )
         encounter_end_page_label = generate_label_by_label_name(
             "Encounter_End",
-            encounter_end_page_id,
+            valid_encounter_end_page_id,
             encounter_end_start_idx,
             encounter_end_end_idx
         )
 
     encounter_id = add_encounter(
-        medical_record_id,
+        valid_medical_record_id,
         asdict(encounter_start_page_label),
         asdict(encounter_end_page_label),
         [asdict(label) for label in validated_labels]

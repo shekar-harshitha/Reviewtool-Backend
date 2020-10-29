@@ -17,6 +17,6 @@ class DAOAbstract:
     def as_dao_dic(self):
         """Generate a dict with _id removed if its set to -1 to store into the database"""
         encounter = asdict(self)
-        if encounter[MONGO_ID] == -1:
+        if encounter[MONGO_ID] == -1 or encounter[MONGO_ID] == "-1":
             del encounter[MONGO_ID]
         return encounter

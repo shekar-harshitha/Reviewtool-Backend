@@ -21,7 +21,7 @@ from v2.ocr.constants import PAGES_COLLECTION, MEDICAL_RECORD_ID, PAGE_NUMBER
 @dataclass
 class OCRPageDAO(DAOAbstract):
     """OCR content of a medical_record"""
-    medical_record_id: str
+    medical_record_id: ObjectId or str
     content: str
     page_number: int
     _id: ObjectId or str = field(default=-1)
@@ -31,12 +31,12 @@ def generate_ocr_page_dao(
     medical_record_id: ObjectId or str,
     content: str,
     page_number: int,
-    _id: str or ObjectId = "-1",
+    _id: str or ObjectId = -1,
 ) -> OCRPageDAO:
     """Generate an instance of a LabelLocation data class"""
     return OCRPageDAO(
-        _id=ObjectId(_id),
-        medical_record_id=medical_record_id,
+        _id=_id,
+        medical_record_id=ObjectId(medical_record_id),
         content=content,
         page_number=page_number,
     )

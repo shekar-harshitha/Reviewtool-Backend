@@ -156,8 +156,8 @@ def get_medical_records_by_batch_id(batch_id: str) -> list:
         _filter = {
             BATCH_ID: ObjectId(batch_id),
         }
-        raw_record_content = db[MEDICAL_RECORD_COLLECTION].find_one(_filter)
-        return raw_record_content[RECORD_CONTENT]
+        raw_record_content = db[MEDICAL_RECORD_COLLECTION].find(_filter)
+        return raw_record_content
     except Exception as e:
         medical_record_v2_logger.exception(e)
         raise Exception(e)

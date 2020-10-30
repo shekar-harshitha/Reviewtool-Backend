@@ -42,6 +42,7 @@ def generate_batch(
     type: str = None,
     medical_records: list = None,
     _id: str = -1,
+    **kwargs
 ) -> BatchDAO:
     """Generate BatchDAO
 
@@ -59,6 +60,9 @@ def generate_batch(
     Returns:
         BatchDAO
     """
+    if not medical_records:
+        medical_records = []
+
     return BatchDAO(
         year=year,
         plan=plan,
@@ -80,7 +84,6 @@ def add_batch(
     priority: str,
     type: str,
     batch_name,
-    medical_records=None,
 ) -> str:
     """Add Batch to the batch collection
 
@@ -106,7 +109,6 @@ def add_batch(
             priority=priority,
             batch_name=batch_name,
             type=type,
-            medical_records=medical_records,
         )
         raw_batch = batch_dao.as_dao_dic()
         batch_entry = db[
@@ -186,17 +188,17 @@ def get_batch_dao_by_id(_id: str) -> dict:
         raise Exception(error)
 
 
-def update_batch(batch: dict) -> str or None:
+def update_batch(raw_batch: dict) -> str or None:
     """Update Batch document
 
     Args:
-        batch: dict representation of a batch
+        raw_batch: dict representation of a batch
 
     Returns:
         updated id as a string
     """
     try:
-        batch_dao = generate_batch(**batch)
+        batch_dao = generate_batch(**raw_batch)
         db_filter = {MONGO_ID: batch_dao.__getattribute__("_id")}
         raw_encounters = db[
             BATCHES_COLLECTION

@@ -30,3 +30,7 @@ class APIAddOCRPageRequestSchema(CamelCaseSchema):
 
 class APIAddOCRPageResponseSchema(OCRPageSchema):
     """Api Response for add ocr page"""
+
+
+class APIGetOCRPagesResponse(ListOfOCRPageSchema):
+    """API Responds for Getting OCR Pages"""

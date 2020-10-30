@@ -9,10 +9,10 @@ from dataclasses import dataclass, asdict
 from typing import List
 
 from v2.ocr.models import (
-    get_ocr_page_data_by_id,
+    get_ocr_page_dao_by_id,
     is_valid_ocr_page_id,
     add_ocr_page,
-    get_ocr_page_dao_by_page_number,
+    get_ocr_page_dao_by_page_number, get_ocr_page_dao_by_medical_record_id,
 )
 from workflow_mangement_view.models import is_valid_medical_record_id
 
@@ -95,7 +95,7 @@ def get_ocr_page_by_id(ocr_page_id: str, return_raw: bool = None) -> OCRPage or 
         OCRPage
 
     """
-    raw_ocr_page = get_ocr_page_data_by_id(ocr_page_id)
+    raw_ocr_page = get_ocr_page_dao_by_id(ocr_page_id)
     if not raw_ocr_page:
         raise Exception(f"ocr_page_id id {ocr_page_id} does not exist")
 
@@ -104,6 +104,38 @@ def get_ocr_page_by_id(ocr_page_id: str, return_raw: bool = None) -> OCRPage or 
         return asdict(ocr_page)
 
     return ocr_page
+
+
+def get_ocr_pages_for_encounter_id(encounter_id: str):
+    """Get all OCRPages for a given Encounter
+
+    Args:
+        encounter_id: Encounter id
+
+    Returns:
+        OCRPages
+
+    """
+    from v2.encounter.service import get_encounter_by_id
+    encounter = get_encounter_by_id(encounter_id)
+    medical_record_id = encounter.medical_record_id
+    start_page, end_page = encounter.get_position_page_id
+    ocr_pages = get_ocr_pages(start_page, end_page, medical_record_id)
+
+    return [asdict(ocr_page) for ocr_page in ocr_pages]
+
+
+def get_ocr_page_by_medical_record_id(medical_record_id) -> List[dict]:
+    """Get OCRPages for a given MedicalRecord
+
+    Returns:
+        List of raw OCRPages
+    """
+    from v2.medical_record.service import get_medical_record_by_id
+
+    medical_record = get_medical_record_by_id(medical_record_id)
+    raw_ocr_pages = get_ocr_page_dao_by_medical_record_id(medical_record._id)
+    return [asdict(generate_ocr_page(**raw_ocr_page)) for raw_ocr_page in raw_ocr_pages]
 
 
 def get_ocr_page_by_page_number(page_number: int, medical_record_id: str) -> OCRPage:
@@ -157,8 +189,8 @@ def get_ocr_pages(
         ocr_page = get_ocr_page_by_id(start_ocr_page_id)
         ocr_pages.append(ocr_page)
     else:
-        start_page_number = get_ocr_page_number(start_ocr_page_id, medical_record_id)
-        end_page_number = get_ocr_page_number(end_ocr_page_id, medical_record_id)
+        start_page_number = get_ocr_page_number(start_ocr_page_id)
+        end_page_number = get_ocr_page_number(end_ocr_page_id)
         for page_number in range(start_page_number, end_page_number + 1):
             ocr_page = get_ocr_page_by_page_number(page_number, medical_record_id)
             ocr_pages.append(ocr_page)

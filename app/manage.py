@@ -387,7 +387,8 @@ if __name__ == "__main__":
         spec.path(view=v2_encounter_controller.get_encounters_by_medical_record)
         spec.path(view=v2_encounter_controller.is_encounter_valid)
         spec.path(view=v2_encounter_controller.get_ocr_pages_by_encounter)
-        spec.path(view=v2_label_controller.get_label_data)
+        spec.path(view=v2_label_controller.get_all_label_meta_data)
+        spec.path(view=v2_label_controller.get_label_meta_data)
         spec.path(view=v2_batch_controller.add_batch)
         spec.path(view=v2_batch_controller.get_batches)
         spec.path(view=v2_batch_controller.get_batch)
@@ -397,5 +398,8 @@ if __name__ == "__main__":
         spec.path(view=v2_medical_record_controller.get_medical_record_by_id_request)
         spec.path(view=v2_medical_record_controller.update_medical_record)
         spec.path(view=v2_ocr_controller.add_ocr_page)
+        spec.path(view=v2_ocr_controller.get_ocr_page_by_id_request)
+        spec.path(view=v2_ocr_controller.get_ocr_page_by_encounter_id_request)
+        spec.path(view=v2_ocr_controller.get_ocr_page_by_medical_record_id_request)
 
     manager.run()

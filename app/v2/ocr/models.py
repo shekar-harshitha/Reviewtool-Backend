@@ -6,6 +6,8 @@ This module perform data CRUD base operations for the pages collection.
 TODO: 23209 clean up exception handling
 """
 from dataclasses import dataclass, field, asdict
+from typing import Generator
+
 from bson import ObjectId
 from bson.errors import InvalidId
 from marshmallow import ValidationError
@@ -29,11 +31,11 @@ def generate_ocr_page_dao(
     medical_record_id: ObjectId or str,
     content: str,
     page_number: int,
-    _id="-1",
+    _id: str or ObjectId = "-1",
 ) -> OCRPageDAO:
     """Generate an instance of a LabelLocation data class"""
     return OCRPageDAO(
-        _id=_id,
+        _id=ObjectId(_id),
         medical_record_id=medical_record_id,
         content=content,
         page_number=page_number,
@@ -71,7 +73,7 @@ def add_ocr_page(
         raise Exception(error)
 
 
-def get_ocr_page_data_by_id(ocr_page_id: str) -> dict:
+def get_ocr_page_dao_by_id(ocr_page_id: str) -> dict:
     """Get OCR data for Given OCRPageDAO id.
 
     Args:
@@ -82,10 +84,12 @@ def get_ocr_page_data_by_id(ocr_page_id: str) -> dict:
     try:
         _filter = {MONGO_ID: ObjectId(ocr_page_id)}
         raw_ocr_page = db[PAGES_COLLECTION].find_one(_filter)
+        if not raw_ocr_page:
+            raise Exception(f'OCRPage:{ocr_page_id} is not a valid OCRPage Id')
         return asdict(generate_ocr_page_dao(**raw_ocr_page))
-    except Exception as e:
-        print(e)
-        raise Exception(e)
+    except Exception as error:
+        ocr_v2_logger.exception(error)
+        raise Exception(error)
 
 
 def get_ocr_page_dao_by_page_number(page_number: int, medical_record_id: str) -> dict:
@@ -99,15 +103,74 @@ def get_ocr_page_dao_by_page_number(page_number: int, medical_record_id: str) ->
         dict representation of an OCR Page
     """
     try:
+        medical_record_object_id = ObjectId(medical_record_id)
+    except InvalidId:
+        raise ValidationError(f"{medical_record_id} is not a valid MedicalRecord Id.")
+
+    try:
         _filter = {
             PAGE_NUMBER: page_number,
-            MEDICAL_RECORD_ID: ObjectId(medical_record_id),
+            MEDICAL_RECORD_ID: medical_record_object_id,
         }
         raw_ocr_page = db[PAGES_COLLECTION].find_one(_filter)
         return asdict(generate_ocr_page_dao(**raw_ocr_page))
-    except Exception as e:
-        print(e)
-        raise Exception(e)
+    except Exception as error:
+        ocr_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_ocr_page_dao_by_medical_record_id(medical_record_id: str) -> Generator:
+    """Get an OCRPages for a MedicalRecord Id
+
+    Args:
+        medical_record_id: MedicalRecord OCR page belongs to
+
+    Returns:
+        Generator of raw ocr pages for a medical_record
+    """
+    try:
+        medical_record_id = ObjectId(medical_record_id)
+    except InvalidId:
+        raise ValidationError(f"{medical_record_id} is not a valid MedicalRecord Id.")
+
+    try:
+        _filter = {
+            MEDICAL_RECORD_ID: medical_record_id,
+        }
+        raw_ocr_pages = db[PAGES_COLLECTION].find(_filter)
+        # TECH DEBT FILTERING OUT UNUSED BATCHES INCORRECT DATA MODELS
+        filtered_raw_ocr_pages = filtered_ocr_page_daos(raw_ocr_pages)
+        return filtered_raw_ocr_pages
+    except Exception as error:
+        ocr_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def filtered_ocr_page_daos(raw_ocr_page_daos: list) -> Generator:
+    """Generator of filtered pages
+
+    Args:
+        raw_ocr_page_daos: list of raw OCRPages
+
+    Returns:
+        generator of filtered raw_ocr_page_dao
+    """
+    keys_to_filter = ('timeStamp', 'patientID')
+    for raw_ocr_page in raw_ocr_page_daos:
+        should_continue = False
+        for key in keys_to_filter:
+            if key in raw_ocr_page:
+                ocr_v2_logger.warning(
+                    f"Improper OCRPage was found in the pages collection."
+                    + f" id: {raw_ocr_page['_id']} contains filtered key {key}"
+                )
+                should_continue = True
+                break
+
+        if should_continue:
+            continue
+
+        yield raw_ocr_page
 
 
 def is_valid_ocr_page_id(ocr_page_id: str, raise_exception: bool = False) -> bool:
@@ -130,14 +193,18 @@ def is_valid_ocr_page_id(ocr_page_id: str, raise_exception: bool = False) -> boo
     except InvalidId:
         raise ValidationError(f"{ocr_page_id} is not a valid OCR Page id.")
 
-    is_valid = db[PAGES_COLLECTION].find(
-        {MONGO_ID: ocr_page_object_id},
-        {MONGO_ID: 1}
-    )
-    if is_valid.count():
-        return True
+    try:
+        is_valid = db[PAGES_COLLECTION].find(
+            {MONGO_ID: ocr_page_object_id},
+            {MONGO_ID: 1}
+        )
+        if is_valid.count():
+            return True
 
-    if raise_exception:
-        raise ValidationError(f"{ocr_page_object_id} is not a valid OCR Page id.")
+        if raise_exception:
+            raise ValidationError(f"{ocr_page_object_id} is not a valid OCR Page id.")
 
-    return False
+        return False
+    except Exception as error:
+        ocr_v2_logger.exception(error)
+        raise Exception(error)

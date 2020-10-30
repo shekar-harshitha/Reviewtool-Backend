@@ -134,7 +134,7 @@ def get_medical_record_by_id(_id: str, return_raw: bool = False) -> MedicalRecor
     """
     medical_record_raw = get_medical_record_doa_by_id(_id)
     if not medical_record_raw:
-        raise Exception(f"MedicalRecord id {_id} does not exist")
+        raise Exception(f"MedicalRecord id:{_id} does not exist")
 
     medical_record = generate_medical_record(**medical_record_raw)
     if return_raw:

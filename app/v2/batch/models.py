@@ -118,7 +118,7 @@ def add_batch(
         raise Exception(error)
 
 
-def get_all_batches_daos() -> list:
+def get_all_batches_daos() -> Generator:
     """Get BatchDAO from batch collection
 
     Args:
@@ -131,9 +131,8 @@ def get_all_batches_daos() -> list:
     try:
         batch_raw = db[BATCHES_COLLECTION].find({})
         # TECH DEBT FILTERING OUT UNUSED BATCHES INCORRECT DATA MODELS
-        filtered_batches = filtered_batch_daos(batch_raw)
-        return_list = [asdict(generate_batch(**raw_batch)) for raw_batch in filtered_batches]
-        return return_list
+        filtered_raw_batches = filtered_batch_daos(batch_raw)
+        return filtered_raw_batches
     except Exception as error:
         batch_v2_logger.exception(error)
         raise Exception(error)
@@ -146,7 +145,7 @@ def filtered_batch_daos(raw_batch_daos: list) -> Generator:
         raw_batch_daos: list of raw_Batches
 
     Returns:
-        list of filtered raw_batch_daos
+        generator of filtered raw_batch_daos
     """
     keys_to_filter = ('patients', 'localmetaData', 'batchID')
     for raw_batch in raw_batch_daos:

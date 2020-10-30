@@ -121,7 +121,7 @@ def get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
 
 
 @ocr.route("/medical-record/<medical_record_id>", methods=[const.GET])
-# @jwt_required
+@jwt_required
 def get_ocr_page_by_medical_record_id_request(medical_record_id: str) -> Response:
     """
     Get an OCRPage by its ID.

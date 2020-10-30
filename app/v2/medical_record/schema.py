@@ -5,7 +5,7 @@ This module contains the schemas for the applications api layer.
 """
 from marshmallow import fields
 
-from v2.schema import must_not_be_blank, CamelCaseSchema, must_be_int
+from v2.schema import must_not_be_blank, CamelCaseSchema
 
 
 # API Schemas
@@ -41,10 +41,6 @@ class APIAddMedicalRecordResponseSchema(MedicalRecord):
 class APIUpdateMedicalRecordRequestSchema(CamelCaseSchema):
     """Update MedicalRecord Request Schema"""
     comment = fields.Str(required=False)
-    record_content = fields.List(
-        fields.Str(required=True, validate=must_not_be_blank),
-        required=False
-    )
 
 
 class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):

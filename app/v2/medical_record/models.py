@@ -38,7 +38,7 @@ def generate_medical_record_dao(
     medical_record_name: str,
     s3_url: str,
     batch_id: str,
-    record_content: list,
+    record_content: list = None,
     _id: str = -1,
     comment: str = '',
     **kwargs
@@ -56,6 +56,8 @@ def generate_medical_record_dao(
     Returns:
         MedicalRecord
     """
+    if not record_content:
+        record_content = []
 
     return MedicalRecord(
         _id=_id,
@@ -71,7 +73,6 @@ def add_medical_record(
     medical_record_name: str,
     s3_url: str,
     batch_id: str,
-    record_content: list = None,
 ) -> str:
     """Add MedicalRecord to the Patient collection
 
@@ -79,7 +80,6 @@ def add_medical_record(
         medical_record_name: Human readable MedicalRecord identifier
         s3_url: s3 url for PDF file
         batch_id: Batch Data base Id
-        record_content: list of OCR page id
 
     Returns:
         MedicalRecord id
@@ -89,7 +89,6 @@ def add_medical_record(
             medical_record_name=medical_record_name,
             s3_url=s3_url,
             batch_id=batch_id,
-            record_content=record_content,
         )
         raw_batch = medical_record_dao.as_dao_dic()
         batch_entry = db[MEDICAL_RECORD_COLLECTION].insert_one(raw_batch)

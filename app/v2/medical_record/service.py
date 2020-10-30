@@ -89,7 +89,6 @@ def create_medical_record(
     medical_record_name: str,
     s3_url: str,
     batch_id: str,
-    record_content: list = None,
 ) -> dict:
     """Create a MedicalRecord
 
@@ -99,24 +98,25 @@ def create_medical_record(
         medical_record_name: Human readable MedicalRecord identifier
         s3_url: link to s3 contain
         batch_id: database id for parent Batch
-        record_content: List of OCR pages
 
     Returns:
         MedicalRecord as dict.
     """
-    from v2.batch.service import validate_batch_id
-    validated_record_content_ids = validate_list_of_record_content_id(record_content)
-    validated_batch_id = batch_id if validate_batch_id(batch_id) else None
+    from v2.batch.service import get_batch_by_id, update_batch
+    batch = get_batch_by_id(batch_id)
+    validated_batch_id = batch._id
 
     medical_record_id = add_medical_record(
         medical_record_name=medical_record_name,
         s3_url=s3_url,
         batch_id=validated_batch_id,
-        record_content=validated_record_content_ids,
     )
 
     if medical_record_id:
         medical_record = get_medical_record_by_id(medical_record_id, return_raw=True)
+        batch.add_medical_records([medical_record[MONGO_ID]])
+        update_batch(batch)
+
         return medical_record
 
     raise Exception(f'unable to find medical_record_id with id:{medical_record_id} after creation')
@@ -166,7 +166,7 @@ def update_medical_record_by_id(
     if comment:
         medical_record.update_comment(comment)
 
-    updated_medical_record = update_medical_record_dao(medical_record)
+    updated_medical_record = update_medical_record(medical_record)
 
     return asdict(updated_medical_record)
 

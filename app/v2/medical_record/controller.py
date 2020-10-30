@@ -10,8 +10,10 @@ import constants as const
 from manage import admin_required
 from v2.medical_record.schema import (
     APIAddMedicalRecordRequestSchema,
-    APIAddMedicalRecordResponseSchema, APIListOfMedicalRecordResponseSchema,
-    APIUpdateMedicalRecordRequestSchema, APIUpdateMedicalRecordResponseSchema
+    APIUpdateMedicalRecordRequestSchema,
+    APIAddMedicalRecordResponseSchema,
+    APIListOfMedicalRecordResponseSchema,
+    APIUpdateMedicalRecordResponseSchema
 )
 from v2.medical_record.constants import (
     MEDICAL_RECORD_V2,
@@ -31,12 +33,12 @@ medical_record = Blueprint(MEDICAL_RECORD_V2, __name__)
 @admin_required
 def add_medical_record() -> Response:
     """
-    Add a MedicalRecord object to the database.
+    Add a MedicalRecord object to the database and link to Batch.
     ---
     post:
         tags:
             - Medical Records-v2
-        description: Create a Batch. optionally provide a list of Medical Record id to link.
+        description: Add a MedicalRecord object to the database and link to Batch.
         parameters: []
         requestBody:
             content:

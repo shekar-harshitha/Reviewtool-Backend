@@ -9,11 +9,12 @@ from v2.batch.models import (
     get_batch_dao_by_id,
     add_batch,
     get_all_batches_daos,
-    update_batch,
+    update_batch_dao,
     is_valid_batch_id,
 )
 from v2.medical_record.models import get_medical_records_by_batch_id
 from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record
+from v2.models import MONGO_ID
 
 
 @dataclass
@@ -191,9 +192,24 @@ def update_batch_by_batch_id(
     if priority:
         batch.update_priority(priority)
 
-    batch_id = update_batch(asdict(batch))
+    batch_id = update_batch_dao(asdict(batch))
 
     return get_batch_by_id(batch_id, True)
+
+
+def update_batch(batch: Batch) -> Batch:
+    """Update Batch
+
+    Returns:
+        Updated Batch
+    """
+    raw_batch = asdict(batch)
+    batch_id = update_batch_dao(raw_batch)
+
+    if batch_id:
+        return get_batch_by_id(batch_id)
+
+    raise Exception(f"Batch Id:{raw_batch[MONGO_ID]} was not updated")
 
 
 def validate_batch_id(batch_id: str, raise_exception=False) -> bool:

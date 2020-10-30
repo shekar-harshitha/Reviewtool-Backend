@@ -188,7 +188,7 @@ def get_batch_dao_by_id(_id: str) -> dict:
         raise Exception(error)
 
 
-def update_batch(raw_batch: dict) -> str or None:
+def update_batch_dao(raw_batch: dict) -> str or None:
     """Update Batch document
 
     Args:

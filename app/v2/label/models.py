@@ -47,13 +47,26 @@ def get_id_for_label_by_label_name(label_name: str) -> str:
 
 def generate_label_location(page_id, start_idx, end_idx) -> LabelLocationDAO:
     """Generate an instance of a LabelLocation data class"""
-    return LabelLocationDAO(page_id=page_id, start_idx=start_idx, end_idx=end_idx)
+    return LabelLocationDAO(
+        page_id=ObjectId(page_id),
+        start_idx=start_idx,
+        end_idx=end_idx
+    )
 
 
-def generate_label(label_id, locations) -> LabelDAO:
+def generate_label(
+        label_id: str or ObjectId,
+        locations: list = None,
+        is_valid: bool = False
+) -> LabelDAO:
     """Generate an instance of a Label data class"""
-    label_locations = [generate_label_location(**location) for location in locations]
-    return LabelDAO(label_id=label_id, locations=label_locations)
+    if not locations:
+        locations = []
+    return LabelDAO(
+        label_id=ObjectId(label_id),
+        locations=[generate_label_location(**location) for location in locations],
+        is_valid=is_valid
+    )
 
 
 def is_valid_label_id(label_id: str, raise_exception: bool = False):

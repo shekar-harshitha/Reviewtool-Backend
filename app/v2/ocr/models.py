@@ -13,6 +13,7 @@ from bson.errors import InvalidId
 from marshmallow import ValidationError
 
 from manage import microservice_db as db
+from v2.encounter.constants import ENCOUNTERS_COLLECTION
 from v2.models import DAOAbstract, MONGO_ID
 from v2.ocr import ocr_v2_logger
 from v2.ocr.constants import PAGES_COLLECTION, MEDICAL_RECORD_ID, PAGE_NUMBER
@@ -171,6 +172,41 @@ def filtered_ocr_page_daos(raw_ocr_page_daos: list) -> Generator:
             continue
 
         yield raw_ocr_page
+
+
+def is_page_linked_to_medical_record(page_id: str, medical_record_id: str) -> bool:
+    """Validate page and medical record are linked.
+
+    Args:
+        page_id: data base id for page
+        medical_record_id: data base id for page
+
+    Returns:
+        bool - True if records are linked, False otherwise.
+
+    """
+    try:
+        page_object_id = ObjectId(page_id)
+    except InvalidId:
+        raise ValidationError(f"{page_id} is not a valid Object id.")
+
+    try:
+        medical_record_object_id = ObjectId(medical_record_id)
+    except InvalidId:
+        raise ValidationError(f"{medical_record_id} is not a valid Object id.")
+
+    is_valid = db[PAGES_COLLECTION].find(
+        {
+            MONGO_ID: page_object_id,
+            MEDICAL_RECORD_ID: medical_record_object_id
+        },
+        {MONGO_ID: 1}
+    )
+
+    if is_valid.count():
+        return True
+
+    return False
 
 
 def is_valid_ocr_page_id(ocr_page_id: str, raise_exception: bool = False) -> bool:

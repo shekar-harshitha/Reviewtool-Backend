@@ -115,7 +115,7 @@ def get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
     """
     response_schema = APIGetOCRPagesResponse()
     response_dict = get_ocr_pages_for_encounter_id(encounter_id)
-    response_envelope = {PAGES: [response_dict]}
+    response_envelope = {PAGES: response_dict}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 

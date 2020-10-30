@@ -400,6 +400,6 @@ if __name__ == "__main__":
         spec.path(view=v2_encounter_controller.is_encounter_valid)
         spec.path(view=v2_encounter_controller.get_ocr_pages_by_encounter)
         spec.path(view=v2_label_controller.get_all_label_meta_data)
-        spec.path(view=v2_label_controller.get_label_meta_data)
+        spec.path(view=v2_label_controller.get_label_meta_data_request)
 
     manager.run()

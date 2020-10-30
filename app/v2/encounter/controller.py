@@ -7,7 +7,7 @@ from flask import Blueprint, Response, request, make_response
 from flask_jwt_extended import jwt_required
 
 import constants as const
-from v2.encounter.constants import ENCOUNTERS, ENCOUNTERV2
+from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2
 from v2.encounter.schema import (
     APIAddEncounterRequestSchema,
     APIIsEncounterValidRequestSchema,
@@ -23,7 +23,7 @@ from v2.encounter.service import (
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
 
-encounter = Blueprint(ENCOUNTERV2, __name__)
+encounter = Blueprint(ENCOUNTER_V2, __name__)
 
 
 @encounter.route("/", methods=[const.POST])

@@ -76,7 +76,7 @@ def get_all_labels_meta_data() -> list:
     Returns:
         raw LabelMetaData
     """
-    raw_labels = get_all_label_daos()
+    raw_labels = list(get_all_label_daos())
     return raw_labels
 
 

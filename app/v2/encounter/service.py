@@ -17,11 +17,14 @@ from v2.encounter.models import (
     add_encounter,
     get_encounter_dao_by_id,
     get_encounter_daos_by_medical_record_id,
-    update_encounter
+    update_encounter_dao
 )
 
 
 # Domain Schemas
+from v2.models import MONGO_ID
+
+
 @dataclass
 class Attestation:
     """Encounter Attestation Object"""
@@ -90,6 +93,17 @@ class Encounter:
             labels = self.vr_recognition_labels
 
         return next(label for label in labels if label.label_id == label_id)
+
+    def update_labels(self, labels, is_icd_label: bool = False) -> bool:
+        """Update Encounters labels"""
+        if is_icd_label:
+            labels_to_update = self.icd_recognition_labels
+        else:
+            labels_to_update = self.vr_recognition_labels
+
+        labels_to_update.append(labels)
+
+        return True
 
 
 def generate_encounter(
@@ -225,7 +239,7 @@ def update_encounter_validation(
     is_valid: bool,
     label_id: str = None,
     is_icd_label: bool = False
-) -> bool:
+) -> Encounter:
     """Update is_valid field for the encounter or label of a given Encounter if label_id is present.
 
     Args:
@@ -246,8 +260,55 @@ def update_encounter_validation(
         # TODO: UPDATE IS VALID ON ENCOUNTER ICD LABEL
         encounter.update_is_valid(is_valid)
 
-    encounter_updated = update_encounter(asdict(encounter))
-    return encounter_updated
+    encounter_updated = update_encounter(encounter)
+    return asdict(encounter_updated)
+
+
+def update_encounter_labels(
+    encounter_id: str,
+    service: str,
+    labels: list,
+) -> Encounter:
+    """Update Labels on Encounter.
+
+    Args:
+        encounter_id: Encounter id
+        service: name of service requesting update
+        labels: labels to update on Encounter
+
+    Returns:
+        updated encounter id
+    """
+    is_icd_labels = service == 'ICD'
+    encounter = get_encounter_by_id(encounter_id)
+    validated_labels, _, _ = validate_encounter_label(labels, encounter.medical_record_id, False)
+    validated_label_ids = [label.label_id for label in validated_labels]
+
+    # validate labels dont already exist
+    for label in encounter.get_labels(is_icd_labels):
+        label_id = label.label_id
+        if str(label.label_id) in validated_label_ids:
+            raise Exception(f'Label with the id :{label_id} already exist in Encounter with the id:'
+                            + f'{encounter_id} for {service} service')
+
+    encounter.update_labels(validated_labels, is_icd_labels)
+    encounter_updated = update_encounter(encounter)
+    return asdict(encounter_updated)
+
+
+def update_encounter(encounter: Encounter) -> Encounter:
+    """Update MedicalRecord
+
+    Returns:
+        Updated MedicalRecord
+    """
+    raw_encounter = asdict(encounter)
+    encounter_id = update_encounter_dao(raw_encounter)
+
+    if encounter_id:
+        return get_encounter_by_id(encounter_id)
+
+    raise Exception(f"Encounter Id:{raw_encounter[MONGO_ID]} was not updated")
 
 
 def validate_encounter_label(
@@ -255,7 +316,7 @@ def validate_encounter_label(
     medical_record_id: str,
     encounter_boundaries: bool = True
 ) -> (List[Label], str, str):
-    """
+    """Validate Labels for an Encounter
 
     Args:
         labels: list of raw Labels to Validate
@@ -311,7 +372,7 @@ def validate_encounter_label(
             )
         )
 
-        if create_encounter:
+        if encounter_boundaries:
             if valid_label_id == encounter_start_id:
                 encounter_start_page_label = generate_label(**label)
 

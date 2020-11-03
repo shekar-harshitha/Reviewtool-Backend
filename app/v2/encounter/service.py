@@ -189,7 +189,7 @@ def create_encounter(
         encounter_v2_logger.exception(
             "start and end labels must be present in vr_recognition_labels"
         )
-        raise Exception
+        raise Exception("start and end labels must be present in vr_recognition_labels")
 
     encounter_id = add_encounter(
         valid_medical_record_id,

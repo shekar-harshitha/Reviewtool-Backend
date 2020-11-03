@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v2.label.models.py
+"""v2.medical_record.models.py
 
-This module perform data CRUD base operations for the encounter collection.
+This module perform data CRUD base operations for the medical_record collection.
 
 TODO: 23209 clean up exception handling
 """
@@ -38,7 +38,7 @@ def generate_medical_record_dao(
     medical_record_name: str,
     s3_url: str,
     batch_id: str,
-    record_content: list,
+    record_content: list = None,
     _id: str = -1,
     comment: str = '',
     **kwargs
@@ -56,6 +56,8 @@ def generate_medical_record_dao(
     Returns:
         MedicalRecord
     """
+    if not record_content:
+        record_content = []
 
     return MedicalRecord(
         _id=_id,
@@ -71,7 +73,6 @@ def add_medical_record(
     medical_record_name: str,
     s3_url: str,
     batch_id: str,
-    record_content: list = None,
 ) -> str:
     """Add MedicalRecord to the Patient collection
 
@@ -79,7 +80,6 @@ def add_medical_record(
         medical_record_name: Human readable MedicalRecord identifier
         s3_url: s3 url for PDF file
         batch_id: Batch Data base Id
-        record_content: list of OCR page id
 
     Returns:
         MedicalRecord id
@@ -89,7 +89,6 @@ def add_medical_record(
             medical_record_name=medical_record_name,
             s3_url=s3_url,
             batch_id=batch_id,
-            record_content=record_content,
         )
         raw_batch = medical_record_dao.as_dao_dic()
         batch_entry = db[MEDICAL_RECORD_COLLECTION].insert_one(raw_batch)
@@ -156,8 +155,8 @@ def get_medical_records_by_batch_id(batch_id: str) -> list:
         _filter = {
             BATCH_ID: ObjectId(batch_id),
         }
-        raw_record_content = db[MEDICAL_RECORD_COLLECTION].find_one(_filter)
-        return raw_record_content[RECORD_CONTENT]
+        raw_record_content = db[MEDICAL_RECORD_COLLECTION].find(_filter)
+        return raw_record_content
     except Exception as e:
         medical_record_v2_logger.exception(e)
         raise Exception(e)
@@ -196,7 +195,7 @@ def is_valid_medical_record_id(medical_record_id: str, raise_exception: bool = F
     return False
 
 
-def update_medical_record(medical_record: dict) -> str or None:
+def update_medical_record_dao(medical_record: dict) -> str or None:
     """Update MedicalRecord document in the patients collection
 
     Args:

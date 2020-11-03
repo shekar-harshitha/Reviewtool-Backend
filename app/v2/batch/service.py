@@ -9,11 +9,12 @@ from v2.batch.models import (
     get_batch_dao_by_id,
     add_batch,
     get_all_batches_daos,
-    update_batch,
+    update_batch_dao,
     is_valid_batch_id,
 )
 from v2.medical_record.models import get_medical_records_by_batch_id
 from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record
+from v2.models import MONGO_ID
 
 
 @dataclass
@@ -95,8 +96,7 @@ def create_batch(
     provider: str,
     customer: str,
     type: str = None,
-    priority='Low',
-    medical_records=None,
+    priority: str = 'Low',
 ) -> dict:
     """Create a batch
 
@@ -112,13 +112,10 @@ def create_batch(
         customer: our customer
         type: defaults to none plan type HCC, HXCC
         priority: defaults to Low if not provided
-        medical_records: default None or List of MedicalRecordIds
 
     Returns:
         dict - representation of a Batch
     """
-    validated_medical_record_ids = validate_list_of_medical_record_id(medical_records)
-
     batch_name = f"{customer}_{plan}_{provider}_{year}"
 
     batch_id = add_batch(
@@ -129,7 +126,6 @@ def create_batch(
         priority,
         type=type,
         batch_name=batch_name,
-        medical_records=validated_medical_record_ids,
     )
 
     if batch_id:
@@ -196,11 +192,24 @@ def update_batch_by_batch_id(
     if priority:
         batch.update_priority(priority)
 
-    batch_id = update_batch(
-        batch=asdict(batch)
-    )
+    batch_id = update_batch_dao(asdict(batch))
 
     return get_batch_by_id(batch_id, True)
+
+
+def update_batch(batch: Batch) -> Batch:
+    """Update Batch
+
+    Returns:
+        Updated Batch
+    """
+    raw_batch = asdict(batch)
+    batch_id = update_batch_dao(raw_batch)
+
+    if batch_id:
+        return get_batch_by_id(batch_id)
+
+    raise Exception(f"Batch Id:{raw_batch[MONGO_ID]} was not updated")
 
 
 def validate_batch_id(batch_id: str, raise_exception=False) -> bool:
@@ -232,7 +241,7 @@ def get_medical_records(batch_id: str) -> list:
     raw_medical_records = get_medical_records_by_batch_id(validated_batch_id)
 
     validated_medical_records = [
-        generate_medical_record(**medical_record) for medical_record in raw_medical_records
+        asdict(generate_medical_record(**medical_record)) for medical_record in raw_medical_records
     ]
 
     return validated_medical_records

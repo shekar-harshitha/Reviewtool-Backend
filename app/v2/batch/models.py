@@ -42,6 +42,7 @@ def generate_batch(
     type: str = None,
     medical_records: list = None,
     _id: str = -1,
+    **kwargs
 ) -> BatchDAO:
     """Generate BatchDAO
 
@@ -59,6 +60,9 @@ def generate_batch(
     Returns:
         BatchDAO
     """
+    if not medical_records:
+        medical_records = []
+
     return BatchDAO(
         year=year,
         plan=plan,
@@ -80,7 +84,6 @@ def add_batch(
     priority: str,
     type: str,
     batch_name,
-    medical_records=None,
 ) -> str:
     """Add Batch to the batch collection
 
@@ -106,7 +109,6 @@ def add_batch(
             priority=priority,
             batch_name=batch_name,
             type=type,
-            medical_records=medical_records,
         )
         raw_batch = batch_dao.as_dao_dic()
         batch_entry = db[
@@ -118,7 +120,7 @@ def add_batch(
         raise Exception(error)
 
 
-def get_all_batches_daos() -> list:
+def get_all_batches_daos() -> Generator:
     """Get BatchDAO from batch collection
 
     Args:
@@ -131,9 +133,8 @@ def get_all_batches_daos() -> list:
     try:
         batch_raw = db[BATCHES_COLLECTION].find({})
         # TECH DEBT FILTERING OUT UNUSED BATCHES INCORRECT DATA MODELS
-        filtered_batches = filtered_batch_daos(batch_raw)
-        return_list = [asdict(generate_batch(**raw_batch)) for raw_batch in filtered_batches]
-        return return_list
+        filtered_raw_batches = filtered_batch_daos(batch_raw)
+        return filtered_raw_batches
     except Exception as error:
         batch_v2_logger.exception(error)
         raise Exception(error)
@@ -146,7 +147,7 @@ def filtered_batch_daos(raw_batch_daos: list) -> Generator:
         raw_batch_daos: list of raw_Batches
 
     Returns:
-        list of filtered raw_batch_daos
+        generator of filtered raw_batch_daos
     """
     keys_to_filter = ('patients', 'localmetaData', 'batchID')
     for raw_batch in raw_batch_daos:
@@ -187,17 +188,17 @@ def get_batch_dao_by_id(_id: str) -> dict:
         raise Exception(error)
 
 
-def update_batch(batch: dict) -> str or None:
+def update_batch_dao(raw_batch: dict) -> str or None:
     """Update Batch document
 
     Args:
-        batch: dict representation of a batch
+        raw_batch: dict representation of a batch
 
     Returns:
         updated id as a string
     """
     try:
-        batch_dao = generate_batch(**batch)
+        batch_dao = generate_batch(**raw_batch)
         db_filter = {MONGO_ID: batch_dao.__getattribute__("_id")}
         raw_encounters = db[
             BATCHES_COLLECTION

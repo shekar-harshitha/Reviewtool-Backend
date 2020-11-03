@@ -5,4 +5,4 @@ Initialize logger for the label module .
 """
 from logger import BaseLogger
 
-label_v2_logger = BaseLogger("Workflow - Encounter V2")
+label_v2_logger = BaseLogger("Workflow - Label V2")

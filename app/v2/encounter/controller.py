@@ -7,7 +7,7 @@ from flask import Blueprint, Response, request, make_response
 from flask_jwt_extended import jwt_required
 
 import constants as const
-from v2.encounter.constants import ENCOUNTERS, ENCOUNTERV2
+from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2
 from v2.encounter.schema import (
     APIAddEncounterRequestSchema,
     APIIsEncounterValidRequestSchema,
@@ -18,12 +18,12 @@ from v2.encounter.service import (
     create_encounter,
     get_encounters_by_medical_record_id,
     update_encounter_validation,
-    get_ocr_text_for_encounter_id, get_encounter_by_id
+    get_encounter_by_id
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
 
-encounter = Blueprint(ENCOUNTERV2, __name__)
+encounter = Blueprint(ENCOUNTER_V2, __name__)
 
 
 @encounter.route("/", methods=[const.POST])
@@ -130,12 +130,16 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
 @jwt_required
 def get_ocr_pages_by_encounter(medical_record_id: str, encounter_id: str) -> Response:
     """
+    DEPRECATED PLEASE SEE UNDER `OCR Pages-v2` GET /v2/ocr/encounter/<encounter_id>
+
     Get OCR pages for a given Encounter.
     ---
     get:
+        deprecated: true
         tags:
             - Encounter-v2
-        description: Get OCR pages for a given Encounter.
+        description: DEPRECATED PLEASE SEE UNDER `OCR Pages-v2` GET /v2/ocr/encounter/<encounter_id>
+            Get OCR pages for a given Encounter.
         parameters:
             - name: medical_record_id
               in: path
@@ -158,7 +162,8 @@ def get_ocr_pages_by_encounter(medical_record_id: str, encounter_id: str) -> Res
             - bearerAuth: []
     """
     try:
-        ocr_text = get_ocr_text_for_encounter_id(medical_record_id, encounter_id)
+        from v2.ocr.service import get_ocr_pages_for_encounter_id
+        ocr_text = get_ocr_pages_for_encounter_id(encounter_id)
         response_schema = ListOfOCRPageSchema()
         response_envelope = {PAGES: ocr_text}
         validated_request = response_schema.dump(response_envelope)

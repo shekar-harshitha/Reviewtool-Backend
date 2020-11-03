@@ -65,9 +65,7 @@ class PositionRequestSchema(CamelCaseSchema):
 class APIAddEncounterRequestSchema(CamelCaseSchema):
     """Schema used to validate a create encounter request"""
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
-    encounter_start_page = fields.Nested(PositionRequestSchema)
-    encounter_end_page = fields.Nested(PositionRequestSchema)
-    vr_recognition_labels = fields.List(fields.Nested(Label))
+    vr_recognition_labels = fields.List(fields.Nested(Label), required=True)
 
 
 class APIIsEncounterValidRequestSchema(CamelCaseSchema):

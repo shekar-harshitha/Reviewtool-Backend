@@ -22,6 +22,7 @@ from v2.batch.service import (
     get_batch_by_id,
     update_batch_by_batch_id, get_medical_records,
 )
+from v2.medical_record.constants import MEDICAL_RECORDS
 from v2.medical_record.schema import APIListOfMedicalRecordResponseSchema
 
 batches = Blueprint(BATCHES_V2, __name__)
@@ -119,8 +120,8 @@ def get_batch(batch_id: str) -> Response:
             - bearerAuth: []
     """
     response_schema = APIGetBatchesResponseSchema()
-    response_list = get_batch_by_id(batch_id, True)
-    response_envelope = {BATCHES: [response_list]}
+    raw_batch = get_batch_by_id(batch_id, True)
+    response_envelope = {BATCHES: [raw_batch]}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
@@ -154,7 +155,7 @@ def update_batch(batch_id: str) -> Response:
                 description: retrieved batch
                 content:
                     application/json:
-                        schema: APIGetBatchesResponseSchema
+                        schema: APIUpdateBatchResponseSchema
         security:
             - bearerAuth: []
     """
@@ -173,10 +174,10 @@ def get_batches_medical_records(batch_id: str) -> Response:
     ---
     get:
         tags:
-            - Medical Records-v2
+            - Batch-v2
         description: Get MedicalRecord by MedicalRecord ID.
         parameters:
-            - name: medical_record_id
+            - name: batch_id
               in: path
               required: true
               schema:
@@ -192,6 +193,7 @@ def get_batches_medical_records(batch_id: str) -> Response:
             - bearerAuth: []
     """
     response_schema = APIListOfMedicalRecordResponseSchema()
-    response_dict = get_medical_records(batch_id)
-    validated_response = response_schema.dump(response_dict)
+    medical_records = get_medical_records(batch_id)
+    response_envelope = {MEDICAL_RECORDS: medical_records}
+    validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

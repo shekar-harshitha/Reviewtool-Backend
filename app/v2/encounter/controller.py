@@ -7,18 +7,23 @@ from flask import Blueprint, Response, request, make_response
 from flask_jwt_extended import jwt_required
 
 import constants as const
+from manage import admin_required
 from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2
 from v2.encounter.schema import (
     APIAddEncounterRequestSchema,
     APIIsEncounterValidRequestSchema,
     ListOfEncounters,
-    Encounter, APIUpdateEncounterResponseSchema
+    Encounter,
+    APIUpdateEncounterResponseSchema,
+    APIUpdateEncounterLabelRequestSchema,
+    APIUpdateEncounterLabelResponseSchema
 )
 from v2.encounter.service import (
     create_encounter,
     get_encounters_by_medical_record_id,
     update_encounter_validation,
-    get_encounter_by_id
+    get_encounter_by_id,
+    update_encounter_labels
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -205,6 +210,47 @@ def is_encounter_valid(encounter_id: str) -> Response:
     response_schema = APIUpdateEncounterResponseSchema()
     validated_request = request_schema.load(request.json)
     updated_encounter_id = update_encounter_validation(
+        encounter_id,
+        **validated_request
+    )
+    validated_response = response_schema.dump(updated_encounter_id)
+    return make_response(validated_response, 200)
+
+
+@encounter.route("/update_label/<encounter_id>", methods=[const.PUT])
+@jwt_required
+@admin_required
+def add_labels_to_encounter(encounter_id) -> Response:
+    """
+    Update Labels to Encounter.
+    ---
+    put:
+        tags:
+            - Encounter-v2
+        description: Update Label field on an encounter.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateEncounterLabelRequestSchema
+        responses:
+            "200":
+                description: Encounter was updated.
+                content:
+                    application/json:
+                        schema: APIUpdateEncounterLabelResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIUpdateEncounterLabelRequestSchema()
+    response_schema = APIUpdateEncounterLabelResponseSchema()
+    validated_request = request_schema.load(request.json)
+    updated_encounter_id = update_encounter_labels(
         encounter_id,
         **validated_request
     )

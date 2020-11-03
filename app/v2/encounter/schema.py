@@ -77,3 +77,14 @@ class APIIsEncounterValidRequestSchema(CamelCaseSchema):
 class APIUpdateEncounterResponseSchema(CamelCaseSchema):
     """Update encounter Response Schema"""
     _id = fields.Str(required=True)
+
+
+class APIUpdateEncounterLabelRequestSchema(CamelCaseSchema):
+    """Update Encounter Label Request Schema"""
+    service = fields.Str(required=True)
+    labels = fields.List(fields.Nested(Label))
+
+
+class APIUpdateEncounterLabelResponseSchema(CamelCaseSchema):
+    """Update Encounter Label Response Schema"""
+    _id = fields.Str(required=True)

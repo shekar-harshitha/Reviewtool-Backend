@@ -222,8 +222,8 @@ def get_encounter_daos_by_medical_record_id(medical_record_id: str) -> List[dict
         encounter_v2_logger.exception(error)
 
 
-def update_encounter(encounter: dict) -> bool:
-    """update is_valid field on a given encounter
+def update_encounter_dao(encounter: dict) -> str or None:
+    """Update is_valid field on a given encounter
 
     Args:
         encounter: encounter dict
@@ -242,7 +242,10 @@ def update_encounter(encounter: dict) -> bool:
                 "$set": encounter_dao.as_dao_dic()
             }
         )
-        return raw_encounters.modified_count
+        if raw_encounters.modified_count > 0:
+            return encounter_dao.__getattribute__("_id")
+
+        return None
     except Exception as error:
         encounter_v2_logger.exception(error)
         raise Exception

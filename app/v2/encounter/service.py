@@ -101,7 +101,7 @@ class Encounter:
         else:
             labels_to_update = self.vr_recognition_labels
 
-        labels_to_update.append(labels)
+        labels_to_update.extend(labels)
 
         return True
 

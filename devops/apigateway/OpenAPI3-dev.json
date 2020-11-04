@@ -1205,6 +1205,188 @@
         }
       }
     },
+    "/v2/batch/{batch_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}",
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestParameters": {
+            "integration.request.path.batch_id": "method.request.path.batch_id",
+            "integration.request.header.Authorization": "method.request.header.Authorization"
+          },
+          "passthroughBehavior": "when_no_match",
+          "connectionType": "VPC_LINK",
+          "connectionId": "9h7uj2",
+          "httpMethod": "GET",
+          "type": "http"
+        }
+      },
+      "put": {
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}",
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestParameters": {
+            "integration.request.path.batch_id": "method.request.path.batch_id",
+            "integration.request.header.Authorization": "method.request.header.Authorization"
+          },
+          "passthroughBehavior": "when_no_match",
+          "connectionType": "VPC_LINK",
+          "connectionId": "9h7uj2",
+          "httpMethod": "PUT",
+          "type": "http"
+        }
+      },
+      "options": {
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Max-Age": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Max-Age": "'7200'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,HEAD,GET,POST,PUT,PATCH,DELETE'",
+                "method.response.header.Access-Control-Allow-Headers": "'Authorization,Content-Type,X-Amz-Date,X-Amz-Security-Token,X-Api-Key'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\"statusCode\": 200}"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
     "/user-config/login-configurations/{user_id}": {
       "get": {
         "parameters": [
@@ -1409,6 +1591,160 @@
           },
           "passthroughBehavior": "when_no_match",
           "timeoutInMillis": 29000,
+          "type": "mock"
+        }
+      }
+    },
+    "/v2/batch": {
+      "get": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/v2/batch",
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestParameters": {
+            "integration.request.header.Authorization": "method.request.header.Authorization"
+          },
+          "passthroughBehavior": "when_no_match",
+          "connectionType": "VPC_LINK",
+          "connectionId": "9h7uj2",
+          "httpMethod": "GET",
+          "type": "http"
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/v2/batch",
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestParameters": {
+            "integration.request.header.Authorization": "method.request.header.Authorization"
+          },
+          "passthroughBehavior": "when_no_match",
+          "connectionType": "VPC_LINK",
+          "connectionId": "9h7uj2",
+          "httpMethod": "POST",
+          "type": "http"
+        }
+      },
+      "options": {
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Max-Age": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Max-Age": "'7200'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,HEAD,GET,POST,PUT,PATCH,DELETE'",
+                "method.response.header.Access-Control-Allow-Headers": "'Authorization,Content-Type,X-Amz-Date,X-Amz-Security-Token,X-Api-Key'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\"statusCode\": 200}"
+          },
+          "passthroughBehavior": "when_no_match",
           "type": "mock"
         }
       }
@@ -2876,6 +3212,15 @@
     },
     "/swagger": {
       "get": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "200 response",
@@ -2887,7 +3232,7 @@
               }
             },
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
                   "$ref": "#/components/schemas/Empty"
                 }
@@ -2896,7 +3241,7 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/swagger",
+          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/swagger/index.html",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -2905,10 +3250,17 @@
               }
             }
           },
+          "requestParameters": {
+            "integration.request.header.Authorization": "method.request.header.Authorization"
+          },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
           "connectionId": "9h7uj2",
           "httpMethod": "GET",
+          "cacheNamespace": "ubdbc8",
+          "cacheKeyParameters": [
+            "integration.request.header.Authorization"
+          ],
           "type": "http"
         }
       },
@@ -2939,7 +3291,7 @@
               }
             },
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
                   "$ref": "#/components/schemas/Empty"
                 }
@@ -10670,6 +11022,3155 @@
         "type": "object"
       }
     }
+  },
+  "x-amazon-apigateway-documentation": {
+    "version": "3.0.1",
+    "createdDate": "2020-10-27T21:51:57Z",
+    "documentationParts": [
+      {
+        "location": {
+          "type": "API"
+        },
+        "properties": {
+          "info": {
+            "description": "This is API for Workflow Microservice"
+          }
+        }
+      },
+      {
+        "location": {
+          "type": "MODEL",
+          "name": "Empty"
+        },
+        "properties": {
+          "title": "Empty Schema"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/add-user",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/add-user",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/change-password",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/change-password",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/change-password",
+          "method": "PUT",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/change-password",
+          "method": "PUT",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/change-password",
+          "method": "PUT",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/change-password",
+          "method": "PUT",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/edit-user/{user_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/edit-user/{user_id}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/forgot-password",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/forgot-password",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/forgot-password",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/forgot-password",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/forgot-password",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/forgot-password",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/get-user/{user_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/get-user/{user_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/get-users",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/get-users",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/login",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/login",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/login",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/login",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/login",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/login",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/remove-user/{user_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/remove-user/{user_id}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/auth/reset-password",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/batches/edit-batch",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/batches/edit-batch",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/batches/get-batch/{batch_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/batches/get-batch/{batch_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/batches/get-batches",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/batches/get-batches",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/config/configurations/{service}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/config/configurations/{service}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/config/configurations/{service}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/config/configurations/{service}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/config/configurations/{service}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/config/configurations/{service}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/add/{patient_object_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/add/{patient_object_id}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/attestations/{encounter_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/attestations/{encounter_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/attestations/{encounter_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/attestations/{encounter_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/attestations/{encounter_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/attestations/{encounter_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/delete/{patient_id}/{dos_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/delete/{patient_id}/{dos_id}",
+          "method": "PATCH",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/delete/{patient_id}/{dos_id}",
+          "method": "PATCH",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/delete/{patient_id}/{dos_id}",
+          "method": "PATCH",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/delete/{patient_id}/{dos_id}",
+          "method": "PATCH",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/delete/{patient_id}/{dos_id}",
+          "method": "PATCH",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/edit/{encounter_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/edit/{encounter_id}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/get/{patient_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/get/{patient_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/get/{patient_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/get/{patient_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/get/{patient_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/get/{patient_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/last/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/last/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/last/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/last/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/last/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/last/{patient_object_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/show-pages/{encounter_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/show-pages/{encounter_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/show-pages/{encounter_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/show-pages/{encounter_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/show-pages/{encounter_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/show-pages/{encounter_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/update-attestation/{encounter_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/update-attestation/{encounter_id}",
+          "method": "PATCH",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/update-attestation/{encounter_id}",
+          "method": "PATCH",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/update-attestation/{encounter_id}",
+          "method": "PATCH",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/update-attestation/{encounter_id}",
+          "method": "PATCH",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/update-attestation/{encounter_id}",
+          "method": "PATCH",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/verify-attestations/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/verify-attestations/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/verify-attestations/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/verify-attestations/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/verify-attestations/{patient_object_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/encounter/verify-attestations/{patient_object_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/global-metadata/customer/{patient-id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/global-metadata/customer/{patient-id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/global-metadata/customer/{patient-id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/global-metadata/customer/{patient-id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/global-metadata/customer/{patient-id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/global-metadata/customer/{patient-id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/add/{encounter_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/add/{encounter_id}",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/add/{encounter_id}",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/add/{encounter_id}",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/add/{encounter_id}",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/add/{encounter_id}",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/delete/{encounter_id}/{icd_code_object_id}",
+          "method": "DELETE",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/delete/{encounter_id}/{icd_code_object_id}",
+          "method": "DELETE",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/delete/{encounter_id}/{icd_code_object_id}",
+          "method": "DELETE",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/delete/{encounter_id}/{icd_code_object_id}",
+          "method": "DELETE",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/delete/{encounter_id}/{icd_code_object_id}",
+          "method": "DELETE",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/delete/{encounter_id}/{icd_code_object_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get-categories",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get-categories",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get-categories",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get-categories",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get-categories",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get-categories",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get/{encounter_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get/{encounter_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get/{encounter_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get/{encounter_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get/{encounter_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/get/{encounter_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update-status/{encounter_id}/{icd_object_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update-status/{encounter_id}/{icd_object_id}",
+          "method": "PATCH",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update-status/{encounter_id}/{icd_object_id}",
+          "method": "PATCH",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update-status/{encounter_id}/{icd_object_id}",
+          "method": "PATCH",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update-status/{encounter_id}/{icd_object_id}",
+          "method": "PATCH",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update-status/{encounter_id}/{icd_object_id}",
+          "method": "PATCH",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update/{encounter_id}/{icd_code_object_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update/{encounter_id}/{icd_code_object_id}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update/{encounter_id}/{icd_code_object_id}",
+          "method": "PUT",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update/{encounter_id}/{icd_code_object_id}",
+          "method": "PUT",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update/{encounter_id}/{icd_code_object_id}",
+          "method": "PUT",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/icd/update/{encounter_id}/{icd_code_object_id}",
+          "method": "PUT",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/add_mapping",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/add_mapping",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/add_mapping",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/add_mapping",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/add_mapping",
+          "method": "POST",
+          "statusCode": "402"
+        },
+        "properties": {
+          "description": "402 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/add_mapping",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/add_mapping",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/add_mapping",
+          "method": "POST",
+          "statusCode": "405"
+        },
+        "properties": {
+          "description": "405 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/get_icd_values/{year}/{model}/{icd}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/get_icd_values/{year}/{model}/{icd}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/get_icd_values/{year}/{model}/{icd}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/get_icd_values/{year}/{model}/{icd}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/get_icd_values/{year}/{model}/{icd}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/get_icd_values/{year}/{model}/{icd}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/get_icds/{year}/{model}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/mapping/get_icds/{year}/{model}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/nlp/invoke-nlp/{patient_object_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/nlp/invoke-nlp/{patient_object_id}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/nlp/invoke-nlp/{patient_object_id}",
+          "method": "PUT",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/nlp/invoke-nlp/{patient_object_id}",
+          "method": "PUT",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/nlp/invoke-nlp/{patient_object_id}",
+          "method": "PUT",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/nlp/invoke-nlp/{patient_object_id}",
+          "method": "PUT",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "method": "PUT",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "method": "PUT",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "method": "PUT",
+          "statusCode": "402"
+        },
+        "properties": {
+          "description": "402 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "method": "PUT",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "method": "PUT",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "method": "PUT",
+          "statusCode": "405"
+        },
+        "properties": {
+          "description": "405 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-patient/{patient_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-patient/{patient_id}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-patient/{patient_id}",
+          "method": "PUT",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-patient/{patient_id}",
+          "method": "PUT",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-patient/{patient_id}",
+          "method": "PUT",
+          "statusCode": "402"
+        },
+        "properties": {
+          "description": "402 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-patient/{patient_id}",
+          "method": "PUT",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-patient/{patient_id}",
+          "method": "PUT",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/ocr/add-ocr-patient/{patient_id}",
+          "method": "PUT",
+          "statusCode": "405"
+        },
+        "properties": {
+          "description": "405 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/open-api",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/open-api",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-chart/{patient_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-chart/{patient_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts-batch/{batch_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts-batch/{batch_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts-status/{status_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts-status/{status_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/get-charts",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/time-to-review/{patient_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/time-to-review/{patient_id}",
+          "method": "PATCH",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/time-to-review/{patient_id}",
+          "method": "PATCH",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/time-to-review/{patient_id}",
+          "method": "PATCH",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/time-to-review/{patient_id}",
+          "method": "PATCH",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/time-to-review/{patient_id}",
+          "method": "PATCH",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-assignee/{patientmsid}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-assignee/{patientmsid}",
+          "method": "PATCH",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-assignee/{patientmsid}",
+          "method": "PATCH",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-assignee/{patientmsid}",
+          "method": "PATCH",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-assignee/{patientmsid}",
+          "method": "PATCH",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-assignee/{patientmsid}",
+          "method": "PATCH",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-attestation/{patient_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-attestation/{patient_id}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-attestation/{patient_id}",
+          "method": "PUT",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-attestation/{patient_id}",
+          "method": "PUT",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-attestation/{patient_id}",
+          "method": "PUT",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-attestation/{patient_id}",
+          "method": "PUT",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-comments/{patientObjectId}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-comments/{patientObjectId}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-comments/{patientObjectId}",
+          "method": "PUT",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-comments/{patientObjectId}",
+          "method": "PUT",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-comments/{patientObjectId}",
+          "method": "PUT",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-comments/{patientObjectId}",
+          "method": "PUT",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-state/{patientMSid}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-state/{patientMSid}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-state/{patientMSid}",
+          "method": "PUT",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-state/{patientMSid}",
+          "method": "PUT",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-state/{patientMSid}",
+          "method": "PUT",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient-status/update-state/{patientMSid}",
+          "method": "PUT",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/generate-report/{patient_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/generate-report/{patient_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/generate-report/{patient_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/generate-report/{patient_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/generate-report/{patient_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/generate-report/{patient_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-page/{patient-id}/{page-number}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-page/{patient-id}/{page-number}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-page/{patient-id}/{page-number}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-page/{patient-id}/{page-number}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-page/{patient-id}/{page-number}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-page/{patient-id}/{page-number}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pages/{patient_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pages/{patient_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pages/{patient_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pages/{patient_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pages/{patient_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pages/{patient_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pdf/{patient_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pdf/{patient_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pdf/{patient_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pdf/{patient_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pdf/{patient_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/patient/get-pdf/{patient_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/redis-test",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/save/add-page",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/save/add-page",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/save/add-page",
+          "method": "PUT",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/save/add-page",
+          "method": "PUT",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/save/add-page",
+          "method": "PUT",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/save/add-page",
+          "method": "PUT",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/swagger",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/swagger",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user-config/login-configurations/{user_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user-config/login-configurations/{user_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user-config/login-configurations/{user_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user-config/login-configurations/{user_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user-config/login-configurations/{user_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/user-config/login-configurations/{user_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/get-encounter/{encounter_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/get-encounter/{encounter_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/is-valid/{encounter_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/is-valid/{encounter_id}",
+          "method": "PUT",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/{medical_record_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/{medical_record_id}",
+          "method": "GET",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/{medical_record_id}",
+          "method": "GET",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/{medical_record_id}",
+          "method": "GET",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/{medical_record_id}",
+          "method": "GET",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter/{medical_record_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter",
+          "method": "POST",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter",
+          "method": "POST",
+          "statusCode": "400"
+        },
+        "properties": {
+          "description": "400 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter",
+          "method": "POST",
+          "statusCode": "401"
+        },
+        "properties": {
+          "description": "401 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter",
+          "method": "POST",
+          "statusCode": "403"
+        },
+        "properties": {
+          "description": "403 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/encounter",
+          "method": "POST",
+          "statusCode": "404"
+        },
+        "properties": {
+          "description": "404 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/label/{label_id}",
+          "method": "GET",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      },
+      {
+        "location": {
+          "type": "RESPONSE",
+          "path": "/v2/label/{label_id}",
+          "method": "OPTIONS",
+          "statusCode": "200"
+        },
+        "properties": {
+          "description": "200 response"
+        }
+      }
+    ]
   },
   "x-amazon-apigateway-policy": {
     "Version": "2012-10-17",

@@ -90,7 +90,7 @@ spec.components.security_scheme("bearerAuth", bearer_auth)
 
 # Initialize Swagger
 SWAGGER_URL = "/swagger"  # URL for exposing Swagger UI (without trailing '/')
-API_URL = "http://0.0.0.0:5000/open-api"  # Our API url
+API_URL = "/open-api"  # Our API url
 
 # Call factory function to create our blueprint
 swaggerui_blueprint = get_swaggerui_blueprint(

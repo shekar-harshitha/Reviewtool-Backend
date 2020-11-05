@@ -100,10 +100,7 @@ def create_batch(
 ) -> dict:
     """Create a batch
 
-    Create a batch for given MedicalRecordIds.
-
-    Generate a batch name using the following naming convention.
-    client_plan_customer_model
+    Create a Batch using `client_plan_customer_model` as batch_name.
 
     Args:
         year: plan year for batch

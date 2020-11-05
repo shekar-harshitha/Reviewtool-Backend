@@ -8,6 +8,7 @@ spec:
   selector:
     matchLabels:
       component: workflow-microservice-pod
+      app: 'workflow-microservice'
   template:
     metadata:
       labels:

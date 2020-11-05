@@ -92,7 +92,7 @@ class Encounter:
         else:
             labels = self.vr_recognition_labels
 
-        return next(label for label in labels if label.label_id == label_id)
+        return next(label for label in labels if str(label.label_id) == str(label_id))
 
     def update_labels(self, labels, is_icd_label: bool = False) -> bool:
         """Update Encounters labels"""
@@ -257,7 +257,6 @@ def update_encounter_validation(
         encounters_label = encounter.get_label(label_id, is_icd_label)
         encounters_label.update_is_valid(is_valid)
     else:
-        # TODO: UPDATE IS VALID ON ENCOUNTER ICD LABEL
         encounter.update_is_valid(is_valid)
 
     encounter_updated = update_encounter(encounter)

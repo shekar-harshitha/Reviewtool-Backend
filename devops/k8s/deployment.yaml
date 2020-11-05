@@ -12,6 +12,12 @@ spec:
     metadata:
       labels:
         component: workflow-microservice-pod
+        app: workflow-microservice
+      annotations:
+        dapr.io/enabled: 'true'
+        dapr.io/id: 'workflow-microservice'
+        dapr.io/port: '5000'
+        dapr.io/log-level: 'debug'
     spec:
       serviceAccountName: workflow-microservice-serviceaccount
       containers:

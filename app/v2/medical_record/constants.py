@@ -1,0 +1,22 @@
+# -*- coding: utf-8 -*-
+"""v2.medical_record.constants.py
+
+This module contains contents for the medical record package.
+"""
+
+# API layer constants
+MEDICAL_RECORD_V2 = 'medical_record_v2'
+
+
+# Response Envelopes
+MEDICAL_RECORDS = "medical_records"
+
+
+# model layer constants
+MEDICAL_RECORD_COLLECTION = "patients"
+RECORD_CONTENT = "recordContent"
+RECORD_CONTENT_PAGE_ID_KEY = "recordContent.pageId"
+RECORD_CONTENT_PAGE = "recordContent.page"
+PAGE_ID = "pageId"
+PAGE = "page"
+BATCH_ID = "batch_id"

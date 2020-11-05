@@ -3,29 +3,9 @@
 
 This module contains the schemas for the different application layers.
 """
-from marshmallow import Schema, fields, ValidationError
+from marshmallow import fields
 
-
-# Custom validator
-def must_not_be_blank(data):
-    """Validates data is not a falsy value"""
-    if not data:
-        raise ValidationError("Data not provided.")
-
-
-def camel_case(_str):
-    """camelCase to snake_case"""
-    parts = iter(_str.split("_"))
-    return next(parts) + "".join(i.title() for i in parts)
-
-
-class CamelCaseSchema(Schema):
-    """Schema that uses camel-case for its external representation and snake-case for its internal
-    representation.
-    """
-
-    def on_bind_field(self, field_name, field_obj):
-        field_obj.data_key = camel_case(field_obj.data_key or field_name)
+from v2.schema import must_not_be_blank, CamelCaseSchema
 
 
 # API Schemas
@@ -76,6 +56,7 @@ class ListOfEncounters(CamelCaseSchema):
 
 
 class PositionRequestSchema(CamelCaseSchema):
+    """Schema used to validate a Position request"""
     page_id = fields.Str(required=True, validate=must_not_be_blank)
     start_idx = fields.Integer(required=True)
     end_idx = fields.Integer(required=True)
@@ -84,9 +65,7 @@ class PositionRequestSchema(CamelCaseSchema):
 class APIAddEncounterRequestSchema(CamelCaseSchema):
     """Schema used to validate a create encounter request"""
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
-    encounter_start_page = fields.Nested(PositionRequestSchema)
-    encounter_end_page = fields.Nested(PositionRequestSchema)
-    vr_recognition_labels = fields.List(fields.Nested(Label))
+    vr_recognition_labels = fields.List(fields.Nested(Label), required=True)
 
 
 class APIIsEncounterValidRequestSchema(CamelCaseSchema):
@@ -94,6 +73,17 @@ class APIIsEncounterValidRequestSchema(CamelCaseSchema):
     is_valid = fields.Boolean(required=True)
 
 
-class ListOfEncounters(CamelCaseSchema):
-    """List of Encounters Schema"""
-    encounters = fields.List(fields.Nested(Encounter), required=True)
+class APIUpdateEncounterResponseSchema(CamelCaseSchema):
+    """Update encounter Response Schema"""
+    _id = fields.Str(required=True)
+
+
+class APIUpdateEncounterLabelRequestSchema(CamelCaseSchema):
+    """Update Encounter Label Request Schema"""
+    service = fields.Str(required=True)
+    labels = fields.List(fields.Nested(Label))
+
+
+class APIUpdateEncounterLabelResponseSchema(CamelCaseSchema):
+    """Update Encounter Label Response Schema"""
+    _id = fields.Str(required=True)

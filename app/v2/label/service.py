@@ -1,12 +1,16 @@
 # -*- coding: utf-8 -*-
 """v2.label.service.py
 
-This module contains the business logic
+This module contains the business logic for Labels
 """
 from dataclasses import dataclass, field
 from typing import List
 
-from v2.label.models import get_id_for_label_by_label_name
+from v2.label.models import (
+    get_id_for_label_by_label_name,
+    get_label_dao_by_id,
+    get_all_label_daos,
+)
 
 
 # Domain Schemas
@@ -24,6 +28,17 @@ class Label:
     label_id: str
     locations: List[LabelLocation]
     is_valid: bool = field(default=False)
+
+    def update_is_valid(self, is_valid: bool) -> bool:
+        self.is_valid = is_valid
+        return True
+
+
+@dataclass
+class LabelMetaData:
+    _id: str
+    label: str
+    description: str
 
 
 def generate_label_location(page_id, start_idx, end_idx) -> LabelLocation:
@@ -53,3 +68,26 @@ def generate_label_by_label_name(
     label = generate_label(label_id, locations)
 
     return label
+
+
+def get_all_labels_meta_data() -> list:
+    """Get all Label Meta Data
+
+    Returns:
+        raw LabelMetaData
+    """
+    raw_labels = list(get_all_label_daos())
+    return raw_labels
+
+
+def get_label_meta_data(label_id: str) -> dict:
+    """Get Label Meta Data for Given Label id
+
+    Args:
+        label_id: LabelMetaData id
+
+    Returns:
+        dict representation of LabelMetaData
+    """
+    raw_label = get_label_dao_by_id(label_id)
+    return raw_label

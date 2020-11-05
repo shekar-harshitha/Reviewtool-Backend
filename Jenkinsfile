@@ -106,6 +106,10 @@ pipeline {
                         echo 'dev'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id 4r30909v0e --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-dev.json'"
                         sh "aws apigateway --region us-east-1 create-deployment --rest-api-id 4r30909v0e --stage-name dev"
+                   } else if (env.ENV == 'test') {
+                        echo 'test'
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id slmzt61nyf --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-test.json'"
+                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id slmzt61nyf --stage-name test"
                     } else {
                         echo 'uat not found '
                         exit(1);

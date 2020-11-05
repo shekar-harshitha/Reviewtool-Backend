@@ -272,7 +272,11 @@ if __name__ == "__main__":
     from nlp import controller as nlp_controller
     from batches import controller as batches_controller
     from mapping import controller as mapping_controller
+    from v2.medical_record import controller as v2_medical_record_controller
     from v2.encounter import controller as v2_encounter_controller
+    from v2.label import controller as v2_label_controller
+    from v2.batch import controller as v2_batch_controller
+    from v2.ocr import controller as v2_ocr_controller
     from v2.errors import errors
 
     # Initialize Exception handling
@@ -280,9 +284,20 @@ if __name__ == "__main__":
 
     # Initialize Routes
     app.register_blueprint(
+        v2_batch_controller.batches, url_prefix="/v2/batch"
+    )
+    app.register_blueprint(
+        v2_label_controller.label, url_prefix="/v2/label"
+    )
+    app.register_blueprint(
         v2_encounter_controller.encounter, url_prefix="/v2/encounter"
     )
-
+    app.register_blueprint(
+        v2_medical_record_controller.medical_record, url_prefix="/v2/medical-record"
+    )
+    app.register_blueprint(
+        v2_ocr_controller.ocr, url_prefix="/v2/ocr"
+    )
     app.register_blueprint(
         customer_controller.customer, url_prefix="/customer"
     )
@@ -345,30 +360,47 @@ if __name__ == "__main__":
         spec.path(view=authentication_contoller.add_user)
         spec.path(view=authentication_contoller.update_user)
         spec.path(view=authentication_contoller.remove_user)
-        spec.path(view=batches_controller.get_batches)
-        spec.path(view=batches_controller.get_batch)
-        spec.path(view=batches_controller.update_batch)
-        spec.path(view=workflow_mangement_view_controller.medical_charts)
-        spec.path(view=workflow_mangement_view_controller.medical_charts_chartid)
-        spec.path(view=workflow_mangement_view_controller.medical_charts_batch)
-        spec.path(view=workflow_mangement_view_controller.medical_charts_status)
-        spec.path(view=workflow_mangement_view_controller.update_assignee)
-        spec.path(view=workflow_mangement_view_controller.update_state)
-        spec.path(view=workflow_mangement_view_controller.update_patient_state)
-        spec.path(view=workflow_mangement_view_controller.update_comment)
-        spec.path(view=workflow_mangement_view_controller.update_attestation)
-        spec.path(view=workflow_mangement_view_controller.update_time_to_review)
-        spec.path(view=encounter_controller.add_encounter)
-        spec.path(view=encounter_controller.add_encounter_final_review_tool)
-        spec.path(view=encounter_controller.edit_encounter)
-        spec.path(view=encounter_controller.get_encounters_last_dos_boundary)
-        spec.path(view=encounter_controller.get_attestations)
-        spec.path(view=encounter_controller.get_encounters)
-        spec.path(view=encounter_controller.update_encounter_end_page)
-        spec.path(view=encounter_controller.delete_encounter)
-        spec.path(view=encounter_controller.update_attestation)
+        # spec.path(view=batches_controller.get_batches)
+        # spec.path(view=batches_controller.get_batch)
+        # spec.path(view=batches_controller.update_batch)
+        # spec.path(view=workflow_mangement_view_controller.medical_charts)
+        # spec.path(view=workflow_mangement_view_controller.medical_charts_chartid)
+        # spec.path(view=workflow_mangement_view_controller.medical_charts_batch)
+        # spec.path(view=workflow_mangement_view_controller.medical_charts_status)
+        # spec.path(view=workflow_mangement_view_controller.update_assignee)
+        # spec.path(view=workflow_mangement_view_controller.update_state)
+        # spec.path(view=workflow_mangement_view_controller.update_patient_state)
+        # spec.path(view=workflow_mangement_view_controller.update_comment)
+        # spec.path(view=workflow_mangement_view_controller.update_attestation)
+        # spec.path(view=workflow_mangement_view_controller.update_time_to_review)
+        # spec.path(view=encounter_controller.add_encounter)
+        # spec.path(view=encounter_controller.add_encounter_final_review_tool)
+        # spec.path(view=encounter_controller.edit_encounter)
+        # spec.path(view=encounter_controller.get_encounters_last_dos_boundary)
+        # spec.path(view=encounter_controller.get_attestations)
+        # spec.path(view=encounter_controller.get_encounters)
+        # spec.path(view=encounter_controller.update_encounter_end_page)
+        # spec.path(view=encounter_controller.delete_encounter)
+        # spec.path(view=encounter_controller.update_attestation)
+        spec.path(view=v2_batch_controller.add_batch)
+        spec.path(view=v2_batch_controller.get_batches)
+        spec.path(view=v2_batch_controller.get_batch)
+        spec.path(view=v2_batch_controller.get_batches_medical_records)
+        spec.path(view=v2_batch_controller.update_batch)
+        spec.path(view=v2_medical_record_controller.add_medical_record)
+        spec.path(view=v2_medical_record_controller.get_medical_record_by_id_request)
+        spec.path(view=v2_medical_record_controller.update_medical_record)
+        spec.path(view=v2_ocr_controller.add_ocr_page)
+        spec.path(view=v2_ocr_controller.get_ocr_page_by_id_request)
+        spec.path(view=v2_ocr_controller.get_ocr_page_by_encounter_id_request)
+        spec.path(view=v2_ocr_controller.get_ocr_page_by_medical_record_id_request)
         spec.path(view=v2_encounter_controller.add_encounter)
+        spec.path(view=v2_encounter_controller.get_encounter_by_id_request)
         spec.path(view=v2_encounter_controller.get_encounters_by_medical_record)
         spec.path(view=v2_encounter_controller.is_encounter_valid)
+        spec.path(view=v2_encounter_controller.add_labels_to_encounter)
+        spec.path(view=v2_encounter_controller.get_ocr_pages_by_encounter)
+        spec.path(view=v2_label_controller.get_all_label_meta_data)
+        spec.path(view=v2_label_controller.get_label_meta_data_request)
 
     manager.run()

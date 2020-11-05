@@ -7,17 +7,28 @@ from flask import Blueprint, Response, request, make_response
 from flask_jwt_extended import jwt_required
 
 import constants as const
-from v2.encounter.constants import ENCOUNTERS, ENCOUNTERV2
+from manage import admin_required
+from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2
 from v2.encounter.schema import (
     APIAddEncounterRequestSchema,
     APIIsEncounterValidRequestSchema,
     ListOfEncounters,
-    Encounter
+    Encounter,
+    APIUpdateEncounterResponseSchema,
+    APIUpdateEncounterLabelRequestSchema,
+    APIUpdateEncounterLabelResponseSchema
 )
-from v2.encounter.service import create_encounter, get_encounters_by_medical_record_id, \
-    update_encounter_validation
+from v2.encounter.service import (
+    create_encounter,
+    get_encounters_by_medical_record_id,
+    update_encounter_validation,
+    get_encounter_by_id,
+    update_encounter_labels
+)
+from v2.ocr.constants import PAGES
+from v2.ocr.schema import ListOfOCRPageSchema
 
-encounter = Blueprint(ENCOUNTERV2, __name__)
+encounter = Blueprint(ENCOUNTER_V2, __name__)
 
 
 @encounter.route("/", methods=[const.POST])
@@ -55,6 +66,38 @@ def add_encounter() -> Response:
     return make_response(validated_response, 200)
 
 
+@encounter.route("/get-encounter/<encounter_id>", methods=[const.GET])
+@jwt_required
+def get_encounter_by_id_request(encounter_id: str) -> Response:
+    """
+    Get encounter by encounter_id
+    ---
+    get:
+        tags:
+            - Encounter-v2
+        description: Get encounter by encounter_id
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: Encounter was found.
+                content:
+                    application/json:
+                        schema: Encounter
+        security:
+            - bearerAuth: []
+    """
+    response_schema = Encounter()
+    encounters = get_encounter_by_id(encounter_id, return_raw=True)
+    validated_request = response_schema.dump(encounters)
+    return make_response(validated_request, 200)
+
+
 @encounter.route("/<medical_record_id>", methods=[const.GET])
 @jwt_required
 def get_encounters_by_medical_record(medical_record_id: str) -> Response:
@@ -83,13 +126,59 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
     """
     response_schema = ListOfEncounters()
     encounters = get_encounters_by_medical_record_id(medical_record_id)
-    request_envelope = {ENCOUNTERS: encounters}
-    validated_request = response_schema.dump(request_envelope)
+    response_envelope = {ENCOUNTERS: encounters}
+    validated_request = response_schema.dump(response_envelope)
     return make_response(validated_request, 200)
 
 
-@encounter.route("/<encounter_id>/is-valid", methods=[const.PUT])
-# @jwt_required
+@encounter.route("/ocr/<medical_record_id>/<encounter_id>", methods=[const.GET])
+@jwt_required
+def get_ocr_pages_by_encounter(medical_record_id: str, encounter_id: str) -> Response:
+    """
+    DEPRECATED PLEASE SEE UNDER `OCR Pages-v2` GET /v2/ocr/encounter/<encounter_id>
+
+    Get OCR pages for a given Encounter.
+    ---
+    get:
+        deprecated: true
+        tags:
+            - Encounter-v2
+        description: DEPRECATED PLEASE SEE UNDER `OCR Pages-v2` GET /v2/ocr/encounter/<encounter_id>
+            Get OCR pages for a given Encounter.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: OCR pages found.
+                content:
+                    application/json:
+                        schema: ListOfOCRPageSchema
+        security:
+            - bearerAuth: []
+    """
+    try:
+        from v2.ocr.service import get_ocr_pages_for_encounter_id
+        ocr_text = get_ocr_pages_for_encounter_id(encounter_id)
+        response_schema = ListOfOCRPageSchema()
+        response_envelope = {PAGES: ocr_text}
+        validated_request = response_schema.dump(response_envelope)
+        return make_response(validated_request, 200)
+    except Exception as e:
+        raise Exception(e)
+
+
+@encounter.route("/is-valid/<encounter_id>", methods=[const.PUT])
+@jwt_required
 def is_encounter_valid(encounter_id: str) -> Response:
     """
     Update is_valid field on an encounter.
@@ -111,16 +200,59 @@ def is_encounter_valid(encounter_id: str) -> Response:
         responses:
             "200":
                 description: Encounter was updated.
-                content: {}
+                content:
+                    application/json:
+                        schema: APIUpdateEncounterResponseSchema
         security:
             - bearerAuth: []
     """
     request_schema = APIIsEncounterValidRequestSchema()
-
-    encounters = update_encounter_validation(
+    response_schema = APIUpdateEncounterResponseSchema()
+    validated_request = request_schema.load(request.json)
+    updated_encounter_id = update_encounter_validation(
         encounter_id,
-        **request_schema.load(
-            request.json
-        )
+        **validated_request
     )
-    return make_response({}, 200)
+    validated_response = response_schema.dump(updated_encounter_id)
+    return make_response(validated_response, 200)
+
+
+@encounter.route("/update_label/<encounter_id>", methods=[const.PUT])
+@jwt_required
+@admin_required
+def add_labels_to_encounter(encounter_id) -> Response:
+    """
+    Update Labels to Encounter.
+    ---
+    put:
+        tags:
+            - Encounter-v2
+        description: Update Label field on an encounter.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateEncounterLabelRequestSchema
+        responses:
+            "200":
+                description: Encounter was updated.
+                content:
+                    application/json:
+                        schema: APIUpdateEncounterLabelResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIUpdateEncounterLabelRequestSchema()
+    response_schema = APIUpdateEncounterLabelResponseSchema()
+    validated_request = request_schema.load(request.json)
+    updated_encounter_id = update_encounter_labels(
+        encounter_id,
+        **validated_request
+    )
+    validated_response = response_schema.dump(updated_encounter_id)
+    return make_response(validated_response, 200)

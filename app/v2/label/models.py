@@ -17,10 +17,13 @@ from manage import microservice_db as db
 
 
 # Domain Schemas
+from v2.label import label_v2_logger
+
+
 @dataclass
 class LabelLocationDAO:
     """Encounter Label Location DAO Object"""
-    page_id: str
+    page_id: str or ObjectId
     start_idx: int
     end_idx: int
 
@@ -28,7 +31,7 @@ class LabelLocationDAO:
 @dataclass
 class LabelDAO:
     """Encounter Label DAO Object"""
-    label_id: str
+    label_id: str or ObjectId
     locations: List[LabelLocationDAO]
     is_valid: bool = field(default=False)
 
@@ -44,13 +47,27 @@ def get_id_for_label_by_label_name(label_name: str) -> str:
 
 def generate_label_location(page_id, start_idx, end_idx) -> LabelLocationDAO:
     """Generate an instance of a LabelLocation data class"""
-    return LabelLocationDAO(page_id=page_id, start_idx=start_idx, end_idx=end_idx)
+    return LabelLocationDAO(
+        page_id=ObjectId(page_id),
+        start_idx=start_idx,
+        end_idx=end_idx
+    )
 
 
-def generate_label(label_id, locations) -> LabelDAO:
+def generate_label(
+        label_id: str or ObjectId,
+        locations: list = None,
+        is_valid: bool = False
+) -> LabelDAO:
     """Generate an instance of a Label data class"""
-    label_locations = [generate_label_location(**location) for location in locations]
-    return LabelDAO(label_id=label_id, locations=label_locations)
+    if not locations:
+        locations = []
+
+    return LabelDAO(
+        label_id=ObjectId(label_id),
+        locations=[generate_label_location(**location) for location in locations],
+        is_valid=is_valid
+    )
 
 
 def is_valid_label_id(label_id: str, raise_exception: bool = False):
@@ -71,7 +88,7 @@ def is_valid_label_id(label_id: str, raise_exception: bool = False):
     try:
         label_object_id = ObjectId(label_id)
     except InvalidId:
-        raise ValidationError(f"{label_id} is not a valid MedicalRecord id.")
+        raise ValidationError(f"{label_id} is not a valid Object id.")
 
     is_valid = db[constant.LABEL_COLLECTION].find(
         {constant.MONGO_ID: label_object_id},
@@ -81,6 +98,46 @@ def is_valid_label_id(label_id: str, raise_exception: bool = False):
         return True
 
     if raise_exception:
-        raise ValidationError(f"{label_object_id} is not a valid MedicalRecord id.")
+        raise ValidationError(f"{label_object_id} is not a valid label id.")
 
     return False
+
+
+def get_all_label_daos() -> list:
+    """Get All LabelMetaData"""
+    try:
+        raw_labels = db[constant.LABEL_COLLECTION].find()
+        return raw_labels
+    except Exception as error:
+        label_v2_logger.exception(error)
+        raise Exception
+
+
+def get_label_dao_by_id(label_id: str, raise_exception=False) -> dict or False:
+    """Get label meta data by id
+
+    Args:
+        label_id: Label id
+        raise_exception: default to False should raise exception if not found
+
+    Returns:
+        raw labelMetaData
+    """
+    try:
+        label_object_id = ObjectId(label_id)
+    except InvalidId:
+        raise ValidationError(f"{label_id} is not a valid MedicalRecord id.")
+
+    try:
+        raw_label = db[constant.LABEL_COLLECTION].find_one({constant.MONGO_ID: label_object_id})
+
+        if raw_label:
+            return raw_label
+
+        if raise_exception:
+            raise ValidationError(f"{label_object_id} is not a valid MedicalRecord id.")
+
+        return False
+    except Exception as error:
+        label_v2_logger.exception(error)
+        raise Exception(error)

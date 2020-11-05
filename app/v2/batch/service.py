@@ -1,0 +1,244 @@
+# -*- coding: utf-8 -*-
+"""v2.batch.service.py
+
+This module contains the business logic for Batches
+"""
+from dataclasses import dataclass, field, asdict
+
+from v2.batch.models import (
+    get_batch_dao_by_id,
+    add_batch,
+    get_all_batches_daos,
+    update_batch_dao,
+    is_valid_batch_id,
+)
+from v2.medical_record.models import get_medical_records_by_batch_id
+from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record
+from v2.models import MONGO_ID
+
+
+@dataclass
+class Batch:
+    """Batch DAO Object"""
+    _id: str
+    plan: str
+    priority: str
+    customer: str
+    provider: str
+    year: int
+    medical_records: list = field(default_factory=list)
+    total_charts: int = field(default=0)
+    total_pages: int = field(default=0)
+    type: str = field(default='')
+    batch_name: str = field(default='client_plan_customer_model')
+
+    def add_medical_records(self, medical_record_ids):
+        """Validate and add all medical record id's"""
+        validated_medical_record_ids = validate_list_of_medical_record_id(medical_record_ids)
+        self.medical_records += validated_medical_record_ids
+
+    def update_priority(self, priority):
+        """Update priority on Batch"""
+        self.priority = priority
+
+
+def generate_batch(
+    year: int,
+    plan: str,
+    provider: str,
+    customer: str,
+    priority: str,
+    batch_name: str,
+    _id: str,
+    type: str = None,
+    medical_records: list = None
+):
+    """Generate Batch
+
+    Args:
+        year: plan year for batch
+        plan: medical plan
+        type: defaults to none plan type HCC, HXCC
+        provider: customers customer
+        customer: our customer
+        priority: enum for priority values
+        batch_name: Human readable batch identifier
+        _id: database id
+        medical_records: list of MedicalRecord ids
+
+    Returns:
+        Batch
+    """
+    total_charts = 0
+    total_pages = 0
+    if medical_records:
+        total_charts = len(medical_records)
+        total_pages = 0  # TODO: Add MR Pages
+
+    return Batch(
+        year=year,
+        plan=plan,
+        provider=provider,
+        customer=customer,
+        priority=priority,
+        batch_name=batch_name,
+        _id=_id,
+        type=type or '',
+        medical_records=medical_records,
+        total_charts=total_charts,
+        total_pages=total_pages
+    )
+
+
+def create_batch(
+    year: int,
+    plan: str,
+    provider: str,
+    customer: str,
+    type: str = None,
+    priority: str = 'Low',
+) -> dict:
+    """Create a batch
+
+    Create a Batch using `client_plan_customer_model` as batch_name.
+
+    Args:
+        year: plan year for batch
+        plan: type
+        provider: customers customer
+        customer: our customer
+        type: defaults to none plan type HCC, HXCC
+        priority: defaults to Low if not provided
+
+    Returns:
+        dict - representation of a Batch
+    """
+    batch_name = f"{customer}_{plan}_{provider}_{year}"
+
+    batch_id = add_batch(
+        year,
+        plan,
+        provider,
+        customer,
+        priority,
+        type=type,
+        batch_name=batch_name,
+    )
+
+    if batch_id:
+        batch = get_batch_by_id(batch_id, return_raw=True)
+        return batch
+
+    raise Exception(f'unable to find batch with id:{batch_id} after creation')
+
+
+def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
+    """Get batch by id
+
+    Args:
+        _id: Batch id
+        return_raw: return Batch as dic
+
+    Returns:
+        Batch
+    """
+    batch_raw = get_batch_dao_by_id(_id)
+    if not batch_raw:
+        raise Exception(f"batch id: {_id} does not exist")
+
+    batch = generate_batch(**batch_raw)
+    if return_raw:
+        return asdict(batch)
+
+    return batch
+
+
+def get_all_batches() -> list:
+    """Get all batches
+
+    Returns:
+        List of Batches as dicts
+    """
+    batches = get_all_batches_daos()
+    list_of_batches = [asdict(generate_batch(**raw)) for raw in batches]
+
+    return list_of_batches
+
+
+def update_batch_by_batch_id(
+    batch_id,
+    priority=None,
+    medical_records=None
+) -> list:
+    """
+    Update Batch by Batch id
+
+    Args:
+        batch_id: Batch Id
+        priority: default None or High, Medium, Low to represent priority
+        medical_records: list of MedicalRecord ids
+
+    Returns:
+
+    """
+    batch = get_batch_by_id(batch_id)
+
+    if medical_records:
+        batch.add_medical_records(medical_records)
+
+    if priority:
+        batch.update_priority(priority)
+
+    batch_id = update_batch_dao(asdict(batch))
+
+    return get_batch_by_id(batch_id, True)
+
+
+def update_batch(batch: Batch) -> Batch:
+    """Update Batch
+
+    Returns:
+        Updated Batch
+    """
+    raw_batch = asdict(batch)
+    batch_id = update_batch_dao(raw_batch)
+
+    if batch_id:
+        return get_batch_by_id(batch_id)
+
+    raise Exception(f"Batch Id:{raw_batch[MONGO_ID]} was not updated")
+
+
+def validate_batch_id(batch_id: str, raise_exception=False) -> bool:
+    """Validate a Batch id
+
+    Args:
+        batch_id: Database id
+        raise_exception: Defaults to None.
+            If True will raise a ValidationError.
+
+    Returns:
+        True if batch_id is found in the Data base
+    """
+
+    return is_valid_batch_id(batch_id, raise_exception)
+
+
+def get_medical_records(batch_id: str) -> list:
+    """Get MedicalRecords for given Batch Id
+
+    Args:
+        batch_id: data base id for a Batch
+
+    Returns:
+        list of all MedicalRecords
+    """
+    validated_batch_id = batch_id if validate_batch_id(batch_id, True) else None
+
+    raw_medical_records = get_medical_records_by_batch_id(validated_batch_id)
+
+    validated_medical_records = [
+        asdict(generate_medical_record(**medical_record)) for medical_record in raw_medical_records
+    ]
+
+    return validated_medical_records

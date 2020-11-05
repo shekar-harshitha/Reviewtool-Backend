@@ -62,6 +62,7 @@ def generate_label(
     """Generate an instance of a Label data class"""
     if not locations:
         locations = []
+
     return LabelDAO(
         label_id=ObjectId(label_id),
         locations=[generate_label_location(**location) for location in locations],

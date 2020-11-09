@@ -273,6 +273,7 @@ if __name__ == "__main__":
     from batches import controller as batches_controller
     from mapping import controller as mapping_controller
     from v2.medical_record import controller as v2_medical_record_controller
+    from v2.attestation import controller as v2_attestation_controller
     from v2.encounter import controller as v2_encounter_controller
     from v2.label import controller as v2_label_controller
     from v2.batch import controller as v2_batch_controller
@@ -294,6 +295,9 @@ if __name__ == "__main__":
     )
     app.register_blueprint(
         v2_medical_record_controller.medical_record, url_prefix="/v2/medical-record"
+    )
+    app.register_blueprint(
+        v2_attestation_controller.attestation, url_prefix="/v2/attestation"
     )
     app.register_blueprint(
         v2_ocr_controller.ocr, url_prefix="/v2/ocr"
@@ -402,5 +406,6 @@ if __name__ == "__main__":
         spec.path(view=v2_encounter_controller.get_ocr_pages_by_encounter)
         spec.path(view=v2_label_controller.get_all_label_meta_data)
         spec.path(view=v2_label_controller.get_label_meta_data_request)
+        spec.path(view=v2_attestation_controller.post_attestation)
 
     manager.run()

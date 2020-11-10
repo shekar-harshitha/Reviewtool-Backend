@@ -1930,14 +1930,37 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "500 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
           }
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
           "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/v2/batch/",
           "responses": {
-            "default": {
+            "200": {
               "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "default": {
+              "statusCode": "500",
               "responseParameters": {
                 "method.response.header.Access-Control-Allow-Origin": "'*'"
               }

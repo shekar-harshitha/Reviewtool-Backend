@@ -28,8 +28,6 @@ class Attestation(CamelCaseSchema):
     user_id = fields.Str(required=True, validate=must_not_be_blank)
     phase = fields.Str(required=True, validate=must_not_be_blank)
     labels = fields.List(fields.Nested(Label), required=True)
-    is_valid = fields.Boolean(default=False)
-    created_at = fields.DateTime()
 
 
 class Position(CamelCaseSchema):

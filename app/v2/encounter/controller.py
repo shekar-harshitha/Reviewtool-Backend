@@ -125,7 +125,7 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
             - bearerAuth: []
     """
     response_schema = ListOfEncounters()
-    encounters = get_encounters_by_medical_record_id(medical_record_id)
+    encounters = get_encounters_by_medical_record_id(medical_record_id, return_raw=True)
     response_envelope = {ENCOUNTERS: encounters}
     validated_request = response_schema.dump(response_envelope)
     return make_response(validated_request, 200)

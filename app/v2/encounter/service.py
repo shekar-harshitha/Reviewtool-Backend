@@ -7,6 +7,7 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime
 from typing import List
 
+from v2.attestation.service import Attestation
 from v2.label.service import (
     generate_label,
     Label,
@@ -23,16 +24,6 @@ from v2.encounter.models import (
 
 # Domain Schemas
 from v2.models import MONGO_ID
-
-
-@dataclass
-class Attestation:
-    """Encounter Attestation Object"""
-    user_id: str
-    phase: str
-    labels: List[Label]
-    is_valid: bool = field(default=False)
-    created_at: datetime = field(default_factory=datetime.now())
 
 
 @dataclass
@@ -190,8 +181,8 @@ def create_encounter(
     )
 
     if encounter_id:
-        encounter = get_encounter_by_id(encounter_id)
-        return asdict(encounter)
+        encounter = get_encounter_by_id(encounter_id, return_raw=True)
+        return encounter
 
     raise Exception(f'Encounter was not added.')
 
@@ -209,26 +200,38 @@ def get_encounter_by_id(_id: str, return_raw: bool = False) -> Encounter or dict
     encounter_raw = get_encounter_dao_by_id(_id)
     if not encounter_raw:
         raise Exception(f"encounter id: {_id} does not exist")
+
     encounter = generate_encounter(**encounter_raw)
     if return_raw:
         return asdict(encounter)
+
     return encounter
 
 
-def get_encounters_by_medical_record_id(medical_record_id: str) -> List[dict]:
+def get_encounters_by_medical_record_id(
+    medical_record_id: str,
+    return_raw: bool = False
+) -> List[dict or Encounter]:
     """Get Encounters for a given MedicalRecord id.
 
     Args:
         medical_record_id: MedicalRecord id
+        return_raw: should return MedicalRecord as raw dict
 
     Returns:
         list of Encounters belonging to a given MedicalRecord.
     """
     from v2.medical_record.models import is_valid_medical_record_id
+
     if is_valid_medical_record_id(medical_record_id, raise_exception=True):
         raw_encounters = get_encounter_daos_by_medical_record_id(medical_record_id)
+        if return_raw:
+            return [
+                asdict(Encounter(**encounter)) for encounter in raw_encounters
+            ]
+
         return [
-            asdict(Encounter(**encounter)) for encounter in raw_encounters
+            generate_encounter(**encounter) for encounter in raw_encounters
         ]
 
     raise Exception

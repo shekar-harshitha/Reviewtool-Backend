@@ -13,3 +13,7 @@ ATTESTATION = "attestation"
 
 # model layer constants
 ATTESTATION_COLLECTION = "attestation"
+USER_ID = "user_id"
+ENTITY_ID = "entity_id"
+PHASE = "phase"
+TYPE = "type"

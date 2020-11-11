@@ -13,9 +13,18 @@ from v2.schema import must_not_be_blank, CamelCaseSchema
 class APICreateAttestationRequest(CamelCaseSchema):
     """Create Attestation"""
     user_id = fields.Str(required=True, validate=must_not_be_blank)
-    attestation_id = fields.Str(required=True, validate=must_not_be_blank)
+    entity_id = fields.Str(required=True, validate=must_not_be_blank)
     attestation_type = fields.Str(required=True, validate=must_not_be_blank)
     phase = fields.Str(required=True, validate=must_not_be_blank)
+
+
+class APICreateMissingEntityAttestationRequest(CamelCaseSchema):
+    """Create Attestation"""
+    user_id = fields.Str(required=True, validate=must_not_be_blank)
+    entity_id = fields.Str(required=True, validate=must_not_be_blank)
+    attestation_type = fields.Str(required=True, validate=must_not_be_blank)
+    phase = fields.Str(required=True, validate=must_not_be_blank)
+    comment = fields.Str(required=True, validate=must_not_be_blank)
 
 
 class APIListOfAttestationResponse(CamelCaseSchema):

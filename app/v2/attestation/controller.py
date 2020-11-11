@@ -9,8 +9,9 @@ from flask_jwt_extended import jwt_required
 import constants as const
 from v2.attestation.constants import ATTESTATION_V2, ATTESTATION
 from v2.attestation.schema import APICreateAttestationRequest, APIListOfAttestationResponse, \
-    APIListOfAttestationIDsResponse
-from v2.attestation.service import create_attestation, get_attestation_by_id
+    APIListOfAttestationIDsResponse, APICreateMissingEntityAttestationRequest
+from v2.attestation.service import create_attestation, get_attestation_by_id, \
+    create_missing_entity_attestation
 
 attestation = Blueprint(ATTESTATION_V2, __name__)
 
@@ -42,8 +43,9 @@ def post_attestation() -> Response:
     request_schema = APICreateAttestationRequest()
     response_schema = APIListOfAttestationIDsResponse()
     validated_request = request_schema.load(request.json)
-    response_dict = create_attestation(**validated_request)
-    validated_response = response_schema.dump(response_dict)
+    response = create_attestation(**validated_request)
+    attestation_envelope = {ATTESTATION: [response]}
+    validated_response = response_schema.dump(attestation_envelope)
     return make_response(validated_response, 200)
 
 
@@ -75,6 +77,39 @@ def get_attestation_by_id_request(attestation_id) -> Response:
     """
     response_schema = APIListOfAttestationResponse()
     response = get_attestation_by_id(attestation_id, return_raw=True)
+    attestation_envelope = {ATTESTATION: [response]}
+    validated_response = response_schema.dump(attestation_envelope)
+    return make_response(validated_response, 200)
+
+
+@attestation.route("/missing-entity", methods=[const.POST])
+@jwt_required
+def post_missing_entity() -> Response:
+    """
+    Create an Attestation for missing Encounter or Label
+    ---
+    post:
+        tags:
+            - Attestation-v2
+        description: create an Attestation for missing Encounter or Label.
+        parameters: []
+        requestBody:
+            content:
+                application/json:
+                    schema: APICreateMissingEntityAttestationRequest
+        responses:
+            "200":
+                description: Attestation id
+                content:
+                    application/json:
+                        schema: APIListOfAttestationResponse
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APICreateMissingEntityAttestationRequest()
+    response_schema = APIListOfAttestationIDsResponse()
+    validated_request = request_schema.load(request.json)
+    response = create_missing_entity_attestation(**validated_request)
     attestation_envelope = {ATTESTATION: [response]}
     validated_response = response_schema.dump(attestation_envelope)
     return make_response(validated_response, 200)

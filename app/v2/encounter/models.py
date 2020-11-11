@@ -8,13 +8,14 @@ TODO: 23209 clean up exception handling
 from dataclasses import dataclass, field, asdict
 from typing import List
 
-
+from bson.errors import InvalidId
 from bson.objectid import ObjectId
+from marshmallow import ValidationError
 
 import constants as const
 from manage import microservice_db as db
 from v2.attestation.models import AttestationDAO, generate_attestation_dao
-from v2.models import DAOAbstract
+from v2.models import DAOAbstract, MONGO_ID
 from v2.encounter import encounter_v2_logger
 from v2.encounter.constants import MEDICAL_RECORD_ID, START_PAGE, END_PAGE
 from v2.label.models import LabelDAO, generate_label
@@ -214,3 +215,36 @@ def update_encounter_dao(encounter: dict) -> str or None:
     except Exception as error:
         encounter_v2_logger.exception(error)
         raise Exception
+
+
+def is_valid_encounter_id(encounter_id: str, raise_exception: bool = False) -> bool:
+    """Validate MedicalRecord id.
+
+    Args:
+        encounter_id: data base id
+        raise_exception: Defaults to None.
+            If True will raise a ValidationError.
+
+    Returns:
+        True if the id is found. False if the id is NOT found.
+
+    Raises:
+        ValidationError({encounter_id} is not a valid Encounter id.)
+
+    """
+    try:
+        encounter_object_id = ObjectId(encounter_id)
+    except InvalidId:
+        raise ValidationError(f"{encounter_id} is not a valid Object id.")
+
+    is_valid = db[const.ENCOUNTER_COLLECTION].find(
+        {MONGO_ID: encounter_object_id},
+        {MONGO_ID: 1}
+    )
+    if is_valid.count():
+        return True
+
+    if raise_exception:
+        raise ValidationError(f"{encounter_id} is not a valid Encounter id.")
+
+    return False

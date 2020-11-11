@@ -7,7 +7,11 @@ from dataclasses import dataclass, asdict
 from typing import List
 
 from authentication.models import is_valid_user_id
-from v2.attestation.models import add_encounter_attestation, get_attestation_dao_by_id
+from v2.attestation.models import (
+    add_encounter_attestation,
+    get_attestation_dao_by_id,
+    get_attestation_dao_by_meta_data, add_missing_entity_attestation,
+)
 from v2.label.service import Label
 
 
@@ -18,7 +22,8 @@ class Attestation:
     labels: List[Label]
     user_id: str
     phase: str
-    attestation_id: str
+    entity_id: str
+    comment: str
     type: str
 
 
@@ -26,24 +31,26 @@ def generate_attestation(
     user_id: str,
     phase: str,
     labels: list,
-    attestation_id: str,
+    entity_id: str,
     type: str,
+    comment: str = '',
     _id: str = -1,
 ) -> Attestation:
     """Generate Attestation"""
     return Attestation(
         user_id=user_id,
         phase=phase,
-        attestation_id=attestation_id,
+        entity_id=entity_id,
         type=type,
         labels=[Label(**label) for label in labels],
+        comment=comment,
         _id=_id
     )
 
 
 def create_attestation(
     user_id: str,
-    attestation_id: str,
+    entity_id: str,
     attestation_type: str,
     phase: str,
 ) -> list:
@@ -71,7 +78,7 @@ def create_attestation(
 
     Args:
         user_id: user creating the attestation.
-        attestation_id: The id of the object we are creating attestation for.
+        entity_id: The id of the object we are creating attestation for.
         attestation_type: ENUM of attestation type
         phase: what action are we attesting to
 
@@ -87,7 +94,7 @@ def create_attestation(
     if attestation_type == 'visit-recognition-validation':
         attestation_ids = create_visit_recognition_validation_attestation(
             valid_user_id,
-            attestation_id,
+            entity_id,
             phase
         )
     else:
@@ -126,12 +133,8 @@ def create_visit_recognition_validation_attestation(
             encounter_end_label = encounter.get_label(encounter_end_id, False)
             encounters_labels_raw = [asdict(encounter_start_label), asdict(encounter_end_label)]
             attestation_id = add_encounter_attestation(
-                attestation_type='visit-recognition-validation',
-                user_id=user_id,
-                encounter_id=encounter._id,
-                step=phase,
-                labels=encounters_labels_raw
-            )
+                attestation_type='visit-recognition-validation', user_id=user_id,
+                entity_id=encounter._id, phase=phase, labels=encounters_labels_raw)
 
             if attestation_id:
                 attestation = get_attestation_by_id(attestation_id)
@@ -145,13 +148,10 @@ def create_visit_recognition_validation_attestation(
         #     all VR Labels
         encounters_labels = encounter.get_labels(False)
         encounters_labels_raw = [asdict(label) for label in encounters_labels]
-        attestation_id = add_encounter_attestation(
-            attestation_type='visit-recognition-validation',
-            user_id=user_id,
-            encounter_id=encounter._id,
-            step=phase,
-            labels=encounters_labels_raw
-        )
+
+        attestation_id = add_encounter_attestation(attestation_type='visit-recognition-validation',
+                                                   user_id=user_id, entity_id=encounter._id,
+                                                   phase=phase, labels=encounters_labels_raw)
 
         if attestation_id:
             attestation = get_attestation_by_id(attestation_id)
@@ -170,12 +170,8 @@ def create_visit_recognition_validation_attestation(
             encounters_labels = encounter.get_labels(False)
             encounters_labels_raw = [asdict(label) for label in encounters_labels]
             attestation_id = add_encounter_attestation(
-                attestation_type='visit-recognition-validation',
-                user_id=user_id,
-                encounter_id=encounter._id,
-                step=phase,
-                labels=encounters_labels_raw
-            )
+                attestation_type='visit-recognition-validation', user_id=user_id,
+                entity_id=encounter._id, phase=phase, labels=encounters_labels_raw)
 
             if attestation_id:
                 attestation = get_attestation_by_id(attestation_id)
@@ -202,6 +198,135 @@ def get_attestation_by_id(_id: str, return_raw: bool = False) -> Attestation or 
     attestation_raw = get_attestation_dao_by_id(_id)
     if not attestation_raw:
         raise Exception(f"Attestation id: {_id} does not exist")
+
+    attestation = generate_attestation(**attestation_raw)
+    if return_raw:
+        return asdict(attestation)
+
+    return attestation
+
+
+def create_missing_entity_attestation(
+    user_id: str,
+    entity_id: str,
+    attestation_type: str,
+    phase: str,
+    comment: str,
+) -> str:
+    """Create an Attestation for the given entity, attestation type, phase, comment and user"""
+    valid_user_id = (
+        user_id
+        if is_valid_user_id(user_id, raise_exception=True)
+        else None
+    )
+
+    if attestation_type == 'visit-recognition-validation-missing-encounter':
+        attestation_id = missing_encounter(
+            valid_user_id,
+            entity_id,
+            phase,
+            comment
+        )
+    else:
+        attestation_id = missing_label(
+            user_id,
+            entity_id,
+            phase,
+            comment
+        )
+
+    return attestation_id
+
+
+def missing_encounter(
+    valid_user_id: str,
+    medical_record_id: str,
+    phase: str,
+    comment: str
+) -> str:
+    """Create an Attestation for the given entity, phase, comment and user"""
+    from v2.medical_record.models import is_valid_medical_record_id
+
+    valid_medical_record_id = (
+        medical_record_id
+        if is_valid_medical_record_id(medical_record_id, raise_exception=True)
+        else None
+    )
+
+    attestation_id = add_missing_entity_attestation(
+        attestation_type='visit-recognition-validation-missing-encounter',
+        user_id=valid_user_id,
+        entity_id=valid_medical_record_id,
+        phase=phase,
+        comment=comment
+    )
+
+    if attestation_id:
+        attestation = get_attestation_by_id(attestation_id)
+        return attestation._id
+
+
+def missing_label(
+    valid_user_id: str,
+    encounter_id: str,
+    phase: str,
+    comment: str
+) -> str:
+    """Create an Attestation for the given entity, phase, comment and user"""
+    from v2.encounter.models import is_valid_encounter_id
+
+    valid_encounter_id = (
+        encounter_id
+        if is_valid_encounter_id(encounter_id, raise_exception=True)
+        else None
+    )
+
+    attestation_id = add_missing_entity_attestation(
+        attestation_type='visit-recognition-validation-missing-label',
+        user_id=valid_user_id,
+        entity_id=valid_encounter_id,
+        phase=phase,
+        comment=comment
+    )
+
+    if attestation_id:
+        attestation = get_attestation_by_id(attestation_id)
+        return attestation._id
+
+
+def does_attestation_exist(
+    user_id: str,
+    entity_id: str,
+    attestation_type: str,
+    phase: str,
+    return_raw: bool = False,
+) -> Attestation or dict:
+    """Check if Attestation already exist and return its Id
+
+    Args:
+        user_id: User Id
+        entity_id: Entity User is Attesting to
+        attestation_type: Attestation type made
+        phase: phase for attestation type
+        return_raw: should return raw dict
+
+    Returns:
+        Attestation
+    """
+    attestation_raw = get_attestation_dao_by_meta_data(
+        user_id,
+        entity_id,
+        attestation_type,
+        phase,
+    )
+    if not attestation_raw:
+        raise Exception(
+            f"Attestation with a "
+            f"user_id: {user_id},"
+            f"entity_id: {entity_id},"
+            f"attestation_type: {attestation_type},"
+            f"phase: {phase},"
+            f" does not exist")
 
     attestation = generate_attestation(**attestation_raw)
     if return_raw:

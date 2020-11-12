@@ -10,6 +10,8 @@ RUN apk add --no-cache git gcc python3-dev gpgme-dev libc-dev
 
 RUN pip install -r requirements.txt
 
+RUN pip3 install dapr dapr-ext-grpc
+
 ENV ENV <ENV> 
 
 EXPOSE 5000

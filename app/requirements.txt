@@ -1,6 +1,9 @@
+aiohttp==3.7.2
 apispec==4.0.0
 apispec-webframeworks==0.5.2
 astroid==2.4.2
+async-timeout==3.0.1
+attrs==20.3.0
 bcrypt==3.2.0
 blinker==1.4
 boto3==1.15.11
@@ -9,6 +12,10 @@ certifi==2020.6.20
 cffi==1.14.3
 chardet==3.0.4
 click==7.1.2
+cloudevents==1.2.0
+dapr==0.7.0a0
+dapr-ext-grpc==0.7.0a0
+deprecation==2.1.0
 docutils==0.16
 et-xmlfile==1.0.1
 Flask==1.1.2
@@ -19,6 +26,7 @@ Flask-JWT-Extended==3.24.1
 Flask-Mail==0.9.1
 Flask-Script==2.0.6
 flask-swagger-ui==3.25.0
+grpcio==1.26.0
 idna==2.10
 isort==5.5.4
 itsdangerous==1.1.0
@@ -30,7 +38,10 @@ lml==0.0.9
 MarkupSafe==1.1.1
 marshmallow==3.8.0
 mccabe==0.6.1
+multidict==5.0.0
 openpyxl==3.0.5
+packaging==20.4
+protobuf==3.11.3
 pycparser==2.20
 pyexcel==0.6.4
 pyexcel-io==0.5.20
@@ -39,6 +50,7 @@ pyexcel-xlsx==0.5.8
 PyJWT==1.7.1
 pylint==2.6.0
 pymongo==3.11.0
+pyparsing==2.4.7
 python-dateutil==2.8.1
 PyYAML==5.3.1
 redis==3.5.3
@@ -47,7 +59,9 @@ s3transfer==0.3.3
 six==1.15.0
 texttable==1.6.3
 toml==0.10.1
+typing-extensions==3.7.4.3
 urllib3==1.25.10
 Werkzeug==1.0.1
 wrapt==1.12.1
 xlrd==1.2.0
+yarl==1.6.2

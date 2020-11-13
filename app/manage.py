@@ -20,6 +20,8 @@ from flask_mail import Mail
 import flask_excel
 from flask_swagger_ui import get_swaggerui_blueprint
 
+from dapr.ext.grpc import App, InvokeServiceRequest, InvokeServiceResponse
+
 from pymongo import MongoClient
 import redis
 import constants as const
@@ -57,6 +59,9 @@ bcrypt = Bcrypt(app)
 # Initialize Flask Manager
 manager = Manager(app)
 
+# Initialize Dapr
+dapr_app = App()
+
 # Initialize Flask Mail
 mail = Mail(app)
 app.app_context().push()
@@ -65,6 +70,7 @@ file_handler = handlers.RotatingFileHandler(f"{const.LOG_FILENAME}_{current_date
 file_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 stdout_handler = log.StreamHandler(stream=sys.stdout)
 stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
 
@@ -227,6 +233,27 @@ def open_api():
     """
     return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
 
+@dapr_app.method(name='add-batch')
+def add_batch(request: InvokeServiceRequest) -> InvokeServiceResponse:
+    """
+    This method receives data from Spark OCR Microservice.
+    :return: InvokeServiceResponse
+    """
+    print("Request to save from Spark OCR Microservice")
+    print(request.metadata, flush=True)
+    print(request.text(), flush=True)
+    return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
+
+@dapr_app.method(name='save-visit-recognition-output')
+def save_visit_recognition_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
+    """
+    This method receives data from VR Microservice.
+    :return: InvokeServiceResponse
+    """
+    print("Request to save from VR Microservice")
+    print(request.metadata, flush=True)
+    print(request.text(), flush=True)
+    return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
 
 @app.errorhandler(status.HTTP_404_NOT_FOUND)
 def not_found(e):

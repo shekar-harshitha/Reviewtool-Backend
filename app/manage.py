@@ -21,6 +21,7 @@ import flask_excel
 from flask_swagger_ui import get_swaggerui_blueprint
 
 from dapr.ext.grpc import App, InvokeServiceRequest, InvokeServiceResponse
+from dapr.clients import DaprClient
 
 from pymongo import MongoClient
 import redis
@@ -206,6 +207,42 @@ def test():
         return 0
     return 1
 
+def invoke_nlp_microservice_process_text(req_text):
+    """
+    This method invokes NLP Microservice to extract ICDs
+    :return: InvokeServiceResponse
+    """ 
+    print("Invoke NLP Microservice to extract ICDs")
+    request_body = {
+        "dataDir": "test suite/Test Sets/Set 8",
+        "rulesDir": "resources/Rules/ICD10 Txt",
+        "applyFilters": True,
+        "categList": "[3]",
+        "dateFix": True,
+        "debug": True,
+        "encoding": "UTF8",
+        "fileMode": 0,
+        "handleTags": False,
+        "icdCateg": "HCC",
+        "icdYear": 2017,
+        "negation": 1,
+        "processInputFiles": 1,
+        "rulesMode": 0,
+        "search": 1,
+        "secRec": False,
+        "stemming": True,
+        "threshold": 0,
+        "ocrText": req_text
+    }
+    with DaprClient() as dapr_client:
+        resp = dapr_client.invoke_service(
+            'nlp-microservice',
+            'icd_extraction',
+            http_verb='PUT',
+            data=json.dumps(request_body),
+        )
+        print(resp)
+    return resp
 
 @app.route("/redis-test", methods=[const.GET])
 def redis_test():
@@ -233,13 +270,13 @@ def open_api():
     """
     return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
 
-@dapr_app.method(name='add-batch')
-def add_batch(request: InvokeServiceRequest) -> InvokeServiceResponse:
+@dapr_app.method(name='save-spark-ocr-output')
+def save_spark_ocr_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
     """
     This method receives data from Spark OCR Microservice.
     :return: InvokeServiceResponse
     """
-    print("Request to save from Spark OCR Microservice")
+    print("Request to save data from Spark OCR Microservice")
     print(request.metadata, flush=True)
     print(request.text(), flush=True)
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
@@ -250,9 +287,22 @@ def save_visit_recognition_output(request: InvokeServiceRequest) -> InvokeServic
     This method receives data from VR Microservice.
     :return: InvokeServiceResponse
     """
-    print("Request to save from VR Microservice")
+    print("Request to save data from VR Microservice")
     print(request.metadata, flush=True)
-    print(request.text(), flush=True)
+    print(request.data, flush=True)
+    for visit in request.data:
+        invoke_nlp_microservice_process_text(visit.text)
+    return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
+
+@dapr_app.method(name='save-icd-extraction-output')
+def save_icd_extraction_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
+    """
+    This method receives data from NLP Microservice.
+    :return: InvokeServiceResponse
+    """
+    print("Request to save data from NLP Microservice")
+    print(request.metadata, flush=True)
+    print(request.data, flush=True)
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
 
 @app.errorhandler(status.HTTP_404_NOT_FOUND)

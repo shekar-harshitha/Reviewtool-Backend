@@ -289,7 +289,7 @@ def save_visit_recognition_output(request: InvokeServiceRequest) -> InvokeServic
     """
     print("Request to save data from VR Microservice")
     print(request.metadata, flush=True)
-    print(request.data, flush=True)
+    print(request.text(), flush=True)
     for visit in request.data:
         invoke_nlp_microservice_process_text(visit.text)
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
@@ -302,7 +302,7 @@ def save_icd_extraction_output(request: InvokeServiceRequest) -> InvokeServiceRe
     """
     print("Request to save data from NLP Microservice")
     print(request.metadata, flush=True)
-    print(request.data, flush=True)
+    print(request.text(), flush=True)
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
 
 @app.errorhandler(status.HTTP_404_NOT_FOUND)

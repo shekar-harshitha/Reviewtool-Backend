@@ -276,10 +276,20 @@ def save_spark_ocr_output(request: InvokeServiceRequest) -> InvokeServiceRespons
     This method receives data from Spark OCR Microservice.
     :return: InvokeServiceResponse
     """
-    print("Request to save data from Spark OCR Microservice")
+    print("Request to save data from Spark OCR Microservice 1")
     print(request.metadata, flush=True)
     print(request.text(), flush=True)
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
+
+@app.route("/save-spark-ocr-output", methods=[const.POST])
+def save_spark_ocr_output2(request):
+    """
+    This method receives data from Spark OCR Microservice.
+    :return: str
+    """
+    print("Request to save data from Spark OCR Microservice 2")
+    print(request, flush=True)
+    return "INVOKE_RECEIVED", 200
 
 @dapr_app.method(name='save-visit-recognition-output')
 def save_visit_recognition_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
@@ -287,12 +297,22 @@ def save_visit_recognition_output(request: InvokeServiceRequest) -> InvokeServic
     This method receives data from VR Microservice.
     :return: InvokeServiceResponse
     """
-    print("Request to save data from VR Microservice")
+    print("Request to save data from VR Microservice 1")
     print(request.metadata, flush=True)
     print(request.text(), flush=True)
     for visit in request.data:
         invoke_nlp_microservice_process_text(visit.text)
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
+
+@app.route("/save-visit-recognition-output", methods=[const.POST])
+def save_visit_recognition_output2(request):
+    """
+    This method receives data from VR Microservice.
+    :return: str
+    """
+    print("Request to save data from VR Microservice 2")
+    print(request, flush=True)
+    return "INVOKE_RECEIVED", 200
 
 @dapr_app.method(name='save-icd-extraction-output')
 def save_icd_extraction_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
@@ -300,10 +320,20 @@ def save_icd_extraction_output(request: InvokeServiceRequest) -> InvokeServiceRe
     This method receives data from NLP Microservice.
     :return: InvokeServiceResponse
     """
-    print("Request to save data from NLP Microservice")
+    print("Request to save data from NLP Microservice 1")
     print(request.metadata, flush=True)
     print(request.text(), flush=True)
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
+
+@app.route("/save-icd-extraction-output", methods=[const.PUT])
+def save_icd_extraction_output2(request):
+    """
+    This method receives data from NLP Microservice.
+    :return: str
+    """
+    print("Request to save data from NLP Microservice 2")
+    print(request, flush=True)
+    return "INVOKE_RECEIVED", 200
 
 @app.errorhandler(status.HTTP_404_NOT_FOUND)
 def not_found(e):

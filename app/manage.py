@@ -10,7 +10,7 @@ from typing import Dict
 from apispec import APISpec
 from apispec.ext.marshmallow import MarshmallowPlugin
 from apispec_webframeworks.flask import FlaskPlugin
-from flask import Flask, jsonify, make_response, Response
+from flask import request, Flask, jsonify, make_response, Response
 from flask_api import status
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims
@@ -282,14 +282,14 @@ def save_spark_ocr_output(request: InvokeServiceRequest) -> InvokeServiceRespons
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
 
 @app.route("/save-spark-ocr-output", methods=[const.POST])
-def save_spark_ocr_output2(request):
+def save_spark_ocr_output2():
     """
     This method receives data from Spark OCR Microservice.
     :return: str
     """
     print("Request to save data from Spark OCR Microservice 2")
-    print(request, flush=True)
-    return "INVOKE_RECEIVED", 200
+    print(request.get_data(), flush=True)
+    return make_response("INVOKE_RECEIVED", 200)
 
 @dapr_app.method(name='save-visit-recognition-output')
 def save_visit_recognition_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
@@ -305,14 +305,17 @@ def save_visit_recognition_output(request: InvokeServiceRequest) -> InvokeServic
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
 
 @app.route("/save-visit-recognition-output", methods=[const.POST])
-def save_visit_recognition_output2(request):
+def save_visit_recognition_output2():
     """
     This method receives data from VR Microservice.
     :return: str
     """
     print("Request to save data from VR Microservice 2")
-    print(request, flush=True)
-    return "INVOKE_RECEIVED", 200
+    print(request.get_data(), flush=True)
+    icd_extraction_result = invoke_nlp_microservice_process_text(request.get_data())
+    print("ICD Extraction")
+    print(icd_extraction_result, flush=True)
+    return make_response("INVOKE_RECEIVED", 200)
 
 @dapr_app.method(name='save-icd-extraction-output')
 def save_icd_extraction_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
@@ -326,14 +329,14 @@ def save_icd_extraction_output(request: InvokeServiceRequest) -> InvokeServiceRe
     return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
 
 @app.route("/save-icd-extraction-output", methods=[const.PUT])
-def save_icd_extraction_output2(request):
+def save_icd_extraction_output2():
     """
     This method receives data from NLP Microservice.
     :return: str
     """
     print("Request to save data from NLP Microservice 2")
-    print(request, flush=True)
-    return "INVOKE_RECEIVED", 200
+    print(request.json, flush=True)
+    return make_response("INVOKE_RECEIVED", 200)
 
 @app.errorhandler(status.HTTP_404_NOT_FOUND)
 def not_found(e):

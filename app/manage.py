@@ -289,6 +289,9 @@ def save_spark_ocr_output2():
     """
     print("Request to save data from Spark OCR Microservice 2")
     print(request.get_data(), flush=True)
+    icd_extraction_result = invoke_nlp_microservice_process_text(request.get_data())
+    print("ICD Extraction")
+    print(icd_extraction_result, flush=True)
     return make_response("INVOKE_RECEIVED", 200)
 
 @dapr_app.method(name='save-visit-recognition-output')

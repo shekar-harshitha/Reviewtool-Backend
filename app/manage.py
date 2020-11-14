@@ -289,7 +289,7 @@ def save_spark_ocr_output2():
     """
     print("Request to save data from Spark OCR Microservice 2")
     print(request.get_data(), flush=True)
-    icd_extraction_result = invoke_nlp_microservice_process_text(request.get_data())
+    icd_extraction_result = invoke_nlp_microservice_process_text(str(request.get_data(), 'utf-8'))
     print("ICD Extraction")
     print(icd_extraction_result, flush=True)
     return make_response("INVOKE_RECEIVED", 200)
@@ -315,7 +315,7 @@ def save_visit_recognition_output2():
     """
     print("Request to save data from VR Microservice 2")
     print(request.get_data(), flush=True)
-    icd_extraction_result = invoke_nlp_microservice_process_text(request.get_data())
+    icd_extraction_result = invoke_nlp_microservice_process_text(str(request.get_data(), 'utf-8'))
     print("ICD Extraction")
     print(icd_extraction_result, flush=True)
     return make_response("INVOKE_RECEIVED", 200)

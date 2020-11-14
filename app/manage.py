@@ -207,7 +207,7 @@ def test():
         return 0
     return 1
 
-def invoke_nlp_microservice_process_text(req_text):
+def invoke_nlp_microservice_process_text(req_text: str):
     """
     This method invokes NLP Microservice to extract ICDs
     :return: InvokeServiceResponse

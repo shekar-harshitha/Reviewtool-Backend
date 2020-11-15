@@ -276,8 +276,8 @@ def open_api():
     """
     return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
 
-@app.route("/save-spark-ocr-output", methods=[const.POST])
-def save_spark_ocr_output():
+@app.route("/save-spark-ocr-output_test", methods=[const.POST])
+def save_spark_ocr_output_test():
     """
     This method receives data from Spark OCR Microservice.
     :return: str
@@ -285,7 +285,7 @@ def save_spark_ocr_output():
     print("Request to save data from Spark OCR Microservice")
     print(request.get_data(), flush=True)
     icd_extraction_result = invoke_nlp_microservice_process_text(str(request.get_data(), 'utf-8'))
-    print("ICD Extraction")
+    print("ICD Extraction result")
     print(icd_extraction_result, flush=True)
     return make_response("INVOKE_RECEIVED", 200)
 
@@ -363,6 +363,7 @@ if __name__ == "__main__":
     from v2.batch import controller as v2_batch_controller
     from v2.ocr import controller as v2_ocr_controller
     from v2.errors import errors
+    from dapr import controller as dapr_controller
 
     # Initialize Exception handling
     app.register_blueprint(errors.errors)
@@ -437,7 +438,9 @@ if __name__ == "__main__":
     app.register_blueprint(
         swaggerui_blueprint, url_prefix=SWAGGER_URL
     )
-
+    app.register_blueprint(
+        dapr_controller.dapr
+    )
     with app.test_request_context():
         spec.path(view=authentication_contoller.login)
         spec.path(view=authentication_contoller.forgot_password)

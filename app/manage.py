@@ -239,7 +239,9 @@ def invoke_nlp_microservice_process_text(req_text: str):
             'nlp-microservice',
             'icd_extraction',
             http_verb='PUT',
-            data=json.dumps(request_body,indent=4)
+            http_querystring='',
+            data=json.dumps(request_body, indent=4),
+            content_type='application/json',            
         )
         print(resp)
     return resp

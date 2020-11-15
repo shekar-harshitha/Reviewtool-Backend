@@ -20,7 +20,7 @@ from flask_mail import Mail
 import flask_excel
 from flask_swagger_ui import get_swaggerui_blueprint
 
-from dapr.ext.grpc import App, InvokeServiceRequest, InvokeServiceResponse
+from dapr.ext.grpc import InvokeServiceResponse
 from dapr.clients import DaprClient
 
 from pymongo import MongoClient
@@ -59,9 +59,6 @@ bcrypt = Bcrypt(app)
 
 # Initialize Flask Manager
 manager = Manager(app)
-
-# Initialize Dapr
-dapr_app = App()
 
 # Initialize Flask Mail
 mail = Mail(app)
@@ -272,74 +269,39 @@ def open_api():
     """
     return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
 
-@dapr_app.method(name='save-spark-ocr-output')
-def save_spark_ocr_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
-    """
-    This method receives data from Spark OCR Microservice.
-    :return: InvokeServiceResponse
-    """
-    print("Request to save data from Spark OCR Microservice 1")
-    print(request.metadata, flush=True)
-    print(request.text(), flush=True)
-    return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
-
 @app.route("/save-spark-ocr-output", methods=[const.POST])
-def save_spark_ocr_output2():
+def save_spark_ocr_output():
     """
     This method receives data from Spark OCR Microservice.
     :return: str
     """
-    print("Request to save data from Spark OCR Microservice 2")
+    print("Request to save data from Spark OCR Microservice")
     print(request.get_data(), flush=True)
     icd_extraction_result = invoke_nlp_microservice_process_text(str(request.get_data(), 'utf-8'))
     print("ICD Extraction")
     print(icd_extraction_result, flush=True)
     return make_response("INVOKE_RECEIVED", 200)
-
-@dapr_app.method(name='save-visit-recognition-output')
-def save_visit_recognition_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
-    """
-    This method receives data from VR Microservice.
-    :return: InvokeServiceResponse
-    """
-    print("Request to save data from VR Microservice 1")
-    print(request.metadata, flush=True)
-    print(request.text(), flush=True)
-    for visit in request.data:
-        invoke_nlp_microservice_process_text(visit.text)
-    return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
 
 @app.route("/save-visit-recognition-output", methods=[const.POST])
-def save_visit_recognition_output2():
+def save_visit_recognition_output():
     """
     This method receives data from VR Microservice.
     :return: str
     """
-    print("Request to save data from VR Microservice 2")
+    print("Request to save data from VR Microservice")
     print(request.get_data(), flush=True)
     icd_extraction_result = invoke_nlp_microservice_process_text(str(request.get_data(), 'utf-8'))
     print("ICD Extraction")
     print(icd_extraction_result, flush=True)
     return make_response("INVOKE_RECEIVED", 200)
 
-@dapr_app.method(name='save-icd-extraction-output')
-def save_icd_extraction_output(request: InvokeServiceRequest) -> InvokeServiceResponse:
-    """
-    This method receives data from NLP Microservice.
-    :return: InvokeServiceResponse
-    """
-    print("Request to save data from NLP Microservice 1")
-    print(request.metadata, flush=True)
-    print(request.text(), flush=True)
-    return InvokeServiceResponse(b'INVOKE_RECEIVED', "text/plain; charset=UTF-8")
-
 @app.route("/save-icd-extraction-output", methods=[const.PUT])
-def save_icd_extraction_output2():
+def save_icd_extraction_output():
     """
     This method receives data from NLP Microservice.
     :return: str
     """
-    print("Request to save data from NLP Microservice 2")
+    print("Request to save data from NLP Microservice")
     print(request.json, flush=True)
     return make_response("INVOKE_RECEIVED", 200)
 

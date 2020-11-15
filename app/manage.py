@@ -243,7 +243,7 @@ def invoke_nlp_microservice_process_text(req_text: str):
             data=json.dumps(request_body, indent=4),
             content_type='application/json',            
         )
-        print(resp)
+        print(resp, flush=True)
     return resp
 
 @app.route("/redis-test", methods=[const.GET])

@@ -169,7 +169,6 @@ def run():
     Main Function that starts the Flask App.
     """
     # init_apispec(app)
-    test_nlp_microservice_invocation()
     app.run(
         debug=app.config.get(const.DEBUG),
         host=app.config.get(const.HOST_IP),
@@ -245,6 +244,7 @@ def invoke_nlp_microservice_process_text(req_text: str):
     return resp
 
 def test_nlp_microservice_invocation():
+    print("Invoke NLP Microservice to extract ICDs")
     text = 'WALEED F. NEMER, M.D\\n908 E. WATERLOO RD\\nSUITE 1A\\nAKRON, OH 44306\\nPhone 3307734500 Fax 3307734515\\n\\nROSE A BAKER (11/9/1935)                                        Jul 31, 2018 Tue 09:23 AM\\n\\n# OSTEOARTHROSIS UNSPECIFIED WHETHER GENERALIZED OR LOCALIZED (000):\\n# CALCANEAL SPUR (M77.30):\\n#NO CURRENT ACTIVE DIAGNOSES\\n\\n# Radiculopathy (G54.9):\\n\\n# Back pain (M54.9):\\n\\n# Ankle edema (R60.0):\\n\\n# Lumbar radiculopathy (M54.16):\\n\\n# Lumbosacral radiculopathy (M54.17):\\n\\n. PLAN:RECENT MEDICAL ISSUES WITH MANAGEMENT:\\n\\nXXXXXKXKXKKKKXKKKKKKXKKKKK KKK KKK\\n\\nRE:POST NASAL DRIP:RECOMMEND BENEDRYL 25MG /QHS\\n\\nFlonase inhaler one puff in each nostril b.i.d.\\n\\nRE:INSOMNIA\\"\\n\\nDiscussed with the patient all the possible causes of insomnia and sleep disorders. Recommended\\nabstaining from all caffiene products and alcohol. Provided educational materials related to the diagnosis and\\ntreatment of insomnia and sleep disorders.\\n\\nIn light of uncontrolled hypertension, IMPROVED CONTINUE\\nSTRICT LOW SALT DIET AND WT REDUCTION\\n\\nPORTABLE ARTERIAL DOPPLER WAS PERFORMED WITH GOOD PERIPHERAL PULSES\\n\\nS/P TRIGGER POINT INJECTIONSX2\\n\\nDiscussed low salt diet, weight, and exersice. Stressed life style modifications. Discussed all the possible\\ncomplications of hypertension, including and not restricted to CAD, hypertensive nephropathy, and CVA.\\nProvided educational material related to the diagnosis and treatment of hypertension.\\n\\nCQI: Hypertension Quality measures:\\n\\nPatient had BP recorded at each visit.\\n\\nPatient had BP <140/90.\\n\\nWhenever SBP > 140 or DBP > 90, a plan of care was documented.\\n\\nRE:ARTHRITIC JOINTS,CELEBREX 200MG /DAY\\n\\nC/O OCCASIONAL LT KNEE PAIN//INITIATED CONSERVATIVE TREATMENT&HEAT THERAPY WITH\\nJOINT EXERCISES//\\n\\n \\n\\nRE: BACK PAIN :: , IMPROVED /CELEBREX 200 mg with food daily.      educated for back exercises and\\nHeat therapy //RECOMMEND BACK BRACE/ REV: XRAYS L/S SPINE,CONSISTENT WITH DJD /\\n\\nLOST 3POUNDS AGAIN ,BMI greater than 30.Discussed with the patient means for weight\\nreduction,/EDUCATED REGARDING CALORIE COUNT /INSTRUCTED TO DECREASE CALORIE INTAKE\\nBY 400 CALORIE /DAY XXXALSO COMPLEMENTED WITH EXERCISING THREE TIMES /WEEK ,ONE'
     icd_extraction_result = invoke_nlp_microservice_process_text(text)
     print("ICD Extraction result")
@@ -296,10 +296,11 @@ def save_visit_recognition_output_test():
     :return: str
     """
     print("Request to save data from VR Microservice")
-    print(request.get_data(), flush=True)
-    icd_extraction_result = invoke_nlp_microservice_process_text(str(request.get_data(), 'utf-8'))
-    print("ICD Extraction")
-    print(icd_extraction_result, flush=True)
+    print(request.json, flush=True)
+    # test_nlp_microservice_invocation()
+    # icd_extraction_result = invoke_nlp_microservice_process_text(str(request.get_data(), 'utf-8'))
+    # print("ICD Extraction")
+    # print(icd_extraction_result, flush=True)
     return make_response("INVOKE_RECEIVED", 200)
 
 @app.route("/save-icd-extraction-output", methods=[const.PUT])
@@ -310,7 +311,7 @@ def save_icd_extraction_output():
     """
     print("Request to save data from NLP Microservice")
     print(request.json, flush=True)
-    return make_response("INVOKE_RECEIVED", 200)
+    return make_response(request.json, 200)
 
 @app.errorhandler(status.HTTP_404_NOT_FOUND)
 def not_found(e):

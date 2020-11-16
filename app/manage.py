@@ -276,7 +276,7 @@ def open_api():
     """
     return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
 
-@app.route("/save-spark-ocr-output_test", methods=[const.POST])
+@app.route("/save-spark-ocr-output", methods=[const.POST])
 def save_spark_ocr_output_test():
     """
     This method receives data from Spark OCR Microservice.

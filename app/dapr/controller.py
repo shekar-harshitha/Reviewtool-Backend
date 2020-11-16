@@ -16,6 +16,22 @@ from v2.medical_record.schema import (
 from v2.medical_record.service import (
     create_medical_record
 )
+from v2.encounter.schema import (
+    APIAddEncounterRequestSchema,
+    APIIsEncounterValidRequestSchema,
+    ListOfEncounters,
+    Encounter,
+    APIUpdateEncounterResponseSchema,
+    APIUpdateEncounterLabelRequestSchema,
+    APIUpdateEncounterLabelResponseSchema
+)
+from v2.encounter.service import (
+    create_encounter,
+    get_encounters_by_medical_record_id,
+    update_encounter_validation,
+    get_encounter_by_id,
+    update_encounter_labels
+)
 
 dapr = Blueprint("dapr", __name__)
 
@@ -73,5 +89,35 @@ def save_spark_ocr_medical_record_output() -> Response:
     response_schema = APIAddMedicalRecordResponseSchema()
     validated_request = request_schema.load(request.json)
     response_dict = create_medical_record(**validated_request)
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+@dapr.route("/save-visit-recognition-output", methods=["POST"])
+def save_visit_recognition_output() -> Response:
+    """
+    This method receives Encounter data from Visit Recognition Microservice.
+    ---
+    post:
+        description: Create an encounter. Requires the MedicalRecord id and Encounter start/end page
+            ids.
+            You have an option of providing a list of Labels for visit recognition.
+        parameters: []
+        requestBody:
+            content:
+                application/json:
+                    schema: APIAddEncounterRequestSchema
+        responses:
+            "200":
+                description: created encounter data
+                content:
+                    application/json:
+                        schema: Encounter
+    """
+    print("Request to save Encounter data from Visit Recognition Microservice")
+    print(request.json, flush=True)
+    request_schema = APIAddEncounterRequestSchema()
+    response_schema = Encounter()
+    validated_request = request_schema.load(request.json)
+    response_dict = create_encounter(**validated_request)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)

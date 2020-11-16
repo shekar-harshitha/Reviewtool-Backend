@@ -289,8 +289,8 @@ def save_spark_ocr_output_test():
     print(icd_extraction_result, flush=True)
     return make_response("INVOKE_RECEIVED", 200)
 
-@app.route("/save-visit-recognition-output", methods=[const.POST])
-def save_visit_recognition_output():
+@app.route("/save-visit-recognition-output-test", methods=[const.POST])
+def save_visit_recognition_output_test():
     """
     This method receives data from VR Microservice.
     :return: str

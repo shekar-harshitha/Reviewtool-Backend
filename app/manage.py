@@ -20,7 +20,7 @@ from flask_mail import Mail
 import flask_excel
 from flask_swagger_ui import get_swaggerui_blueprint
 
-from dapr.ext.grpc import InvokeServiceResponse
+from dapr.ext.grpc import App, InvokeServiceRequest, InvokeServiceResponse
 from dapr.clients import DaprClient
 
 from pymongo import MongoClient
@@ -276,18 +276,6 @@ def open_api():
     """
     return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
 
-@app.route("/save-spark-ocr-output", methods=[const.POST])
-def save_spark_ocr_output_test():
-    """
-    This method receives data from Spark OCR Microservice.
-    :return: str
-    """
-    print("Request to save data from Spark OCR Microservice")
-    print(request.get_data(), flush=True)
-    icd_extraction_result = invoke_nlp_microservice_process_text(str(request.get_data(), 'utf-8'))
-    print("ICD Extraction result")
-    print(icd_extraction_result, flush=True)
-    return make_response("INVOKE_RECEIVED", 200)
 
 @app.route("/save-visit-recognition-output-test", methods=[const.POST])
 def save_visit_recognition_output_test():
@@ -311,6 +299,16 @@ def save_icd_extraction_output():
     """
     print("Request to save data from NLP Microservice")
     print(request.json, flush=True)
+    return make_response(request.json, 200)
+
+@app.route("/save-icd-extraction-text", methods=[const.PUT])
+def save_icd_extraction_text():
+    """
+    This method receives data from NLP Microservice.
+    :return: str
+    """
+    print("Request to save data from NLP Microservice ")
+    print(request.get_data(), flush=True)
     return make_response(request.json, 200)
 
 @app.errorhandler(status.HTTP_404_NOT_FOUND)
@@ -363,8 +361,8 @@ if __name__ == "__main__":
     from v2.label import controller as v2_label_controller
     from v2.batch import controller as v2_batch_controller
     from v2.ocr import controller as v2_ocr_controller
-    from v2.errors import errors
     from dapr import controller as dapr_controller
+    from v2.errors import errors
 
     # Initialize Exception handling
     app.register_blueprint(errors.errors)
@@ -437,10 +435,10 @@ if __name__ == "__main__":
         mapping_controller.mapping, url_prefix="/mapping"
     )
     app.register_blueprint(
-        swaggerui_blueprint, url_prefix=SWAGGER_URL
+        dapr_controller.dapr
     )
     app.register_blueprint(
-        dapr_controller.dapr
+        swaggerui_blueprint, url_prefix=SWAGGER_URL
     )
     with app.test_request_context():
         spec.path(view=authentication_contoller.login)

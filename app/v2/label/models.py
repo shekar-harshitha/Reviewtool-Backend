@@ -70,7 +70,7 @@ def generate_label(
     )
 
 
-def is_valid_label_id(label_id: str, raise_exception: bool = False):
+def is_valid_label_id(label_id: str, raise_exception: bool = False) -> bool:
     """Validate Label id exist.
 
     Args:

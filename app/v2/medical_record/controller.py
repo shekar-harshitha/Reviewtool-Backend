@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""v2.batch.controller.py
+"""v2.medical_record.controller.py
 
-This module handles the api layer for all batch CRUD methods.
+This module handles the api layer for all MedicalRecord CRUD methods.
 """
 from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required

@@ -211,6 +211,7 @@ def update_encounter_dao(encounter: dict) -> str or None:
         if raw_encounters.modified_count > 0:
             return encounter_dao.__getattribute__("_id")
 
+        encounter_v2_logger.warning(f"{raw_encounters}")
         return None
     except Exception as error:
         encounter_v2_logger.exception(error)

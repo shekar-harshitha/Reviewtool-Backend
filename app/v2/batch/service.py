@@ -12,8 +12,8 @@ from v2.batch.models import (
     update_batch_dao,
     is_valid_batch_id,
 )
-from v2.medical_record.models import get_medical_records_by_batch_id
-from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record
+from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record, \
+    get_medical_records_by_batch_id_with_status
 from v2.models import MONGO_ID
 
 
@@ -233,12 +233,17 @@ def get_medical_records(batch_id: str) -> list:
     Returns:
         list of all MedicalRecords
     """
-    validated_batch_id = batch_id if validate_batch_id(batch_id, True) else None
+    validated_batch_id = (
+        batch_id
+        if validate_batch_id(batch_id, True)
+        else None
+    )
 
-    raw_medical_records = get_medical_records_by_batch_id(validated_batch_id)
+    raw_medical_records = get_medical_records_by_batch_id_with_status(validated_batch_id)
 
     validated_medical_records = [
-        asdict(generate_medical_record(**medical_record)) for medical_record in raw_medical_records
+        asdict(medical_record)
+        for medical_record in raw_medical_records
     ]
 
     return validated_medical_records

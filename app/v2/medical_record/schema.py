@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v2.batch.schema.py
+"""v2.medical_record.schema.py
 
 This module contains the schemas for the applications api layer.
 """
@@ -21,6 +21,8 @@ class MedicalRecord(CamelCaseSchema):
     )
     comment = fields.Str(required=False)
     total_pages = fields.Int(required=False)
+    state_id = fields.Str(required=False)
+    assigned_id = fields.Str(required=False)
 
 
 class APIAddMedicalRecordRequestSchema(CamelCaseSchema):

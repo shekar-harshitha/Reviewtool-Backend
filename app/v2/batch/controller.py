@@ -20,7 +20,8 @@ from v2.batch.service import (
     create_batch,
     get_all_batches,
     get_batch_by_id,
-    update_batch_by_batch_id, get_medical_records,
+    update_batch_by_batch_id,
+    get_medical_records
 )
 from v2.medical_record.constants import MEDICAL_RECORDS
 from v2.medical_record.schema import APIListOfMedicalRecordResponseSchema
@@ -168,6 +169,8 @@ def update_batch(batch_id: str) -> Response:
 
 
 @batches.route("/<batch_id>/medical-records")
+@jwt_required
+@admin_required
 def get_batches_medical_records(batch_id: str) -> Response:
     """
     Get a MedicalRecord by MedicalRecord Id as a list of batches.

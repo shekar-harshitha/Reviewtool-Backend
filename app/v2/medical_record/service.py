@@ -4,12 +4,17 @@
 This module contains the business logic for MedicalRecords
 """
 from dataclasses import dataclass, field, asdict
+from typing import List
 
 from v2.medical_record.models import (
     is_valid_medical_record_id,
     add_medical_record,
     get_medical_record_doa_by_id,
-    update_medical_record_dao,
+    update_medical_record_dao, get_medical_records_by_batch_id,
+)
+from v2.medical_record_status.service import (
+    create_medical_record_status,
+    get_current_medical_record_status_by_medical_record_id,
 )
 from v2.models import MONGO_ID
 from v2.ocr.service import validate_list_of_record_content_id
@@ -25,6 +30,9 @@ class MedicalRecord:
     comment: str = field(default='')
     record_content: list = field(default_factory=list)
     total_pages: int = field(default=0)
+    # The below keys are populated when we call the with_status method
+    state_id: str = field(default=-1)
+    assigned_id: str = field(default=-1)
 
     def add_record_content_ids(self, record_content: list):
         """Validate and add all ocr page id's"""
@@ -35,6 +43,15 @@ class MedicalRecord:
         """Update comment on MedicalRecord"""
         self.comment = comment
 
+    def get_current_status(self):
+        """Get Current Status of MedicalRecord"""
+        current_medical_record_status = get_current_medical_record_status_by_medical_record_id(
+            self._id
+        )
+        self.state_id = current_medical_record_status.state
+        self.assigned_id = current_medical_record_status.assignee
+        return self
+
 
 def generate_medical_record(
     _id: str,
@@ -42,6 +59,8 @@ def generate_medical_record(
     s3_url: str,
     batch_id: str,
     record_content: list,
+    state_id: str = None,
+    assigned_id: str = None,
     **kwargs,
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -52,6 +71,8 @@ def generate_medical_record(
         s3_url: link to s3 url
         batch_id: database id for parent batch
         record_content: list of id's for ocr pages
+        state_id: data base id for workflow status
+        assigned_id: data base id for user Medical Record is assigned too.
 
     Returns:
         MedicalRecord
@@ -67,6 +88,8 @@ def generate_medical_record(
         batch_id=batch_id,
         record_content=record_content,
         total_pages=total_pages,
+        state_id=state_id,
+        assigned_id=assigned_id
     )
 
 
@@ -114,6 +137,7 @@ def create_medical_record(
 
     if medical_record_id:
         medical_record = get_medical_record_by_id(medical_record_id, return_raw=True)
+        create_medical_record_status(medical_record_id)
         batch.add_medical_records([medical_record[MONGO_ID]])
         update_batch(batch)
 
@@ -122,19 +146,22 @@ def create_medical_record(
     raise Exception(f'unable to find medical_record_id with id:{medical_record_id} after creation')
 
 
-def get_medical_record_by_id(_id: str, return_raw: bool = False) -> MedicalRecord or dict:
+def get_medical_record_by_id(
+    medical_record_id: str,
+    return_raw: bool = False
+) -> MedicalRecord or dict:
     """Get MedicalRecord by ID
 
     Args:
-        _id: OCR page id
+        medical_record_id: MedicalRecord id
         return_raw: should be returned as a dict
 
     Returns:
         MedicalRecord or dict representation
     """
-    medical_record_raw = get_medical_record_doa_by_id(_id)
+    medical_record_raw = get_medical_record_doa_by_id(medical_record_id)
     if not medical_record_raw:
-        raise Exception(f"MedicalRecord id:{_id} does not exist")
+        raise Exception(f"MedicalRecord id:{medical_record_id} does not exist")
 
     medical_record = generate_medical_record(**medical_record_raw)
     if return_raw:
@@ -184,3 +211,22 @@ def update_medical_record(medical_record) -> MedicalRecord:
         return get_medical_record_by_id(medical_record_id)
 
     raise Exception(f"MedicalRecord Id:{raw_medical_record[MONGO_ID]} was not updated")
+
+
+def get_medical_records_by_batch_id_with_status(batch_id: str) -> List[MedicalRecord]:
+    """Get all MedicalRecords by Batch id
+
+    Args:
+        batch_id: Batch database id
+
+    Returns:
+        MedicalRecord list
+    """
+    raw_medical_records = get_medical_records_by_batch_id(batch_id)
+
+    medical_records_with_status = [
+        generate_medical_record(**raw_medical_record).get_current_status()
+        for raw_medical_record in raw_medical_records
+    ]
+
+    return medical_records_with_status

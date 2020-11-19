@@ -90,9 +90,9 @@ def add_medical_record(
             s3_url=s3_url,
             batch_id=batch_id,
         )
-        raw_batch = medical_record_dao.as_dao_dic()
-        batch_entry = db[MEDICAL_RECORD_COLLECTION].insert_one(raw_batch)
-        return str(batch_entry.inserted_id)
+        raw_medical_record = medical_record_dao.as_dao_dic()
+        medical_record_entry = db[MEDICAL_RECORD_COLLECTION].insert_one(raw_medical_record)
+        return str(medical_record_entry.inserted_id)
     except Exception as error:
         medical_record_v2_logger.exception(error)
         raise Exception(error)
@@ -206,7 +206,7 @@ def update_medical_record_dao(medical_record: dict) -> str or None:
     """
     try:
         medical_record_dao = generate_medical_record_dao(**medical_record)
-        db_filter = {MONGO_ID: medical_record_dao.__getattribute__("_id")}
+        db_filter = {MONGO_ID: medical_record_dao.__getattribute__(MONGO_ID)}
         raw_encounters = db[MEDICAL_RECORD_COLLECTION].update_one(
             db_filter,
             {
@@ -214,7 +214,7 @@ def update_medical_record_dao(medical_record: dict) -> str or None:
             }
         )
         if raw_encounters.modified_count > 0:
-            return medical_record_dao.__getattribute__("_id")
+            return medical_record_dao.__getattribute__(MONGO_ID)
 
         return None
     except Exception as error:

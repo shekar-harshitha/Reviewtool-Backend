@@ -72,7 +72,7 @@ def save_batch_document() -> Response:
     validated_request = request_schema.load(request.json)
     response_dict = create_batch(**validated_request)
     validated_response = response_schema.dump(response_dict)
-    return make_response(validated_response, 200)
+    return make_response(validated_response, 201)
 
 @dapr.route("/update-batch-document/<batch_id>", methods=["PUT"])
 def update_batch_document(batch_id: str) -> Response:
@@ -134,7 +134,7 @@ def save_spark_ocr_medical_record_output() -> Response:
     validated_request = request_schema.load(request.json)
     response_dict = create_medical_record(**validated_request)
     validated_response = response_schema.dump(response_dict)
-    return make_response(validated_response, 200)
+    return make_response(validated_response, 201)
 
 @dapr.route("/update-medical-record-document/<medical_record_id>", methods=["PUT"])
 def update_medical_record_document(medical_record_id: str) -> Response:
@@ -193,7 +193,7 @@ def save_spark_ocr_data() -> Response:
     validated_request = request_schema.load(request.json)
     response_dict = create_ocr_page(**validated_request)
     validated_response = response_schema.dump(response_dict)
-    return make_response(validated_response, 200)
+    return make_response(validated_response, 201)
 
 @dapr.route("/dapr-save-encounter-data", methods=["POST"])
 def save_visit_recognition_output() -> Response:
@@ -223,5 +223,5 @@ def save_visit_recognition_output() -> Response:
     validated_request = request_schema.load(request.json)
     response_dict = create_encounter(**validated_request)
     validated_response = response_schema.dump(response_dict)
-    return make_response(validated_response, 200)
+    return make_response(validated_response, 201)
 

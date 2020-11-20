@@ -7,11 +7,21 @@ from flask import Blueprint, Response, make_response, request
 from flask_jwt_extended import jwt_required
 
 import constants as const
-from v2.attestation.constants import ATTESTATION_V2, ATTESTATION
-from v2.attestation.schema import APICreateAttestationRequest, APIListOfAttestationResponse, \
-    APIListOfAttestationIDsResponse, APICreateMissingEntityAttestationRequest
-from v2.attestation.service import create_attestation, get_attestation_by_id, \
+from v2.attestation.constants import (
+    ATTESTATION_V2,
+    ATTESTATION
+)
+from v2.attestation.schema import (
+    APICreateAttestationRequest,
+    APIListOfAttestationResponse,
+    APIListOfAttestationIDsResponse,
+    APICreateMissingEntityAttestationRequest
+)
+from v2.attestation.service import (
+    create_attestation,
+    get_attestation_by_id,
     create_missing_entity_attestation
+)
 
 attestation = Blueprint(ATTESTATION_V2, __name__)
 
@@ -84,7 +94,7 @@ def get_attestation_by_id_request(attestation_id) -> Response:
 
 @attestation.route("/missing-entity", methods=[const.POST])
 @jwt_required
-def post_missing_entity() -> Response:
+def post_escalation_attestation() -> Response:
     """
     Create an Attestation for missing Encounter or Label
     ---

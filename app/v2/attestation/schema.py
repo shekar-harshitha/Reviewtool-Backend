@@ -25,6 +25,7 @@ class APICreateMissingEntityAttestationRequest(CamelCaseSchema):
     attestation_type = fields.Str(required=True, validate=must_not_be_blank)
     phase = fields.Str(required=True, validate=must_not_be_blank)
     comment = fields.Str(required=True, validate=must_not_be_blank)
+    reason = fields.Str(required=False)
 
 
 class APIListOfAttestationResponse(CamelCaseSchema):

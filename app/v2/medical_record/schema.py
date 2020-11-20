@@ -23,6 +23,9 @@ class MedicalRecord(CamelCaseSchema):
     total_pages = fields.Int(required=False)
     state_id = fields.Str(required=False)
     assigned_id = fields.Str(required=False)
+    year = fields.Str(required=False)
+    plan = fields.Str(required=False)
+    type = fields.Str(required=False)
 
 
 class APIAddMedicalRecordRequestSchema(CamelCaseSchema):

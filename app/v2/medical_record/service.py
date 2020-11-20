@@ -30,9 +30,13 @@ class MedicalRecord:
     comment: str = field(default='')
     record_content: list = field(default_factory=list)
     total_pages: int = field(default=0)
-    # The below keys are populated when we call the with_status method
+    # The below keys are populated when we call the get_current_status method
     state_id: str = field(default=-1)
     assigned_id: str = field(default=-1)
+    # The below keys are populated when we call the get_batch_meta method
+    year: str = field(default=None)
+    plan: str = field(default=None)
+    type: str = field(default=None)
 
     def add_record_content_ids(self, record_content: list):
         """Validate and add all ocr page id's"""
@@ -52,6 +56,18 @@ class MedicalRecord:
         self.assigned_id = current_medical_record_status.assignee
         return self
 
+    def get_batch_meta(self):
+        """populate batch meta data"""
+        year, plan, _type = get_medical_record_batch_meta_data_by_medical_record(self)
+        self.year = year
+        self.plan = plan
+        self.type = _type
+        return self
+
+    def get_is_vr_validated(self):
+        """populate vr_validated_flag"""
+        return self
+
 
 def generate_medical_record(
     _id: str,
@@ -59,8 +75,6 @@ def generate_medical_record(
     s3_url: str,
     batch_id: str,
     record_content: list,
-    state_id: str = None,
-    assigned_id: str = None,
     **kwargs,
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -71,8 +85,6 @@ def generate_medical_record(
         s3_url: link to s3 url
         batch_id: database id for parent batch
         record_content: list of id's for ocr pages
-        state_id: data base id for workflow status
-        assigned_id: data base id for user Medical Record is assigned too.
 
     Returns:
         MedicalRecord
@@ -88,8 +100,7 @@ def generate_medical_record(
         batch_id=batch_id,
         record_content=record_content,
         total_pages=total_pages,
-        state_id=state_id,
-        assigned_id=assigned_id
+        **kwargs
     )
 
 
@@ -163,7 +174,9 @@ def get_medical_record_by_id(
     if not medical_record_raw:
         raise Exception(f"MedicalRecord id:{medical_record_id} does not exist")
 
-    medical_record = generate_medical_record(**medical_record_raw)
+    medical_record = generate_medical_record(
+        **medical_record_raw
+    ).get_current_status().get_batch_meta()
     if return_raw:
         return asdict(medical_record)
 
@@ -230,3 +243,27 @@ def get_medical_records_by_batch_id_with_status(batch_id: str) -> List[MedicalRe
     ]
 
     return medical_records_with_status
+
+
+def get_medical_record_batch_meta_data_by_medical_record(
+        medical_record: MedicalRecord
+) -> (str, str, str):
+    """Get the Batch the MedicalRecord is related too by Batch id
+
+    Args:
+        medical_record: MedicalRecord Object
+
+    Returns:
+        year, plan, type
+    """
+    from v2.batch.service import get_batch_by_id
+
+    batch_id = medical_record.batch_id
+
+    batch = get_batch_by_id(batch_id)
+
+    plan = batch.plan
+    _type = batch.type
+    year = batch.year
+
+    return year, plan, _type

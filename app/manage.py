@@ -4,6 +4,7 @@ import os
 import sys
 import unittest
 import json
+import requests
 from functools import wraps
 from datetime import datetime
 from typing import Dict
@@ -276,6 +277,45 @@ def open_api():
     """
     return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
 
+@app.route("/invoke-nlp-microservice", methods=[const.POST])
+def invoke_nlp_microservice():
+    """
+    This method invokes NLP microservice using output binding.
+    :return: json
+    """
+    print("Request to invoke NLP Microservice using output binding")
+    dapr_port = os.getenv("DAPR_HTTP_PORT", 3500)
+    dapr_url = "http://localhost:{}/v1.0/bindings/nlp-binding".format(dapr_port)
+    request_body = {
+        "dataDir": "test suite/Test Sets/Set 8",
+        "rulesDir": "resources/Rules/ICD10 Txt",
+        "applyFilters": True,
+        "categList": "[3]",
+        "dateFix": True,
+        "debug": True,
+        "encoding": "UTF8",
+        "fileMode": 0,
+        "handleTags": False,
+        "icdCateg": "HCC",
+        "icdYear": 2017,
+        "negation": 1,
+        "processInputFiles": 1,
+        "rulesMode": 0,
+        "search": 1,
+        "secRec": False,
+        "stemming": True,
+        "threshold": 0,
+        "ocrTexts": request.json.text
+    }
+    payload = { "data": request_body, "operation": "create" }
+    try:
+        response = requests.post(dapr_url, json=payload)
+        print("ICD Extraction result")
+        print(response, flush=True)
+        return make_response({"sucess":True}, 200)
+    except Exception as e:
+        print(e, flush=True)
+        return make_response({"sucess":False}, 500)
 
 @app.route("/save-visit-recognition-output-test", methods=[const.POST])
 def save_visit_recognition_output_test():

@@ -18,4 +18,4 @@ class LabelMetaData(CamelCaseSchema):
 
 class ListOfLabelMetaData(CamelCaseSchema):
     """List of LabelMetaData Schema"""
-    labels: fields.List(fields.Nested(LabelMetaData, required=True))
+    labels = fields.List(fields.Nested(LabelMetaData, required=True))

@@ -25,16 +25,18 @@ class Attestation:
     entity_id: str
     comment: str
     type: str
+    reason: str
 
 
 def generate_attestation(
+    _id: str,
     user_id: str,
     phase: str,
     labels: list,
     entity_id: str,
     type: str,
     comment: str = '',
-    _id: str = -1,
+    reason: str = '',
 ) -> Attestation:
     """Generate Attestation"""
     return Attestation(
@@ -44,6 +46,7 @@ def generate_attestation(
         type=type,
         labels=[Label(**label) for label in labels],
         comment=comment,
+        reason=reason,
         _id=_id
     )
 
@@ -138,7 +141,7 @@ def create_visit_recognition_validation_attestation(
 
             if attestation_id:
                 attestation = get_attestation_by_id(attestation_id)
-                attestations_ids.append(attestation._id)
+                attestations_ids.append(str(attestation._id))
 
     elif phase == 'step-2':
         # - Validate attestation_id belongs to Encounter record
@@ -155,7 +158,7 @@ def create_visit_recognition_validation_attestation(
 
         if attestation_id:
             attestation = get_attestation_by_id(attestation_id)
-            attestations_ids.append(attestation._id)
+            attestations_ids.append(str(attestation._id))
 
     elif phase == 'step-3':
         # - Validate attestation_id belongs to Medical record
@@ -175,7 +178,7 @@ def create_visit_recognition_validation_attestation(
 
             if attestation_id:
                 attestation = get_attestation_by_id(attestation_id)
-                attestations_ids.append(attestation._id)
+                attestations_ids.append(str(attestation._id))
 
     return attestations_ids
 
@@ -212,6 +215,7 @@ def create_missing_entity_attestation(
     attestation_type: str,
     phase: str,
     comment: str,
+    reason: str = None,
 ) -> str:
     """Create an Attestation for the given entity, attestation type, phase, comment and user"""
     valid_user_id = (
@@ -227,12 +231,20 @@ def create_missing_entity_attestation(
             phase,
             comment
         )
-    else:
+    elif attestation_type == 'visit-recognition-validation-missing-label':
         attestation_id = missing_label(
             user_id,
             entity_id,
             phase,
             comment
+        )
+    elif attestation_type == 'final-review':
+        attestation_id = final_review_escalation(
+            user_id,
+            entity_id,
+            phase,
+            comment,
+            reason
         )
 
     return attestation_id
@@ -287,6 +299,36 @@ def missing_label(
         entity_id=valid_encounter_id,
         phase=phase,
         comment=comment
+    )
+
+    if attestation_id:
+        attestation = get_attestation_by_id(attestation_id)
+        return attestation._id
+
+
+def final_review_escalation(
+    valid_user_id: str,
+    entity_id: str,
+    phase: str,
+    comment: str,
+    reason: str,
+) -> Attestation or dict:
+    """Create Final Review Escalation"""
+    from v2.medical_record.models import is_valid_medical_record_id
+
+    valid_medical_record_id = (
+        entity_id
+        if is_valid_medical_record_id(entity_id, raise_exception=True)
+        else None
+    )
+
+    attestation_id = add_missing_entity_attestation(
+        attestation_type='visit-recognition-validation-missing-label',
+        user_id=valid_user_id,
+        entity_id=valid_medical_record_id,
+        phase=phase,
+        comment=comment,
+        reason=reason,
     )
 
     if attestation_id:

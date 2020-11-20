@@ -213,10 +213,8 @@ def get_current_medical_status(raw_medical_record_status: dict) -> dict:
         state_history_2_time = state_history_2.time_stamp
 
         if state_history_1_time > state_history_2_time:
-            print("state_history_1", state_history_1)
             return state_history_1
 
-        print("state_history_2", state_history_2)
         return state_history_2
 
     medical_record_status_dao = generate_medical_record_status_dao(

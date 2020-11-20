@@ -25,6 +25,7 @@ class AttestationDAO(DAOAbstract):
     type: str
     labels: List[LabelDAO] = field(default=List)
     comment: str = field(default='')
+    reason: str = field(default='')
     _id: str or ObjectId = field(default=-1)
 
 
@@ -36,6 +37,7 @@ def generate_attestation_dao(
     labels: list = None,
     comment: str = '',
     _id: str = -1,
+    reason: str = '',
     **kwargs
 ) -> AttestationDAO:
     """Generate AttestationDAO
@@ -48,6 +50,7 @@ def generate_attestation_dao(
         entity_id: id for document we are creating attestation
         comment: user comment for attestation if any.
         _id: defaults to -1 identifies a newly generated encounter
+        reason: enum of reasons attestation was created
 
     Returns:
         PositionDAO
@@ -63,7 +66,8 @@ def generate_attestation_dao(
         entity_id=ObjectId(entity_id),
         type=type,
         comment=comment,
-        _id=_id
+        _id=_id,
+        reason=reason
     )
 
 
@@ -110,6 +114,7 @@ def add_missing_entity_attestation(
     entity_id: str,
     phase: str,
     comment: str,
+    reason: str = None,
 ) -> str:
     """Create an attestation for a missing entity
 
@@ -122,7 +127,8 @@ def add_missing_entity_attestation(
             type=attestation_type,
             phase=phase,
             comment=comment,
-            entity_id=entity_id
+            entity_id=entity_id,
+            reason=reason,
         )
         raw_attestation = attestation_dao.as_dao_dic()
         attestation_entry = db[

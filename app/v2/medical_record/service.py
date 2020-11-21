@@ -147,7 +147,11 @@ def create_medical_record(
     )
 
     if medical_record_id:
-        medical_record = get_medical_record_by_id(medical_record_id, return_raw=True)
+        medical_record = get_medical_record_by_id(
+            medical_record_id,
+            get_status=False,
+            return_raw=True
+        )
         create_medical_record_status(medical_record_id)
         batch.add_medical_records([medical_record[MONGO_ID]])
         update_batch(batch)
@@ -159,7 +163,9 @@ def create_medical_record(
 
 def get_medical_record_by_id(
     medical_record_id: str,
-    return_raw: bool = False
+    return_raw: bool = False,
+    get_status: bool = False,
+    get_batch_meta: bool = False,
 ) -> MedicalRecord or dict:
     """Get MedicalRecord by ID
 
@@ -176,7 +182,14 @@ def get_medical_record_by_id(
 
     medical_record = generate_medical_record(
         **medical_record_raw
-    ).get_current_status().get_batch_meta()
+    )
+
+    if get_status:
+        medical_record.get_current_status()
+
+    if get_batch_meta:
+        medical_record.get_batch_meta()
+
     if return_raw:
         return asdict(medical_record)
 
@@ -198,7 +211,9 @@ def update_medical_record_by_id(
     Returns:
         MedicalRecord id
     """
-    medical_record = get_medical_record_by_id(medical_record_id)
+    medical_record = get_medical_record_by_id(
+        medical_record_id
+    ).get_current_status()
 
     if record_content:
         medical_record.add_record_content_ids(record_content)

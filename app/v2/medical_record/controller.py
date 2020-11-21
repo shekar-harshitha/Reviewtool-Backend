@@ -88,7 +88,12 @@ def get_medical_record_by_id_request(medical_record_id: str) -> Response:
             - bearerAuth: []
     """
     response_schema = APIListOfMedicalRecordResponseSchema()
-    response_list = get_medical_record_by_id(medical_record_id, return_raw=True)
+    response_list = get_medical_record_by_id(
+        medical_record_id,
+        return_raw=True,
+        get_status=True,
+        get_batch_meta=True,
+    )
     response_envelope = {MEDICAL_RECORDS: [response_list]}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

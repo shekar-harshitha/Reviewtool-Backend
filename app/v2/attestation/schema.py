@@ -36,3 +36,9 @@ class APIListOfAttestationResponse(CamelCaseSchema):
 class APIListOfAttestationIDsResponse(CamelCaseSchema):
     """List of Attestation Response"""
     attestation = fields.List(fields.Str(required=True, validate=must_not_be_blank))
+
+
+class APIGetEscalationAttestationRequest(CamelCaseSchema):
+    """Create Attestation"""
+    attestation_type = fields.Str(required=True, validate=must_not_be_blank)
+    phase = fields.Str(required=True, validate=must_not_be_blank)

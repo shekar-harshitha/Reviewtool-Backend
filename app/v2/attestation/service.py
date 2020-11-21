@@ -10,7 +10,8 @@ from authentication.models import is_valid_user_id
 from v2.attestation.models import (
     add_encounter_attestation,
     get_attestation_dao_by_id,
-    get_attestation_dao_by_meta_data, add_missing_entity_attestation,
+    get_attestation_dao_by_meta_data,
+    add_missing_entity_attestation,
 )
 from v2.label.service import Label
 
@@ -224,6 +225,7 @@ def create_missing_entity_attestation(
         else None
     )
 
+    attestation_id = None
     if attestation_type == 'visit-recognition-validation-missing-encounter':
         attestation_id = missing_encounter(
             valid_user_id,
@@ -336,8 +338,7 @@ def final_review_escalation(
         return attestation._id
 
 
-def does_attestation_exist(
-    user_id: str,
+def get_attestation_by_entity_id(
     entity_id: str,
     attestation_type: str,
     phase: str,
@@ -346,7 +347,6 @@ def does_attestation_exist(
     """Check if Attestation already exist and return its Id
 
     Args:
-        user_id: User Id
         entity_id: Entity User is Attesting to
         attestation_type: Attestation type made
         phase: phase for attestation type
@@ -356,15 +356,13 @@ def does_attestation_exist(
         Attestation
     """
     attestation_raw = get_attestation_dao_by_meta_data(
-        user_id,
         entity_id,
         attestation_type,
-        phase,
+        phase
     )
     if not attestation_raw:
         raise Exception(
             f"Attestation with a "
-            f"user_id: {user_id},"
             f"entity_id: {entity_id},"
             f"attestation_type: {attestation_type},"
             f"phase: {phase},"

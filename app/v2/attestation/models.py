@@ -161,7 +161,6 @@ def get_attestation_dao_by_id(_id: str) -> dict:
 
 
 def get_attestation_dao_by_meta_data(
-    user_id,
     entity_id,
     attestation_type,
     phase,
@@ -170,18 +169,15 @@ def get_attestation_dao_by_meta_data(
 
     Args:
         attestation_type: `visit-recognition-validation` or `final-review`
-        user_id: User id
         phase: phase
         entity_id: Entity user is attesting to
 
     Returns:
-        list of AttestationDAOs
+        AttestationDAO or None if none are found
     """
     try:
-        user_object_id = ObjectId(user_id)
         entity_object_id = ObjectId(entity_id)
         db_filter = {
-            USER_ID: user_object_id,
             ENTITY_ID: entity_object_id,
             PHASE: phase,
             TYPE: attestation_type
@@ -189,6 +185,10 @@ def get_attestation_dao_by_meta_data(
         raw_attestation = db[
             ATTESTATION_COLLECTION
         ].find_one(db_filter)
-        return asdict(generate_attestation_dao(**raw_attestation))
+
+        if raw_attestation:
+            return asdict(generate_attestation_dao(**raw_attestation))
+
+        return None
     except Exception as error:
         attestation_v2_logger.exception(error)

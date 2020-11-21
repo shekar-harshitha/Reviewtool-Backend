@@ -518,7 +518,7 @@ if __name__ == "__main__":
         spec.path(view=v2_attestation_controller.post_attestation)
         spec.path(view=v2_attestation_controller.get_attestation_by_id_request)
         spec.path(view=v2_attestation_controller.post_escalation_attestation)
+        spec.path(view=v2_attestation_controller.get_attestation_by_entity_id_request)
         spec.path(view=v2_medical_record_status_controller.update_medical_record_status_request)
-
 
     manager.run()

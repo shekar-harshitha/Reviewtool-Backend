@@ -15,12 +15,13 @@ from v2.attestation.schema import (
     APICreateAttestationRequest,
     APIListOfAttestationResponse,
     APIListOfAttestationIDsResponse,
-    APICreateMissingEntityAttestationRequest
+    APICreateMissingEntityAttestationRequest,
+    APIGetEscalationAttestationRequest
 )
 from v2.attestation.service import (
     create_attestation,
     get_attestation_by_id,
-    create_missing_entity_attestation
+    create_missing_entity_attestation, get_attestation_by_entity_id
 )
 
 attestation = Blueprint(ATTESTATION_V2, __name__)
@@ -87,6 +88,48 @@ def get_attestation_by_id_request(attestation_id) -> Response:
     """
     response_schema = APIListOfAttestationResponse()
     response = get_attestation_by_id(attestation_id, return_raw=True)
+    attestation_envelope = {ATTESTATION: [response]}
+    validated_response = response_schema.dump(attestation_envelope)
+    return make_response(validated_response, 200)
+
+
+@attestation.route("/entity-id/<entity_id>", methods=[const.GET])
+@jwt_required
+def get_attestation_by_entity_id_request(entity_id) -> Response:
+    """
+    Get an Attestation by id.
+    ---
+    get:
+        tags:
+            - Attestation-v2
+        description: Get an Entity by id.
+        parameters:
+            - name: entity-id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIGetEscalationAttestationRequest
+        responses:
+            "200":
+                description: Attestation id
+                content:
+                    application/json:
+                        schema: APIListOfAttestationResponse
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIGetEscalationAttestationRequest()
+    response_schema = APIListOfAttestationResponse()
+    validated_request = request_schema.load(request.values)
+    response = get_attestation_by_entity_id(
+        entity_id=entity_id,
+        return_raw=True,
+        **validated_request,
+    )
     attestation_envelope = {ATTESTATION: [response]}
     validated_response = response_schema.dump(attestation_envelope)
     return make_response(validated_response, 200)

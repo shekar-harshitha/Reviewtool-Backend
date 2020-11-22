@@ -42,6 +42,9 @@ from v2.encounter.service import (
     get_encounter_by_id,
     update_encounter_labels
 )
+from v2.label.constants import LABELS
+from v2.label.schema import LabelMetaData, ListOfLabelMetaData
+from v2.label.service import get_all_labels_meta_data, get_label_meta_data
 
 dapr = Blueprint("dapr", __name__)
 
@@ -224,4 +227,27 @@ def save_visit_recognition_output() -> Response:
     response_dict = create_encounter(**validated_request)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 201)
+
+
+@dapr.route("/dapr-get-labels", methods=["POST"])
+def get_labels() -> Response:
+    """
+    This method gets all label name and description..
+    ---
+    post:
+        description: Get label name and description.
+        parameters: []
+        requestBody: {}
+        responses:
+            "200":
+                description: created encounter data
+                content:
+                    application/json:
+                        schema: ListOfLabelMetaData
+    """
+    response_schema = ListOfLabelMetaData()
+    raw_labels = get_all_labels_meta_data()
+    response_envelope = {LABELS: raw_labels}
+    validated_request = response_schema.dump(response_envelope)
+    return make_response(validated_request, 200)
 

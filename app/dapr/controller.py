@@ -229,7 +229,7 @@ def save_visit_recognition_output() -> Response:
     return make_response(validated_response, 201)
 
 
-@dapr.route("/dapr-get-labels", methods=["POST"])
+@dapr.route("/dapr-get-labels", methods=["GET"])
 def get_labels() -> Response:
     """
     This method gets all label name and description..

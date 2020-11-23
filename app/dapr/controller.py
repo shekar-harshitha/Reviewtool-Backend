@@ -1,23 +1,17 @@
 from flask import request, Blueprint, Response, make_response
 from v2.batch.schema import (
     APIAddBatchRequestSchema,
-    APIUpdateBatchRequestSchema,
-    APIAddBatchResponseSchema,
-    APIUpdateBatchResponseSchema
+    APIAddBatchResponseSchema
 )
 from v2.batch.service import (
-    create_batch,
-    update_batch_by_batch_id
+    create_batch
 )
 from v2.medical_record.schema import (
     APIAddMedicalRecordRequestSchema,
-    APIUpdateMedicalRecordRequestSchema,
-    APIAddMedicalRecordResponseSchema,
-    APIUpdateMedicalRecordResponseSchema
+    APIAddMedicalRecordResponseSchema
 )
 from v2.medical_record.service import (
-    create_medical_record,
-    update_medical_record_by_id,
+    create_medical_record
 )
 from v2.ocr.schema import (
     APIAddOCRPageRequestSchema,
@@ -80,40 +74,6 @@ def dapr_save_batch_document() -> Response:
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 201)
 
-@dapr.route("/dapr-update-batch-document/<batch_id>", methods=["PUT"])
-def update_batch_document(batch_id: str) -> Response:
-    """
-    This method updates batch document.
-    Accepts a list of Objects to update identified by batch_id.
-    editable fields ['priority', 'medical_records']
-    ---
-    put:
-        parameters:
-            - name: batch_id
-              in: path
-              required: true
-              schema:
-                type: string
-        requestBody:
-            content:
-                application/json:
-                    schema: APIUpdateBatchRequestSchema
-        responses:
-            "200":
-                description: retrieved batch
-                content:
-                    application/json:
-                        schema: APIUpdateBatchResponseSchema
-    """
-    print("Request to update batch document")
-    print(request.json, flush=True)
-    request_schema = APIUpdateBatchRequestSchema()
-    response_schema = APIUpdateBatchResponseSchema()
-    validated_request = request_schema.load(request.json)
-    response_dict = update_batch_by_batch_id(batch_id=batch_id, **validated_request)
-    validated_response = response_schema.dump(response_dict)
-    return make_response(validated_response, 200)
-
 @dapr.route("/dapr-save-medical-record", methods=["POST"])
 def dapr_save_medical_record() -> Response:
     """
@@ -141,39 +101,6 @@ def dapr_save_medical_record() -> Response:
     response_dict = create_medical_record(**validated_request)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 201)
-
-@dapr.route("/update-medical-record-document/<medical_record_id>", methods=["PUT"])
-def update_medical_record_document(medical_record_id: str) -> Response:
-    """
-    Update Medical Record document using data from Spark OCR Microservice.
-    ---
-    put:
-        description: Update MedicalRecord by Id.
-        parameters:
-            - name: medical_record_id
-              in: path
-              required: true
-              schema:
-                type: string
-        requestBody:
-            content:
-                application/json:
-                    schema: APIUpdateMedicalRecordRequestSchema
-        responses:
-            "200":
-                description: updated MedicalRecord
-                content:
-                    application/json:
-                        schema: APIUpdateMedicalRecordResponseSchema
-    """
-    print("Request to update Medical Record document")
-    print(request.json, flush=True)
-    request_schema = APIUpdateMedicalRecordRequestSchema()
-    response_schema = APIUpdateMedicalRecordResponseSchema()
-    validated_request = request_schema.load(request.json)
-    response_dict = update_medical_record_by_id(medical_record_id, **validated_request)
-    validated_response = response_schema.dump(response_dict)
-    return make_response(validated_response, 200)
 
 @dapr.route("/dapr-create-ocr-page", methods=["POST"])
 def dapr_create_ocr_page() -> Response:

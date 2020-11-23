@@ -203,9 +203,47 @@ def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
                     application/json:
                         schema: APIAddOCRPageResponseSchema
     """
-    print("Request to get PCR Pages by encounter ID")
+    print("Request to get OCR Pages by encounter ID")
     response_schema = APIGetOCRPagesResponse()
     response_dict = get_ocr_pages_for_encounter_id(encounter_id)
     response_envelope = {PAGES: response_dict}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
+
+@dapr.route("/dapr-save-icd-labels/<encounter_id>", methods=["PUT"])
+def add_icd_labels_to_encounter(encounter_id) -> Response:
+    """
+    Update Encounter with ICD Labels
+    ---
+    put:
+        description: Update encounter with ICD labels.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateEncounterLabelRequestSchema
+        responses:
+            "200":
+                description: Encounter was updated.
+                content:
+                    application/json:
+                        schema: APIUpdateEncounterLabelResponseSchema
+    """
+    print("Update Encounter with ICD Labels")
+    print(request.json, flush=True)
+    """
+    request_schema = APIUpdateEncounterLabelRequestSchema()
+    response_schema = APIUpdateEncounterLabelResponseSchema()
+    validated_request = request_schema.load(request.json)
+    updated_encounter_id = update_encounter_labels(
+        encounter_id,
+        **validated_request
+    )
+    validated_response = response_schema.dump(updated_encounter_id)
+    return make_response(validated_response, 200)
+    """

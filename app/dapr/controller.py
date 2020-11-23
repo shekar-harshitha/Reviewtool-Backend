@@ -1,4 +1,5 @@
 from flask import request, Blueprint, Response, make_response
+from service import invoke_nlp_microservice_to_extract_icd_labels
 from v2.batch.schema import (
     APIAddBatchRequestSchema,
     APIAddBatchResponseSchema
@@ -156,6 +157,7 @@ def dapr_create_encounter() -> Response:
     validated_request = request_schema.load(request.json)
     response_dict = create_encounter(**validated_request)
     validated_response = response_schema.dump(response_dict)
+    invoke_nlp_microservice_to_extract_icd_labels(validated_response)
     return make_response(validated_response, 201)
 
 

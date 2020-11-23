@@ -1,5 +1,5 @@
 from flask import request, Blueprint, Response, make_response
-from service import invoke_nlp_microservice_to_extract_icd_labels
+from dapr.service import invoke_nlp_microservice_to_extract_icd_labels
 from v2.batch.schema import (
     APIAddBatchRequestSchema,
     APIAddBatchResponseSchema

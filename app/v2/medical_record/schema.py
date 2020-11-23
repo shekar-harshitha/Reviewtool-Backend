@@ -42,10 +42,6 @@ class APIAddMedicalRecordResponseSchema(MedicalRecord):
 class APIUpdateMedicalRecordRequestSchema(CamelCaseSchema):
     """Update MedicalRecord Request Schema"""
     comment = fields.Str(required=False)
-    record_content = fields.List(
-        fields.Str(required=True, validate=must_not_be_blank),
-        required=False
-    )
 
 
 class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):

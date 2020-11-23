@@ -40,10 +40,6 @@ class APIAddBatchRequestSchema(CamelCaseSchema):
 class APIUpdateBatchRequestSchema(CamelCaseSchema):
     """Update Batch Request Schema"""
     priority = fields.Str(required=False, validate=must_not_be_blank)
-    medical_records = fields.List(
-        fields.Str(required=True, validate=must_not_be_blank),
-        required=True
-    )
 
 class APIUpdateBatchResponseSchema(CamelCaseSchema):
     """Update Batch Response Schema"""

@@ -21,10 +21,12 @@ from v2.medical_record.service import (
 )
 from v2.ocr.schema import (
     APIAddOCRPageRequestSchema,
-    APIAddOCRPageResponseSchema
+    APIAddOCRPageResponseSchema,
+    APIGetOCRPagesResponse
 )
 from v2.ocr.service import (
-    create_ocr_page
+    create_ocr_page,
+    get_ocr_pages_for_encounter_id
 )
 from v2.encounter.schema import (
     APIAddEncounterRequestSchema,
@@ -43,14 +45,15 @@ from v2.encounter.service import (
     update_encounter_labels
 )
 from v2.label.constants import LABELS
+from v2.ocr.constants import PAGES
 from v2.label.schema import LabelMetaData, ListOfLabelMetaData
 from v2.label.service import get_all_labels_meta_data, get_label_meta_data
 
 dapr = Blueprint("dapr", __name__)
 
 
-@dapr.route("/save-spark-ocr-batch-output", methods=["POST"])
-def save_batch_document() -> Response:
+@dapr.route("/dapr-save-batch", methods=["POST"])
+def dapr_save_batch_document() -> Response:
     """
     This method receives batch data from Spark OCR Microservice.
     ---
@@ -77,7 +80,7 @@ def save_batch_document() -> Response:
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 201)
 
-@dapr.route("/update-batch-document/<batch_id>", methods=["PUT"])
+@dapr.route("/dapr-update-batch-document/<batch_id>", methods=["PUT"])
 def update_batch_document(batch_id: str) -> Response:
     """
     This method updates batch document.
@@ -111,8 +114,8 @@ def update_batch_document(batch_id: str) -> Response:
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
 
-@dapr.route("/save-spark-ocr-medical-record-output", methods=["POST"])
-def save_spark_ocr_medical_record_output() -> Response:
+@dapr.route("/dapr-save-medical-record", methods=["POST"])
+def dapr_save_medical_record() -> Response:
     """
     Add Medical Record data to database from Spark OCR Microservice.
     ---
@@ -130,7 +133,7 @@ def save_spark_ocr_medical_record_output() -> Response:
                     application/json:
                         schema: APIAddMedicalRecordResponseSchema
     """
-    print("Request to save Medical Record data from Spark OCR Microservice")
+    print("Request to save Medical Record from Spark OCR Microservice")
     print(request.json, flush=True)
     request_schema = APIAddMedicalRecordRequestSchema()
     response_schema = APIAddMedicalRecordResponseSchema()
@@ -172,8 +175,8 @@ def update_medical_record_document(medical_record_id: str) -> Response:
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
 
-@dapr.route("/save-ocr-data", methods=["POST"])
-def save_spark_ocr_data() -> Response:
+@dapr.route("/dapr-create-ocr-page", methods=["POST"])
+def dapr_create_ocr_page() -> Response:
     """
     Add OCR data to database from Spark OCR Microservice.
     ---
@@ -198,10 +201,10 @@ def save_spark_ocr_data() -> Response:
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 201)
 
-@dapr.route("/dapr-save-encounter-data", methods=["POST"])
-def save_visit_recognition_output() -> Response:
+@dapr.route("/dapr-create-encounter", methods=["POST"])
+def dapr_create_encounter() -> Response:
     """
-    This method receives Encounter data from Visit Recognition Microservice.
+    This method creates an Encounter with data from Visit Recognition Microservice.
     ---
     post:
         description: Create an encounter. Requires the MedicalRecord id and Encounter start/end page
@@ -219,7 +222,7 @@ def save_visit_recognition_output() -> Response:
                     application/json:
                         schema: Encounter
     """
-    print("Request to save Encounter data from Visit Recognition Microservice")
+    print("Request to create Encounter using data from Visit Recognition Microservice")
     print(request.json, flush=True)
     request_schema = APIAddEncounterRequestSchema()
     response_schema = Encounter()
@@ -230,7 +233,7 @@ def save_visit_recognition_output() -> Response:
 
 
 @dapr.route("/dapr-get-labels", methods=["GET"])
-def get_labels() -> Response:
+def dapr_get_labels() -> Response:
     """
     This method gets all label name and description..
     ---
@@ -245,9 +248,37 @@ def get_labels() -> Response:
                     application/json:
                         schema: ListOfLabelMetaData
     """
+    print("Request to get all labels")
     response_schema = ListOfLabelMetaData()
     raw_labels = get_all_labels_meta_data()
     response_envelope = {LABELS: raw_labels}
     validated_request = response_schema.dump(response_envelope)
     return make_response(validated_request, 200)
 
+@dapr.route("/dapr-get-ocr-pages-by-encounter-id/<encounter_id>", methods=["GET"])
+def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
+    """
+    Get OCR Pages by an Encounter ID.
+    ---
+    get:
+        description: Get a List of OCRPages by Encounter Id
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: created batch data
+                content:
+                    application/json:
+                        schema: APIAddOCRPageResponseSchema
+    """
+    print("Request to get PCR Pages by encounter ID")
+    response_schema = APIGetOCRPagesResponse()
+    response_dict = get_ocr_pages_for_encounter_id(encounter_id)
+    response_envelope = {PAGES: response_dict}
+    validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)

@@ -4,7 +4,7 @@ metadata:
   name: workflow-microservice-scaledobject
 spec:
   scaleTargetRef:
-    name: workflow-microservice-deployment
+    name: workflow-microservice
   pollingInterval: 30 # Optional. Default: 30 seconds
   cooldownPeriod: 300 # Optional. Default: 300 seconds
   minReplicaCount: 1 # Optional. Default: 0
@@ -13,4 +13,4 @@ spec:
   - type: cpu
     metadata:
       type: Utilization
-      value: "70"
+      value: "90"

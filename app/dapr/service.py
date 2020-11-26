@@ -5,14 +5,14 @@ from flask import make_response
 from dapr.ext.grpc import App, InvokeServiceRequest, InvokeServiceResponse
 from dapr.clients import DaprClient
 
-def invoke_nlp_microservice_to_extract_icd_labels(encounter: dict):
+def invoke_microservice_to_extract_icd_labels(binding_name: str, encounter: dict):
     """
-    This method invokes NLP Microservice to extract ICDs using binding
+    This method invokes Microservice to extract ICDs using binding
     :return: json
     """ 
-    print("Invoke NLP Microservice to extract ICDs")
+    print("Invoke Microservice to extract ICDs")
     dapr_port = os.getenv("DAPR_HTTP_PORT", 3500)
-    dapr_url = "http://localhost:{}/v1.0/bindings/extract-encounter-icds".format(dapr_port)
+    dapr_url = "http://localhost:{}/v1.0/bindings/{}".format(dapr_port, binding_name)
     payload = { "data": encounter, "operation": "create" }
     try:
         requests.post(dapr_url, json=payload)

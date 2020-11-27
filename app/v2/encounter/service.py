@@ -164,6 +164,7 @@ def create_encounter(
         validate_encounter_label(
             vr_recognition_labels,
             medical_record_id,
+            False,
             True
         )
 
@@ -283,7 +284,12 @@ def update_encounter_labels(
     """
     is_icd_labels = service == 'ICD'
     encounter = get_encounter_by_id(encounter_id)
-    validated_labels, _, _ = validate_encounter_label(labels, encounter.medical_record_id, False)
+    validated_labels, _, _ = validate_encounter_label(
+        labels,
+        encounter.medical_record_id,
+        is_icd_labels,
+        False
+    )
     validated_label_ids = [label.label_id for label in validated_labels]
 
     # validate labels dont already exist
@@ -316,6 +322,7 @@ def update_encounter(encounter: Encounter) -> Encounter:
 def validate_encounter_label(
     labels: list,
     medical_record_id: str,
+    is_icd_labels: bool,
     encounter_boundaries: bool = True
 ) -> (List[Label], str, str):
     """Validate Labels for an Encounter
@@ -323,6 +330,7 @@ def validate_encounter_label(
     Args:
         labels: list of raw Labels to Validate
         medical_record_id: Medical Record id for Encounter
+        is_icd_labels: Validation for ICD labels
         encounter_boundaries: default True Should encounter boundaries be present
 
     Returns:
@@ -346,11 +354,19 @@ def validate_encounter_label(
         label_id = label["label_id"]
 
         label_locations = label["locations"]
-        valid_label_id = (
-            label_id
-            if is_valid_label_id(label_id, raise_exception=True)
-            else None
-        )
+        if is_icd_labels:
+            from v2.icd_model_mapping.service import get_icd_meta_data_by_id
+            valid_label_id = (
+                label_id
+                if get_icd_meta_data_by_id(label_id)
+                else None
+            )
+        else:
+            valid_label_id = (
+                label_id
+                if is_valid_label_id(label_id, raise_exception=True)
+                else None
+            )
 
         # validate Label Location
         for location in label_locations:

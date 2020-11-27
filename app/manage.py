@@ -276,6 +276,7 @@ if __name__ == "__main__":
     from v2.attestation import controller as v2_attestation_controller
     from v2.encounter import controller as v2_encounter_controller
     from v2.label import controller as v2_label_controller
+    from v2.icd_model_mapping import controller as v2_icd_label_controller
     from v2.batch import controller as v2_batch_controller
     from v2.ocr import controller as v2_ocr_controller
     from v2.medical_record_status import controller as v2_medical_record_status_controller
@@ -291,6 +292,9 @@ if __name__ == "__main__":
     )
     app.register_blueprint(
         v2_label_controller.label, url_prefix="/v2/label"
+    )
+    app.register_blueprint(
+        v2_icd_label_controller.icd_label, url_prefix="/v2/icd-label"
     )
     app.register_blueprint(
         v2_encounter_controller.encounter, url_prefix="/v2/encounter"
@@ -392,6 +396,7 @@ if __name__ == "__main__":
         spec.path(view=v2_encounter_controller.get_ocr_pages_by_encounter)
         spec.path(view=v2_label_controller.get_all_label_meta_data)
         spec.path(view=v2_label_controller.get_label_meta_data_request)
+        spec.path(view=v2_icd_label_controller.get_icd_label_meta_data_request)
         spec.path(view=v2_attestation_controller.post_attestation)
         spec.path(view=v2_attestation_controller.get_attestation_by_id_request)
         spec.path(view=v2_attestation_controller.post_escalation_attestation)

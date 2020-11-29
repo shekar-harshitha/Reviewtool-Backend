@@ -268,8 +268,6 @@ def add_icd_labels_to_encounter(encounter_id) -> Response:
     """
     print("Update Encounter with ICD Labels")
     print(request.json, flush=True)
-    return make_response({ "sucess": True }, 201)
-    """
     request_schema = APIUpdateEncounterLabelRequestSchema()
     response_schema = APIUpdateEncounterLabelResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -279,4 +277,3 @@ def add_icd_labels_to_encounter(encounter_id) -> Response:
     )
     validated_response = response_schema.dump(updated_encounter_id)
     return make_response(validated_response, 200)
-    """

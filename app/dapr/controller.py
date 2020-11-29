@@ -44,6 +44,9 @@ from v2.ocr.constants import PAGES
 from v2.label.schema import LabelMetaData, ListOfLabelMetaData
 from v2.label.service import get_all_labels_meta_data, get_label_meta_data
 
+from v2.icd_model_mapping.schema import ICDLabelRequest, ICDSingleLabelResponse
+from v2.icd_model_mapping.service import get_icd_label_meta_data
+
 dapr = Blueprint("dapr", __name__)
 
 
@@ -161,7 +164,6 @@ def dapr_create_encounter() -> Response:
     # invoke_microservice_to_extract_icd_labels("ner-icd-extraction", validated_response)
     return make_response(validated_response, 201)
 
-
 @dapr.route("/dapr-get-labels", methods=["GET"])
 def dapr_get_labels() -> Response:
     """
@@ -211,6 +213,33 @@ def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
     response_dict = get_ocr_pages_for_encounter_id(encounter_id)
     response_envelope = {PAGES: response_dict}
     validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)
+
+@dapr.route("/dapr-get-icd-label", methods=["GET"])
+def get_icd_label_meta_data_request() -> Response:
+    """
+    Get ICD label by year and id, icd_code or description.
+    ---
+    get:
+        description: Get ICD label by year and id, icd_code or description..
+        requestBody:
+            content:
+                application/json:
+                    schema: ICDLabelRequest
+        responses:
+            "200":
+                description: created encounter data
+                content:
+                    application/json:
+                        schema: ICDSingleLabelResponse
+    """
+    print("Request to get ICD Label")
+    print(request.json, flush=True)
+    request_schema = ICDLabelRequest()
+    response_schema = ICDSingleLabelResponse()
+    validated_request = request_schema.load(request.json)
+    label_meta_data = get_icd_label_meta_data(**validated_request)
+    validated_response = response_schema.dump(label_meta_data)
     return make_response(validated_response, 200)
 
 @dapr.route("/dapr-save-icd-labels/<encounter_id>", methods=["PUT"])

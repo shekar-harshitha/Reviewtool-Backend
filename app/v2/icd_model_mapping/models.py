@@ -54,6 +54,10 @@ def get_icd_label_by_id(_id: str) -> dict:
         raw_icd_label = db[
             MODEL_MAPPING_COLLECTION
         ].find_one(db_filter)
+        if raw_icd_label == None:
+            raw_icd_label = db[
+                MEDICARE_MODEL_MAPPING_COLLECTION
+            ].find_one(db_filter)
         return asdict(generate_icd_label_meta_data(**raw_icd_label))
     except Exception as error:
         icd_label_v2_logger.exception(error)

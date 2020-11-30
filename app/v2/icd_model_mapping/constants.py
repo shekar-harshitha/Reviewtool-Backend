@@ -13,7 +13,6 @@ ICD_CODES = "icd_codes"
 
 # model layer constants
 MODEL_MAPPING_COLLECTION = "commercialModelMapping"
-MEDICARE_MODEL_MAPPING_COLLECTION = "medicareModelMapping"
 ICD_CODE = "icd_code"
 YEAR = "year"
 DESCRIPTION = "description"

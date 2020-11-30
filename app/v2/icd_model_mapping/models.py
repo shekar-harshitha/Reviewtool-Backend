@@ -14,7 +14,7 @@ from manage import microservice_db as db
 import constants as constant
 from v2.models import DAOAbstract, MONGO_ID
 from v2.icd_model_mapping import icd_label_v2_logger
-from v2.icd_model_mapping.constants import ICD_CODE, MODEL_MAPPING_COLLECTION, MEDICARE_MODEL_MAPPING_COLLECTION, YEAR, DESCRIPTION
+from v2.icd_model_mapping.constants import ICD_CODE, MODEL_MAPPING_COLLECTION, YEAR, DESCRIPTION
 
 
 # Domain Schemas
@@ -54,10 +54,6 @@ def get_icd_label_by_id(_id: str) -> dict:
         raw_icd_label = db[
             MODEL_MAPPING_COLLECTION
         ].find_one(db_filter)
-        if raw_icd_label == None:
-            raw_icd_label = db[
-                MEDICARE_MODEL_MAPPING_COLLECTION
-            ].find_one(db_filter)
         return asdict(generate_icd_label_meta_data(**raw_icd_label))
     except Exception as error:
         icd_label_v2_logger.exception(error)
@@ -71,11 +67,6 @@ def get_id_for_icd_label_by_icd_code(icd_code: str, year: str) -> dict:
         raw_icd_label = db[
             MODEL_MAPPING_COLLECTION
         ].find_one(db_filter)
-        if raw_icd_label == None:
-            db_filter = {ICD_CODE: str(icd_code), YEAR: str('2020') if int(year) < 2020 else str(year)}
-            raw_icd_label = db[
-                MEDICARE_MODEL_MAPPING_COLLECTION
-            ].find_one(db_filter)
         if raw_icd_label == None:            
             return {"_id": None, "icd_code": icd_code, "year": year, "cc": None, "description": None}
         return asdict(generate_icd_label_meta_data(**raw_icd_label))

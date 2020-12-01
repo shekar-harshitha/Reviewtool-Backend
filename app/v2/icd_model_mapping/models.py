@@ -67,6 +67,8 @@ def get_id_for_icd_label_by_icd_code(icd_code: str, year: str) -> dict:
         raw_icd_label = db[
             MODEL_MAPPING_COLLECTION
         ].find_one(db_filter)
+        if raw_icd_label == None:            
+            return {"_id": None, "icd_code": icd_code, "year": year, "cc": None, "description": None}
         return asdict(generate_icd_label_meta_data(**raw_icd_label))
     except Exception as error:
         icd_label_v2_logger.exception(error)

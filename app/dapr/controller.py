@@ -221,11 +221,17 @@ def get_icd_label_meta_data_request() -> Response:
     Get ICD label by year and id, icd_code or description.
     ---
     get:
-        description: Get ICD label by year and id, icd_code or description..
-        requestBody:
-            content:
-                application/json:
-                    schema: ICDLabelRequest
+        description: Get ICD label by year and id, icd_cod or description..
+        parameters:
+            - name: year
+              in: query
+              required: true
+            - name: Id
+              in: query
+            - name: icd_code
+              in: query
+            - name: description
+              in: query
         responses:
             "200":
                 description: created encounter data
@@ -234,10 +240,9 @@ def get_icd_label_meta_data_request() -> Response:
                         schema: ICDSingleLabelResponse
     """
     print("Request to get ICD Label")
-    print(request.json, flush=True)
     request_schema = ICDLabelRequest()
     response_schema = ICDSingleLabelResponse()
-    validated_request = request_schema.load(request.json)
+    validated_request = request_schema.load(request.values)
     label_meta_data = get_icd_label_meta_data(**validated_request)
     validated_response = response_schema.dump(label_meta_data)
     return make_response(validated_response, 200)

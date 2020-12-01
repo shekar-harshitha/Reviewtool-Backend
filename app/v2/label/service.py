@@ -20,6 +20,7 @@ class LabelLocation:
     page_id: str
     start_idx: int
     end_idx: int
+    value: str = field(default='')
 
 
 @dataclass
@@ -41,9 +42,9 @@ class LabelMetaData:
     description: str
 
 
-def generate_label_location(page_id, start_idx, end_idx) -> LabelLocation:
+def generate_label_location(page_id, start_idx, end_idx, value=None) -> LabelLocation:
     """Generate an instance of a LabelLocation data class"""
-    return LabelLocation(page_id=page_id, start_idx=start_idx, end_idx=end_idx)
+    return LabelLocation(page_id=page_id, start_idx=start_idx, end_idx=end_idx, value=value)
 
 
 def generate_label(label_id, locations) -> Label:

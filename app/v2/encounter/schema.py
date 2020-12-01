@@ -14,6 +14,8 @@ class LabelLocation(CamelCaseSchema):
     page_id = fields.Str(required=True, validate=must_not_be_blank)
     start_idx = fields.Int(required=True)
     end_idx = fields.Int(required=True)
+    value = fields.Str(required=False)
+
 
 
 class Label(CamelCaseSchema):

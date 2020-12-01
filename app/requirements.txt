@@ -26,7 +26,7 @@ itsdangerous==1.1.0
 jdcal==1.4.1
 Jinja2==2.11.2
 jmespath==0.10.0
-lazy-object-proxy==1.5.1
+lazy-object-proxy==1.4.*
 lml==0.0.9
 MarkupSafe==1.1.1
 marshmallow==3.8.0

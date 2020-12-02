@@ -351,8 +351,8 @@ def generate_report() -> Response:
                         try:
                             icd_label_meta_data = get_icd_meta_data_by_id(str(icd_label['labelId']), True)
                             ocr_page = get_ocr_page_by_id(icd_label['locations'][0]['pageId'], True)
-                            batch_mr_encounter_items_list.append("Y")
                             batch_mr_encounter_icd_items_list = batch_mr_encounter_items_list.copy()
+                            batch_mr_encounter_icd_items_list.append("Y")
                             batch_mr_encounter_icd_items_list.append(icd_label_meta_data['icd_code'])
                             batch_mr_encounter_icd_items_list.append(ocr_page['page_number'])
                             batch_mr_encounter_icd_items_list.append(icd_label_meta_data['cc'])

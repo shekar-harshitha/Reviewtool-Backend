@@ -719,7 +719,7 @@
               }
             },
             "content": {
-              "application/json": {
+              "text/csv": {
                 "schema": {
                   "$ref": "#/components/schemas/Empty"
                 }
@@ -12568,9 +12568,9 @@
           "requestParameters": {
             "integration.request.querystring.Id": "method.request.querystring.Id",
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.icdCode": "method.request.querystring.icdCode",
+            "integration.request.querystring.description": "method.request.querystring.description",
             "integration.request.querystring.year": "method.request.querystring.year",
-            "integration.request.querystring.description": "method.request.querystring.description"
+            "integration.request.querystring.icdCode": "method.request.querystring.icdCode"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

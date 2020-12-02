@@ -301,7 +301,6 @@ def generate_report() -> Response:
                 provider_signature_page = None
                 dos = ""
                 dos_page = None
-                hcc = ""
                 for vr_label in encounter['vrRecognitionLabels']:
                     # patient name
                     if vr_label['labelId'] == '5f7f1bee6530046704d65f98':
@@ -346,12 +345,13 @@ def generate_report() -> Response:
                 batch_mr_encounter_items_list.append(provider_signature_page)
                 batch_mr_encounter_items_list.append(dos)
                 batch_mr_encounter_items_list.append(dos_page)
-                batch_mr_encounter_items_list.append(hcc)
+                
                 if len(encounter['icdRecognitionLabels']) > 0:
                     for icd_label in encounter['icdRecognitionLabels']:
                         try:
                             icd_label_meta_data = get_icd_meta_data_by_id(str(icd_label['labelId']), True)
                             ocr_page = get_ocr_page_by_id(icd_label['locations'][0]['pageId'], True)
+                            batch_mr_encounter_items_list.append("Y")
                             batch_mr_encounter_icd_items_list = batch_mr_encounter_items_list.copy()
                             batch_mr_encounter_icd_items_list.append(icd_label_meta_data['icd_code'])
                             batch_mr_encounter_icd_items_list.append(ocr_page['page_number'])
@@ -360,6 +360,7 @@ def generate_report() -> Response:
                         except Exception:
                             report_data_list.append(batch_mr_encounter_items_list)
                 else:
+                    batch_mr_encounter_items_list.append("N")
                     report_data_list.append(batch_mr_encounter_items_list)
 
     import datetime 

@@ -25,7 +25,7 @@ def update_medical_record_status_request(workflow_status_id) -> Response:
     """
     Update Status for Medical Record
     ---
-    post:
+    put:
         tags:
             - Workflow Status -v2
         description: Update Status for a Medical Record.

@@ -87,6 +87,7 @@ def login_configurations(user_id):
     :param: user id
     :return: colors, configurations, users, stages
     """
+    from v2.label.service import get_all_labels_meta_data
     if not user_id or user_id == "":
         logger.error("User ID not provided.")
         return make_response(PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)
@@ -99,9 +100,16 @@ def login_configurations(user_id):
     users = get_users()
     stages = get_stages()
     colors = get_user_colors(ObjectId(user_id))
+    vr_labels = get_all_labels_meta_data()
     configs = get_configurations(const.REVIEW_TOOL_SERVICE)
 
-    resp = {const.USERS: users, const.STAGES: stages, const.COLORS: colors, const.FINAL_CONFIGURATIONS: configs}
+    resp = {
+        "vrLabels": vr_labels,
+        const.USERS: users,
+        const.STAGES: stages,
+        const.COLORS: colors,
+        const.FINAL_CONFIGURATIONS: configs
+    }
     logger.info('Login user configurations returned successfully.')
     return jsonify(resp), status.HTTP_200_OK
 

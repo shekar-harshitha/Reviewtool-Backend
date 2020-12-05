@@ -55,6 +55,11 @@ class ListOfEncounters(CamelCaseSchema):
     encounters = fields.List(fields.Nested(Encounter), required=True)
 
 
+class EncounterLocationResponse(CamelCaseSchema):
+    """Encounter location Response schema"""
+    label = fields.Nested(Label, required=True)
+
+
 class PositionRequestSchema(CamelCaseSchema):
     """Schema used to validate a Position request"""
     page_id = fields.Str(required=True, validate=must_not_be_blank)

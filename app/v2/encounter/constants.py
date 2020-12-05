@@ -10,6 +10,7 @@ ENCOUNTER_V2 = 'encounter_v2'
 
 # Response Envelopes
 ENCOUNTERS = "encounters"
+LABEL = "label"
 
 # model layer constants
 ENCOUNTERS_COLLECTION = "encounters"

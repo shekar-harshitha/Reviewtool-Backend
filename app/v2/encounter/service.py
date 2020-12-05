@@ -398,3 +398,22 @@ def validate_encounter_label(
                 encounter_end_page_label = generate_label(**label)
 
     return validated_labels, encounter_start_page_label, encounter_end_page_label
+
+
+def get_label_data_by_encounter_id(
+    encounter_id,
+    label_id,
+) -> dict:
+    """Get Encounters label data.
+
+    Args:
+        encounter_id: Encounter Id
+        label_id: VR LabelMetaData id
+
+    Returns:
+        Location as dict
+    """
+    encounter = get_encounter_by_id(encounter_id)
+    vr_label = encounter.get_label(label_id)
+
+    return vr_label

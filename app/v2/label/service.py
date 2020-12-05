@@ -3,7 +3,7 @@
 
 This module contains the business logic for Labels
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from typing import List
 
 from v2.label.models import (
@@ -53,6 +53,11 @@ def generate_label(label_id, locations) -> Label:
     return Label(label_id=label_id, locations=label_locations)
 
 
+def generate_label_meta_data(_id, label, description) -> LabelMetaData:
+    """Generate an instance of a LabelLocation data class"""
+    return LabelMetaData(_id=str(_id), label=label, description=description)
+
+
 def get_id_for_label_name(label_name:str) -> str:
     """Get id for given label name"""
     return get_id_for_label_by_label_name(label_name)
@@ -77,7 +82,7 @@ def get_all_labels_meta_data() -> list:
     Returns:
         raw LabelMetaData
     """
-    raw_labels = list(get_all_label_daos())
+    raw_labels = [asdict(generate_label_meta_data(**label)) for label in get_all_label_daos()]
     return raw_labels
 
 

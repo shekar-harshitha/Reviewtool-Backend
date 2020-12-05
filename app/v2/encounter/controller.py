@@ -8,7 +8,7 @@ from flask_jwt_extended import jwt_required
 
 import constants as const
 from manage import admin_required
-from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2
+from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2, LABEL
 from v2.encounter.schema import (
     APIAddEncounterRequestSchema,
     APIIsEncounterValidRequestSchema,
@@ -16,14 +16,14 @@ from v2.encounter.schema import (
     Encounter,
     APIUpdateEncounterResponseSchema,
     APIUpdateEncounterLabelRequestSchema,
-    APIUpdateEncounterLabelResponseSchema
+    APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse
 )
 from v2.encounter.service import (
     create_encounter,
     get_encounters_by_medical_record_id,
     update_encounter_validation,
     get_encounter_by_id,
-    update_encounter_labels
+    update_encounter_labels, get_label_data_by_encounter_id
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -256,3 +256,40 @@ def add_labels_to_encounter(encounter_id) -> Response:
     )
     validated_response = response_schema.dump(updated_encounter_id)
     return make_response(validated_response, 200)
+
+
+@encounter.route("/label-detail/<encounter_id>/<label_id>", methods=[const.GET])
+@jwt_required
+def get_label_data_by_encounter_id_request(encounter_id: str, label_id: str) -> Response:
+    """
+    Get label data for Encounter.
+    ---
+    get:
+        tags:
+            - Encounter-v2
+        description: Get label data for Encounter.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+            - name: label_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: Label data.
+                content:
+                    application/json:
+                        schema: EncounterLocationResponse
+        security:
+            - bearerAuth: []
+    """
+    response_schema = EncounterLocationResponse()
+    label_data = get_label_data_by_encounter_id(encounter_id, label_id)
+    response_envelope = {LABEL: label_data}
+    validated_request = response_schema.dump(response_envelope)
+    return make_response(validated_request, 200)

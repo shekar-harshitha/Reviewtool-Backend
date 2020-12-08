@@ -28,6 +28,7 @@ class ICDLabelMetaDataDAO(DAOAbstract):
     year: str
     _id: ObjectId or str = field(default=-1)
 
+
 def generate_icd_label_meta_data(
     icd_code: str,
     description: str,
@@ -60,16 +61,17 @@ def get_icd_label_by_id(_id: str) -> dict:
         raise Exception(error)
 
 
-def get_id_for_icd_label_by_icd_code(icd_code: str, year: str) -> dict:
+def get_id_for_icd_label_by_icd_code(icd_code: str, year: str) -> dict or None:
     """Get icd label from icd label collection by icd_code and year"""
     try:
         db_filter = {ICD_CODE: str(icd_code), YEAR: str(year)}
         raw_icd_label = db[
             MODEL_MAPPING_COLLECTION
         ].find_one(db_filter)
-        if raw_icd_label == None:            
-            return {"_id": None, "icd_code": icd_code, "year": year, "cc": None, "description": None}
-        return asdict(generate_icd_label_meta_data(**raw_icd_label))
+        if raw_icd_label:
+            return asdict(generate_icd_label_meta_data(**raw_icd_label))
+
+        return None
     except Exception as error:
         icd_label_v2_logger.exception(error)
         raise Exception(error)

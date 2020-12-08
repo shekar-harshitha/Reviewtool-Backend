@@ -5,6 +5,7 @@ This module contains the business logic for Labels
 """
 from dataclasses import dataclass, asdict
 
+from v2.errors import EntityNotFound
 from v2.icd_model_mapping.models import (
     get_icd_label_by_id,
     get_id_for_icd_label_by_icd_code,
@@ -91,7 +92,7 @@ def get_icd_meta_data_by_icd_code(
     """Get icd label by icd_code and year"""
     raw_icd_label_dao = get_id_for_icd_label_by_icd_code(icd_code, year)
     if not raw_icd_label_dao:
-        raise Exception(f"icd label with icd_cod:{icd_code} and year:{year} does not exist")
+        raise EntityNotFound(f"icd label with icd_code:{icd_code} and year:{year} does not exist")
 
     icd_label = generate_icd_label_meta_data(**raw_icd_label_dao)
     if return_raw:

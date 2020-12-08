@@ -13,6 +13,7 @@ from v2.attestation.models import (
     get_attestation_dao_by_meta_data,
     add_missing_entity_attestation, add_medical_record_attestation,
 )
+from v2.errors import EntityNotFound
 from v2.label.service import Label
 
 
@@ -365,7 +366,7 @@ def get_attestation_by_entity_id(
         phase
     )
     if not attestation_raw:
-        raise Exception(
+        raise EntityNotFound(
             f"Attestation with a "
             f"entity_id: {entity_id},"
             f"attestation_type: {attestation_type},"

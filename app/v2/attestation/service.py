@@ -11,7 +11,7 @@ from v2.attestation.models import (
     add_encounter_attestation,
     get_attestation_dao_by_id,
     get_attestation_dao_by_meta_data,
-    add_missing_entity_attestation,
+    add_missing_entity_attestation, add_medical_record_attestation,
 )
 from v2.label.service import Label
 
@@ -21,6 +21,7 @@ class Attestation:
     """Encounter Attestation Object"""
     _id: str
     labels: List[Label]
+    encounter_ids: List[str]
     user_id: str
     phase: str
     entity_id: str
@@ -34,6 +35,7 @@ def generate_attestation(
     user_id: str,
     phase: str,
     labels: list,
+    encounter_ids: list,
     entity_id: str,
     type: str,
     comment: str = '',
@@ -46,6 +48,7 @@ def generate_attestation(
         entity_id=entity_id,
         type=type,
         labels=[Label(**label) for label in labels],
+        encounter_ids=[str(encounter_id) for encounter_id in encounter_ids],
         comment=comment,
         reason=reason,
         _id=_id
@@ -73,8 +76,7 @@ def create_attestation(
 
         step-3
             - Validate attestation_id belongs to Medical record
-            - Create a `step-3` Attestation for every Encounter, attestation must include.
-                All Labels found from visit-recognition
+            - Create a `step-3` Attestation for the Medical record.
 
     for attestation_type of `final-review`
 
@@ -96,11 +98,8 @@ def create_attestation(
     )
 
     if attestation_type == 'visit-recognition-validation':
-        attestation_ids = create_visit_recognition_validation_attestation(
-            valid_user_id,
-            entity_id,
-            phase
-        )
+        attestation_ids = create_visit_recognition_validation_attestation(valid_user_id, entity_id,
+                                                                          phase)
     else:
         attestation_ids = create_final_review_attestation()
 
@@ -109,7 +108,7 @@ def create_attestation(
 
 def create_visit_recognition_validation_attestation(
     user_id: str,
-    attestation_id: str,
+    entity_id: str,
     phase: str,
 ) -> List[str]:
     """Create Attestation for VR Validation"""
@@ -121,10 +120,10 @@ def create_visit_recognition_validation_attestation(
 
     attestations_ids = []
     if phase == 'step-1':
-        # - Validate attestation_id belongs to Medical record
+        # - Validate entity_id belongs to Medical record
         # - Get all encounters for given Medical Record
         encounters_for_medical_record = get_encounters_by_medical_record_id(
-            attestation_id, return_raw=False
+            entity_id, return_raw=False
         )
 
         encounter_start_id = get_id_for_label_by_label_name("Encounter_Start")
@@ -145,41 +144,46 @@ def create_visit_recognition_validation_attestation(
                 attestations_ids.append(str(attestation._id))
 
     elif phase == 'step-2':
-        # - Validate attestation_id belongs to Encounter record
-        encounter = get_encounter_by_id(attestation_id)
+        # - Validate entity_id belongs to Encounter record
+        encounter = get_encounter_by_id(entity_id)
 
-        # - Create a `step-3` Attestation for every Encounter, attestation must include.
+        # - Create a `step-3` Attestation for the Encounter, attestation must include.
         #     all VR Labels
-        encounters_labels = encounter.get_labels(False)
+        encounters_labels = encounter.get_labels(is_icd_labels=False)
         encounters_labels_raw = [asdict(label) for label in encounters_labels]
 
-        attestation_id = add_encounter_attestation(attestation_type='visit-recognition-validation',
-                                                   user_id=user_id, entity_id=encounter._id,
-                                                   phase=phase, labels=encounters_labels_raw)
+        attestations_id = add_encounter_attestation(
+            attestation_type='visit-recognition-validation',
+            user_id=user_id, entity_id=encounter._id,
+            phase=phase, labels=encounters_labels_raw
+        )
 
-        if attestation_id:
-            attestation = get_attestation_by_id(attestation_id)
+        if attestations_id:
+            attestation = get_attestation_by_id(attestations_id)
             attestations_ids.append(str(attestation._id))
 
     elif phase == 'step-3':
-        # - Validate attestation_id belongs to Medical record
+        # - Validate entity_id belongs to Medical record
+        from v2.medical_record.service import get_medical_record_by_id
+        medical_record = get_medical_record_by_id(entity_id)
+
         # - Get all encounters for given Medical Record
         encounters_for_medical_record = get_encounters_by_medical_record_id(
-            attestation_id, return_raw=False
+            medical_record._id, return_raw=False
         )
 
-        # - Create a `step-3` Attestation for every Encounter, attestation must include.
-        #     all VR Labels
-        for encounter in encounters_for_medical_record:
-            encounters_labels = encounter.get_labels(False)
-            encounters_labels_raw = [asdict(label) for label in encounters_labels]
-            attestation_id = add_encounter_attestation(
-                attestation_type='visit-recognition-validation', user_id=user_id,
-                entity_id=encounter._id, phase=phase, labels=encounters_labels_raw)
+        # - Create a `step-3` Attestation for the Medical Record.
+        attestations_id = add_medical_record_attestation(
+            attestation_type='visit-recognition-validation',
+            encounter_ids=[encounter._id for encounter in encounters_for_medical_record],
+            user_id=user_id, entity_id=medical_record._id,
+            phase=phase
+        )
 
-            if attestation_id:
-                attestation = get_attestation_by_id(attestation_id)
-                attestations_ids.append(str(attestation._id))
+        if attestations_id:
+            attestation = get_attestation_by_id(attestations_id)
+            attestations_ids.append(str(attestation._id))
+
 
     return attestations_ids
 

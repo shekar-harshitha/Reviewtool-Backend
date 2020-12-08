@@ -167,11 +167,14 @@ def get_medical_record_by_id(
     get_status: bool = False,
     get_batch_meta: bool = False,
 ) -> MedicalRecord or dict:
-    """Get MedicalRecord by ID
+    """
+    Get MedicalRecord by ID
 
     Args:
         medical_record_id: MedicalRecord id
         return_raw: should be returned as a dict
+        get_status: get Medical record status,
+        get_batch_meta: get batch meta data,
 
     Returns:
         MedicalRecord or dict representation

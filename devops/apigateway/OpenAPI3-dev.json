@@ -5103,6 +5103,22 @@
             }
           },
           {
+            "name": "attestationType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "phase",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "schema": {
@@ -5289,7 +5305,9 @@
           },
           "requestParameters": {
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.path.entity_id": "method.request.path.entity_id"
+            "integration.request.path.entity_id": "method.request.path.entity_id",
+            "integration.request.querystring.attestationType": "method.request.querystring.attestationType",
+            "integration.request.querystring.phase": "method.request.querystring.phase"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

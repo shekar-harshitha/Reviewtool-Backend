@@ -24,6 +24,7 @@ class AttestationDAO(DAOAbstract):
     entity_id: ObjectId or str
     type: str
     labels: List[LabelDAO] = field(default=List)
+    encounter_ids: List[ObjectId] = field(default=List)
     comment: str = field(default='')
     reason: str = field(default='')
     _id: str or ObjectId = field(default=-1)
@@ -35,6 +36,7 @@ def generate_attestation_dao(
     entity_id: ObjectId or str,
     type: str,
     labels: list = None,
+    encounter_ids: list = None,
     comment: str = '',
     _id: str = -1,
     reason: str = '',
@@ -47,6 +49,7 @@ def generate_attestation_dao(
         type: `visit-recognition-validation` or `final-review`
         phase: `step-1`, `step-2`, `step-3`
         labels: List of raw Labels
+        encounter_ids: List of Encounter ids
         entity_id: id for document we are creating attestation
         comment: user comment for attestation if any.
         _id: defaults to -1 identifies a newly generated encounter
@@ -59,10 +62,14 @@ def generate_attestation_dao(
     if not labels:
         labels = []
 
+    if not encounter_ids:
+        encounter_ids = []
+
     return AttestationDAO(
         user_id=ObjectId(user_id),
         phase=phase,
         labels=[generate_label(**label) for label in labels],
+        encounter_ids=[ObjectId(encounter_id) for encounter_id in encounter_ids],
         entity_id=ObjectId(entity_id),
         type=type,
         comment=comment,
@@ -96,6 +103,43 @@ def add_encounter_attestation(
             type=attestation_type,
             phase=phase,
             labels=labels,
+            entity_id=entity_id
+        )
+        raw_attestation = attestation_dao.as_dao_dic()
+        attestation_entry = db[
+            ATTESTATION_COLLECTION
+        ].insert_one(raw_attestation)
+        return str(attestation_entry.inserted_id)
+    except Exception as error:
+        attestation_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def add_medical_record_attestation(
+    attestation_type: str,
+    user_id: str,
+    entity_id: str,
+    phase: str,
+    encounter_ids: list,
+) -> str:
+    """Add Attestation for a medical Record to the attestation collection
+
+    Args:
+        attestation_type: `visit-recognition-validation` or `final-review`
+        user_id: User id
+        entity_id: Medical Record id
+        phase: phase
+        encounter_ids: Labels user is attesting too
+
+    Returns:
+        objectId as string (hexadecimal)
+    """
+    try:
+        attestation_dao = generate_attestation_dao(
+            user_id=user_id,
+            type=attestation_type,
+            phase=phase,
+            encounter_ids=encounter_ids,
             entity_id=entity_id
         )
         raw_attestation = attestation_dao.as_dao_dic()

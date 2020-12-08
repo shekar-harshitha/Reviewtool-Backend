@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import List
 
 from v2.attestation.service import Attestation
+from v2.errors import EntityNotFound
 from v2.label.service import (
     generate_label,
     Label,
@@ -414,6 +415,9 @@ def get_label_data_by_encounter_id(
         Location as dict
     """
     encounter = get_encounter_by_id(encounter_id)
-    vr_label = encounter.get_label(label_id)
+    try:
+        vr_label = encounter.get_label(label_id)
+    except StopIteration:
+        raise EntityNotFound(f'label_id: {label_id} does not exist for encounter: {encounter_id}')
 
     return vr_label

@@ -5103,6 +5103,22 @@
             }
           },
           {
+            "name": "attestationType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "phase",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "schema": {
@@ -5289,8 +5305,10 @@
             }
           },
           "requestParameters": {
+            "integration.request.querystring.attestationType": "method.request.querystring.attestationType",
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.path.entity_id": "method.request.path.entity_id"
+            "integration.request.path.entity_id": "method.request.path.entity_id",
+            "integration.request.querystring.phase": "method.request.querystring.phase"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -12361,9 +12379,9 @@
           "requestParameters": {
             "integration.request.querystring.Id": "method.request.querystring.Id",
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.icdCode": "method.request.querystring.icdCode",
+            "integration.request.querystring.description": "method.request.querystring.description",
             "integration.request.querystring.year": "method.request.querystring.year",
-            "integration.request.querystring.description": "method.request.querystring.description"
+            "integration.request.querystring.icdCode": "method.request.querystring.icdCode"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

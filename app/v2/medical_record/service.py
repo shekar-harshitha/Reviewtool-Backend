@@ -308,13 +308,6 @@ def create_presigned_url(bucket_name, object_name, expiration=1800):
     }
 
     # Generate a presigned URL for the S3 object
-
-    medical_record_v2_logger.info(f"NEW AWS_ACCESS_KEY: {app.config['AWS_ACCESS_KEY']}")
-    medical_record_v2_logger.info(f"NEW AWS_SECRET_KEY:  {app.config['AWS_SECRET_KEY']}")
-
-    medical_record_v2_logger.info(f"AWS_S3_CREDS: {AWS_S3_CREDS}")
-    medical_record_v2_logger.info(f"AWS_ACCESS_KEY {Config.AWS_ACCESS_KEY}")
-    medical_record_v2_logger.info(f"AWS_SECRET_KEY {Config.AWS_SECRET_KEY}")
     s3_client = boto3.client('s3', **AWS_S3_CREDS)
     try:
         response = s3_client.generate_presigned_url('get_object',

@@ -6,6 +6,11 @@ This module contains the business logic for MedicalRecords
 from dataclasses import dataclass, field, asdict
 from typing import List
 
+import boto3
+from botocore.exceptions import ClientError
+
+from config import Config
+from v2.medical_record import medical_record_v2_logger
 from v2.medical_record.models import (
     is_valid_medical_record_id,
     add_medical_record,
@@ -285,3 +290,50 @@ def get_medical_record_batch_meta_data_by_medical_record(
     year = batch.year
 
     return year, plan, _type
+
+
+def create_presigned_url(bucket_name, object_name, expiration=1800):
+    """Generate a presigned URL to share an S3 object
+
+    :param bucket_name: string
+    :param object_name: string
+    :param expiration: Time in seconds for the presigned URL to remain valid
+    :return: Presigned URL as string. If error, returns None.
+    """
+    # secret keys
+    AWS_S3_CREDS = {
+        "aws_access_key_id": Config.AWS_ACCESS_KEY,
+        "aws_secret_access_key": Config.AWS_SECRET_KEY
+    }
+
+    # Generate a presigned URL for the S3 object
+    s3_client = boto3.client('s3', **AWS_S3_CREDS)
+    try:
+        response = s3_client.generate_presigned_url('get_object',
+                                                    Params={'Bucket': bucket_name,
+                                                            'Key': object_name},
+                                                    ExpiresIn=Config.S3_SIGNED_URL_EXPIRATION)
+    except ClientError as e:
+        medical_record_v2_logger.error(e)
+        return None
+
+    # The response contains the presigned URL
+    return response
+
+
+def get_medical_record_pdf(medical_record_id: str) -> dict:
+    """Get medical record pdf data.
+
+    Args:
+        medical_record_id: MedicalRecord Id
+
+    Returns:
+        pdf data
+    """
+    from patient.views import get_bucket_and_key, check_if_file_exist_in_s3, get_aws_signed_url
+    medical_record = get_medical_record_by_id(medical_record_id)
+    s3_url = medical_record.s3_url
+
+    # logic copied from patient.views.signed_url
+    s3_bucket, s3_key, _ = get_bucket_and_key(s3_url)
+    return create_presigned_url(s3_bucket, s3_key)

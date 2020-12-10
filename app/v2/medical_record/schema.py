@@ -52,3 +52,8 @@ class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):
 class APIListOfMedicalRecordResponseSchema(CamelCaseSchema):
     """List of MedicalRecords"""
     medical_records = fields.List(fields.Nested(MedicalRecord), required=True)
+
+
+class APISignedURLResponseSchema(CamelCaseSchema):
+    """List of MedicalRecords"""
+    url = fields.Str(required=True, validate=must_not_be_blank)

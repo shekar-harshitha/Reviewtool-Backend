@@ -13,7 +13,7 @@ from v2.medical_record.schema import (
     APIUpdateMedicalRecordRequestSchema,
     APIAddMedicalRecordResponseSchema,
     APIListOfMedicalRecordResponseSchema,
-    APIUpdateMedicalRecordResponseSchema
+    APIUpdateMedicalRecordResponseSchema, APISignedURLResponseSchema
 )
 from v2.medical_record.constants import (
     MEDICAL_RECORD_V2,
@@ -22,7 +22,7 @@ from v2.medical_record.constants import (
 from v2.medical_record.service import (
     create_medical_record,
     get_medical_record_by_id,
-    update_medical_record_by_id,
+    update_medical_record_by_id, get_medical_record_pdf,
 )
 
 medical_record = Blueprint(MEDICAL_RECORD_V2, __name__)
@@ -133,4 +133,36 @@ def update_medical_record(medical_record_id: str) -> Response:
     validated_request = request_schema.load(request.json)
     response_dict = update_medical_record_by_id(medical_record_id, **validated_request)
     validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+
+@medical_record.route("/get-pdf/<medical_record_id>")
+@jwt_required
+def get_medical_record_pdf_request(medical_record_id: str) -> Response:
+    """
+    Get PDF for a MedicalRecord.
+    ---
+    get:
+        tags:
+            - Medical Records-v2
+        description: Get PDF for a MedicalRecord.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: retrieved Medical Records signed url
+                content:
+                    application/json:
+                        schema: APISignedURLResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    response_schema = APISignedURLResponseSchema()
+    response = get_medical_record_pdf(medical_record_id)
+    response_envelope = {"url": response}
+    validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

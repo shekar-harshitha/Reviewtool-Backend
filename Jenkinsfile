@@ -41,6 +41,8 @@ pipeline {
                 sh "sed -i 's+<APP_WORKFLOW_MAIL_SENDER>+$APP_WORKFLOW_MAIL_SENDER+g' app/config.py"
                 sh "sed -i 's+<APP_WORKFLOW_MAIL_PASSWORD>+$APP_WORKFLOW_MAIL_PASSWORD+g' app/config.py"
                 sh "sed -i 's@<APP_WORKFLOW_CLOUD_PLATFORM>@$APP_WORKFLOW_CLOUD_PLATFORM@g' app/config.py"
+                sh "sed -i 's@<APP_AWS_ACCESS_KEY>@$APP_AWS_ACCESS_KEY@g' app/config.py"
+                sh "sed -i 's@<APP_AWS_SECRET_KEY>@$APP_AWS_SECRET_KEY@g' app/config.py"
                 sh "sed -i 's@\"<APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION>\"@$APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION@g' app/config.py"
                 sh "sed -i 's@\"<APP_WORKFLOW_LOG_LEVEL>\"@$APP_WORKFLOW_LOG_LEVEL@g' app/config.py"
                 sh "sed -i 's@<TF_API_GATEWAY_URL_WORKFLOW>@$TF_API_GATEWAY_URL_WORKFLOW@g' app/config.py"

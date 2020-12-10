@@ -32,8 +32,8 @@ def create_app():
     flask_app.config.from_object(Config)
     from pprint import pprint
     pprint(Config)
-    pprint(flask_app.config.get('TOKEN_EXPIRE_DELTA'))
-    pprint(flask_app.config.get('AWS_ACCESS_KEY'))
+    pprint(f"TOKEN_EXPIRE_DELTA {flask_app.config.get('TOKEN_EXPIRE_DELTA')}")
+    pprint(f"AWS_ACCESS_KEY {flask_app.config.get('AWS_ACCESS_KEY')}")
     pprint(flask_app.config.get('AWS_SECRET_KEY'))
     mongo_client = MongoClient(
         flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)

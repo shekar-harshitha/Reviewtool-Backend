@@ -383,21 +383,23 @@ def validate_encounter_label(
                 )
                 raise Exception
 
+        validate_schema = generate_label(
+            valid_label_id,
+            label_locations,
+            is_valid=False,
+            deleted=False,
+        )
+
         validated_labels.append(
-            generate_label(
-                valid_label_id,
-                label_locations,
-                is_valid=False,
-                deleted=False,
-            )
+            validate_schema
         )
 
         if encounter_boundaries:
             if valid_label_id == encounter_start_id:
-                encounter_start_page_label = generate_label(**label)
+                encounter_start_page_label = validate_schema
 
             if valid_label_id == encounter_end_id:
-                encounter_end_page_label = generate_label(**label)
+                encounter_end_page_label = validate_schema
 
     return validated_labels, encounter_start_page_label, encounter_end_page_label
 

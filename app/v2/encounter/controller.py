@@ -16,14 +16,17 @@ from v2.encounter.schema import (
     Encounter,
     APIUpdateEncounterResponseSchema,
     APIUpdateEncounterLabelRequestSchema,
-    APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse
+    APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
+    APIDeleteICDLabelRequestSchema, APIDeleteICDLabelResponseSchema
 )
 from v2.encounter.service import (
     create_encounter,
     get_encounters_by_medical_record_id,
     update_encounter_validation,
     get_encounter_by_id,
-    update_encounter_labels, get_label_data_by_encounter_id
+    update_encounter_labels,
+    get_label_data_by_encounter_id,
+    delete_icd_label_on_encounter
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -256,6 +259,47 @@ def add_labels_to_encounter(encounter_id) -> Response:
     )
     validated_response = response_schema.dump(updated_encounter_id)
     return make_response(validated_response, 200)
+
+
+@encounter.route("/update-icd-label/<encounter_id>/<label_id>", methods=[const.DELETE])
+@jwt_required
+def delete_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
+    """
+    Delete icd label on Encounter.
+    ---
+    delete:
+        tags:
+            - Encounter-icd-v2
+        description: Delete icd label on Encounter.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateEncounterLabelRequestSchema
+        responses:
+            "200":
+                description: Encounter icd code was Deleted.
+                content:
+                    application/json:
+                        schema: APIDeleteICDLabelResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIDeleteICDLabelRequestSchema()
+    response_schema = APIDeleteICDLabelResponseSchema()
+    validated_request = request_schema.load(request.json)
+    updated_encounter = delete_icd_label_on_encounter(
+        encounter_id,
+        label_id,
+        **validated_request
+    )
+    if updated_encounter:
+        return make_response(response_schema.dump(None), 200)
 
 
 @encounter.route("/label-detail/<encounter_id>/<label_id>", methods=[const.GET])

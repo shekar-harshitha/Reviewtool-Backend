@@ -11,7 +11,9 @@ from v2.attestation.models import (
     add_encounter_attestation,
     get_attestation_dao_by_id,
     get_attestation_dao_by_meta_data,
-    add_missing_entity_attestation, add_medical_record_attestation,
+    add_missing_entity_attestation,
+    add_medical_record_attestation,
+    add_delete_icd_label_attestation,
 )
 from v2.errors import EntityNotFound
 from v2.label.service import Label
@@ -378,3 +380,52 @@ def get_attestation_by_entity_id(
         return asdict(attestation)
 
     return attestation
+
+
+def delete_icd_label_attestation(
+    entity_id: str,
+    user_id: str,
+    label: Label,
+    reason: str,
+    comment: str,
+    return_raw: bool = False,
+) -> Attestation or dict:
+    """Create Deleted ICD Label Attestation
+
+    Args:
+        entity_id: Encounter id User is Attesting to
+        user_id: User id for user making the action.
+        reason: user select enum of reasons
+        comment: user entered comment
+        label: Label user is attesting to deleting
+        return_raw: should return raw dict
+
+    Returns:
+        Attestation
+    """
+    from v2.encounter.service import get_encounter_by_id
+
+    valid_encounter_id = (
+        entity_id
+        if get_encounter_by_id(entity_id, return_raw=True)
+        else None
+    )
+
+    valid_user_id = (
+        user_id
+        if is_valid_user_id(user_id, raise_exception=True)
+        else None
+    )
+
+    attestation_id = add_delete_icd_label_attestation(
+        entity_id=valid_encounter_id,
+        user_id=valid_user_id,
+        labels=[asdict(label)],
+        comment=comment,
+        reason=reason,
+    )
+
+    if attestation_id:
+        attestation = get_attestation_by_id(attestation_id, return_raw=return_raw)
+
+        return attestation

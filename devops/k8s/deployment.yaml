@@ -20,6 +20,10 @@ spec:
         dapr.io/id: 'workflow-microservice'
         dapr.io/port: '5000'
         dapr.io/log-level: 'debug'
+        dapr.io/sidecar-cpu-limit: '1000m'
+        dapr.io/sidecar-memory-limit: '2000Mi'
+        dapr.io/sidecar-cpu-request: '500m'
+        dapr.io/sidecar-memory-request: '1000Mi'
     spec:
       serviceAccountName: workflow-microservice-serviceaccount
       containers:

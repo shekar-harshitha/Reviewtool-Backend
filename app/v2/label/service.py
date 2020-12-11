@@ -4,7 +4,7 @@
 This module contains the business logic for Labels
 """
 from dataclasses import dataclass, field, asdict
-from typing import List
+from typing import List, TypeVar, Type
 
 from v2.label.models import (
     get_id_for_label_by_label_name,
@@ -12,6 +12,7 @@ from v2.label.models import (
     get_all_label_daos,
 )
 
+T = TypeVar('T')
 
 # Domain Schemas
 @dataclass
@@ -29,10 +30,15 @@ class Label:
     label_id: str
     locations: List[LabelLocation]
     is_valid: bool = field(default=False)
+    deleted: bool = field(default=False)
 
-    def update_is_valid(self, is_valid: bool) -> bool:
+    def update_is_valid(self: Type[T], is_valid: bool) -> T:
         self.is_valid = is_valid
-        return True
+        return self
+
+    def update_deleted(self: Type[T], deleted: bool) -> T:
+        self.deleted = deleted
+        return self
 
 
 @dataclass
@@ -42,15 +48,34 @@ class LabelMetaData:
     description: str
 
 
-def generate_label_location(page_id, start_idx, end_idx, value=None) -> LabelLocation:
+def generate_label_location(
+    page_id: str,
+    start_idx,
+    end_idx,
+    value=None
+) -> LabelLocation:
     """Generate an instance of a LabelLocation data class"""
-    return LabelLocation(page_id=page_id, start_idx=start_idx, end_idx=end_idx, value=value)
+    return LabelLocation(
+        page_id=str(page_id),
+        start_idx=start_idx,
+        end_idx=end_idx,
+        value=value
+    )
 
 
-def generate_label(label_id, locations) -> Label:
+def generate_label(
+    label_id: str,
+    locations: list,
+    deleted: bool,
+    is_valid: bool,
+) -> Label:
     """Generate an instance of a Label data class"""
-    label_locations = [generate_label_location(**location) for location in locations]
-    return Label(label_id=label_id, locations=label_locations)
+    return Label(
+        label_id=str(label_id),
+        locations=[generate_label_location(**location) for location in locations],
+        deleted=deleted,
+        is_valid=is_valid
+    )
 
 
 def generate_label_meta_data(_id, label, description) -> LabelMetaData:

@@ -34,6 +34,7 @@ class LabelDAO:
     """Encounter Label DAO Object"""
     label_id: str or ObjectId
     locations: List[LabelLocationDAO]
+    deleted: bool = field(default=False)
     is_valid: bool = field(default=False)
 
 
@@ -57,9 +58,10 @@ def generate_label_location(page_id, start_idx, end_idx, value=None) -> LabelLoc
 
 
 def generate_label(
-        label_id: str or ObjectId,
-        locations: list = None,
-        is_valid: bool = False
+    label_id: str or ObjectId,
+    locations: list = None,
+    deleted: bool = False,
+    is_valid: bool = False
 ) -> LabelDAO:
     """Generate an instance of a Label data class"""
     if not locations:
@@ -68,6 +70,7 @@ def generate_label(
     return LabelDAO(
         label_id=ObjectId(label_id),
         locations=[generate_label_location(**location) for location in locations],
+        deleted=deleted,
         is_valid=is_valid
     )
 

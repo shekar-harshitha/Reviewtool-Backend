@@ -46,8 +46,8 @@ def generate_attestation_dao(
 
     Args:
         user_id: User id
-        type: `visit-recognition-validation` or `final-review`
-        phase: `step-1`, `step-2`, `step-3`
+        type: attestation enum from type
+        phase: attestation enum from phase
         labels: List of raw Labels
         encounter_ids: List of Encounter ids
         entity_id: id for document we are creating attestation
@@ -173,6 +173,55 @@ def add_missing_entity_attestation(
             comment=comment,
             entity_id=entity_id,
             reason=reason,
+        )
+        raw_attestation = attestation_dao.as_dao_dic()
+        attestation_entry = db[
+            ATTESTATION_COLLECTION
+        ].insert_one(raw_attestation)
+        return str(attestation_entry.inserted_id)
+    except Exception as error:
+        attestation_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def add_delete_icd_label_attestation(
+    user_id: str,
+    entity_id: str,
+    labels: list,
+    comment: str,
+    reason: str,
+    attestation_type: str = None,
+    phase: str = None,
+) -> str:
+    """Create an attestation for a user deleting an ICD code on an Encounter
+
+    Args:
+        user_id: User Id
+        entity_id: Encounter id
+        labels: Labels user is attesting to deleting
+        reason: user select enum of reasons
+        comment: user entered comment
+        attestation_type: final-review-delete-icd-code
+        phase: step-1
+
+    Returns:
+        DAO id
+    """
+    if attestation_type is None:
+        attestation_type = "final-review-delete-icd-code"
+
+    if phase is None:
+        attestation_type = "step-1"
+
+    try:
+        attestation_dao = generate_attestation_dao(
+            entity_id=entity_id,
+            user_id=user_id,
+            type=attestation_type,
+            phase=phase,
+            comment=comment,
+            reason=reason,
+            labels=labels
         )
         raw_attestation = attestation_dao.as_dao_dic()
         attestation_entry = db[

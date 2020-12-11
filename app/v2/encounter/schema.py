@@ -17,12 +17,12 @@ class LabelLocation(CamelCaseSchema):
     value = fields.Str(required=False)
 
 
-
 class Label(CamelCaseSchema):
     """Encounter Label Schema"""
     label_id = fields.Str(required=True, validate=must_not_be_blank)
     locations = fields.List(fields.Nested(LabelLocation), required=True)
     is_valid = fields.Boolean(default=False)
+    deleted = fields.Boolean(default=False)
 
 
 class Attestation(CamelCaseSchema):
@@ -93,3 +93,15 @@ class APIUpdateEncounterLabelRequestSchema(CamelCaseSchema):
 class APIUpdateEncounterLabelResponseSchema(CamelCaseSchema):
     """Update Encounter Label Response Schema"""
     _id = fields.Str(required=True)
+
+
+class APIDeleteICDLabelRequestSchema(CamelCaseSchema):
+    """Update Encounter's ICD Label Request Schema"""
+    user_id = fields.Str(required=True, validate=must_not_be_blank)
+    reason = fields.Str(required=True, validate=must_not_be_blank)
+    comment = fields.Str(required=True, validate=must_not_be_blank)
+
+
+class APIDeleteICDLabelResponseSchema(CamelCaseSchema):
+    """Update Encounter's ICD Label Response Schema"""
+    msg = "ICD Code Removed"

@@ -133,8 +133,8 @@ def generate_encounter(
 
 
 def create_encounter(
-        medical_record_id: str,
-        vr_recognition_labels: List[dict] = list
+    medical_record_id: str,
+    vr_recognition_labels: List[dict] = list
 ) -> dict:
     """Create an encounter.
 
@@ -386,7 +386,9 @@ def validate_encounter_label(
         validated_labels.append(
             generate_label(
                 valid_label_id,
-                label_locations
+                label_locations,
+                is_valid=False,
+                deleted=False,
             )
         )
 

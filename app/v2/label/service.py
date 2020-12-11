@@ -96,7 +96,7 @@ def generate_label_by_label_name(
     locations = [
         {"page_id": page_id, "start_idx": start_idx, "end_idx": end_idx}
     ]
-    label = generate_label(label_id, locations)
+    label = generate_label(label_id, locations, is_valid=False, deleted=False)
 
     return label
 

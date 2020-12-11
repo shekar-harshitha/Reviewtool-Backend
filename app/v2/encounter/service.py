@@ -4,10 +4,9 @@
 This module contains the business logic for encounters.
 """
 from dataclasses import dataclass, field, asdict
-from datetime import datetime
 from typing import List
 
-from v2.attestation.service import Attestation
+from v2.attestation.service import Attestation, generate_attestation
 from v2.errors import EntityNotFound
 from v2.label.service import (
     generate_label,
@@ -125,10 +124,10 @@ def generate_encounter(
         medical_record_id=medical_record_id,
         positions=Position(**positions),
         is_valid=is_valid,
-        vr_recognition_labels=[Label(**label) for label in vr_recognition_labels],
-        vr_attestations=[Attestation(**attestation) for attestation in vr_attestations],
-        icd_recognition_labels=[Label(**label) for label in icd_recognition_labels],
-        icd_attestations=[Attestation(**attestation) for attestation in icd_attestations],
+        vr_recognition_labels=[generate_label(**label) for label in vr_recognition_labels],
+        vr_attestations=[generate_attestation(**attestation) for attestation in vr_attestations],
+        icd_recognition_labels=[generate_label(**label) for label in icd_recognition_labels],
+        icd_attestations=[generate_attestation(**attestation) for attestation in icd_attestations],
         _id=_id
     )
 
@@ -314,10 +313,10 @@ def update_encounter(encounter: Encounter) -> Encounter:
     raw_encounter = asdict(encounter)
     encounter_id = update_encounter_dao(raw_encounter)
 
-    if encounter_id:
-        return get_encounter_by_id(encounter_id)
+    if not encounter_id:
+        encounter_v2_logger.info(f"no changes made to Encounter with id {raw_encounter['_id']}")
 
-    raise Exception(f"Encounter Id:{raw_encounter[MONGO_ID]} was not updated")
+    return get_encounter_by_id(raw_encounter['_id'])
 
 
 def validate_encounter_label(
@@ -421,3 +420,54 @@ def get_label_data_by_encounter_id(
         raise EntityNotFound(f'label_id: {label_id} does not exist for encounter: {encounter_id}')
 
     return vr_label
+
+
+def delete_icd_label_on_encounter(
+    encounter_id,
+    label_id,
+    user_id,
+    reason,
+    comment,
+) -> bool:
+    """Delete ICD Label on encounter
+
+    Validate ids [User, ICD_Label, Encounter]
+
+    Args:
+        encounter_id: Encounter id
+        label_id: ICD label id
+        user_id: User id
+        reason: user select enum of reasons
+        comment: user entered comment
+
+    Returns:
+        True
+    """
+    from authentication.models import is_valid_user_id
+    from v2.icd_model_mapping.service import get_icd_meta_data_by_id
+    from v2.attestation.service import delete_icd_label_attestation
+
+    encounter = get_encounter_by_id(encounter_id)
+
+    valid_user_id = (
+        user_id
+        if is_valid_user_id(user_id, raise_exception=True)
+        else None
+    )
+
+    icd_label = get_icd_meta_data_by_id(label_id)
+    label_to_delete = encounter.get_label(icd_label._id, is_icd_label=True)
+
+    # create deleted icd attestation
+    deleted_icd_label_attestation = delete_icd_label_attestation(
+        entity_id=encounter._id,
+        user_id=valid_user_id,
+        label=label_to_delete,
+        reason=reason,
+        comment=comment
+    )
+
+    # update encounter with soft deleted label
+    deleted_label = label_to_delete.update_deleted(True)
+    update_encounter(encounter)
+    return True

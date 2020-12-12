@@ -211,7 +211,7 @@ def add_delete_icd_label_attestation(
         attestation_type = "final-review-delete-icd-code"
 
     if phase is None:
-        attestation_type = "step-1"
+        phase = "step-1"
 
     try:
         attestation_dao = generate_attestation_dao(
@@ -221,6 +221,49 @@ def add_delete_icd_label_attestation(
             phase=phase,
             comment=comment,
             reason=reason,
+            labels=labels
+        )
+        raw_attestation = attestation_dao.as_dao_dic()
+        attestation_entry = db[
+            ATTESTATION_COLLECTION
+        ].insert_one(raw_attestation)
+        return str(attestation_entry.inserted_id)
+    except Exception as error:
+        attestation_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def add_update_icd_label_attestation(
+    user_id: str,
+    entity_id: str,
+    labels: list,
+    attestation_type: str = None,
+    phase: str = None,
+) -> str:
+    """Create an attestation for a user changing an ICD code on an Encounter
+
+    Args:
+        user_id: User Id
+        entity_id: Encounter id
+        labels: Labels user is attesting to deleting
+        attestation_type: final-review-edit-icd-code
+        phase: step-1
+
+    Returns:
+        DAO id
+    """
+    if attestation_type is None:
+        attestation_type = "final-review-edit-icd-code"
+
+    if phase is None:
+        phase = "step-1"
+
+    try:
+        attestation_dao = generate_attestation_dao(
+            entity_id=entity_id,
+            user_id=user_id,
+            type=attestation_type,
+            phase=phase,
             labels=labels
         )
         raw_attestation = attestation_dao.as_dao_dic()

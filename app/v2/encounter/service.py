@@ -6,7 +6,12 @@ This module contains the business logic for encounters.
 from dataclasses import dataclass, field, asdict
 from typing import List
 
-from v2.attestation.service import Attestation, generate_attestation
+from v2.attestation.service import (
+    Attestation,
+    generate_attestation,
+    update_icd_label_attestation,
+    delete_icd_label_attestation
+)
 from v2.errors import EntityNotFound
 from v2.label.service import (
     generate_label,
@@ -23,9 +28,6 @@ from v2.encounter.models import (
 
 
 # Domain Schemas
-from v2.models import MONGO_ID
-
-
 @dataclass
 class Position:
     """Encounter Position Object"""
@@ -83,7 +85,15 @@ class Encounter:
         else:
             labels = self.vr_recognition_labels
 
-        return next(label for label in labels if str(label.label_id) == str(label_id))
+        try:
+            requested_label = next(
+                label for label in labels
+                if (not label.deleted) and (str(label.label_id) == str(label_id))
+            )
+        except StopIteration:
+            raise EntityNotFound(f'label_id: {label_id} does not exist for encounter: {self._id}')
+
+        return requested_label
 
     def update_labels(self, labels, is_icd_label: bool = False) -> bool:
         """Update Encounters labels"""
@@ -418,10 +428,7 @@ def get_label_data_by_encounter_id(
         Location as dict
     """
     encounter = get_encounter_by_id(encounter_id)
-    try:
-        vr_label = encounter.get_label(label_id)
-    except StopIteration:
-        raise EntityNotFound(f'label_id: {label_id} does not exist for encounter: {encounter_id}')
+    vr_label = encounter.get_label(label_id)
 
     return vr_label
 
@@ -449,7 +456,6 @@ def delete_icd_label_on_encounter(
     """
     from authentication.models import is_valid_user_id
     from v2.icd_model_mapping.service import get_icd_meta_data_by_id
-    from v2.attestation.service import delete_icd_label_attestation
 
     encounter = get_encounter_by_id(encounter_id)
 
@@ -473,5 +479,53 @@ def delete_icd_label_on_encounter(
 
     # update encounter with soft deleted label
     deleted_label = label_to_delete.update_deleted(True)
+    update_encounter(encounter)
+    return True
+
+
+def update_icd_label_on_encounter(
+    encounter_id,
+    current_label_id,
+    user_id,
+    label,
+) -> dict:
+    """Update ICD Code on previous label
+
+    1) Create Edit ICD Label Attestation
+    2) Soft Delete previous Label
+    3) Create a New ICD Label
+
+    Args:
+        encounter_id: Encounter Id
+        current_label_id: Label Id we will replace on Encounter
+        user_id: User id for user making request
+        label: label data to update previous one.
+
+    Returns:
+        Encounter
+    """
+    from authentication.models import is_valid_user_id
+
+    encounter = get_encounter_by_id(encounter_id)
+
+    valid_user_id = (
+        user_id
+        if is_valid_user_id(user_id, raise_exception=True)
+        else None
+    )
+
+    label_to_delete = encounter.get_label(current_label_id, is_icd_label=True)
+
+    # create deleted icd attestation
+    edit_icd_label_attestation = update_icd_label_attestation(
+        entity_id=encounter._id,
+        user_id=valid_user_id,
+        label=label_to_delete,
+    )
+
+    # update encounter with soft deleted label
+    deleted_label = label_to_delete.update_deleted(True)
+    _label = generate_label(**label)
+    encounter.update_labels([_label], is_icd_label=True)
     update_encounter(encounter)
     return True

@@ -17,7 +17,7 @@ from v2.encounter.schema import (
     APIUpdateEncounterResponseSchema,
     APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
-    APIDeleteICDLabelRequestSchema, APIDeleteICDLabelResponseSchema
+    APIDeleteICDLabelRequestSchema, APIDeleteICDLabelResponseSchema, APIPutICDLabelRequestSchema
 )
 from v2.encounter.service import (
     create_encounter,
@@ -26,7 +26,7 @@ from v2.encounter.service import (
     get_encounter_by_id,
     update_encounter_labels,
     get_label_data_by_encounter_id,
-    delete_icd_label_on_encounter
+    delete_icd_label_on_encounter, update_icd_label_on_encounter
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -294,6 +294,47 @@ def delete_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     response_schema = APIDeleteICDLabelResponseSchema()
     validated_request = request_schema.load(request.json)
     updated_encounter = delete_icd_label_on_encounter(
+        encounter_id,
+        label_id,
+        **validated_request
+    )
+    if updated_encounter:
+        return make_response(response_schema.dump(None), 200)
+
+
+@encounter.route("/update-icd-label/<encounter_id>/<label_id>", methods=[const.PUT])
+@jwt_required
+def put_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
+    """
+    Update icd label on Encounter.
+    ---
+    put:
+        tags:
+            - Encounter-icd-v2
+        description: Update icd label on Encounter.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateEncounterLabelRequestSchema
+        responses:
+            "200":
+                description: Encounter icd code was Updated.
+                content:
+                    application/json:
+                        schema: APIDeleteICDLabelResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIPutICDLabelRequestSchema()
+    response_schema = Encounter()
+    validated_request = request_schema.load(request.json)
+    updated_encounter = update_icd_label_on_encounter(
         encounter_id,
         label_id,
         **validated_request

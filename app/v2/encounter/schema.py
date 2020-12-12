@@ -14,7 +14,7 @@ class LabelLocation(CamelCaseSchema):
     page_id = fields.Str(required=True, validate=must_not_be_blank)
     start_idx = fields.Int(required=True)
     end_idx = fields.Int(required=True)
-    value = fields.Str(required=False)
+    value = fields.Str(required=False, allow_none=True)
 
 
 class Label(CamelCaseSchema):
@@ -96,10 +96,16 @@ class APIUpdateEncounterLabelResponseSchema(CamelCaseSchema):
 
 
 class APIDeleteICDLabelRequestSchema(CamelCaseSchema):
-    """Update Encounter's ICD Label Request Schema"""
+    """Delete Encounter's ICD Label Request Schema"""
     user_id = fields.Str(required=True, validate=must_not_be_blank)
     reason = fields.Str(required=True, validate=must_not_be_blank)
     comment = fields.Str(required=True, validate=must_not_be_blank)
+
+
+class APIPutICDLabelRequestSchema(CamelCaseSchema):
+    """Update Encounter's ICD Label Request Schema"""
+    user_id = fields.Str(required=True, validate=must_not_be_blank)
+    label = fields.Nested(Label, required=True)
 
 
 class APIDeleteICDLabelResponseSchema(CamelCaseSchema):

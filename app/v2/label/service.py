@@ -66,8 +66,8 @@ def generate_label_location(
 def generate_label(
     label_id: str,
     locations: list,
-    deleted: bool,
-    is_valid: bool,
+    deleted: bool = None,
+    is_valid: bool = None,
 ) -> Label:
     """Generate an instance of a Label data class"""
     return Label(

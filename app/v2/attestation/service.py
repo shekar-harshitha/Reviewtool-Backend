@@ -14,6 +14,7 @@ from v2.attestation.models import (
     add_missing_entity_attestation,
     add_medical_record_attestation,
     add_delete_icd_label_attestation,
+    add_update_icd_label_attestation,
 )
 from v2.errors import EntityNotFound
 from v2.label.service import Label
@@ -423,6 +424,49 @@ def delete_icd_label_attestation(
         labels=[asdict(label)],
         comment=comment,
         reason=reason,
+    )
+
+    if attestation_id:
+        attestation = get_attestation_by_id(attestation_id, return_raw=return_raw)
+
+        return attestation
+
+
+def update_icd_label_attestation(
+    entity_id: str,
+    user_id: str,
+    label: Label,
+    return_raw: bool = False,
+) -> Attestation or dict:
+    """Create Update ICD Label Attestation
+
+    Args:
+        entity_id: Encounter id User is Attesting to
+        user_id: User id for user making the action.
+        label: Label user is attesting to deleting
+        return_raw: should return raw dict
+
+    Returns:
+        Attestation
+    """
+    from v2.encounter.service import get_encounter_by_id
+
+    valid_encounter_id = (
+        entity_id
+        if get_encounter_by_id(entity_id, return_raw=True)
+        else None
+    )
+
+    valid_user_id = (
+        user_id
+        if is_valid_user_id(user_id, raise_exception=True)
+        else None
+    )
+
+    attestation_id = add_update_icd_label_attestation(
+        entity_id=valid_encounter_id,
+        user_id=valid_user_id,
+        labels=[asdict(label)],
     )
 
     if attestation_id:

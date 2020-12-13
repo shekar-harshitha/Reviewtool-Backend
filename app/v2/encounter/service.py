@@ -10,7 +10,8 @@ from v2.attestation.service import (
     Attestation,
     generate_attestation,
     update_icd_label_attestation,
-    delete_icd_label_attestation
+    delete_icd_label_attestation,
+    add_icd_label_attestation
 )
 from v2.errors import EntityNotFound
 from v2.label.service import (
@@ -439,7 +440,7 @@ def delete_icd_label_on_encounter(
     user_id,
     reason,
     comment,
-) -> bool:
+) -> dict:
     """Delete ICD Label on encounter
 
     Validate ids [User, ICD_Label, Encounter]
@@ -452,7 +453,7 @@ def delete_icd_label_on_encounter(
         comment: user entered comment
 
     Returns:
-        True
+        Encounter
     """
     from authentication.models import is_valid_user_id
     from v2.icd_model_mapping.service import get_icd_meta_data_by_id
@@ -480,7 +481,7 @@ def delete_icd_label_on_encounter(
     # update encounter with soft deleted label
     deleted_label = label_to_delete.update_deleted(True)
     update_encounter(encounter)
-    return True
+    return encounter
 
 
 def update_icd_label_on_encounter(
@@ -528,4 +529,48 @@ def update_icd_label_on_encounter(
     _label = generate_label(**label)
     encounter.update_labels([_label], is_icd_label=True)
     update_encounter(encounter)
-    return True
+    return encounter
+
+
+def add_icd_label_on_encounter(
+    encounter_id,
+    user_id,
+    label,
+) -> dict:
+    """Create ICD Code label on Encounter
+
+    1) Create Add ICD Label Attestation
+    3) Create a New ICD Label
+
+    Args:
+        encounter_id: Encounter Id
+        user_id: User id for user making request
+        label: label data to add to Encounter.
+
+    Returns:
+        Encounter
+    """
+    from authentication.models import is_valid_user_id
+
+    encounter = get_encounter_by_id(encounter_id)
+
+    valid_user_id = (
+        user_id
+        if is_valid_user_id(user_id, raise_exception=True)
+        else None
+    )
+
+    new_label = generate_label(**label)
+
+
+    # create add icd attestation
+    attestation = add_icd_label_attestation(
+        entity_id=encounter._id,
+        user_id=valid_user_id,
+        label=new_label,
+    )
+
+    # update encounter with soft deleted label
+    encounter.update_labels([new_label], is_icd_label=True)
+    update_encounter(encounter)
+    return encounter

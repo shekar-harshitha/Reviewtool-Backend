@@ -236,8 +236,10 @@ def generate_report_by_batch_id(batch_id) -> Response:
         get_ocr_page_by_id,
     )
     from v2.icd_model_mapping.service import get_icd_meta_data_by_id
-    from v2.label.schema import LabelMetaData
-    from v2.label.service import get_label_meta_data
+    from v2.label.constants import LABELS
+    from v2.label.schema import ListOfLabelMetaData
+    from v2.label.service import get_all_labels_meta_data
+
     start_time = datetime.datetime.now()
 
     print(f"Generate report start time: {start_time}")
@@ -263,6 +265,21 @@ def generate_report_by_batch_id(batch_id) -> Response:
         "HHS CC Category"
     ]
     report_data_list.append(header_list)
+
+    # get all VR labels
+    response_schema = ListOfLabelMetaData()
+    raw_labels = get_all_labels_meta_data()
+    response_envelope = {LABELS: raw_labels}
+    labels_validated_request = response_schema.dump(response_envelope)
+    vr_labels_dict = {}
+    for label in labels_validated_request[LABELS]:
+        if label['label'] == 'Patient_Name' or \
+            label['label'] == 'Patient_DOB' or \
+            label['label'] == 'Provider_Name' or \
+            label['label'] == 'Provider_Credential' or \
+            label['label'] == 'Provider_Signature' or \
+            label['label'] == 'DOS':
+            vr_labels_dict[label['Id']] = label['label']
 
     # get medical records for batch
     response_schema = APIListOfMedicalRecordResponseSchema()
@@ -303,45 +320,39 @@ def generate_report_by_batch_id(batch_id) -> Response:
             provider_signature_page = None
             dos = ""
             dos_page = None
-            hcc = ""
 
-            for vr_label in encounter['vrRecognitionLabels']:
+            for vr_label in (vr_label for vr_label in encounter['vrRecognitionLabels'] if vr_label['labelId'] in vr_labels_dict): 
                 diff_from_start_time_VR_Labels = (datetime.datetime.now() - start_time).seconds
                 print(f"Get Encounter VR Meta Data for Encounter ID: {encounter['Id']}"
                       f"for Medical Record with ID: {medical_record['Id']}"
                       f"diff from start time: {diff_from_start_time_VR_Labels}")
-                # get label by id
-                response_schema = LabelMetaData()
-                label_meta_data = get_label_meta_data(str(vr_label['labelId']))
-                label_validated_request = response_schema.dump(label_meta_data)
                 # patient name
-                if label_validated_request['label'] == 'Patient_Name':
-
+                if vr_labels_dict[vr_label['labelId']] == 'Patient_Name':
                     patient_name = vr_label['locations'][0]['value']
                     ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
                     patient_name_page = ocr_page['page_number']
                 # patient dob
-                if label_validated_request['label'] == 'Patient_DOB':
+                if vr_labels_dict[vr_label['labelId']] == 'Patient_DOB':
                     patient_dob = vr_label['locations'][0]['value']
                     ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
                     patient_dob_page = ocr_page['page_number']
                 # provider name
-                if label_validated_request['label'] == 'Provider_Name':
+                if vr_labels_dict[vr_label['labelId']] == 'Provider_Name':
                     provider_name = vr_label['locations'][0]['value']
                     ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
                     provider_name_page = ocr_page['page_number']
                 # provide credential
-                if label_validated_request['label'] == 'Provider_Credential':
+                if vr_labels_dict[vr_label['labelId']] == 'Provider_Credential':
                     provider_credential = vr_label['locations'][0]['value']
                     ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
                     provider_credential_page = ocr_page['page_number']
                 # provider signature
-                if label_validated_request['label'] == 'Provider_Signature':
+                if vr_labels_dict[vr_label['labelId']] == 'Provider_Signature':
                     provider_signature = vr_label['locations'][0]['value']
                     ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
                     provider_signature_page = ocr_page['page_number']
                 # date of service
-                if label_validated_request['label'] == 'DOS':
+                if vr_labels_dict[vr_label['labelId']] == 'DOS':
                     dos = vr_label['locations'][0]['value']
                     ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
                     dos_page = ocr_page['page_number']

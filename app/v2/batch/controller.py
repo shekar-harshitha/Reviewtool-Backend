@@ -201,29 +201,27 @@ def get_batches_medical_records(batch_id: str) -> Response:
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
-@batches.route("/generate-report", methods=[const.POST])
-@jwt_required
-@admin_required
-def generate_report() -> Response:
+@batches.route("/generate-batch-report/<batch_id>", methods=[const.POST])
+def generate_report_by_batch_id(batch_id) -> Response:
     """
-    Generate report for all batches.
+    Generate report for a batch.
     Only Accessible from Admin type user.
     ---
     get:
         tags:
             - Batch-v2
-        description: Get all Batches.
+        description: Generate report for a Batch.
         parameters: []
         requestBody: {}
         responses:
             "200":
-                description: generate report for all batches.
+                description: generate report for a batch.
                 content:
-                    csv
+                    application/json:
+                        schema: csv
         security:
             - bearerAuth: []
     """
-    print("Generate report")
     import flask_excel as excel
     from patient.views import (
             make_report,
@@ -243,9 +241,10 @@ def generate_report() -> Response:
         get_ocr_page_by_id,
     )
     from v2.icd_model_mapping.service import get_icd_meta_data_by_id
-    response_schema = APIGetBatchesResponseSchema()
-    response_list = get_all_batches()    
-    
+    from v2.label.schema import LabelMetaData
+    from v2.label.service import get_label_meta_data
+
+    print("Generate report")
     report_data_list = []
     header_list = [
         "File Name", 
@@ -268,105 +267,107 @@ def generate_report() -> Response:
         "HHS CC Category"
     ]
     report_data_list.append(header_list)
-
-    response_envelope = {BATCHES: response_list}
-    batch_validated_response = response_schema.dump(response_envelope)
-    for batch in batch_validated_response['batches']:
-        batch_id = str(batch['Id'])
-        response_schema = APIListOfMedicalRecordResponseSchema()
-        medical_records = get_medical_records(str(batch_id))
-        response_envelope = {MEDICAL_RECORDS: medical_records}
-        medical_records_validated_response = response_schema.dump(response_envelope) 
-        for medical_record in medical_records_validated_response['medicalRecords']:
-            file_name = medical_record['medicalRecordName']
-            total_pages = medical_record['totalPages']
-            medical_record_id = medical_record['Id']
-            response_schema = ListOfEncounters()
-            encounters = get_encounters_by_medical_record_id(medical_record_id, return_raw=True)
-            response_envelope = {ENCOUNTERS: encounters}
-            encounters_validated_response = response_schema.dump(response_envelope)
-            for encounter in encounters_validated_response['encounters']:
-                batch_mr_encounter_items_list = []
-                batch_mr_encounter_items_list.append(file_name)
-                batch_mr_encounter_items_list.append(total_pages)
-                patient_name = ""
-                patient_name_page = None
-                patient_dob = ""
-                patient_dob_page = None
-                provider_name = ""
-                provider_name_page = None
-                provider_credential = ""
-                provider_credential_page = None
-                provider_signature = ""
-                provider_signature_page = None
-                dos = ""
-                dos_page = None
-                for vr_label in encounter['vrRecognitionLabels']:
-                    # patient name
-                    if vr_label['labelId'] == '5f7f1bee6530046704d65f98':
-                        patient_name = vr_label['locations'][0]['value']
-                        ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
-                        patient_name_page = ocr_page['page_number']
-                    # patient dob
-                    if vr_label['labelId'] == '5f7f1bee6530046704d65f99':
-                        patient_dob = vr_label['locations'][0]['value']
-                        ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
-                        patient_dob_page = ocr_page['page_number']
-                    # provider name
-                    if vr_label['labelId'] == '5f7f1bee6530046704d65f9c':
-                        provider_name = vr_label['locations'][0]['value']
-                        ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
-                        provider_name_page = ocr_page['page_number']
-                    # provide credential
-                    if vr_label['labelId'] == '5f7f1bee6530046704d65f9d':
-                        provider_credential = vr_label['locations'][0]['value']
-                        ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
-                        provider_credential_page = ocr_page['page_number']
-                    # provider signature
-                    if vr_label['labelId'] == '5f7f1bee6530046704d65f9f':
-                        provider_signature = vr_label['locations'][0]['value']
-                        ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
-                        provider_signature_page = ocr_page['page_number']
-                    # date of service
-                    if vr_label['labelId'] == '5f86a4b5c286fd88e91b4e4d':
-                        dos = vr_label['locations'][0]['value']
-                        ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
-                        dos_page = ocr_page['page_number']
-                
-                batch_mr_encounter_items_list.append(patient_name)
-                batch_mr_encounter_items_list.append(patient_name_page)
-                batch_mr_encounter_items_list.append(patient_dob)
-                batch_mr_encounter_items_list.append(patient_dob_page)
-                batch_mr_encounter_items_list.append(provider_name)
-                batch_mr_encounter_items_list.append(provider_name_page)
-                batch_mr_encounter_items_list.append(provider_credential)
-                batch_mr_encounter_items_list.append(provider_credential_page)
-                batch_mr_encounter_items_list.append(provider_signature)
-                batch_mr_encounter_items_list.append(provider_signature_page)
-                batch_mr_encounter_items_list.append(dos)
-                batch_mr_encounter_items_list.append(dos_page)
-                
-                if len(encounter['icdRecognitionLabels']) > 0:
-                    for icd_label in encounter['icdRecognitionLabels']:
-                        try:
-                            icd_label_meta_data = get_icd_meta_data_by_id(str(icd_label['labelId']), True)
-                            ocr_page = get_ocr_page_by_id(icd_label['locations'][0]['pageId'], True)
-                            batch_mr_encounter_icd_items_list = batch_mr_encounter_items_list.copy()
-                            batch_mr_encounter_icd_items_list.append("Y")
-                            batch_mr_encounter_icd_items_list.append(icd_label_meta_data['icd_code'])
-                            batch_mr_encounter_icd_items_list.append(ocr_page['page_number'])
-                            batch_mr_encounter_icd_items_list.append(icd_label_meta_data['cc'])
-                            report_data_list.append(batch_mr_encounter_icd_items_list)                            
-                        except Exception:
-                            report_data_list.append(batch_mr_encounter_items_list)
-                else:
-                    batch_mr_encounter_items_list.append("N")
-                    report_data_list.append(batch_mr_encounter_items_list)
+    # get medical records for batch
+    response_schema = APIListOfMedicalRecordResponseSchema()
+    medical_records = get_medical_records(str(batch_id))
+    response_envelope = {MEDICAL_RECORDS: medical_records}
+    medical_records_validated_response = response_schema.dump(response_envelope) 
+    for medical_record in medical_records_validated_response['medicalRecords']:
+        file_name = medical_record['medicalRecordName']
+        total_pages = medical_record['totalPages']
+        medical_record_id = medical_record['Id']
+        response_schema = ListOfEncounters()
+        encounters = get_encounters_by_medical_record_id(medical_record_id, return_raw=True)
+        response_envelope = {ENCOUNTERS: encounters}
+        encounters_validated_response = response_schema.dump(response_envelope)
+        for encounter in encounters_validated_response['encounters']:
+            batch_mr_encounter_items_list = []
+            batch_mr_encounter_items_list.append(file_name)
+            batch_mr_encounter_items_list.append(total_pages)
+            patient_name = ""
+            patient_name_page = None
+            patient_dob = ""
+            patient_dob_page = None
+            provider_name = ""
+            provider_name_page = None
+            provider_credential = ""
+            provider_credential_page = None
+            provider_signature = ""
+            provider_signature_page = None
+            dos = ""
+            dos_page = None
+            hcc = ""
+            for vr_label in encounter['vrRecognitionLabels']:
+                # get label by id
+                response_schema = LabelMetaData()
+                label_meta_data = get_label_meta_data(str(vr_label['labelId']))
+                label_validated_request = response_schema.dump(label_meta_data)
+                # patient name
+                if label_validated_request['label'] == 'Patient_Name':
+                    patient_name = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    patient_name_page = ocr_page['page_number']
+                # patient dob
+                if label_validated_request['label'] == 'Patient_DOB':
+                    patient_dob = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    patient_dob_page = ocr_page['page_number']
+                # provider name
+                if label_validated_request['label'] == 'Provider_Name':
+                    provider_name = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    provider_name_page = ocr_page['page_number']
+                # provide credential
+                if label_validated_request['label'] == 'Provider_Credential':
+                    provider_credential = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    provider_credential_page = ocr_page['page_number']
+                # provider signature
+                if label_validated_request['label'] == 'Provider_Signature':
+                    provider_signature = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    provider_signature_page = ocr_page['page_number']
+                # date of service
+                if label_validated_request['label'] == 'DOS':
+                    dos = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    dos_page = ocr_page['page_number']
+                if patient_name != "" and patient_dob != "" and provider_name != "" and provider_credential != "" and dos != "":
+                    break
+            
+            batch_mr_encounter_items_list.append(patient_name)
+            batch_mr_encounter_items_list.append(patient_name_page)
+            batch_mr_encounter_items_list.append(patient_dob)
+            batch_mr_encounter_items_list.append(patient_dob_page)
+            batch_mr_encounter_items_list.append(provider_name)
+            batch_mr_encounter_items_list.append(provider_name_page)
+            batch_mr_encounter_items_list.append(provider_credential)
+            batch_mr_encounter_items_list.append(provider_credential_page)
+            batch_mr_encounter_items_list.append(provider_signature)
+            batch_mr_encounter_items_list.append(provider_signature_page)
+            batch_mr_encounter_items_list.append(dos)
+            batch_mr_encounter_items_list.append(dos_page)
+            if len(encounter['icdRecognitionLabels']) > 0:
+                for icd_label in encounter['icdRecognitionLabels']:
+                    try:
+                        # get icd label by id
+                        icd_label_meta_data = get_icd_meta_data_by_id(str(icd_label['labelId']), True)
+                        ocr_page = get_ocr_page_by_id(icd_label['locations'][0]['pageId'], True)
+                        batch_mr_encounter_icd_items_list = batch_mr_encounter_items_list.copy()
+                        batch_mr_encounter_icd_items_list.append("Y")
+                        batch_mr_encounter_icd_items_list.append(icd_label_meta_data['icd_code'])
+                        batch_mr_encounter_icd_items_list.append(ocr_page['page_number'])
+                        batch_mr_encounter_icd_items_list.append(icd_label_meta_data['cc'])
+                        report_data_list.append(batch_mr_encounter_icd_items_list)                            
+                    except Exception:
+                        report_data_list.append(batch_mr_encounter_items_list)
+            else:
+                batch_mr_encounter_items_list.append("N")
+                report_data_list.append(batch_mr_encounter_items_list)
 
     import datetime 
     from manage import app
     excel.init_excel(app)
     extension_type = "csv"
     filename = "Cognisight_Comm_Output " + datetime.datetime.now().strftime("%d_%B_%Y") + "." + extension_type
-    
-    return excel.make_response_from_array(report_data_list, file_type=extension_type, file_name=filename)
+    return make_response(excel.make_response_from_array(report_data_list, file_type=extension_type, file_name=filename), 200)

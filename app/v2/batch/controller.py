@@ -223,28 +223,24 @@ def generate_report_by_batch_id(batch_id) -> Response:
             - bearerAuth: []
     """
     import flask_excel as excel
-    from patient.views import (
-            make_report,
-        )
+    import datetime
+    from manage import app
     from v2.encounter.schema import (
-        APIIsEncounterValidRequestSchema,
         ListOfEncounters,
-        Encounter
     )
     from v2.encounter.service import (
         get_encounters_by_medical_record_id,
-        get_encounter_by_id
     )
     from v2.encounter.constants import ENCOUNTERS
-    from v2.ocr.constants import PAGES
     from v2.ocr.service import (
         get_ocr_page_by_id,
     )
     from v2.icd_model_mapping.service import get_icd_meta_data_by_id
     from v2.label.schema import LabelMetaData
     from v2.label.service import get_label_meta_data
+    start_time = datetime.datetime.now()
 
-    print("Generate report")
+    print(f"Generate report start time: {start_time}")
     report_data_list = []
     header_list = [
         "File Name", 
@@ -267,12 +263,18 @@ def generate_report_by_batch_id(batch_id) -> Response:
         "HHS CC Category"
     ]
     report_data_list.append(header_list)
+
     # get medical records for batch
     response_schema = APIListOfMedicalRecordResponseSchema()
     medical_records = get_medical_records(str(batch_id))
     response_envelope = {MEDICAL_RECORDS: medical_records}
     medical_records_validated_response = response_schema.dump(response_envelope) 
+
+    # looping over each MR to get meta data of encounter.
     for medical_record in medical_records_validated_response['medicalRecords']:
+        diff_from_start_time = (datetime.datetime.now() - start_time).seconds
+        print(f"Get MR Meta Data for ID: {medical_record['Id']}"
+              f"diff from start time: {diff_from_start_time}")
         file_name = medical_record['medicalRecordName']
         total_pages = medical_record['totalPages']
         medical_record_id = medical_record['Id']
@@ -280,7 +282,12 @@ def generate_report_by_batch_id(batch_id) -> Response:
         encounters = get_encounters_by_medical_record_id(medical_record_id, return_raw=True)
         response_envelope = {ENCOUNTERS: encounters}
         encounters_validated_response = response_schema.dump(response_envelope)
+
         for encounter in encounters_validated_response['encounters']:
+            diff_from_start_time_encounter = (datetime.datetime.now() - start_time).seconds
+            print(f"Get Encounter Meta Data for Encounter ID: {encounter['Id']}"
+                  f"for Medical Record with ID: {medical_record['Id']}"
+                  f"diff from start time: {diff_from_start_time_encounter}")
             batch_mr_encounter_items_list = []
             batch_mr_encounter_items_list.append(file_name)
             batch_mr_encounter_items_list.append(total_pages)
@@ -297,13 +304,19 @@ def generate_report_by_batch_id(batch_id) -> Response:
             dos = ""
             dos_page = None
             hcc = ""
+
             for vr_label in encounter['vrRecognitionLabels']:
+                diff_from_start_time_VR_Labels = (datetime.datetime.now() - start_time).seconds
+                print(f"Get Encounter VR Meta Data for Encounter ID: {encounter['Id']}"
+                      f"for Medical Record with ID: {medical_record['Id']}"
+                      f"diff from start time: {diff_from_start_time_VR_Labels}")
                 # get label by id
                 response_schema = LabelMetaData()
                 label_meta_data = get_label_meta_data(str(vr_label['labelId']))
                 label_validated_request = response_schema.dump(label_meta_data)
                 # patient name
                 if label_validated_request['label'] == 'Patient_Name':
+
                     patient_name = vr_label['locations'][0]['value']
                     ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
                     patient_name_page = ocr_page['page_number']
@@ -348,7 +361,12 @@ def generate_report_by_batch_id(batch_id) -> Response:
             batch_mr_encounter_items_list.append(dos)
             batch_mr_encounter_items_list.append(dos_page)
             if len(encounter['icdRecognitionLabels']) > 0:
+
                 for icd_label in encounter['icdRecognitionLabels']:
+                    diff_from_start_time_ICD_Labels = (datetime.datetime.now() - start_time).seconds
+                    print(f"Get Encounter VR Meta Data for Encounter ID: {encounter['Id']}"
+                          f"for Medical Record with ID: {medical_record['Id']}"
+                          f"diff from start time: {diff_from_start_time_ICD_Labels}")
                     try:
                         # get icd label by id
                         icd_label_meta_data = get_icd_meta_data_by_id(str(icd_label['labelId']), True)
@@ -365,9 +383,8 @@ def generate_report_by_batch_id(batch_id) -> Response:
                 batch_mr_encounter_items_list.append("N")
                 report_data_list.append(batch_mr_encounter_items_list)
 
-    import datetime 
-    from manage import app
     excel.init_excel(app)
     extension_type = "csv"
     filename = "Cognisight_Comm_Output " + datetime.datetime.now().strftime("%d_%B_%Y") + "." + extension_type
+    print(f"Generate report end time: {datetime.datetime.now()}")
     return make_response(excel.make_response_from_array(report_data_list, file_type=extension_type, file_name=filename), 200)

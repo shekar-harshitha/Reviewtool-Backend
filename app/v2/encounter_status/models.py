@@ -7,6 +7,7 @@ TODO: 23209 clean up exception handling
 """
 from dataclasses import field, dataclass, asdict
 from datetime import datetime
+from functools import reduce
 from typing import List
 from bson.objectid import ObjectId
 
@@ -83,6 +84,54 @@ def generate_encounter_status_dao(
     )
 
 
+def get_current_encounter_status(raw_encounter_status: dict) -> dict:
+    """Get the most recent StateHistory object from a EncounterStatusDAO.
+
+    Args:
+        raw_encounter_status: EncounterStatusDAO
+
+    Returns:
+        EncounterStatusDAO
+    """
+    def reduce_by_time(
+        state_history_1: EncounterStateHistoryDAO,
+        state_history_2: EncounterStateHistoryDAO
+    ) -> EncounterStateHistoryDAO:
+        """
+
+        Args:
+            state_history_1:  StateHistoryDAO compare time
+            state_history_2
+        Returns:
+            StateHistoryDAO
+        """
+        state_history_1_time = state_history_1.time_stamp
+        state_history_2_time = state_history_2.time_stamp
+
+        if state_history_1_time > state_history_2_time:
+            return state_history_1
+
+        return state_history_2
+
+    encounter_status_dao = generate_encounter_status_dao(
+        **raw_encounter_status
+    )
+
+    encounter_state_history_list = encounter_status_dao.state_history
+
+    current_state_history = reduce(
+        reduce_by_time,
+        encounter_state_history_list
+    )
+
+    # remove old state history object
+    encounter_status_dao = asdict(encounter_status_dao)
+    del encounter_status_dao['state_history']
+    encounter_status_dao['state_history'] = [asdict(current_state_history)]
+
+    return encounter_status_dao
+
+
 def get_encounter_status_doa_by_id(_id: str) -> dict or None:
     """Get EncounterStatusDAO from the encounterStatus collection by id.
 
@@ -125,9 +174,7 @@ def get_encounter_status_doa_by_encounter_id(
         ].find_one(_filter)
 
         if raw_encounter_status:
-            return asdict(
-                generate_encounter_status_dao(**raw_encounter_status)
-            )
+            return get_current_encounter_status(raw_encounter_status)
 
         return None
     except Exception as error:

@@ -11999,20 +11999,20 @@
         }
       }
     },
-    "/v2/encounter-status/{encounter_id}": {
+    "/v2/encounter-status/encounter/{encounter_id}": {
       "get": {
         "parameters": [
           {
-            "name": "encounter_id",
-            "in": "path",
-            "required": true,
+            "name": "Authorization",
+            "in": "header",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "Authorization",
-            "in": "header",
+            "name": "encounter_id",
+            "in": "path",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -12141,7 +12141,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/v2/encounter-status/{encounter_id}",
+          "uri": "http://dev-iquartic-nlb-96143ed0c9c1d860.elb.us-east-1.amazonaws.com:5000/v2/encounter-status/encounter/{encounter_id}",
           "responses": {
             "200": {
               "statusCode": "200",

@@ -211,7 +211,7 @@ def get_encounter_by_id(_id: str, return_raw: bool = False) -> Encounter or dict
     """
     encounter_raw = get_encounter_dao_by_id(_id)
     if not encounter_raw:
-        raise Exception(f"encounter id: {_id} does not exist")
+        raise EntityNotFound(f"Encounter id: {_id} does not exist")
 
     encounter = generate_encounter(**encounter_raw)
     if return_raw:

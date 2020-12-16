@@ -1,0 +1,52 @@
+# -*- coding: utf-8 -*-
+"""v2.encounter_status.controller.py
+
+This module handles the api layer for all encounter status CRUD methods.
+"""
+from flask import request, Blueprint, Response, make_response
+from flask_jwt_extended import jwt_required
+
+import constants as const
+from v2.encounter_status.schema import (
+    APIUpdateEncounterStatusRequestSchema,
+    APIUpdateEncounterStatusResponseSchema
+)
+from v2.encounter_status.service import (
+    add_or_update_encounter_status
+)
+from v2.encounter_status.constants import ENCOUNTER_STATUS_V2
+
+encounter_status = Blueprint(ENCOUNTER_STATUS_V2, __name__)
+
+
+@encounter_status.route("/", methods=[const.PUT])
+@jwt_required
+def update_encounter_status_request() -> Response:
+    """
+    Create or Update Encounter Status for an Encounter
+    ---
+    put:
+        tags:
+            - Encounter-status-v2
+        description: Update Status for an Encounter.
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateMedicalRecordStatusRequestSchema
+        responses:
+            "200":
+                description: attestation id
+                content:
+                    application/json:
+                        schema: APIUpdateMedicalRecordStatusResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIUpdateEncounterStatusRequestSchema()
+    response_schema = APIUpdateEncounterStatusResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_dict = add_or_update_encounter_status(
+        **validated_request
+    )
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)

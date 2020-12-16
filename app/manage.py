@@ -275,6 +275,7 @@ if __name__ == "__main__":
     from v2.medical_record import controller as v2_medical_record_controller
     from v2.attestation import controller as v2_attestation_controller
     from v2.encounter import controller as v2_encounter_controller
+    from v2.encounter_status import controller as v2_encounter_status_controller
     from v2.label import controller as v2_label_controller
     from v2.icd_model_mapping import controller as v2_icd_label_controller
     from v2.batch import controller as v2_batch_controller
@@ -298,6 +299,9 @@ if __name__ == "__main__":
     )
     app.register_blueprint(
         v2_encounter_controller.encounter, url_prefix="/v2/encounter"
+    )
+    app.register_blueprint(
+        v2_encounter_status_controller.encounter_status, url_prefix="/v2/encounter-status"
     )
     app.register_blueprint(
         v2_medical_record_controller.medical_record, url_prefix="/v2/medical-record"

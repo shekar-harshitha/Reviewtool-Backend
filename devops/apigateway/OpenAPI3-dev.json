@@ -11858,13 +11858,13 @@
             }
           },
           "requestParameters": {
-            "integration.request.path.batch_id": "method.request.path.batch_id",
             "integration.request.header.Authorization": "method.request.header.Authorization"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
           "connectionId": "9h7uj2",
-          "httpMethod": "PUT"
+          "httpMethod": "PUT",
+          "timeoutInMillis": 29000
         }
       },
       "options": {
@@ -12116,7 +12116,8 @@
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
           "connectionId": "9h7uj2",
-          "httpMethod": "GET"
+          "httpMethod": "GET",
+          "timeoutInMillis": 29000
         }
       },
       "options": {

@@ -201,7 +201,9 @@ def get_batches_medical_records(batch_id: str) -> Response:
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
+
 @batches.route("/generate-batch-report/<batch_id>", methods=[const.POST])
+@jwt_required
 def generate_report_by_batch_id(batch_id) -> Response:
     """
     Generate report for a batch.

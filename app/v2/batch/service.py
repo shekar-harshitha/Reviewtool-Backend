@@ -4,6 +4,8 @@
 This module contains the business logic for Batches
 """
 from dataclasses import dataclass, field, asdict
+from functools import reduce
+from typing import List
 
 from v2.batch.models import (
     get_batch_dao_by_id,
@@ -13,7 +15,7 @@ from v2.batch.models import (
     is_valid_batch_id,
 )
 from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record, \
-    get_medical_records_by_batch_id_with_status
+    get_medical_records_by_batch_id_with_status, get_medical_record_by_id
 from v2.models import MONGO_ID
 
 
@@ -73,7 +75,12 @@ def generate_batch(
     total_pages = 0
     if medical_records:
         total_charts = len(medical_records)
-        total_pages = 0  # TODO: Add MR Pages
+        total_pages = get_batches_total_page_count(medical_records)
+        # reduce(
+        #     lambda _total_pages, medical_record: _total_pages + medical_record.total_pages,
+        #     medical_records,
+        #     0
+        # )
 
     return Batch(
         year=year,
@@ -222,6 +229,29 @@ def validate_batch_id(batch_id: str, raise_exception=False) -> bool:
     """
 
     return is_valid_batch_id(batch_id, raise_exception)
+
+
+def get_batches_total_page_count(
+    medical_record_ids: List[str],
+) -> int:
+    """Get page count from list of Batch Objects
+
+    Args:
+        medical_record_ids: list of Medical Record ids for a Batch Object
+
+    Returns:
+        total page count
+    """
+    medical_records = [
+        get_medical_record_by_id(medical_record_id)
+        for medical_record_id in medical_record_ids
+    ]
+    page_count = reduce(
+        lambda total_pages, medical_record: total_pages + medical_record.total_pages,
+        medical_records,
+        0
+    )
+    return page_count
 
 
 def get_medical_records(batch_id: str) -> list:

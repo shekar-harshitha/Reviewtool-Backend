@@ -26,6 +26,7 @@ class MedicalRecord(CamelCaseSchema):
     year = fields.Str(required=False)
     plan = fields.Str(required=False)
     type = fields.Str(required=False)
+    priority = fields.Str(required=False)
 
 
 class APIAddMedicalRecordRequestSchema(CamelCaseSchema):
@@ -41,6 +42,7 @@ class APIAddMedicalRecordResponseSchema(MedicalRecord):
 
 class APIUpdateMedicalRecordRequestSchema(CamelCaseSchema):
     """Update MedicalRecord Request Schema"""
+    priority = fields.Str(required=False)
     comment = fields.Str(required=False)
 
 

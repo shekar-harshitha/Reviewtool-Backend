@@ -36,6 +36,7 @@ class MedicalRecord:
     comment: str = field(default='')
     record_content: list = field(default_factory=list)
     total_pages: int = field(default=0)
+    priority: str = field(default='low')
     # The below keys are populated when we call the get_current_status method
     state_id: str = field(default=-1)
     assigned_id: str = field(default=-1)
@@ -52,6 +53,10 @@ class MedicalRecord:
     def update_comment(self, comment):
         """Update comment on MedicalRecord"""
         self.comment = comment
+
+    def update_priority(self, priority):
+        """Update priority on MedicalRecord"""
+        self.priority = priority
 
     def get_current_status(self):
         """Get Current Status of MedicalRecord"""
@@ -208,14 +213,14 @@ def get_medical_record_by_id(
 def update_medical_record_by_id(
     medical_record_id: str,
     comment: str = None,
-    record_content: list = None
+    priority: str = None
 ) -> dict:
     """Update MedicalRecord by id
 
     Args:
         medical_record_id: MedicalRecord id
         comment: comment for medical record
-        record_content: list of ocr pag ids
+        priority: priority enum
 
     Returns:
         MedicalRecord id
@@ -224,8 +229,8 @@ def update_medical_record_by_id(
         medical_record_id
     ).get_current_status()
 
-    if record_content:
-        medical_record.add_record_content_ids(record_content)
+    if priority:
+        medical_record.update_priority(priority)
 
     if comment:
         medical_record.update_comment(comment)

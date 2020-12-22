@@ -272,15 +272,16 @@ if __name__ == "__main__":
     from nlp import controller as nlp_controller
     from batches import controller as batches_controller
     from mapping import controller as mapping_controller
+    from v2.batch import controller as v2_batch_controller
+    from v2.batch_status import controller as v2_batch_status_controller
     from v2.medical_record import controller as v2_medical_record_controller
-    from v2.attestation import controller as v2_attestation_controller
+    from v2.medical_record_status import controller as v2_medical_record_status_controller
+    from v2.ocr import controller as v2_ocr_controller
     from v2.encounter import controller as v2_encounter_controller
     from v2.encounter_status import controller as v2_encounter_status_controller
+    from v2.attestation import controller as v2_attestation_controller
     from v2.label import controller as v2_label_controller
     from v2.icd_model_mapping import controller as v2_icd_label_controller
-    from v2.batch import controller as v2_batch_controller
-    from v2.ocr import controller as v2_ocr_controller
-    from v2.medical_record_status import controller as v2_medical_record_status_controller
     from v2.errors import errors
     from dapr import controller as dapr_controller
 
@@ -290,6 +291,9 @@ if __name__ == "__main__":
     # Initialize Routes
     app.register_blueprint(
         v2_batch_controller.batches, url_prefix="/v2/batch"
+    )
+    app.register_blueprint(
+        v2_batch_status_controller.batch_status, url_prefix="/v2/batch-status"
     )
     app.register_blueprint(
         v2_label_controller.label, url_prefix="/v2/label"

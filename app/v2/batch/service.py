@@ -14,6 +14,7 @@ from v2.batch.models import (
     update_batch_dao,
     is_valid_batch_id,
 )
+from v2.errors import EntityNotFound
 from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record, \
     get_medical_records_by_batch_id_with_status, get_medical_record_by_id
 from v2.models import MONGO_ID
@@ -120,6 +121,8 @@ def create_batch(
     Returns:
         dict - representation of a Batch
     """
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.batch_status.service import add_or_update_batch_status
     batch_name = f"{customer}_{plan}_{provider}_{year}"
 
     batch_id = add_batch(
@@ -133,10 +136,12 @@ def create_batch(
     )
 
     if batch_id:
+        new_workflow_status_id = workflow_id_from_workflow_collection("New")["_id"]
+        add_or_update_batch_status(new_workflow_status_id, batch_id)
         batch = get_batch_by_id(batch_id, return_raw=True)
         return batch
 
-    raise Exception(f'unable to find batch with id:{batch_id} after creation')
+    raise EntityNotFound(f'unable to find batch with id:{batch_id} after creation')
 
 
 def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
@@ -151,7 +156,7 @@ def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
     """
     batch_raw = get_batch_dao_by_id(_id)
     if not batch_raw:
-        raise Exception(f"batch id: {_id} does not exist")
+        raise EntityNotFound(f"batch id: {_id} does not exist")
 
     batch = generate_batch(**batch_raw)
     if return_raw:

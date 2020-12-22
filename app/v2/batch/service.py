@@ -34,6 +34,8 @@ class Batch:
     total_pages: int = field(default=0)
     type: str = field(default='')
     batch_name: str = field(default='client_plan_customer_model')
+    # populated from the Batch status collection
+    state_id: str = field(default=-1)
 
     def add_medical_records(self, medical_record_ids):
         """Validate and add all medical record id's"""
@@ -53,8 +55,9 @@ def generate_batch(
     priority: str,
     batch_name: str,
     _id: str,
+    state_id: str = None,
     type: str = None,
-    medical_records: list = None
+    medical_records: list = None,
 ):
     """Generate Batch
 
@@ -68,6 +71,7 @@ def generate_batch(
         batch_name: Human readable batch identifier
         _id: database id
         medical_records: list of MedicalRecord ids
+        state_id: current state for Batch
 
     Returns:
         Batch
@@ -83,6 +87,11 @@ def generate_batch(
         #     0
         # )
 
+    if state_id is None:
+        from workflow.models import workflow_id_from_workflow_collection
+        state_id = workflow_id_from_workflow_collection("New")["_id"]
+
+
     return Batch(
         year=year,
         plan=plan,
@@ -90,6 +99,7 @@ def generate_batch(
         customer=customer,
         priority=priority,
         batch_name=batch_name,
+        state_id=state_id,
         _id=_id,
         type=type or '',
         medical_records=medical_records,

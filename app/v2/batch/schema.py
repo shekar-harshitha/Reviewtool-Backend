@@ -25,6 +25,7 @@ class Batch(CamelCaseSchema):
         fields.Str(required=True, validate=must_not_be_blank),
         required=True
     )
+    state_id = fields.Str(required=False)
 
 
 class APIAddBatchRequestSchema(CamelCaseSchema):

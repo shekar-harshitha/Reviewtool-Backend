@@ -164,7 +164,7 @@ def update_medical_record_dao(medical_record_status_dao_raw: dict) -> str or Non
 
 def get_medical_record_status_doa_by_medical_record_id(
     medical_record_id: str
-) -> dict:
+) -> dict or None:
     """ Get MedicalRecordStatusDAO from the patientRecordStatus collection by MedicalRecord id.
 
     Args:
@@ -180,9 +180,12 @@ def get_medical_record_status_doa_by_medical_record_id(
             MEDICAL_RECORD_STATUS_COLLECTION
         ].find_one(_filter)
 
-        return asdict(
-            generate_medical_record_status_dao(**raw_medical_record_status)
-        )
+        if raw_medical_record_status is not None:
+            return asdict(
+                generate_medical_record_status_dao(**raw_medical_record_status)
+            )
+
+        return None
     except Exception as error:
         medical_record_status_v2_logger.exception(error)
 

@@ -4,19 +4,20 @@
 This module contains the business logic for MedicalRecords
 """
 from dataclasses import dataclass, field, asdict
+from collections import Generator
 from typing import List
 
 import boto3
 from botocore.exceptions import ClientError
 
 from config import Config
-from manage import app
 from v2.medical_record import medical_record_v2_logger
 from v2.medical_record.models import (
     is_valid_medical_record_id,
     add_medical_record,
     get_medical_record_doa_by_id,
     update_medical_record_dao, get_medical_records_by_batch_id,
+    get_medical_records_all_medical_record_daos,
 )
 from v2.medical_record_status.service import (
     create_medical_record_status,
@@ -58,11 +59,20 @@ class MedicalRecord:
         """Update priority on MedicalRecord"""
         self.priority = priority
 
-    def get_current_status(self):
+    def get_current_status_and_assignee(self):
         """Get Current Status of MedicalRecord"""
         current_medical_record_status = get_current_medical_record_status_by_medical_record_id(
-            self._id
+            self._id,
+            raise_exception=False
         )
+
+        # hack to check if MR has status if it does not create it.
+        if current_medical_record_status is None:
+            create_medical_record_status(self._id)
+            current_medical_record_status = get_current_medical_record_status_by_medical_record_id(
+                self._id,
+            )
+
         self.state_id = current_medical_record_status.state
         self.assigned_id = current_medical_record_status.assignee
         return self
@@ -199,7 +209,7 @@ def get_medical_record_by_id(
     )
 
     if get_status:
-        medical_record.get_current_status()
+        medical_record.get_current_status_and_assignee()
 
     if get_batch_meta:
         medical_record.get_batch_meta()
@@ -208,6 +218,67 @@ def get_medical_record_by_id(
         return asdict(medical_record)
 
     return medical_record
+
+
+def get_medical_records_for_workflow(user_id) -> List[dict]:
+    """Get medical records assigned to user
+
+    Args:
+        user_id: User id
+
+    Returns:
+        List of Medical Records
+    """
+    from authentication.models import get_user_v2
+    from pprint import pprint
+    raw_user = get_user_v2(user_id)
+    user_type = raw_user["type"]
+    user_role = raw_user["role"]
+    medical_records = None
+    if user_type == "Admin" and user_role == "Admin":
+        medical_records = get_all_medical_records()
+    elif user_type == "Admin" and user_role == "client":
+        pprint("I'm a client admin")
+    elif user_type == "Reviewer":
+        medical_records = get_medical_records_assigned_to_user(user_id)
+
+    return [asdict(medical_record) for medical_record in medical_records]
+
+
+def get_all_medical_records() -> Generator:
+    """Get All MedicalRecords Medical Record.
+
+    Returns:
+        List of MedicalRecords
+    """
+    raw_medical_records = get_medical_records_all_medical_record_daos()
+
+    # build MR class from raw MR data.
+    for medical_record in raw_medical_records:
+        yield generate_medical_record(**medical_record).get_current_status_and_assignee()
+
+
+def get_medical_records_assigned_to_user(user_id: str) -> List[MedicalRecord]:
+    """Get a list of MedicalRecords assigned to a given User.
+
+    Args:
+        user_id: User id
+
+    Returns:
+        List of MedicalRecords
+    """
+    # get MR as MR class with status and assignee
+    medical_records = get_all_medical_records()
+
+    # filter MR not assigned to user
+    medical_records = list(
+        filter(
+            lambda medical_record: medical_record.assigned_id == user_id,
+            medical_records
+        )
+    )
+    return medical_records
+
 
 
 def update_medical_record_by_id(
@@ -227,7 +298,7 @@ def update_medical_record_by_id(
     """
     medical_record = get_medical_record_by_id(
         medical_record_id
-    ).get_current_status()
+    ).get_current_status_and_assignee()
 
     if priority:
         medical_record.update_priority(priority)
@@ -267,7 +338,7 @@ def get_medical_records_by_batch_id_with_status(batch_id: str) -> List[MedicalRe
     raw_medical_records = get_medical_records_by_batch_id(batch_id)
 
     medical_records_with_status = [
-        generate_medical_record(**raw_medical_record).get_current_status()
+        generate_medical_record(**raw_medical_record).get_current_status_and_assignee()
         for raw_medical_record in raw_medical_records
     ]
 

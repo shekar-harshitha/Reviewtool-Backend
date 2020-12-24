@@ -4,7 +4,7 @@
 This module handles the api layer for all MedicalRecord CRUD methods.
 """
 from flask import request, Blueprint, Response, make_response
-from flask_jwt_extended import jwt_required
+from flask_jwt_extended import jwt_required, get_jwt_identity
 
 import constants as const
 from manage import admin_required
@@ -13,7 +13,9 @@ from v2.medical_record.schema import (
     APIUpdateMedicalRecordRequestSchema,
     APIAddMedicalRecordResponseSchema,
     APIListOfMedicalRecordResponseSchema,
-    APIUpdateMedicalRecordResponseSchema, APISignedURLResponseSchema
+    APIUpdateMedicalRecordResponseSchema,
+    APISignedURLResponseSchema,
+    APIGetMedicalRecordsAssignedToUserResponseSchema
 )
 from v2.medical_record.constants import (
     MEDICAL_RECORD_V2,
@@ -22,7 +24,9 @@ from v2.medical_record.constants import (
 from v2.medical_record.service import (
     create_medical_record,
     get_medical_record_by_id,
-    update_medical_record_by_id, get_medical_record_pdf,
+    update_medical_record_by_id,
+    get_medical_record_pdf,
+    get_medical_records_for_workflow,
 )
 
 medical_record = Blueprint(MEDICAL_RECORD_V2, __name__)
@@ -58,6 +62,33 @@ def add_medical_record() -> Response:
     validated_request = request_schema.load(request.json)
     response_dict = create_medical_record(**validated_request)
     validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+
+@medical_record.route("/", methods=[const.GET])
+@jwt_required
+def get_medical_records_assigned_to_user_request() -> Response:
+    """
+    Get all MedicalRecords assigned for a user.
+    ---
+    get:
+        tags:
+            - Medical Records-v2
+        description: Get all MedicalRecords assigned to a user.
+        responses:
+            "200":
+                description: All MedicalRecords assigned to a user.
+                content:
+                    application/json:
+                        schema: APIGetMedicalRecordsAssignedToUserResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    user_id = get_jwt_identity()
+    response_schema = APIGetMedicalRecordsAssignedToUserResponseSchema()
+    response_list = get_medical_records_for_workflow(user_id)
+    response_envelope = {MEDICAL_RECORDS: response_list}
+    validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
 

@@ -7,6 +7,8 @@ from dataclasses import dataclass, asdict, field
 from datetime import datetime
 from typing import List
 
+from v2.errors import EntityNotFound
+from v2.medical_record_status import medical_record_status_v2_logger
 from v2.medical_record_status.models import (
     add_medical_record_status,
     get_medical_record_status_doa_by_id,
@@ -212,25 +214,33 @@ def get_medical_record_status_by_id(
 
 def get_current_medical_record_status_by_medical_record_id(
     medical_record_id: str,
-    return_raw: bool = False
-) -> MedicalRecordStatus or dict:
-    """Get current MedicalRecordStatusDAO by MedicalRecord id.
+    return_raw: bool = False,
+    raise_exception: bool = True,
+) -> MedicalRecordStatus or dict or None:
+    """Get current MedicalRecordStatus by MedicalRecord id.
 
     Args:
-        medical_record_id:
-        return_raw:
+        medical_record_id: MedicalRecordId
+        return_raw: should return raw MedicalRecordStatus
+        raise_exception: should raise exception if status is not found
 
     Returns:
-
+        MedicalRecordStatus or None
     """
 
     raw_medical_record_status_list = get_medical_record_status_doa_by_medical_record_id(
         medical_record_id
     )
 
-    if not raw_medical_record_status_list:
-        raise Exception(f"MedicalRecordStatus for MedicalRecord with id:{medical_record_id} "
-                        f"does not exist")
+    if raise_exception and not raw_medical_record_status_list:
+        raise EntityNotFound(
+            f"MedicalRecordStatus for MedicalRecord with id:{medical_record_id} does not exist"
+        )
+    elif not raw_medical_record_status_list:
+        medical_record_status_v2_logger.warning(
+            f"MedicalRecordStatus for MedicalRecord with id:{medical_record_id} does not exist"
+        )
+        return None
 
     raw_medical_record_status = get_current_medical_status(
         raw_medical_record_status_list

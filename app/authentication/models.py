@@ -62,6 +62,18 @@ def get_user(id_by_key: dict) -> (Dict[str, str] or None):
     return user
 
 
+def get_user_v2(user_id: str) -> (Dict[str, str] or None):
+    """
+    Query the users collection by _id and return the user object.
+    Args:
+        user_id: User id
+    Returns: UserDAO
+    """
+    filter = {constants.MONGO_ID: ObjectId(user_id)}
+    user = microservice_db[constants.USERS_COLLECTION].find_one(filter)
+    return user
+
+
 def get_users() -> list:
     """
     Get all Users from the user collection without status "Deleted".

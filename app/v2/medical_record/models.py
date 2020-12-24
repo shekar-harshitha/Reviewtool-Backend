@@ -5,6 +5,7 @@ This module perform data CRUD base operations for the medical_record collection.
 
 TODO: 23209 clean up exception handling
 """
+from collections import Generator
 from dataclasses import field, dataclass, asdict
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
@@ -121,6 +122,45 @@ def get_medical_record_doa_by_id(_id: str):
     except Exception as error:
         medical_record_v2_logger.exception(error)
 
+
+def get_medical_records_all_medical_record_daos() -> Generator:
+    """Get MedicalRecords All Medical Records.
+
+    Returns:
+        raw List of MedicalRecordDAO
+    """
+    all_medical_records = db[MEDICAL_RECORD_COLLECTION].find({})
+
+    filtered_raw_medical_records = filter_medical_record_daos(all_medical_records)
+
+    return filtered_raw_medical_records
+
+
+def filter_medical_record_daos(raw_medical_record_daos: list) -> Generator:
+    """Generator of filtered MedicalRecords
+
+    Args:
+        raw_medical_record_daos: raw MedicalRecords
+
+    Returns:
+        generator of raw MedicalRecords
+    """
+    keys_to_filter = ('patientID', 'globalMetadataID', 'localMetadataID', 's3Url', 'recordContent')
+    for raw_medical_record in raw_medical_record_daos:
+        should_continue = False
+        for key in keys_to_filter:
+            if key in raw_medical_record:
+                medical_record_v2_logger.warning(
+                    f"Improper Batch was found in the batch collection."
+                    f"id: {raw_medical_record['_id']} contains filtered key {key}"
+                )
+                should_continue = True
+                break
+
+        if should_continue:
+            continue
+
+        yield asdict(generate_medical_record_dao(**raw_medical_record))
 
 def get_medical_records_record_content(medical_record_id: str) -> list:
     """Get Record content for a given MedicalRecord

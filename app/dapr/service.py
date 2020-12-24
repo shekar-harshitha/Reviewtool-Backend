@@ -14,6 +14,7 @@ def invoke_microservice_to_extract_icd_labels(binding_name: str, encounter: dict
     dapr_port = os.getenv("DAPR_HTTP_PORT", 3500)
     dapr_url = "http://localhost:{}/v1.0/bindings/{}".format(dapr_port, binding_name)
     payload = { "data": encounter, "operation": "create" }
+    print(payload, flush=True)
     try:
         requests.post(dapr_url, json=payload)
         return make_response({"sucess":True}, 200)

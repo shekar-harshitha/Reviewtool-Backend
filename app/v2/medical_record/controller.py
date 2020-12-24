@@ -67,7 +67,7 @@ def add_medical_record() -> Response:
 
 @medical_record.route("/", methods=[const.GET])
 @jwt_required
-def get_medical_records_assigned_to_user_request() -> Response:
+def get_medical_records_for_workflow_request() -> Response:
     """
     Get all MedicalRecords assigned for a user.
     ---

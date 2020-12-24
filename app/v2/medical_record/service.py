@@ -242,7 +242,28 @@ def get_medical_records_for_workflow(user_id) -> List[dict]:
     elif user_type == "Reviewer":
         medical_records = get_medical_records_assigned_to_user(user_id)
 
-    return [asdict(medical_record) for medical_record in medical_records]
+    medical_records_sorted_by_priority = sort_medical_records_by_priority(medical_records)
+
+    return [asdict(medical_record) for medical_record in medical_records_sorted_by_priority]
+
+
+def sort_medical_records_by_priority(medical_records: List[MedicalRecord]) -> List[MedicalRecord]:
+    """Sort MedicalRecords by Priority.
+
+    1st High
+    2nd Medium
+    3rd Low
+
+    Args:
+        medical_records: List of MedicalRecords
+
+    Returns:
+        List MedicalRecords
+    """
+    score = dict(high=2, medium=1, low=0)
+
+    return sorted(medical_records, key=lambda x: score[x.priority], reverse=True)
+
 
 
 def get_all_medical_records() -> Generator:

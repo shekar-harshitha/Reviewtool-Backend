@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://lhi5ihluua.execute-api.us-east-1.amazonaws.com/{basePath}",
+      "url": "https://ladtoji8oa.execute-api.us-east-1.amazonaws.com{basePath}",
       "variables": {
         "basePath": {
           "default": "/test"
@@ -124,7 +124,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/encounter/show-pages/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/encounter/show-pages/{encounter_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -163,7 +163,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -341,7 +341,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/ocr/",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/ocr/",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -385,7 +385,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST"
         }
       },
@@ -476,7 +476,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/batch/generate-report",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/batch/generate-report",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -490,7 +490,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST"
         }
       },
@@ -693,7 +693,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/add-user",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/add-user",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -743,7 +743,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST"
         }
       },
@@ -951,7 +951,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/get-user/{user_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/get-user/{user_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -1003,7 +1003,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -1180,7 +1180,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient/generate-report/{patient_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient/generate-report/{patient_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -1219,7 +1219,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -1388,7 +1388,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/encounter/attestations/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/encounter/attestations/{encounter_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -1427,7 +1427,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -1529,7 +1529,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient-status/get-chart/{patient_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient-status/get-chart/{patient_id}",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -1544,7 +1544,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -1763,7 +1763,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -1815,7 +1815,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -2053,7 +2053,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/update-icd-label/{encounter_id}/{label_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/update-icd-label/{encounter_id}/{label_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -2111,7 +2111,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -2291,7 +2291,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/update-icd-label/{encounter_id}/{label_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/update-icd-label/{encounter_id}/{label_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -2349,7 +2349,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST"
         }
       },
@@ -2529,7 +2529,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/update-icd-label/{encounter_id}/{label_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/update-icd-label/{encounter_id}/{label_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -2587,7 +2587,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "DELETE"
         }
       },
@@ -2789,7 +2789,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/medical-record/{medical_record_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/medical-record/{medical_record_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -2834,7 +2834,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -2972,7 +2972,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/medical-record/{medical_record_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/medical-record/{medical_record_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -3017,7 +3017,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -3211,7 +3211,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -3256,7 +3256,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -3384,7 +3384,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -3429,7 +3429,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -3606,7 +3606,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/user-config/login-configurations/{user_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/user-config/login-configurations/{user_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -3645,7 +3645,7 @@
           },
           "passthroughBehavior": "when_no_templates",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -3833,7 +3833,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/medical-record/",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/medical-record/",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -3877,7 +3877,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST"
         }
       },
@@ -4053,7 +4053,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/batch/",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/batch/",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -4097,7 +4097,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -4217,7 +4217,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/batch/",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/batch/",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -4261,7 +4261,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST"
         }
       },
@@ -4445,7 +4445,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}/medical-records",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}/medical-records",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -4490,7 +4490,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -4575,7 +4575,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/redis-test",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/redis-test",
           "responses": {
             "default": {
               "statusCode": "200"
@@ -4583,7 +4583,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       }
@@ -4731,7 +4731,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/ocr/add-ocr-patient/{patient_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/ocr/add-ocr-patient/{patient_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -4779,7 +4779,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -4956,7 +4956,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient/get-pdf/{patient_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient/get-pdf/{patient_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -4995,7 +4995,7 @@
           },
           "passthroughBehavior": "when_no_templates",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -5198,7 +5198,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter-status/encounter/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter-status/encounter/{encounter_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -5249,7 +5249,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -5426,7 +5426,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient-status/update-attestation/{patient_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient-status/update-attestation/{patient_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -5465,7 +5465,7 @@
           },
           "passthroughBehavior": "when_no_templates",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT",
           "timeoutInMillis": 29000
         }
@@ -5634,7 +5634,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/encounter/get/{patient_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/encounter/get/{patient_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -5673,7 +5673,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -5834,7 +5834,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient-status/get-charts",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient-status/get-charts",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -5872,7 +5872,7 @@
           },
           "passthroughBehavior": "when_no_templates",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -6096,7 +6096,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/encounter/update-attestation/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/encounter/update-attestation/{encounter_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -6135,7 +6135,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PATCH",
           "timeoutInMillis": 29000
         }
@@ -6309,7 +6309,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/attestation/entity-id/{entity_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/attestation/entity-id/{entity_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -6362,7 +6362,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -6479,7 +6479,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/mapping/get_icds/{year}/{model}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/mapping/get_icds/{year}/{model}",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -6495,7 +6495,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -6604,7 +6604,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/swagger/index.html",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/swagger/index.html",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -6618,7 +6618,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "cacheNamespace": "ubdbc8",
           "cacheKeyParameters": [
@@ -6731,7 +6731,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/encounter/edit/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/encounter/edit/{encounter_id}",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -6746,7 +6746,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -6931,7 +6931,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/icd/delete/{encounter_id}/{icd_code_object_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/icd/delete/{encounter_id}/{icd_code_object_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -6971,7 +6971,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "DELETE",
           "timeoutInMillis": 29000
         }
@@ -7166,7 +7166,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/get-users",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/get-users",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -7216,7 +7216,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -7438,7 +7438,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient-status/update-assignee/{patientmsid}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient-status/update-assignee/{patientmsid}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -7477,7 +7477,7 @@
           },
           "passthroughBehavior": "when_no_templates",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PATCH",
           "timeoutInMillis": 29000
         }
@@ -7591,7 +7591,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/global-metadata/customer/{patient-id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/global-metadata/customer/{patient-id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -7630,7 +7630,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -7714,7 +7714,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/open-api",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/open-api",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -7725,7 +7725,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -7909,7 +7909,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/mapping/get_icd_values/{year}/{model}/{icd}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/mapping/get_icd_values/{year}/{model}/{icd}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -7950,7 +7950,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -8134,7 +8134,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/get-encounter/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/get-encounter/{encounter_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -8179,7 +8179,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -8382,7 +8382,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/login",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/login",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -8432,7 +8432,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST",
           "timeoutInMillis": 29000
         }
@@ -8601,7 +8601,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/icd/get/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/icd/get/{encounter_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -8640,7 +8640,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -8850,7 +8850,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/edit-user/{user_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/edit-user/{user_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -8902,7 +8902,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -9106,7 +9106,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/ocr/medical-record/{medical_record_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/ocr/medical-record/{medical_record_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -9151,7 +9151,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -9383,7 +9383,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient-status/time-to-review/{patient_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient-status/time-to-review/{patient_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -9422,7 +9422,7 @@
           },
           "passthroughBehavior": "when_no_templates",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PATCH",
           "timeoutInMillis": 29000
         }
@@ -9460,7 +9460,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/batches/get-batches",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/batches/get-batches",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -9474,7 +9474,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -9668,7 +9668,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/is-valid/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/is-valid/{encounter_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -9713,7 +9713,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -9916,7 +9916,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http_proxy",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/mapping/add_mapping",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/mapping/add_mapping",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -9963,7 +9963,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST"
         }
       },
@@ -10136,7 +10136,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient-status/update-comments/{patientObjectId}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient-status/update-comments/{patientObjectId}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -10175,7 +10175,7 @@
           },
           "passthroughBehavior": "when_no_templates",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT",
           "timeoutInMillis": 29000
         }
@@ -10378,7 +10378,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/remove-user/{user_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/remove-user/{user_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -10429,7 +10429,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -10640,7 +10640,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/{medical_record_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/{medical_record_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -10691,7 +10691,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -10860,7 +10860,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient/get-pages/{patient_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient/get-pages/{patient_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -10899,7 +10899,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -11095,7 +11095,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/attestation/",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/attestation/",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -11139,7 +11139,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST"
         }
       },
@@ -11333,7 +11333,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/update_label/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/update_label/{encounter_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -11378,7 +11378,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -11618,7 +11618,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/encounter/delete/{patient_id}/{dos_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/encounter/delete/{patient_id}/{dos_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -11658,7 +11658,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PATCH",
           "timeoutInMillis": 29000
         }
@@ -11799,7 +11799,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/ocr/{ocr_page_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/ocr/{ocr_page_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -11844,7 +11844,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -12057,7 +12057,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/change-password",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/change-password",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -12107,7 +12107,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -12291,7 +12291,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/label/{label_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/label/{label_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -12336,7 +12336,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -12455,7 +12455,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/encounter/add/{patient_object_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/encounter/add/{patient_object_id}",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -12470,7 +12470,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -12691,7 +12691,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/medical-record-status/{workflow_status_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/medical-record-status/{workflow_status_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -12742,7 +12742,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -12911,7 +12911,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/save/add-page",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/save/add-page",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -12949,7 +12949,7 @@
           },
           "passthroughBehavior": "when_no_templates",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT",
           "timeoutInMillis": 29000
         }
@@ -13118,7 +13118,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/nlp/invoke-nlp/{patient_object_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/nlp/invoke-nlp/{patient_object_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -13157,7 +13157,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT",
           "timeoutInMillis": 29000
         }
@@ -13381,7 +13381,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/icd-label/",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/icd-label/",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -13435,7 +13435,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -13629,7 +13629,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/ocr/encounter/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/ocr/encounter/{encounter_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -13674,7 +13674,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -13846,7 +13846,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/forgot-password",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/forgot-password",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -13913,7 +13913,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST",
           "timeoutInMillis": 29000
         }
@@ -14082,7 +14082,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/icd/add/{encounter_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/icd/add/{encounter_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -14121,7 +14121,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST",
           "timeoutInMillis": 29000
         }
@@ -14284,7 +14284,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/reset-password",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/reset-password",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -14348,7 +14348,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -14445,7 +14445,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/auth/reset-password",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/auth/reset-password",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -14509,7 +14509,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST",
           "timeoutInMillis": 29000
         }
@@ -14610,7 +14610,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/batches/get-batch/{batch_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/batches/get-batch/{batch_id}",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -14625,7 +14625,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -14828,7 +14828,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -14878,7 +14878,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST",
           "timeoutInMillis": 29000
         }
@@ -15047,7 +15047,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/encounter/last/{patient_object_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/encounter/last/{patient_object_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -15086,7 +15086,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -15255,7 +15255,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/config/configurations/{service}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/config/configurations/{service}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -15294,7 +15294,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -15387,7 +15387,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/batches/edit-batch",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/batches/edit-batch",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -15401,7 +15401,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -15587,7 +15587,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/attestation/missing-entity",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/attestation/missing-entity",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -15631,7 +15631,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "POST"
         }
       },
@@ -15832,7 +15832,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/medical-record/get-pdf/{medical_record_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/medical-record/get-pdf/{medical_record_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -15883,7 +15883,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -16060,7 +16060,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/encounter/verify-attestations/{patient_object_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/encounter/verify-attestations/{patient_object_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -16099,7 +16099,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -16304,7 +16304,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter-status/",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter-status/",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -16354,7 +16354,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -16564,7 +16564,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/ocr/add-ocr-pages/{patient_id}/{page_number}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -16613,7 +16613,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT"
         }
       },
@@ -16722,7 +16722,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient-status/get-charts-batch/{batch_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient-status/get-charts-batch/{batch_id}",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -16737,7 +16737,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -16933,7 +16933,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/label/",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/label/",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -16977,7 +16977,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -17153,7 +17153,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/icd/update/{encounter_id}/{icd_code_object_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/icd/update/{encounter_id}/{icd_code_object_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -17193,7 +17193,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT",
           "timeoutInMillis": 29000
         }
@@ -17425,7 +17425,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/icd/update-status/{encounter_id}/{icd_object_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/icd/update-status/{encounter_id}/{icd_object_id}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -17465,7 +17465,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PATCH",
           "timeoutInMillis": 29000
         }
@@ -17579,7 +17579,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient-status/update-state/{patientMSid}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient-status/update-state/{patientMSid}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -17618,7 +17618,7 @@
           },
           "passthroughBehavior": "when_no_templates",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "PUT",
           "timeoutInMillis": 29000
         }
@@ -17814,7 +17814,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/attestation/{attestation_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/attestation/{attestation_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -17859,7 +17859,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -17969,7 +17969,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient-status/get-charts-status/{status_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient-status/get-charts-status/{status_id}",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -17984,7 +17984,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -18167,7 +18167,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/icd/get-categories",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/icd/get-categories",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -18207,7 +18207,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -18384,7 +18384,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/patient/get-page/{patient-id}/{page-number}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/patient/get-page/{patient-id}/{page-number}",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -18424,7 +18424,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET",
           "timeoutInMillis": 29000
         }
@@ -18635,7 +18635,7 @@
         },
         "x-amazon-apigateway-integration": {
           "type": "http",
-          "uri": "http://test-iquartic-nlb-1c18c3d5e8d146af.elb.us-east-1.amazonaws.com:5000/v2/encounter/label-detail/{encounter_id}/{label_id}",
+          "uri": "http://test-iquartic-nlb-13a5ea0035280ebb.elb.us-east-1.amazonaws.com:5000/v2/encounter/label-detail/{encounter_id}/{label_id}",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -18687,7 +18687,7 @@
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
-          "connectionId": "zjhv4a",
+          "connectionId": "42g5c2",
           "httpMethod": "GET"
         }
       },
@@ -18780,7 +18780,7 @@
         "Effect": "Allow",
         "Principal": "*",
         "Action": "execute-api:Invoke",
-        "Resource": "arn:aws:execute-api:us-east-1:769379795037:lhi5ihluua/test/*/*",
+        "Resource": "arn:aws:execute-api:us-east-1:769379795037:ladtoji8oa/test/*/*",
         "Condition": {
           "IpAddress": {
             "aws:SourceIp": [
@@ -18788,15 +18788,8 @@
               "203.130.20.136/29",
               "116.58.46.176/28",
               "99.228.221.17/32",
-              "4.34.3.161/32",
-              "71.244.133.169/32",
-              "64.18.158.56/32",
-              "71.121.199.22/32",
-              "70.162.216.98/32",
-              "38.142.179.92/32",
-              "73.81.104.32/32",
               "3.87.108.211/32",
-              "35.172.180.203/32"
+              "73.81.104.32/32"
             ]
           }
         }

@@ -45,6 +45,8 @@ class MedicalRecord:
     year: str = field(default=None)
     plan: str = field(default=None)
     type: str = field(default=None)
+    reject: bool = field(default=False)
+    error: dict = field(default_factory=dict)
 
     def add_record_content_ids(self, record_content: list):
         """Validate and add all ocr page id's"""
@@ -58,6 +60,14 @@ class MedicalRecord:
     def update_priority(self, priority):
         """Update priority on MedicalRecord"""
         self.priority = priority
+
+    def update_reject(self, reject):
+        """Update reject on MedicalRecord"""
+        self.reject = reject
+
+    def update_error(self, error):
+        """Update error on MedicalRecord"""
+        self.error = error
 
     def get_current_status_and_assignee(self):
         """Get Current Status of MedicalRecord"""
@@ -96,6 +106,8 @@ def generate_medical_record(
     s3_url: str,
     batch_id: str,
     record_content: list,
+    reject: bool,
+    error: dict,
     **kwargs,
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -121,6 +133,8 @@ def generate_medical_record(
         batch_id=batch_id,
         record_content=record_content,
         total_pages=total_pages,
+        reject=reject,
+        error=error,
         **kwargs
     )
 
@@ -305,7 +319,9 @@ def get_medical_records_assigned_to_user(user_id: str) -> List[MedicalRecord]:
 def update_medical_record_by_id(
     medical_record_id: str,
     comment: str = None,
-    priority: str = None
+    priority: str = None,
+    reject: bool = False,
+    error: dict = None
 ) -> dict:
     """Update MedicalRecord by id
 
@@ -313,6 +329,8 @@ def update_medical_record_by_id(
         medical_record_id: MedicalRecord id
         comment: comment for medical record
         priority: priority enum
+        reject: reject status
+        error: illegible MR information
 
     Returns:
         MedicalRecord id
@@ -326,6 +344,12 @@ def update_medical_record_by_id(
 
     if comment:
         medical_record.update_comment(comment)
+
+    if reject:
+        medical_record.update_reject(reject)
+
+    if error:
+        medical_record.update_error(error)
 
     updated_medical_record = update_medical_record(medical_record)
 

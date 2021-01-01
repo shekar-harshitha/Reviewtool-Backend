@@ -34,6 +34,8 @@ class MedicalRecord(DAOAbstract):
     record_content: list = field(default_factory=list)
     comment: str = field(default='')
     priority: str = field(default='low')
+    reject: bool = field(default=False)
+    error: dict = field(default_factory=dict)
 
 
 def generate_medical_record_dao(
@@ -44,6 +46,8 @@ def generate_medical_record_dao(
     _id: str = -1,
     comment: str = '',
     priority: str = 'low',
+    reject: bool = False,
+    error: dict = None,
     **kwargs
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -70,7 +74,9 @@ def generate_medical_record_dao(
         batch_id=ObjectId(batch_id),
         record_content=[ObjectId(ocr_page_id) for ocr_page_id in record_content],
         comment=comment,
-        priority=priority.lower()
+        priority=priority.lower(),
+        reject=reject,
+        error=error
     )
 
 

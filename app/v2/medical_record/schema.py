@@ -9,6 +9,13 @@ from v2.schema import must_not_be_blank, CamelCaseSchema
 
 
 # API Schemas
+class Error(CamelCaseSchema):
+    """Illegible MR Error Schema"""
+    error_pages = fields.Str(required=True, validate=must_not_be_blank)
+    total_pages = fields.Int(required=True)
+    rationale = fields.Str(required=True, validate=must_not_be_blank)
+    error_ratio = fields.Float(required=True)
+
 class MedicalRecord(CamelCaseSchema):
     """MedicalRecord Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
@@ -27,6 +34,8 @@ class MedicalRecord(CamelCaseSchema):
     plan = fields.Str(required=False)
     type = fields.Str(required=False)
     priority = fields.Str(required=False)
+    reject = fields.Boolean(required=False, default=False)
+    error = fields.Nested(Error,required=False)
 
 
 class APIAddMedicalRecordRequestSchema(CamelCaseSchema):
@@ -44,6 +53,8 @@ class APIUpdateMedicalRecordRequestSchema(CamelCaseSchema):
     """Update MedicalRecord Request Schema"""
     priority = fields.Str(required=False)
     comment = fields.Str(required=False)
+    reject = fields.Boolean(required=False)
+    error = fields.Nested(Error,required=False)
 
 
 class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):

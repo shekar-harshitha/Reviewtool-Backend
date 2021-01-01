@@ -14,10 +14,13 @@ from v2.batch.service import (
 )
 from v2.medical_record.schema import (
     APIAddMedicalRecordRequestSchema,
-    APIAddMedicalRecordResponseSchema
+    APIUpdateMedicalRecordRequestSchema,
+    APIAddMedicalRecordResponseSchema,
+    APIUpdateMedicalRecordResponseSchema,
 )
 from v2.medical_record.service import (
-    create_medical_record
+    create_medical_record,
+    update_medical_record_by_id,
 )
 from v2.ocr.schema import (
     APIAddOCRPageRequestSchema,
@@ -145,6 +148,37 @@ def dapr_save_medical_record() -> Response:
     response_dict = create_medical_record(**validated_request)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 201)
+
+@dapr.route("/dapr-update-medical-record/<medical_record_id>", methods=["PUT"])
+def dapr_update_medical_record(medical_record_id: str) -> Response:
+    """
+    Update MedicalRecord by MedicalRecord id.
+    ---
+    put:
+        description: Update MedicalRecord by Id.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateMedicalRecordRequestSchema
+        responses:
+            "200":
+                description: updated MedicalRecord
+                content:
+                    application/json:
+                        schema: APIUpdateMedicalRecordResponseSchema
+    """
+    request_schema = APIUpdateMedicalRecordRequestSchema()
+    response_schema = APIUpdateMedicalRecordResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_dict = update_medical_record_by_id(medical_record_id, **validated_request)
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
 
 
 @dapr.route("/dapr-create-ocr-page", methods=["POST"])

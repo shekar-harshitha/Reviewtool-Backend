@@ -1,11 +1,16 @@
+import json
+
 from flask import request, Blueprint, Response, make_response
 from dapr.service import invoke_microservice_to_extract_icd_labels
 from v2.batch.schema import (
     APIAddBatchRequestSchema,
-    APIAddBatchResponseSchema
+    APIUpdateBatchRequestSchema,
+    APIAddBatchResponseSchema,
+    APIUpdateBatchResponseSchema
 )
 from v2.batch.service import (
-    create_batch
+    create_batch,
+    update_batch_by_batch_id
 )
 from v2.medical_record.schema import (
     APIAddMedicalRecordRequestSchema,
@@ -53,7 +58,7 @@ dapr = Blueprint("dapr", __name__)
 @dapr.route("/dapr-save-batch", methods=["POST"])
 def dapr_save_batch_document() -> Response:
     """
-    This method receives batch data from Spark OCR Microservice.
+    This method receives batch data from OCR Microservice.
     ---
     post:
         description: Create a Batch. optionally provide a list of Medical Record id to link.
@@ -69,8 +74,7 @@ def dapr_save_batch_document() -> Response:
                     application/json:
                         schema: APIAddBatchResponseSchema
     """
-    print("Request to save batch data from Spark OCR Microservice")
-    print(request.json, flush=True)
+    print("Request to save batch data from OCR Microservice")
     request_schema = APIAddBatchRequestSchema()
     response_schema = APIAddBatchResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -78,10 +82,46 @@ def dapr_save_batch_document() -> Response:
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 201)
 
+@dapr.route("/dapr-update-batch/<batch_id>", methods=["PUT"])
+def dapr_update_batch_by_batchid(batch_id: str) -> Response:
+    """
+    Update batch by batch id.
+    Accepts a list of Objects to update identified by batch_id.
+    editable fields ['priority', 'medical_records', 'metadata']
+    Only Accessible from Admin type user.
+    ---
+    put:
+        description: Update Batch by Batch ID.
+        parameters:
+            - name: batch_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateBatchRequestSchema
+        responses:
+            "200":
+                description: update batch
+                content:
+                    application/json:
+                        schema: APIUpdateBatchResponseSchema
+    """
+    print("Update batch by batch id")
+    request_schema = APIUpdateBatchRequestSchema()
+    response_schema = APIUpdateBatchResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_dict = update_batch_by_batch_id(batch_id=batch_id, **validated_request)
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+
 @dapr.route("/dapr-save-medical-record", methods=["POST"])
 def dapr_save_medical_record() -> Response:
     """
-    Add Medical Record data to database from Spark OCR Microservice.
+    Add Medical Record data to database from OCR Microservice.
     ---
     post:
         description: Add a MedicalRecord object to the database and link to Batch.
@@ -97,7 +137,7 @@ def dapr_save_medical_record() -> Response:
                     application/json:
                         schema: APIAddMedicalRecordResponseSchema
     """
-    print("Request to save Medical Record from Spark OCR Microservice")
+    print("Request to save Medical Record from OCR Microservice")
     print(request.json, flush=True)
     request_schema = APIAddMedicalRecordRequestSchema()
     response_schema = APIAddMedicalRecordResponseSchema()
@@ -106,10 +146,11 @@ def dapr_save_medical_record() -> Response:
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 201)
 
+
 @dapr.route("/dapr-create-ocr-page", methods=["POST"])
 def dapr_create_ocr_page() -> Response:
     """
-    Add OCR data to database from Spark OCR Microservice.
+    Add OCR data to database from OCR Microservice.
     ---
     post:
         description: Create an OCR page and add to the id to a Medical Record.
@@ -125,12 +166,14 @@ def dapr_create_ocr_page() -> Response:
                     application/json:
                         schema: APIAddOCRPageResponseSchema
     """
+    print("Request to create OCR page")
     request_schema = APIAddOCRPageRequestSchema()
     response_schema = APIAddOCRPageResponseSchema()
     validated_request = request_schema.load(request.json)
     response_dict = create_ocr_page(**validated_request)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 201)
+
 
 @dapr.route("/dapr-create-encounter", methods=["POST"])
 def dapr_create_encounter() -> Response:
@@ -276,3 +319,24 @@ def add_icd_labels_to_encounter(encounter_id) -> Response:
     )
     validated_response = response_schema.dump(updated_encounter_id)
     return make_response(validated_response, 200)
+
+
+@dapr.route("/dapr-create-illegible-medical-record", methods=["POST"])
+def dapr_save_illegible_medical_record() -> Response:
+    """
+    Add illegible Medical Record data to database from OCR Microservice.
+    ---
+    post:
+        description: Add a  illegible MedicalRecord information to the database.
+        parameters: []
+        requestBody:
+            content:
+                application/json
+        responses:
+            "200":
+                content:
+                    application/json
+    """
+    print("Request to save illegible Medical Record infor from OCR Microservice")
+    print(request.json, flush=True)
+    return json.dumps({'success': True}), 200, {'ContentType': 'application/json'}

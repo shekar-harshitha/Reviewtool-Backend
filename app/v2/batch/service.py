@@ -36,6 +36,7 @@ class Batch:
     batch_name: str = field(default='client_plan_customer_model')
     # populated from the Batch status collection
     state_id: str = field(default=-1)
+    metadata: dict = field(default_factory=dict)
 
     def add_medical_records(self, medical_record_ids):
         """Validate and add all medical record id's"""
@@ -45,6 +46,10 @@ class Batch:
     def update_priority(self, priority):
         """Update priority on Batch"""
         self.priority = priority
+
+    def update_metadata(self, metadata):
+        """Update metadata on Batch"""
+        self.metadata = metadata
 
 
 def generate_batch(
@@ -58,6 +63,7 @@ def generate_batch(
     state_id: str = None,
     type: str = None,
     medical_records: list = None,
+    metadata: dict = None
 ):
     """Generate Batch
 
@@ -72,6 +78,7 @@ def generate_batch(
         _id: database id
         medical_records: list of MedicalRecord ids
         state_id: current state for Batch
+        metadata: pdf metadata
 
     Returns:
         Batch
@@ -104,7 +111,8 @@ def generate_batch(
         type=type or '',
         medical_records=medical_records,
         total_charts=total_charts,
-        total_pages=total_pages
+        total_pages=total_pages,
+        metadata=metadata
     )
 
 
@@ -167,7 +175,7 @@ def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
     batch_raw = get_batch_dao_by_id(_id)
     if not batch_raw:
         raise EntityNotFound(f"batch id: {_id} does not exist")
-
+    
     batch = generate_batch(**batch_raw)
     if return_raw:
         return asdict(batch)
@@ -190,7 +198,8 @@ def get_all_batches() -> list:
 def update_batch_by_batch_id(
     batch_id,
     priority=None,
-    medical_records=None
+    medical_records=None,
+    metadata=None
 ) -> list:
     """
     Update Batch by Batch id
@@ -199,6 +208,7 @@ def update_batch_by_batch_id(
         batch_id: Batch Id
         priority: default None or High, Medium, Low to represent priority
         medical_records: list of MedicalRecord ids
+        metadata: dict of pdf metadata
 
     Returns:
 
@@ -211,6 +221,9 @@ def update_batch_by_batch_id(
     if priority:
         batch.update_priority(priority)
 
+    if metadata:
+        batch.update_metadata(metadata)
+    
     batch_id = update_batch_dao(asdict(batch))
 
     return get_batch_by_id(batch_id, True)

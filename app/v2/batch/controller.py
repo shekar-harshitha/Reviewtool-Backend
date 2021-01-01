@@ -134,13 +134,13 @@ def update_batch(batch_id: str) -> Response:
     """
     Update batch by batch id.
     Accepts a list of Objects to update identified by batch_id.
-    editable fields ['priority', 'medical_records']
+    editable fields ['priority', 'medical_records', 'metadata']
     Only Accessible from Admin type user.
     ---
     put:
         tags:
             - Batch-v2
-        description: Get Batch by Batch ID.
+        description: Update Batch by Batch ID.
         parameters:
             - name: batch_id
               in: path

@@ -202,6 +202,7 @@ def test():
         return 0
     return 1
 
+
 @app.route("/redis-test", methods=[const.GET])
 def redis_test():
     try:
@@ -227,6 +228,7 @@ def open_api():
     :return: json, success
     """
     return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
+
 
 @app.errorhandler(status.HTTP_404_NOT_FOUND)
 def not_found(e):
@@ -282,6 +284,7 @@ if __name__ == "__main__":
     from v2.attestation import controller as v2_attestation_controller
     from v2.label import controller as v2_label_controller
     from v2.icd_model_mapping import controller as v2_icd_label_controller
+    from v2.reporting import controller as v2_reporting_controller
     from v2.errors import errors
     from dapr import controller as dapr_controller
 
@@ -319,6 +322,9 @@ if __name__ == "__main__":
     )
     app.register_blueprint(
         v2_ocr_controller.ocr, url_prefix="/v2/ocr"
+    )
+    app.register_blueprint(
+        v2_reporting_controller.reporting, url_prefix="/v2/reporting"
     )
     app.register_blueprint(
         customer_controller.customer, url_prefix="/customer"
@@ -411,5 +417,6 @@ if __name__ == "__main__":
         spec.path(view=v2_attestation_controller.post_escalation_attestation)
         spec.path(view=v2_attestation_controller.get_attestation_by_entity_id_request)
         spec.path(view=v2_medical_record_status_controller.update_medical_record_status_request)
+        spec.path(view=v2_reporting_controller.save_encounter_report_entry_request)
 
     manager.run()

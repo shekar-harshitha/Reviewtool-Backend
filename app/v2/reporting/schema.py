@@ -1,0 +1,51 @@
+# -*- coding: utf-8 -*-
+"""v2.reporting.schema.py
+
+This module contains the schemas for the applications api layer.
+"""
+from marshmallow import fields
+
+from v2.schema import must_not_be_blank, CamelCaseSchema
+
+
+class ReportEntry(CamelCaseSchema):
+    """Report Collection document"""
+    encounter_id: str = fields.Str(required=False)
+    batch_id: str = fields.Str(required=False)
+    medical_record_id: str = fields.Str(required=False)
+    status: str = fields.Str(required=False)
+    # output report meta data
+    # VR data
+    file_name: str = fields.Str(required=False)
+    page_count: str = fields.Str(required=False)
+    patient_name: str = fields.Str(required=False)
+    patient_name_page: str = fields.Str(required=False)
+    patient_date_of_birth: str = fields.Str(required=False)
+    patient_date_of_birth_page: str = fields.Str(required=False)
+    patient_provider_name: str = fields.Str(required=False)
+    patient_provider_name_page: str = fields.Str(required=False)
+    patient_provider_credential: str = fields.Str(required=False)
+    patient_provider_credential_page: str = fields.Str(required=False)
+    patient_provider_signature: str = fields.Str(required=False)
+    patient_provider_signature_page: str = fields.Str(required=False)
+    patient_dos: str = fields.Str(required=False)
+    patient_dos_page: str = fields.Str(required=False)
+    # ICD data
+    hcc_found: bool = fields.Bool(required=False)
+    icd_code: str = fields.Str(required=True, validate=must_not_be_blank)
+    icd_code_page: str = fields.Str(required=False)
+    hhs_cc: str = fields.Str(required=False)
+
+
+# API Schemas
+class APISaveReportEntryRequest(ReportEntry):
+    """Save Report Entry Request"""
+
+
+class APISaveReportEntryResponse(ReportEntry):
+    """Save Report Entry Response"""
+
+
+class APIDeletedReportEntryResponse(CamelCaseSchema):
+    """Delete Report Entry Response"""
+    message = "Success"

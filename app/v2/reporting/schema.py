@@ -10,10 +10,11 @@ from v2.schema import must_not_be_blank, CamelCaseSchema
 
 class ReportEntry(CamelCaseSchema):
     """Report Collection document"""
-    encounter_id: str = fields.Str(required=False)
+    _id: str = fields.Str(required=False)
+    encounter_id: str = fields.Str(required=True, validate=must_not_be_blank)
     batch_id: str = fields.Str(required=False)
     medical_record_id: str = fields.Str(required=False)
-    status: str = fields.Str(required=False)
+    status: str = fields.Str(required=True, validate=must_not_be_blank)
     # output report meta data
     # VR data
     file_name: str = fields.Str(required=False)
@@ -32,7 +33,7 @@ class ReportEntry(CamelCaseSchema):
     patient_dos_page: str = fields.Str(required=False)
     # ICD data
     hcc_found: bool = fields.Bool(required=False)
-    icd_code: str = fields.Str(required=True, validate=must_not_be_blank)
+    icd_code: str = fields.Str(required=False)
     icd_code_page: str = fields.Str(required=False)
     hhs_cc: str = fields.Str(required=False)
 

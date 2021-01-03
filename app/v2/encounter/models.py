@@ -166,6 +166,7 @@ def get_encounter_dao_by_id(_id: str) -> dict:
         return asdict(generate_encounter(**encounter_raw))
     except Exception as error:
         encounter_v2_logger.exception(error)
+        raise Exception(error)
 
 
 def get_encounter_daos_by_medical_record_id(medical_record_id: str) -> List[dict]:
@@ -186,6 +187,7 @@ def get_encounter_daos_by_medical_record_id(medical_record_id: str) -> List[dict
         return list(raw_encounters)
     except Exception as error:
         encounter_v2_logger.exception(error)
+        raise Exception(error)
 
 
 def update_encounter_dao(encounter: dict) -> str or None:
@@ -214,7 +216,7 @@ def update_encounter_dao(encounter: dict) -> str or None:
         return None
     except Exception as error:
         encounter_v2_logger.exception(error)
-        raise Exception
+        raise Exception(error)
 
 
 def is_valid_encounter_id(encounter_id: str, raise_exception: bool = False) -> bool:

@@ -13,22 +13,26 @@ from v2.reporting.schema import (
     APISaveReportEntryRequest,
     APISaveReportEntryResponse, APIDeletedReportEntryResponse,
 )
-from v2.reporting.service import save_encounter_report_entry, delete_encounter_report_entry
+from v2.reporting.service import (
+    delete_encounter_report_entry,
+    save_encounter_patient_report_entry,
+    save_encounter_report_icd_entry
+)
 
 reporting = Blueprint(REPORTING_V2, __name__)
 
 
-@reporting.route("/encounter/<encounter_id>", methods=[const.PUT])
+@reporting.route("/encounter/<encounter_id>/patient", methods=[const.PUT])
 @jwt_required
 @admin_required
-def save_encounter_report_entry_request(encounter_id) -> Response:
+def save_encounter_patient_report_entry_request(encounter_id) -> Response:
     """
-    Save reporting entry data for Encounter.
+    Save reporting patient entry data for Encounter.
     ---
     put:
         tags:
             - Reporting -v2
-        description: Save reporting entry data for Encounter.
+        description: Save reporting patient entry data for Encounter.
         parameters:
             - name: encounter_id
               in: path
@@ -55,7 +59,51 @@ def save_encounter_report_entry_request(encounter_id) -> Response:
         **request.json
     }
     validated_request = request_schema.load(request_data)
-    response_dict = save_encounter_report_entry(
+    response_dict = save_encounter_patient_report_entry(
+        **validated_request
+    )
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+
+@reporting.route("/encounter/<encounter_id>/icd-code", methods=[const.PUT])
+@jwt_required
+@admin_required
+def save_encounter_report_icd_entry_request(encounter_id) -> Response:
+    """
+    Save reporting entry data for Encounter icd.
+    ---
+    put:
+        tags:
+            - Reporting -v2
+        description: Save reporting entry data for Encounter icd.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APISaveReportEntryRequest
+        responses:
+            "200":
+                description: Entry Saved
+                content:
+                    application/json:
+                        schema: APISaveReportEntryResponse
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APISaveReportEntryRequest()
+    response_schema = APISaveReportEntryResponse()
+    request_data = {
+        "encounterId": encounter_id,
+        **request.json
+    }
+    validated_request = request_schema.load(request_data)
+    response_dict = save_encounter_report_icd_entry(
         **validated_request
     )
     validated_response = response_schema.dump(response_dict)

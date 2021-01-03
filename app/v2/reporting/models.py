@@ -9,11 +9,16 @@ from bson import ObjectId
 from manage import microservice_db as db
 from v2.models import MONGO_ID, DAOAbstract
 from v2.reporting import reporting_v2_logger
-from v2.reporting.constants import ENCOUNTER_ID, ICD_CODE, REPORTING_COLLECTION
+from v2.reporting.constants import (
+    ENCOUNTER_ID,
+    REPORTING_VR_COLLECTION,
+    REPORTING_ICD_COLLECTION,
+    ICD_CODE
+)
 
 
 @dataclass
-class ReportEntryDAO(DAOAbstract):
+class VRReportEntryDAO(DAOAbstract):
     """Report collection DAO model"""
     _id: ObjectId
     batch_id: ObjectId
@@ -21,7 +26,6 @@ class ReportEntryDAO(DAOAbstract):
     encounter_id: ObjectId
     status: str
     # output report meta data
-    # VR data
     file_name: str
     page_count: str = field(default='')
     patient_name: str = field(default='')
@@ -36,23 +40,34 @@ class ReportEntryDAO(DAOAbstract):
     patient_provider_signature_page: str = field(default='')
     patient_dos: str = field(default='')
     patient_dos_page: str = field(default='')
-    # ICD data
+
+
+@dataclass
+class ICDReportEntryDAO(DAOAbstract):
+    """Report collection DAO model"""
+    _id: ObjectId
+    batch_id: ObjectId
+    medical_record_id: ObjectId
+    encounter_id: ObjectId
+    status: str
+    # output report meta data
+    file_name: str
     hcc_found: bool = field(default=False)
     icd_code: str = field(default='')
     icd_code_page: str = field(default='')
     hhs_cc: str = field(default='')
 
 
-def generate_report_entry_dao(
+def generate_vr_report_entry_dao(
     batch_id: str or ObjectId,
     medical_record_id: str or ObjectId,
     encounter_id: str or ObjectId,
     status: str,
     _id: str or ObjectId = None,
     **kwargs
-) -> ReportEntryDAO:
+) -> VRReportEntryDAO:
     """Generate Report collection service model"""
-    return ReportEntryDAO(
+    return VRReportEntryDAO(
         _id=ObjectId(_id) if _id else -1,
         batch_id=ObjectId(batch_id),
         medical_record_id=ObjectId(medical_record_id),
@@ -62,13 +77,58 @@ def generate_report_entry_dao(
     )
 
 
-def save_encounter_report_entry_dao(
+def generate_icd_report_entry_dao(
+    batch_id: str or ObjectId,
+    medical_record_id: str or ObjectId,
+    encounter_id: str or ObjectId,
+    status: str,
+    _id: str or ObjectId = None,
+    **kwargs
+) -> ICDReportEntryDAO:
+    """Generate Report collection service model"""
+    return ICDReportEntryDAO(
+        _id=ObjectId(_id) if _id else -1,
+        batch_id=ObjectId(batch_id),
+        medical_record_id=ObjectId(medical_record_id),
+        encounter_id=ObjectId(encounter_id),
+        status=status,
+        **kwargs
+    )
+
+
+def save_vr_report_entry_dao(
+    encounter_id: str,
+    status: str,
+    **kwargs
+) -> str:
+    """Create VR encounter report entry
+
+    Args:
+        encounter_id: Encounter Id
+        status: status for entry
+        **kwargs: ReportEntry meta data
+
+    Returns:
+        entry id
+    """
+    try:
+        report_entry = generate_vr_report_entry_dao(
+            encounter_id=encounter_id, status=status, **kwargs
+        )
+        raw_report_entry = db[REPORTING_VR_COLLECTION].insert_one(report_entry.as_dao_dic())
+        return str(raw_report_entry.inserted_id)
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def save_icd_report_entry_dao(
     encounter_id: str,
     icd_code: str,
     status: str,
     **kwargs
 ) -> str:
-    """Create encounter report entry
+    """Create ICD encounter report entry
 
     Args:
         encounter_id: Encounter Id
@@ -80,20 +140,44 @@ def save_encounter_report_entry_dao(
         entry id
     """
     try:
-        report_entry = generate_report_entry_dao(
+        report_entry = generate_icd_report_entry_dao(
             encounter_id=encounter_id, icd_code=icd_code, status=status, **kwargs
         )
-        raw_report_entry = db[REPORTING_COLLECTION].insert_one(report_entry.as_dao_dic())
+        raw_report_entry = db[REPORTING_ICD_COLLECTION].insert_one(report_entry.as_dao_dic())
         return str(raw_report_entry.inserted_id)
     except Exception as error:
         reporting_v2_logger.exception(error)
         raise Exception(error)
 
 
-def get_report_entry_daos_by_encounter_id(
+def get_vr_report_entry_dao_by_id(
+    vr_entry_report_id: str,
+) -> dict:
+    """Get VR Report Entry by Id.
+
+    Args:
+        vr_entry_report_id: Encounter id
+
+    Returns:
+        Report Row
+    """
+    try:
+        vr_entry_object_id = ObjectId(vr_entry_report_id)
+        _filter = {MONGO_ID: vr_entry_object_id}
+        raw_report_entry = db[
+            REPORTING_VR_COLLECTION
+        ].find_one(_filter)
+
+        return raw_report_entry
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_vr_report_entry_dao_by_encounter_id(
     encounter_id: str,
 ) -> dict:
-    """Get Report Entry by Encounter Id.
+    """Get VR Report Entry by Encounter Id.
 
     Args:
         encounter_id: Encounter id
@@ -105,8 +189,8 @@ def get_report_entry_daos_by_encounter_id(
         encounter_object_id = ObjectId(encounter_id)
         _filter = {ENCOUNTER_ID: encounter_object_id}
         raw_report_entry = db[
-            REPORTING_COLLECTION
-        ].find(_filter)
+            REPORTING_VR_COLLECTION
+        ].find_one(_filter)
 
         return raw_report_entry
     except Exception as error:
@@ -114,11 +198,10 @@ def get_report_entry_daos_by_encounter_id(
         raise Exception(error)
 
 
-def get_report_entry_daos_by_encounter_id_and_icd_code(
+def get_vr_report_entry_dao_by_encounter_id_and_icd_code(
     encounter_id: str,
-    icd_code: str,
 ) -> dict:
-    """Get Report Entry by Encounter Id.
+    """Get VR Report Entry by Encounter Id.
 
     Args:
         encounter_id: Encounter id
@@ -128,9 +211,9 @@ def get_report_entry_daos_by_encounter_id_and_icd_code(
     """
     try:
         encounter_object_id = ObjectId(encounter_id)
-        _filter = {ENCOUNTER_ID: encounter_object_id, ICD_CODE: icd_code}
+        _filter = {ENCOUNTER_ID: encounter_object_id}
         raw_report_entry = db[
-            REPORTING_COLLECTION
+            REPORTING_VR_COLLECTION
         ].find_one(_filter)
 
         return raw_report_entry
@@ -139,22 +222,48 @@ def get_report_entry_daos_by_encounter_id_and_icd_code(
         raise Exception(error)
 
 
-def get_report_entry_doa_by_id(
-    _id: str
+def get_icd_report_entry_dao_by_encounter_id(
+    encounter_id: str,
 ) -> dict:
-    """Get ReportEntry by ReportEntry id
+    """Get ICD Report Entry by Encounter Id.
 
     Args:
-        _id: ReportEntry Id
+        encounter_id: Encounter id
 
     Returns:
-        ReportEntry
+        Report Row
     """
     try:
-        report_entry_id = ObjectId(_id)
-        _filter = {MONGO_ID: report_entry_id}
+        encounter_object_id = ObjectId(encounter_id)
+        _filter = {ENCOUNTER_ID: encounter_object_id}
         raw_report_entry = db[
-            REPORTING_COLLECTION
+            REPORTING_ICD_COLLECTION
+        ].find(_filter)
+
+        return raw_report_entry
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_icd_report_entry_dao_by_encounter_id_and_icd_code(
+    encounter_id: str,
+    icd_code: str,
+) -> dict:
+    """Get ICD Report Entry by Encounter Id.
+
+    Args:
+        encounter_id: Encounter id
+        icd_code: ICD code
+
+    Returns:
+        Report Row
+    """
+    try:
+        encounter_object_id = ObjectId(encounter_id)
+        _filter = {ENCOUNTER_ID: encounter_object_id, ICD_CODE: icd_code}
+        raw_report_entry = db[
+            REPORTING_ICD_COLLECTION
         ].find_one(_filter)
 
         return raw_report_entry
@@ -163,10 +272,41 @@ def get_report_entry_doa_by_id(
         raise Exception(error)
 
 
-def update_report_entry_dao(
+def update_vr_report_entry_dao(
     raw_entry: dict
 ) -> str or None:
-    """Update ReportEntry by Id
+    """Update VR ReportEntry by Id
+
+    Args:
+        raw_entry
+
+    Returns:
+        ReportEntry id
+    """
+    try:
+        report_entry = generate_vr_report_entry_dao(**raw_entry)
+        db_filter = {MONGO_ID: report_entry._id}
+        raw_encounters = db[
+            REPORTING_VR_COLLECTION
+        ].update_one(
+            db_filter,
+            {
+                "$set": report_entry.as_dao_dic()
+            }
+        )
+        if raw_encounters.matched_count > 0:
+            return str(raw_entry["_id"])
+
+        return None
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def update_icd_report_entry_dao(
+    raw_entry: dict
+) -> str or None:
+    """Update icd ReportEntry by Id
 
     Args:
         raw_entry
@@ -176,10 +316,10 @@ def update_report_entry_dao(
     """
     try:
         # set Object ids
-        report_entry = generate_report_entry_dao(**raw_entry)
+        report_entry = generate_icd_report_entry_dao(**raw_entry)
         db_filter = {MONGO_ID: report_entry._id}
         raw_encounters = db[
-            REPORTING_COLLECTION
+            REPORTING_ICD_COLLECTION
         ].update_one(
             db_filter,
             {

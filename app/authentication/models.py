@@ -1,4 +1,8 @@
 from typing import Dict
+
+from bson.errors import InvalidId
+from marshmallow import ValidationError
+
 import authentication.constants as const
 import constants as constants
 from manage import microservice_db, bcrypt
@@ -55,6 +59,18 @@ def get_user(id_by_key: dict) -> (Dict[str, str] or None):
     Returns: UserDAO
     """
     user = microservice_db[constants.USERS_COLLECTION].find_one(id_by_key)
+    return user
+
+
+def get_user_v2(user_id: str) -> (Dict[str, str] or None):
+    """
+    Query the users collection by _id and return the user object.
+    Args:
+        user_id: User id
+    Returns: UserDAO
+    """
+    filter = {constants.MONGO_ID: ObjectId(user_id)}
+    user = microservice_db[constants.USERS_COLLECTION].find_one(filter)
     return user
 
 
@@ -216,3 +232,23 @@ def update_user(user_object_id: str, update_set_raw: dict) -> int:
             {const.MONGO_ID: ObjectId(user_object_id)},
             {constants.SET: update_set}
         ).matched_count
+
+
+def is_valid_user_id(user_id: str, raise_exception: bool = False) -> bool:
+    """Validate user_id as a valid user id in the data base"""
+    try:
+        user_object_id = ObjectId(user_id)
+    except InvalidId:
+        raise ValidationError(f"{user_id} is not a valid User id.")
+
+    is_valid = microservice_db[constants.USERS_COLLECTION].find(
+        {const.MONGO_ID: user_object_id},
+        {const.MONGO_ID: 1}
+    )
+    if is_valid.count():
+        return True
+
+    if raise_exception:
+        raise ValidationError(f"{user_object_id} is not a valid User id.")
+
+    return False

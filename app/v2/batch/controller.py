@@ -20,7 +20,8 @@ from v2.batch.service import (
     create_batch,
     get_all_batches,
     get_batch_by_id,
-    update_batch_by_batch_id, get_medical_records,
+    update_batch_by_batch_id,
+    get_medical_records
 )
 from v2.medical_record.constants import MEDICAL_RECORDS
 from v2.medical_record.schema import APIListOfMedicalRecordResponseSchema
@@ -133,13 +134,13 @@ def update_batch(batch_id: str) -> Response:
     """
     Update batch by batch id.
     Accepts a list of Objects to update identified by batch_id.
-    editable fields ['priority', 'medical_records']
+    editable fields ['priority', 'medical_records', 'metadata']
     Only Accessible from Admin type user.
     ---
     put:
         tags:
             - Batch-v2
-        description: Get Batch by Batch ID.
+        description: Update Batch by Batch ID.
         parameters:
             - name: batch_id
               in: path
@@ -168,6 +169,8 @@ def update_batch(batch_id: str) -> Response:
 
 
 @batches.route("/<batch_id>/medical-records")
+@jwt_required
+@admin_required
 def get_batches_medical_records(batch_id: str) -> Response:
     """
     Get a MedicalRecord by MedicalRecord Id as a list of batches.
@@ -197,3 +200,204 @@ def get_batches_medical_records(batch_id: str) -> Response:
     response_envelope = {MEDICAL_RECORDS: medical_records}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
+
+
+@batches.route("/generate-batch-report/<batch_id>", methods=[const.POST])
+@jwt_required
+def generate_report_by_batch_id(batch_id) -> Response:
+    """
+    Generate report for a batch.
+    Only Accessible from Admin type user.
+    ---
+    get:
+        tags:
+            - Batch-v2
+        description: Generate report for a Batch.
+        parameters: []
+        requestBody: {}
+        responses:
+            "200":
+                description: generate report for a batch.
+                content:
+                    application/json:
+                        schema: csv
+        security:
+            - bearerAuth: []
+    """
+    import flask_excel as excel
+    import datetime
+    from manage import app
+    from v2.encounter.schema import (
+        ListOfEncounters,
+    )
+    from v2.encounter.service import (
+        get_encounters_by_medical_record_id,
+    )
+    from v2.encounter.constants import ENCOUNTERS
+    from v2.ocr.service import (
+        get_ocr_page_by_id,
+    )
+    from v2.icd_model_mapping.service import get_icd_meta_data_by_id
+    from v2.label.constants import LABELS
+    from v2.label.schema import ListOfLabelMetaData
+    from v2.label.service import get_all_labels_meta_data
+
+    start_time = datetime.datetime.now()
+
+    print(f"Generate report start time: {start_time}")
+    report_data_list = []
+    header_list = [
+        "File Name", 
+        "Page Count",
+        "Patient Name", 
+        "PtN Page", 
+        "Patient DOB", 
+        "PD Page", 
+        "Provider Name", 
+        "PrN Page", 
+        "Provider Credential", 
+        "Pr Cred Page", 
+        "Provider Signature", 
+        "PrSig Page", 
+        "Date of Service", 
+        "DOS Page", 
+        "HCC Found Y/N", 
+        "ICD Dx Code", 
+        "ICD Page", 
+        "HHS CC Category"
+    ]
+    report_data_list.append(header_list)
+
+    # get all VR labels
+    response_schema = ListOfLabelMetaData()
+    raw_labels = get_all_labels_meta_data()
+    response_envelope = {LABELS: raw_labels}
+    labels_validated_request = response_schema.dump(response_envelope)
+    vr_labels_dict = {}
+    for label in labels_validated_request[LABELS]:
+        if label['label'] == 'Patient_Name' or \
+            label['label'] == 'Patient_DOB' or \
+            label['label'] == 'Provider_Name' or \
+            label['label'] == 'Provider_Credential' or \
+            label['label'] == 'Provider_Signature' or \
+            label['label'] == 'DOS':
+            vr_labels_dict[label['Id']] = label['label']
+
+    # get medical records for batch
+    response_schema = APIListOfMedicalRecordResponseSchema()
+    medical_records = get_medical_records(str(batch_id))
+    response_envelope = {MEDICAL_RECORDS: medical_records}
+    medical_records_validated_response = response_schema.dump(response_envelope) 
+
+    # looping over each MR to get meta data of encounter.
+    for medical_record in medical_records_validated_response['medicalRecords']:
+        diff_from_start_time = (datetime.datetime.now() - start_time).seconds
+        print(f"Get MR Meta Data for ID: {medical_record['Id']}"
+              f"diff from start time: {diff_from_start_time}")
+        file_name = medical_record['medicalRecordName']
+        total_pages = medical_record['totalPages']
+        medical_record_id = medical_record['Id']
+        response_schema = ListOfEncounters()
+        encounters = get_encounters_by_medical_record_id(medical_record_id, return_raw=True)
+        response_envelope = {ENCOUNTERS: encounters}
+        encounters_validated_response = response_schema.dump(response_envelope)
+
+        for encounter in encounters_validated_response['encounters']:
+            diff_from_start_time_encounter = (datetime.datetime.now() - start_time).seconds
+            print(f"Get Encounter Meta Data for Encounter ID: {encounter['Id']}"
+                  f"for Medical Record with ID: {medical_record['Id']}"
+                  f"diff from start time: {diff_from_start_time_encounter}")
+            batch_mr_encounter_items_list = []
+            batch_mr_encounter_items_list.append(file_name)
+            batch_mr_encounter_items_list.append(total_pages)
+            patient_name = ""
+            patient_name_page = None
+            patient_dob = ""
+            patient_dob_page = None
+            provider_name = ""
+            provider_name_page = None
+            provider_credential = ""
+            provider_credential_page = None
+            provider_signature = ""
+            provider_signature_page = None
+            dos = ""
+            dos_page = None
+
+            for vr_label in (vr_label for vr_label in encounter['vrRecognitionLabels'] if vr_label['labelId'] in vr_labels_dict): 
+                diff_from_start_time_VR_Labels = (datetime.datetime.now() - start_time).seconds
+                print(f"Get Encounter VR Meta Data for Encounter ID: {encounter['Id']}"
+                      f"for Medical Record with ID: {medical_record['Id']}"
+                      f"diff from start time: {diff_from_start_time_VR_Labels}")
+                # patient name
+                if vr_labels_dict[vr_label['labelId']] == 'Patient_Name':
+                    patient_name = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    patient_name_page = ocr_page['page_number']
+                # patient dob
+                if vr_labels_dict[vr_label['labelId']] == 'Patient_DOB':
+                    patient_dob = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    patient_dob_page = ocr_page['page_number']
+                # provider name
+                if vr_labels_dict[vr_label['labelId']] == 'Provider_Name':
+                    provider_name = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    provider_name_page = ocr_page['page_number']
+                # provide credential
+                if vr_labels_dict[vr_label['labelId']] == 'Provider_Credential':
+                    provider_credential = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    provider_credential_page = ocr_page['page_number']
+                # provider signature
+                if vr_labels_dict[vr_label['labelId']] == 'Provider_Signature':
+                    provider_signature = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    provider_signature_page = ocr_page['page_number']
+                # date of service
+                if vr_labels_dict[vr_label['labelId']] == 'DOS':
+                    dos = vr_label['locations'][0]['value']
+                    ocr_page = get_ocr_page_by_id(vr_label['locations'][0]['pageId'], True)
+                    dos_page = ocr_page['page_number']
+                if patient_name != "" and patient_dob != "" and provider_name != "" and provider_credential != "" and dos != "":
+                    break
+            
+            batch_mr_encounter_items_list.append(patient_name)
+            batch_mr_encounter_items_list.append(patient_name_page)
+            batch_mr_encounter_items_list.append(patient_dob)
+            batch_mr_encounter_items_list.append(patient_dob_page)
+            batch_mr_encounter_items_list.append(provider_name)
+            batch_mr_encounter_items_list.append(provider_name_page)
+            batch_mr_encounter_items_list.append(provider_credential)
+            batch_mr_encounter_items_list.append(provider_credential_page)
+            batch_mr_encounter_items_list.append(provider_signature)
+            batch_mr_encounter_items_list.append(provider_signature_page)
+            batch_mr_encounter_items_list.append(dos)
+            batch_mr_encounter_items_list.append(dos_page)
+            if len(encounter['icdRecognitionLabels']) > 0:
+
+                for icd_label in encounter['icdRecognitionLabels']:
+                    diff_from_start_time_ICD_Labels = (datetime.datetime.now() - start_time).seconds
+                    print(f"Get Encounter VR Meta Data for Encounter ID: {encounter['Id']}"
+                          f"for Medical Record with ID: {medical_record['Id']}"
+                          f"diff from start time: {diff_from_start_time_ICD_Labels}")
+                    try:
+                        # get icd label by id
+                        icd_label_meta_data = get_icd_meta_data_by_id(str(icd_label['labelId']), True)
+                        ocr_page = get_ocr_page_by_id(icd_label['locations'][0]['pageId'], True)
+                        batch_mr_encounter_icd_items_list = batch_mr_encounter_items_list.copy()
+                        batch_mr_encounter_icd_items_list.append("Y")
+                        batch_mr_encounter_icd_items_list.append(icd_label_meta_data['icd_code'])
+                        batch_mr_encounter_icd_items_list.append(ocr_page['page_number'])
+                        batch_mr_encounter_icd_items_list.append(icd_label_meta_data['cc'])
+                        report_data_list.append(batch_mr_encounter_icd_items_list)                            
+                    except Exception:
+                        report_data_list.append(batch_mr_encounter_items_list)
+            else:
+                batch_mr_encounter_items_list.append("N")
+                report_data_list.append(batch_mr_encounter_items_list)
+
+    excel.init_excel(app)
+    extension_type = "csv"
+    filename = "Cognisight_Comm_Output " + datetime.datetime.now().strftime("%d_%B_%Y") + "." + extension_type
+    print(f"Generate report end time: {datetime.datetime.now()}")
+    return make_response(excel.make_response_from_array(report_data_list, file_type=extension_type, file_name=filename), 200)

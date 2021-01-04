@@ -1,0 +1,14 @@
+# -*- coding: utf-8 -*-
+"""v2.medical_record_status.constants.py
+
+This module contains contents for the medical record package.
+"""
+
+# API layer constants
+MEDICAL_RECORD_STATUS_V2 = 'medical_record_status_v2'
+
+
+# model layer constants
+MEDICAL_RECORD_STATUS_COLLECTION = "patientRecordStatus"
+STATE_HISTORY = "state_history"
+MEDICAL_RECORD_ID = "medical_record_id"

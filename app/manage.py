@@ -4,13 +4,14 @@ import os
 import sys
 import unittest
 import json
+import requests
 from functools import wraps
 from datetime import datetime
 from typing import Dict
 from apispec import APISpec
 from apispec.ext.marshmallow import MarshmallowPlugin
 from apispec_webframeworks.flask import FlaskPlugin
-from flask import Flask, jsonify, make_response, Response
+from flask import request, Flask, jsonify, make_response, Response
 from flask_api import status
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims
@@ -65,6 +66,7 @@ file_handler = handlers.RotatingFileHandler(f"{const.LOG_FILENAME}_{current_date
 file_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 stdout_handler = log.StreamHandler(stream=sys.stdout)
 stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
 
@@ -272,12 +274,19 @@ if __name__ == "__main__":
     from nlp import controller as nlp_controller
     from batches import controller as batches_controller
     from mapping import controller as mapping_controller
-    from v2.medical_record import controller as v2_medical_record_controller
-    from v2.encounter import controller as v2_encounter_controller
-    from v2.label import controller as v2_label_controller
     from v2.batch import controller as v2_batch_controller
+    from v2.batch_status import controller as v2_batch_status_controller
+    from v2.medical_record import controller as v2_medical_record_controller
+    from v2.medical_record_status import controller as v2_medical_record_status_controller
     from v2.ocr import controller as v2_ocr_controller
+    from v2.encounter import controller as v2_encounter_controller
+    from v2.encounter_status import controller as v2_encounter_status_controller
+    from v2.attestation import controller as v2_attestation_controller
+    from v2.label import controller as v2_label_controller
+    from v2.icd_model_mapping import controller as v2_icd_label_controller
+    from v2.reporting import controller as v2_reporting_controller
     from v2.errors import errors
+    from dapr import controller as dapr_controller
 
     # Initialize Exception handling
     app.register_blueprint(errors.errors)
@@ -287,16 +296,35 @@ if __name__ == "__main__":
         v2_batch_controller.batches, url_prefix="/v2/batch"
     )
     app.register_blueprint(
+        v2_batch_status_controller.batch_status, url_prefix="/v2/batch-status"
+    )
+    app.register_blueprint(
         v2_label_controller.label, url_prefix="/v2/label"
+    )
+    app.register_blueprint(
+        v2_icd_label_controller.icd_label, url_prefix="/v2/icd-label"
     )
     app.register_blueprint(
         v2_encounter_controller.encounter, url_prefix="/v2/encounter"
     )
     app.register_blueprint(
+        v2_encounter_status_controller.encounter_status, url_prefix="/v2/encounter-status"
+    )
+    app.register_blueprint(
         v2_medical_record_controller.medical_record, url_prefix="/v2/medical-record"
     )
     app.register_blueprint(
+        v2_medical_record_status_controller.medical_record_status,
+        url_prefix="/v2/medical-record-status"
+    )
+    app.register_blueprint(
+        v2_attestation_controller.attestation, url_prefix="/v2/attestation"
+    )
+    app.register_blueprint(
         v2_ocr_controller.ocr, url_prefix="/v2/ocr"
+    )
+    app.register_blueprint(
+        v2_reporting_controller.reporting, url_prefix="/v2/reporting"
     )
     app.register_blueprint(
         customer_controller.customer, url_prefix="/customer"
@@ -347,9 +375,11 @@ if __name__ == "__main__":
         mapping_controller.mapping, url_prefix="/mapping"
     )
     app.register_blueprint(
+        dapr_controller.dapr
+    )
+    app.register_blueprint(
         swaggerui_blueprint, url_prefix=SWAGGER_URL
     )
-
     with app.test_request_context():
         spec.path(view=authentication_contoller.login)
         spec.path(view=authentication_contoller.forgot_password)
@@ -360,28 +390,6 @@ if __name__ == "__main__":
         spec.path(view=authentication_contoller.add_user)
         spec.path(view=authentication_contoller.update_user)
         spec.path(view=authentication_contoller.remove_user)
-        # spec.path(view=batches_controller.get_batches)
-        # spec.path(view=batches_controller.get_batch)
-        # spec.path(view=batches_controller.update_batch)
-        # spec.path(view=workflow_mangement_view_controller.medical_charts)
-        # spec.path(view=workflow_mangement_view_controller.medical_charts_chartid)
-        # spec.path(view=workflow_mangement_view_controller.medical_charts_batch)
-        # spec.path(view=workflow_mangement_view_controller.medical_charts_status)
-        # spec.path(view=workflow_mangement_view_controller.update_assignee)
-        # spec.path(view=workflow_mangement_view_controller.update_state)
-        # spec.path(view=workflow_mangement_view_controller.update_patient_state)
-        # spec.path(view=workflow_mangement_view_controller.update_comment)
-        # spec.path(view=workflow_mangement_view_controller.update_attestation)
-        # spec.path(view=workflow_mangement_view_controller.update_time_to_review)
-        # spec.path(view=encounter_controller.add_encounter)
-        # spec.path(view=encounter_controller.add_encounter_final_review_tool)
-        # spec.path(view=encounter_controller.edit_encounter)
-        # spec.path(view=encounter_controller.get_encounters_last_dos_boundary)
-        # spec.path(view=encounter_controller.get_attestations)
-        # spec.path(view=encounter_controller.get_encounters)
-        # spec.path(view=encounter_controller.update_encounter_end_page)
-        # spec.path(view=encounter_controller.delete_encounter)
-        # spec.path(view=encounter_controller.update_attestation)
         spec.path(view=v2_batch_controller.add_batch)
         spec.path(view=v2_batch_controller.get_batches)
         spec.path(view=v2_batch_controller.get_batch)
@@ -400,7 +408,15 @@ if __name__ == "__main__":
         spec.path(view=v2_encounter_controller.is_encounter_valid)
         spec.path(view=v2_encounter_controller.add_labels_to_encounter)
         spec.path(view=v2_encounter_controller.get_ocr_pages_by_encounter)
+        spec.path(view=v2_encounter_controller.get_label_data_by_encounter_id_request)
         spec.path(view=v2_label_controller.get_all_label_meta_data)
         spec.path(view=v2_label_controller.get_label_meta_data_request)
+        spec.path(view=v2_icd_label_controller.get_icd_label_meta_data_request)
+        spec.path(view=v2_attestation_controller.post_attestation)
+        spec.path(view=v2_attestation_controller.get_attestation_by_id_request)
+        spec.path(view=v2_attestation_controller.post_escalation_attestation)
+        spec.path(view=v2_attestation_controller.get_attestation_by_entity_id_request)
+        spec.path(view=v2_medical_record_status_controller.update_medical_record_status_request)
+        spec.path(view=v2_reporting_controller.save_encounter_patient_report_entry_request)
 
     manager.run()

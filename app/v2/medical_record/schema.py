@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""v2.batch.schema.py
+"""v2.medical_record.schema.py
 
 This module contains the schemas for the applications api layer.
 """
@@ -9,6 +9,13 @@ from v2.schema import must_not_be_blank, CamelCaseSchema
 
 
 # API Schemas
+class Error(CamelCaseSchema):
+    """Illegible MR Error Schema"""
+    error_pages = fields.Str(required=True, validate=must_not_be_blank)
+    total_pages = fields.Int(required=True)
+    rationale = fields.Str(required=True, validate=must_not_be_blank)
+    error_ratio = fields.Float(required=True)
+
 class MedicalRecord(CamelCaseSchema):
     """MedicalRecord Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
@@ -21,6 +28,14 @@ class MedicalRecord(CamelCaseSchema):
     )
     comment = fields.Str(required=False)
     total_pages = fields.Int(required=False)
+    state_id = fields.Str(required=False)
+    assigned_id = fields.Str(required=False)
+    year = fields.Str(required=False)
+    plan = fields.Str(required=False)
+    type = fields.Str(required=False)
+    priority = fields.Str(required=False)
+    reject = fields.Boolean(required=False, default=False)
+    error = fields.Nested(Error,required=False)
 
 
 class APIAddMedicalRecordRequestSchema(CamelCaseSchema):
@@ -36,7 +51,10 @@ class APIAddMedicalRecordResponseSchema(MedicalRecord):
 
 class APIUpdateMedicalRecordRequestSchema(CamelCaseSchema):
     """Update MedicalRecord Request Schema"""
+    priority = fields.Str(required=False)
     comment = fields.Str(required=False)
+    reject = fields.Boolean(required=False)
+    error = fields.Nested(Error,required=False)
 
 
 class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):
@@ -46,4 +64,14 @@ class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):
 
 class APIListOfMedicalRecordResponseSchema(CamelCaseSchema):
     """List of MedicalRecords"""
+    medical_records = fields.List(fields.Nested(MedicalRecord), required=True)
+
+
+class APISignedURLResponseSchema(CamelCaseSchema):
+    """List of MedicalRecords"""
+    url = fields.Str(required=True, validate=must_not_be_blank)
+
+
+class APIGetMedicalRecordsAssignedToUserResponseSchema(CamelCaseSchema):
+    """Get MedicalRecord Assigned to User Response Schema"""
     medical_records = fields.List(fields.Nested(MedicalRecord), required=True)

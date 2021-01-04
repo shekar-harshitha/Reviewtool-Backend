@@ -26,6 +26,7 @@ class LabelLocationDAO:
     page_id: str or ObjectId
     start_idx: int
     end_idx: int
+    value: str = field(default='')
 
 
 @dataclass
@@ -33,6 +34,7 @@ class LabelDAO:
     """Encounter Label DAO Object"""
     label_id: str or ObjectId
     locations: List[LabelLocationDAO]
+    deleted: bool = field(default=False)
     is_valid: bool = field(default=False)
 
 
@@ -45,19 +47,21 @@ def get_id_for_label_by_label_name(label_name: str) -> str:
     return str(label_id[constant.MONGO_ID])
 
 
-def generate_label_location(page_id, start_idx, end_idx) -> LabelLocationDAO:
+def generate_label_location(page_id, start_idx, end_idx, value=None) -> LabelLocationDAO:
     """Generate an instance of a LabelLocation data class"""
     return LabelLocationDAO(
         page_id=ObjectId(page_id),
         start_idx=start_idx,
-        end_idx=end_idx
+        end_idx=end_idx,
+        value=value
     )
 
 
 def generate_label(
-        label_id: str or ObjectId,
-        locations: list = None,
-        is_valid: bool = False
+    label_id: str or ObjectId,
+    locations: list = None,
+    deleted: bool = False,
+    is_valid: bool = False
 ) -> LabelDAO:
     """Generate an instance of a Label data class"""
     if not locations:
@@ -66,11 +70,12 @@ def generate_label(
     return LabelDAO(
         label_id=ObjectId(label_id),
         locations=[generate_label_location(**location) for location in locations],
+        deleted=deleted,
         is_valid=is_valid
     )
 
 
-def is_valid_label_id(label_id: str, raise_exception: bool = False):
+def is_valid_label_id(label_id: str, raise_exception: bool = False) -> bool:
     """Validate Label id exist.
 
     Args:

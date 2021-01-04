@@ -423,17 +423,22 @@ def object_id_validation(object_id):
         ), status.HTTP_400_BAD_REQUEST
 
 
-def get_aws_signed_url(s3_bucket, s3_key):
+def get_aws_signed_url(s3_bucket, s3_key, return_url=False):
     """
     This function generates a signed url to get the specific object on the s3 bucket valid only
     till the specified expiration
     :param s3_bucket: s3 bucket for file in string
     :param s3_key: s3 key for file in string
+    :param return_url: return url and not response
     :return: response with signed s3 url for chart PDF or error in response
     """
     try:
-        s3 = boto3.client(FUNCTION_PARAM_S3, config=botocore_config(
-            signature_version=FUNCTION_PARAM_SIGV4))
+        s3 = boto3.client(
+            FUNCTION_PARAM_S3,
+            config=botocore_config(
+                signature_version=FUNCTION_PARAM_SIGV4
+            )
+        )
         presigned_url = s3.generate_presigned_url(REQUEST_TYPE_GET_OBJECT,
                                                   Params={
                                                       FUNCTION_PARAM_BUCKET: s3_bucket,
@@ -444,6 +449,8 @@ def get_aws_signed_url(s3_bucket, s3_key):
         resp = {
             RESP_PARAM_S3_URL: presigned_url
         }
+        if return_url:
+            return presigned_url
         return jsonify(resp), status.HTTP_200_OK
 
     except Exception as identifier:

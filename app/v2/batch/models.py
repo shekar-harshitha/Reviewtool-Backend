@@ -30,6 +30,7 @@ class BatchDAO(DAOAbstract):
     _id: ObjectId or str = field(default=-1)
     type: str = field(default='')
     medical_records: list = field(default_factory=list)
+    metadata: dict = field(default_factory=dict)
 
 
 def generate_batch(
@@ -41,6 +42,7 @@ def generate_batch(
     batch_name: str,
     type: str = None,
     medical_records: list = None,
+    metadata: dict = None,
     _id: str = -1,
     **kwargs
 ) -> BatchDAO:
@@ -73,6 +75,7 @@ def generate_batch(
         _id=_id,
         type=type or '',
         medical_records=[ObjectId(_id) for _id in medical_records],
+        metadata=metadata,
     )
 
 

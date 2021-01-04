@@ -6,28 +6,19 @@ This module perform data CRUD base operations for the encounter collection.
 TODO: 23209 clean up exception handling
 """
 from dataclasses import dataclass, field, asdict
-from datetime import datetime
 from typing import List
 
-
+from bson.errors import InvalidId
 from bson.objectid import ObjectId
+from marshmallow import ValidationError
 
 import constants as const
 from manage import microservice_db as db
-from v2.models import DAOAbstract
+from v2.attestation.models import AttestationDAO, generate_attestation_dao
+from v2.models import DAOAbstract, MONGO_ID
 from v2.encounter import encounter_v2_logger
 from v2.encounter.constants import MEDICAL_RECORD_ID, START_PAGE, END_PAGE
 from v2.label.models import LabelDAO, generate_label
-
-
-@dataclass
-class AttestationDAO(DAOAbstract):
-    """EncounterDAO Attestation Object"""
-    user_id: ObjectId
-    phase: ObjectId
-    labels: List[LabelDAO]
-    is_valid: bool = field(default=False)
-    created_at: datetime = field(default_factory=datetime.now())
 
 
 @dataclass
@@ -48,35 +39,6 @@ class EncounterDAO(DAOAbstract):
     vr_attestations: List[AttestationDAO] = field(default_factory=list)
     icd_recognition_labels: List[LabelDAO] = field(default_factory=list)
     icd_attestations: List[AttestationDAO] = field(default_factory=list)
-
-
-def generate_attestation(
-    user_id: ObjectId or str,
-    phase_id: ObjectId or str,
-    labels: dict,
-    is_valid: bool,
-    created_at: datetime = None,
-) -> AttestationDAO:
-    """Generate PositionDAO
-
-    Args:
-        user_id: User id
-        phase_id: WorkflowStatus id
-        labels: List of raw Labels
-        is_valid: Boolean for validation of encounter
-        created_at: time stamp of when attestation was created
-
-    Returns:
-        PositionDAO
-
-    """
-    return AttestationDAO(
-        user_id=ObjectId(user_id),
-        phase=ObjectId(phase_id),
-        labels=[generate_label(**label) for label in labels],
-        is_valid=is_valid,
-        created_at=created_at,
-    )
 
 
 def generate_position(start_page: dict, end_page: dict) -> PositionDAO:
@@ -139,9 +101,13 @@ def generate_encounter(
         positions=generate_position(**positions),
         is_valid=is_valid,
         vr_recognition_labels=[generate_label(**label) for label in vr_recognition_labels],
-        vr_attestations=[generate_attestation(**attestation) for attestation in vr_attestations],
+        vr_attestations=[
+            generate_attestation_dao(**attestation) for attestation in vr_attestations
+        ],
         icd_recognition_labels=[generate_label(**label) for label in icd_recognition_labels],
-        icd_attestations=[generate_attestation(**attestation) for attestation in icd_attestations],
+        icd_attestations=[
+            generate_attestation_dao(**attestation) for attestation in icd_attestations
+        ],
         _id=_id
     )
 
@@ -200,6 +166,7 @@ def get_encounter_dao_by_id(_id: str) -> dict:
         return asdict(generate_encounter(**encounter_raw))
     except Exception as error:
         encounter_v2_logger.exception(error)
+        raise Exception(error)
 
 
 def get_encounter_daos_by_medical_record_id(medical_record_id: str) -> List[dict]:
@@ -220,6 +187,7 @@ def get_encounter_daos_by_medical_record_id(medical_record_id: str) -> List[dict
         return list(raw_encounters)
     except Exception as error:
         encounter_v2_logger.exception(error)
+        raise Exception(error)
 
 
 def update_encounter_dao(encounter: dict) -> str or None:
@@ -248,4 +216,37 @@ def update_encounter_dao(encounter: dict) -> str or None:
         return None
     except Exception as error:
         encounter_v2_logger.exception(error)
-        raise Exception
+        raise Exception(error)
+
+
+def is_valid_encounter_id(encounter_id: str, raise_exception: bool = False) -> bool:
+    """Validate MedicalRecord id.
+
+    Args:
+        encounter_id: data base id
+        raise_exception: Defaults to None.
+            If True will raise a ValidationError.
+
+    Returns:
+        True if the id is found. False if the id is NOT found.
+
+    Raises:
+        ValidationError({encounter_id} is not a valid Encounter id.)
+
+    """
+    try:
+        encounter_object_id = ObjectId(encounter_id)
+    except InvalidId:
+        raise ValidationError(f"{encounter_id} is not a valid Object id.")
+
+    is_valid = db[const.ENCOUNTER_COLLECTION].find(
+        {MONGO_ID: encounter_object_id},
+        {MONGO_ID: 1}
+    )
+    if is_valid.count():
+        return True
+
+    if raise_exception:
+        raise ValidationError(f"{encounter_id} is not a valid Encounter id.")
+
+    return False

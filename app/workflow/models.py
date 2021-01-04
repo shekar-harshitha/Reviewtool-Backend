@@ -1,3 +1,5 @@
+from bson import ObjectId
+
 from constants import *
 from workflow.constants import *
 from manage import microservice_db
@@ -23,3 +25,25 @@ def workflow_id_from_workflow_collection(label):
     except AttributeError as identifier:
         logger.error(str(identifier))
         return None
+
+
+def validate_workflow_id(_id) -> bool:
+    """This function will validate the workflow id
+
+    Arguments:
+        label - label value in workflow collection
+    """
+    try:
+        workflow_id = microservice_db[STAGES_COLLECTION].find_one(
+            {
+                MONGO_ID: ObjectId(_id)
+            },
+            {
+                MONGO_ID: 1
+            }
+        )
+        if workflow_id:
+            return True
+    except Exception as error:
+        logger.error(str(error))
+        return False

@@ -14,6 +14,7 @@ class LabelLocation(CamelCaseSchema):
     page_id = fields.Str(required=True, validate=must_not_be_blank)
     start_idx = fields.Int(required=True)
     end_idx = fields.Int(required=True)
+    value = fields.Str(required=False, allow_none=True)
 
 
 class Label(CamelCaseSchema):
@@ -21,6 +22,7 @@ class Label(CamelCaseSchema):
     label_id = fields.Str(required=True, validate=must_not_be_blank)
     locations = fields.List(fields.Nested(LabelLocation), required=True)
     is_valid = fields.Boolean(default=False)
+    deleted = fields.Boolean(default=False)
 
 
 class Attestation(CamelCaseSchema):
@@ -28,8 +30,6 @@ class Attestation(CamelCaseSchema):
     user_id = fields.Str(required=True, validate=must_not_be_blank)
     phase = fields.Str(required=True, validate=must_not_be_blank)
     labels = fields.List(fields.Nested(Label), required=True)
-    is_valid = fields.Boolean(default=False)
-    created_at = fields.DateTime()
 
 
 class Position(CamelCaseSchema):
@@ -53,6 +53,11 @@ class Encounter(CamelCaseSchema):
 class ListOfEncounters(CamelCaseSchema):
     """List of Encounters Schema"""
     encounters = fields.List(fields.Nested(Encounter), required=True)
+
+
+class EncounterLocationResponse(CamelCaseSchema):
+    """Encounter location Response schema"""
+    label = fields.Nested(Label, required=True)
 
 
 class PositionRequestSchema(CamelCaseSchema):
@@ -87,3 +92,21 @@ class APIUpdateEncounterLabelRequestSchema(CamelCaseSchema):
 class APIUpdateEncounterLabelResponseSchema(CamelCaseSchema):
     """Update Encounter Label Response Schema"""
     _id = fields.Str(required=True)
+
+
+class APIDeleteICDLabelRequestSchema(CamelCaseSchema):
+    """Delete Encounter's ICD Label Request Schema"""
+    user_id = fields.Str(required=True, validate=must_not_be_blank)
+    reason = fields.Str(required=True, validate=must_not_be_blank)
+    comment = fields.Str(required=True, validate=must_not_be_blank)
+
+
+class APIPutICDLabelRequestSchema(CamelCaseSchema):
+    """Update Encounter's ICD Label Request Schema"""
+    user_id = fields.Str(required=True, validate=must_not_be_blank)
+    label = fields.Nested(Label, required=True)
+
+
+class APIDeleteICDLabelResponseSchema(CamelCaseSchema):
+    """Update Encounter's ICD Label Response Schema"""
+    msg = "ICD Code Removed"

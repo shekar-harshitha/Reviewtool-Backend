@@ -9,6 +9,16 @@ from v2.schema import must_not_be_blank, CamelCaseSchema, must_be_int
 
 
 # API Schemas
+class Metadata(CamelCaseSchema):
+    """Metadata Schema"""
+    total_pdf = fields.Int(required=True)
+    total_page = fields.Int(required=True)
+    mean_page = fields.Float(required=False)
+    min_page = fields.Int(required=False)
+    max_page = fields.Int(required=False)
+    detail = fields.Dict(required=False)
+
+
 class Batch(CamelCaseSchema):
     """Batch Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
@@ -25,6 +35,8 @@ class Batch(CamelCaseSchema):
         fields.Str(required=True, validate=must_not_be_blank),
         required=True
     )
+    metadata = fields.Nested(Metadata,required=False)
+    state_id = fields.Str(required=False)
 
 
 class APIAddBatchRequestSchema(CamelCaseSchema):
@@ -40,7 +52,7 @@ class APIAddBatchRequestSchema(CamelCaseSchema):
 class APIUpdateBatchRequestSchema(CamelCaseSchema):
     """Update Batch Request Schema"""
     priority = fields.Str(required=False, validate=must_not_be_blank)
-
+    metadata = fields.Nested(Metadata,required=False)
 
 class APIUpdateBatchResponseSchema(CamelCaseSchema):
     """Update Batch Response Schema"""

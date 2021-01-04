@@ -4,6 +4,8 @@
 This module contains the business logic for Batches
 """
 from dataclasses import dataclass, field, asdict
+from functools import reduce
+from typing import List
 
 from v2.batch.models import (
     get_batch_dao_by_id,
@@ -12,8 +14,9 @@ from v2.batch.models import (
     update_batch_dao,
     is_valid_batch_id,
 )
-from v2.medical_record.models import get_medical_records_by_batch_id
-from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record
+from v2.errors import EntityNotFound
+from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record, \
+    get_medical_records_by_batch_id_with_status, get_medical_record_by_id
 from v2.models import MONGO_ID
 
 
@@ -31,6 +34,9 @@ class Batch:
     total_pages: int = field(default=0)
     type: str = field(default='')
     batch_name: str = field(default='client_plan_customer_model')
+    # populated from the Batch status collection
+    state_id: str = field(default=-1)
+    metadata: dict = field(default_factory=dict)
 
     def add_medical_records(self, medical_record_ids):
         """Validate and add all medical record id's"""
@@ -41,6 +47,10 @@ class Batch:
         """Update priority on Batch"""
         self.priority = priority
 
+    def update_metadata(self, metadata):
+        """Update metadata on Batch"""
+        self.metadata = metadata
+
 
 def generate_batch(
     year: int,
@@ -50,8 +60,10 @@ def generate_batch(
     priority: str,
     batch_name: str,
     _id: str,
+    state_id: str = None,
     type: str = None,
-    medical_records: list = None
+    medical_records: list = None,
+    metadata: dict = None
 ):
     """Generate Batch
 
@@ -65,6 +77,8 @@ def generate_batch(
         batch_name: Human readable batch identifier
         _id: database id
         medical_records: list of MedicalRecord ids
+        state_id: current state for Batch
+        metadata: pdf metadata
 
     Returns:
         Batch
@@ -73,7 +87,17 @@ def generate_batch(
     total_pages = 0
     if medical_records:
         total_charts = len(medical_records)
-        total_pages = 0  # TODO: Add MR Pages
+        total_pages = get_batches_total_page_count(medical_records)
+        # reduce(
+        #     lambda _total_pages, medical_record: _total_pages + medical_record.total_pages,
+        #     medical_records,
+        #     0
+        # )
+
+    if state_id is None:
+        from workflow.models import workflow_id_from_workflow_collection
+        state_id = workflow_id_from_workflow_collection("New")["_id"]
+
 
     return Batch(
         year=year,
@@ -82,11 +106,13 @@ def generate_batch(
         customer=customer,
         priority=priority,
         batch_name=batch_name,
+        state_id=state_id,
         _id=_id,
         type=type or '',
         medical_records=medical_records,
         total_charts=total_charts,
-        total_pages=total_pages
+        total_pages=total_pages,
+        metadata=metadata
     )
 
 
@@ -113,6 +139,8 @@ def create_batch(
     Returns:
         dict - representation of a Batch
     """
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.batch_status.service import add_or_update_batch_status
     batch_name = f"{customer}_{plan}_{provider}_{year}"
 
     batch_id = add_batch(
@@ -126,10 +154,12 @@ def create_batch(
     )
 
     if batch_id:
+        new_workflow_status_id = workflow_id_from_workflow_collection("New")["_id"]
+        add_or_update_batch_status(new_workflow_status_id, batch_id)
         batch = get_batch_by_id(batch_id, return_raw=True)
         return batch
 
-    raise Exception(f'unable to find batch with id:{batch_id} after creation')
+    raise EntityNotFound(f'unable to find batch with id:{batch_id} after creation')
 
 
 def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
@@ -144,8 +174,8 @@ def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
     """
     batch_raw = get_batch_dao_by_id(_id)
     if not batch_raw:
-        raise Exception(f"batch id: {_id} does not exist")
-
+        raise EntityNotFound(f"batch id: {_id} does not exist")
+    
     batch = generate_batch(**batch_raw)
     if return_raw:
         return asdict(batch)
@@ -168,7 +198,8 @@ def get_all_batches() -> list:
 def update_batch_by_batch_id(
     batch_id,
     priority=None,
-    medical_records=None
+    medical_records=None,
+    metadata=None
 ) -> list:
     """
     Update Batch by Batch id
@@ -177,6 +208,7 @@ def update_batch_by_batch_id(
         batch_id: Batch Id
         priority: default None or High, Medium, Low to represent priority
         medical_records: list of MedicalRecord ids
+        metadata: dict of pdf metadata
 
     Returns:
 
@@ -189,6 +221,9 @@ def update_batch_by_batch_id(
     if priority:
         batch.update_priority(priority)
 
+    if metadata:
+        batch.update_metadata(metadata)
+    
     batch_id = update_batch_dao(asdict(batch))
 
     return get_batch_by_id(batch_id, True)
@@ -224,6 +259,29 @@ def validate_batch_id(batch_id: str, raise_exception=False) -> bool:
     return is_valid_batch_id(batch_id, raise_exception)
 
 
+def get_batches_total_page_count(
+    medical_record_ids: List[str],
+) -> int:
+    """Get page count from list of Batch Objects
+
+    Args:
+        medical_record_ids: list of Medical Record ids for a Batch Object
+
+    Returns:
+        total page count
+    """
+    medical_records = [
+        get_medical_record_by_id(medical_record_id)
+        for medical_record_id in medical_record_ids
+    ]
+    page_count = reduce(
+        lambda total_pages, medical_record: total_pages + medical_record.total_pages,
+        medical_records,
+        0
+    )
+    return page_count
+
+
 def get_medical_records(batch_id: str) -> list:
     """Get MedicalRecords for given Batch Id
 
@@ -233,12 +291,17 @@ def get_medical_records(batch_id: str) -> list:
     Returns:
         list of all MedicalRecords
     """
-    validated_batch_id = batch_id if validate_batch_id(batch_id, True) else None
+    validated_batch_id = (
+        batch_id
+        if validate_batch_id(batch_id, True)
+        else None
+    )
 
-    raw_medical_records = get_medical_records_by_batch_id(validated_batch_id)
+    raw_medical_records = get_medical_records_by_batch_id_with_status(validated_batch_id)
 
     validated_medical_records = [
-        asdict(generate_medical_record(**medical_record)) for medical_record in raw_medical_records
+        asdict(medical_record)
+        for medical_record in raw_medical_records
     ]
 
     return validated_medical_records

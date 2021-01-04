@@ -5,6 +5,7 @@ This module perform data CRUD base operations for the medical_record collection.
 
 TODO: 23209 clean up exception handling
 """
+from collections import Generator
 from dataclasses import field, dataclass, asdict
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
@@ -32,6 +33,9 @@ class MedicalRecord(DAOAbstract):
     _id: ObjectId or str = field(default=-1)
     record_content: list = field(default_factory=list)
     comment: str = field(default='')
+    priority: str = field(default='low')
+    reject: bool = field(default=False)
+    error: dict = field(default_factory=dict)
 
 
 def generate_medical_record_dao(
@@ -41,6 +45,9 @@ def generate_medical_record_dao(
     record_content: list = None,
     _id: str = -1,
     comment: str = '',
+    priority: str = 'low',
+    reject: bool = False,
+    error: dict = None,
     **kwargs
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -52,6 +59,9 @@ def generate_medical_record_dao(
         batch_id: database id for parent batch
         record_content: list of id's for ocr pages
         comment: comment on MedicalRecord
+        priority: priority enum
+        reject: is Medical Record Rejected,
+        error: dict containing reason for reject,
 
     Returns:
         MedicalRecord
@@ -66,6 +76,9 @@ def generate_medical_record_dao(
         batch_id=ObjectId(batch_id),
         record_content=[ObjectId(ocr_page_id) for ocr_page_id in record_content],
         comment=comment,
+        priority=priority.lower(),
+        reject=reject,
+        error=error
     )
 
 
@@ -90,9 +103,9 @@ def add_medical_record(
             s3_url=s3_url,
             batch_id=batch_id,
         )
-        raw_batch = medical_record_dao.as_dao_dic()
-        batch_entry = db[MEDICAL_RECORD_COLLECTION].insert_one(raw_batch)
-        return str(batch_entry.inserted_id)
+        raw_medical_record = medical_record_dao.as_dao_dic()
+        medical_record_entry = db[MEDICAL_RECORD_COLLECTION].insert_one(raw_medical_record)
+        return str(medical_record_entry.inserted_id)
     except Exception as error:
         medical_record_v2_logger.exception(error)
         raise Exception(error)
@@ -116,6 +129,46 @@ def get_medical_record_doa_by_id(_id: str):
         return asdict(generate_medical_record_dao(**medical_record__raw))
     except Exception as error:
         medical_record_v2_logger.exception(error)
+
+
+def get_medical_records_all_medical_record_daos() -> Generator:
+    """Get MedicalRecords All Medical Records.
+
+    Returns:
+        raw List of MedicalRecordDAO
+    """
+    all_medical_records = db[MEDICAL_RECORD_COLLECTION].find({})
+
+    filtered_raw_medical_records = filter_medical_record_daos(all_medical_records)
+
+    return filtered_raw_medical_records
+
+
+def filter_medical_record_daos(raw_medical_record_daos: list) -> Generator:
+    """Generator of filtered MedicalRecords
+
+    Args:
+        raw_medical_record_daos: raw MedicalRecords
+
+    Returns:
+        generator of raw MedicalRecords
+    """
+    keys_to_filter = ('patientID', 'globalMetadataID', 'localMetadataID', 's3Url', 'recordContent')
+    for raw_medical_record in raw_medical_record_daos:
+        should_continue = False
+        for key in keys_to_filter:
+            if key in raw_medical_record:
+                medical_record_v2_logger.warning(
+                    f"Improper Batch was found in the batch collection."
+                    f"id: {raw_medical_record['_id']} contains filtered key {key}"
+                )
+                should_continue = True
+                break
+
+        if should_continue:
+            continue
+
+        yield asdict(generate_medical_record_dao(**raw_medical_record))
 
 
 def get_medical_records_record_content(medical_record_id: str) -> list:
@@ -206,7 +259,7 @@ def update_medical_record_dao(medical_record: dict) -> str or None:
     """
     try:
         medical_record_dao = generate_medical_record_dao(**medical_record)
-        db_filter = {MONGO_ID: medical_record_dao.__getattribute__("_id")}
+        db_filter = {MONGO_ID: medical_record_dao.__getattribute__(MONGO_ID)}
         raw_encounters = db[MEDICAL_RECORD_COLLECTION].update_one(
             db_filter,
             {
@@ -214,7 +267,7 @@ def update_medical_record_dao(medical_record: dict) -> str or None:
             }
         )
         if raw_encounters.modified_count > 0:
-            return medical_record_dao.__getattribute__("_id")
+            return medical_record_dao.__getattribute__(MONGO_ID)
 
         return None
     except Exception as error:

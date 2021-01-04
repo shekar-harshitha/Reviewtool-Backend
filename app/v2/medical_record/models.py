@@ -60,6 +60,8 @@ def generate_medical_record_dao(
         record_content: list of id's for ocr pages
         comment: comment on MedicalRecord
         priority: priority enum
+        reject: is Medical Record Rejected,
+        error: dict containing reason for reject,
 
     Returns:
         MedicalRecord
@@ -167,6 +169,7 @@ def filter_medical_record_daos(raw_medical_record_daos: list) -> Generator:
             continue
 
         yield asdict(generate_medical_record_dao(**raw_medical_record))
+
 
 def get_medical_records_record_content(medical_record_id: str) -> list:
     """Get Record content for a given MedicalRecord

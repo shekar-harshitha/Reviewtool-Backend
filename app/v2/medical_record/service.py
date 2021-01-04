@@ -107,8 +107,6 @@ def generate_medical_record(
     s3_url: str,
     batch_id: str,
     record_content: list,
-    reject: bool,
-    error: dict,
     **kwargs,
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -134,8 +132,6 @@ def generate_medical_record(
         batch_id=batch_id,
         record_content=record_content,
         total_pages=total_pages,
-        reject=reject,
-        error=error,
         **kwargs
     )
 

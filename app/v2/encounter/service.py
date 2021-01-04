@@ -201,12 +201,12 @@ def create_encounter(
 
     if encounter_id:
         encounter = get_encounter_by_id(encounter_id)
-        # set encounter status to in progress
-        workflow_id = workflow_id_from_workflow_collection("In Progress")["_id"]
-        encounter_status = add_or_update_encounter_status(workflow_id, encounter_id)
         # add encounter vr data to output report data
         vr_meta_data = get_vr_meta_data(encounter, medical_record)
         vr_service_encounter_report = create_vr_report_entry(encounter_id, "In Progress", **vr_meta_data)
+        # set encounter status to in progress
+        workflow_id = workflow_id_from_workflow_collection("New")["_id"]
+        encounter_status = add_or_update_encounter_status(workflow_id, encounter_id)
         return asdict(encounter)
 
     raise Exception(f'Encounter was not added.')

@@ -101,6 +101,8 @@ def add_or_update_encounter_status(
     """
     from workflow.models import validate_workflow_id
     from v2.encounter.service import get_encounter_by_id
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.reporting.service import update_report_status_for_encounter
 
     valid_work_flow_id = (
         workflow_id
@@ -130,6 +132,22 @@ def add_or_update_encounter_status(
         encounter_status = create_encounter_status(
             encounter_id=encounter._id,
             state_history=new_state_history
+        )
+    # TODO update methods to return str and not Object ids
+    in_progress_workflow_id = str(workflow_id_from_workflow_collection("In Progress")["_id"])
+    deleted_id = str(workflow_id_from_workflow_collection("Deleted")["_id"])
+    complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+
+    label_by_id = {
+        in_progress_workflow_id: "In Progress",
+        deleted_id: "Deleted",
+        complete_id: "Complete",
+    }
+
+    if valid_work_flow_id in label_by_id:
+        vr_output_id, icd_output_ids = update_report_status_for_encounter(
+            encounter._id,
+            label_by_id[valid_work_flow_id]
         )
 
     return asdict(encounter_status)

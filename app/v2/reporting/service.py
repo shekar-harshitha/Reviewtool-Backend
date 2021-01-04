@@ -355,7 +355,8 @@ def get_icd_report_entry_by_encounter_id(
     Returns:
         ReportEntry
     """
-    raw_report_entry = get_icd_report_entry_dao_by_encounter_id(encounter_id)
+    raw_report_entry = list(get_icd_report_entry_dao_by_encounter_id(encounter_id))
+
     if not raw_report_entry:
         message = (
             f"ICD ReportEntry with encounter_id:{encounter_id} does not exist"
@@ -415,7 +416,7 @@ def update_vr_report_entry_data(
     return generate_vr_report_entry(**updated_report_entry)
 
 
-def update_encounter_report_entry_icd_data(
+def update_icd_report_entry_data(
     report_entry: ICDReportEntry,
 ) -> ICDReportEntry:
     """Update Report Entry in Data base"""
@@ -433,6 +434,50 @@ def update_encounter_report_entry_icd_data(
     return generate_icd_report_entry(**updated_report_entry)
 
 
+def update_report_status_for_encounter(
+    encounter_id: str,
+    status: str
+) -> (str, List[str]):
+    """
+
+    Args:
+        encounter_id: Encounter id
+        status: status
+
+    Returns:
+        vr_output_id, icd_output_ids
+    """
+    # update deleted status on VR report data
+    vr_report_data_id = None
+    try:
+        vr_report_data = get_vr_report_entry_by_encounter_id(encounter_id)
+        vr_report_data.status = status
+        vr_report_data_id = vr_report_data._id
+        updated_vr_report = update_vr_report_entry_data(vr_report_data)
+    except EntityNotFound:
+        reporting_v2_logger.warning(
+            f"Status for VR Report entry with encounter id {encounter_id} "
+            f"was not updated to {status}."
+        )
+
+    # update status on ICD report data
+    icd_report_ids = []
+    try:
+        icd_report_data = get_icd_report_entry_by_encounter_id(encounter_id)
+        for icd_report in icd_report_data:
+            icd_report.status = status
+            updated_icd_report = update_icd_report_entry_data(icd_report)
+            icd_report_ids.append(icd_report._id)
+
+    except EntityNotFound:
+        reporting_v2_logger.warning(
+            f"Status for ICD Report entry with encounter id {encounter_id} "
+            f"was not updated to {status}."
+        )
+
+    return vr_report_data_id, icd_report_ids
+
+
 def delete_encounter_report_entry(
     encounter_id: str
 ) -> bool:
@@ -448,15 +493,6 @@ def delete_encounter_report_entry(
     Returns:
         bool
     """
-    # update deleted status on VR report data
-    vr_report_data = get_vr_report_entry_by_encounter_id(encounter_id)
-    vr_report_data.status = "deleted"
-    updated_vr_report = update_vr_report_entry_dao(vr_report_data)
-
-    # update deleted status on ICD report data
-    icd_report_data = get_icd_report_entry_by_encounter_id(encounter_id)
-    for icd_report in icd_report_data:
-        icd_report.status = "deleted"
-        updated_icd_report = update_icd_report_entry_dao(vr_report_data)
+    vr_output_id, icd_output_ids = update_report_status_for_encounter(encounter_id, "Deleted")
 
     return True

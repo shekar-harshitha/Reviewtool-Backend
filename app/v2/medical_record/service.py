@@ -11,6 +11,7 @@ import boto3
 from botocore.exceptions import ClientError
 
 from config import Config
+from v2.errors import EntityNotFound
 from v2.medical_record import medical_record_v2_logger
 from v2.medical_record.models import (
     is_valid_medical_record_id,
@@ -193,7 +194,7 @@ def create_medical_record(
 
         return medical_record
 
-    raise Exception(f'unable to find medical_record_id with id:{medical_record_id} after creation')
+    raise EntityNotFound(f'unable to find medical_record_id with id:{medical_record_id} after creation')
 
 
 def get_medical_record_by_id(
@@ -216,7 +217,7 @@ def get_medical_record_by_id(
     """
     medical_record_raw = get_medical_record_doa_by_id(medical_record_id)
     if not medical_record_raw:
-        raise Exception(f"MedicalRecord id:{medical_record_id} does not exist")
+        raise EntityNotFound(f"MedicalRecord id:{medical_record_id} does not exist")
 
     medical_record = generate_medical_record(
         **medical_record_raw
@@ -368,7 +369,7 @@ def update_medical_record(medical_record) -> MedicalRecord:
     if medical_record_id:
         return get_medical_record_by_id(medical_record_id)
 
-    raise Exception(f"MedicalRecord Id:{raw_medical_record[MONGO_ID]} was not updated")
+    raise EntityNotFound(f"MedicalRecord Id:{raw_medical_record[MONGO_ID]} was not updated")
 
 
 def get_medical_records_by_batch_id_with_status(batch_id: str) -> List[MedicalRecord]:

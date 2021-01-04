@@ -17,8 +17,15 @@ from v2.errors import EntityNotFound
 from v2.label.service import (
     generate_label,
     Label,
+    get_id_for_label_name,
 )
 from v2.label.models import is_valid_label_id, get_id_for_label_by_label_name
+from v2.medical_record.schema import MedicalRecord
+from v2.encounter.constants import (
+    NOT_FOUND,
+    PAGE_NUMBER,
+    VALUE, PAGE_ID
+)
 from v2.encounter import encounter_v2_logger
 from v2.encounter.models import (
     add_encounter,
@@ -28,7 +35,6 @@ from v2.encounter.models import (
 )
 
 
-# Domain Schemas
 @dataclass
 class Position:
     """Encounter Position Object"""
@@ -165,12 +171,13 @@ def create_encounter(
 
     TODO: 23209 clean up exception handling
     """
-    from v2.medical_record.models import is_valid_medical_record_id
-    valid_medical_record_id = (
-        medical_record_id
-        if is_valid_medical_record_id(medical_record_id, raise_exception=True)
-        else None
-    )
+    from v2.medical_record.service import get_medical_record_by_id
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.encounter_status.service import add_or_update_encounter_status
+    from v2.reporting.service import create_vr_report_entry
+
+    medical_record = get_medical_record_by_id(medical_record_id)
+
     validated_labels, encounter_start_page_label, encounter_end_page_label = \
         validate_encounter_label(
             vr_recognition_labels,
@@ -186,17 +193,114 @@ def create_encounter(
         raise Exception("start and end labels must be present in vr_recognition_labels")
 
     encounter_id = add_encounter(
-        valid_medical_record_id,
+        medical_record._id,
         asdict(encounter_start_page_label),
         asdict(encounter_end_page_label),
         [asdict(label) for label in validated_labels]
     )
 
     if encounter_id:
-        encounter = get_encounter_by_id(encounter_id, return_raw=True)
-        return encounter
+        encounter = get_encounter_by_id(encounter_id)
+        # set encounter status to in progress
+        workflow_id = workflow_id_from_workflow_collection("In Progress")["_id"]
+        encounter_status = add_or_update_encounter_status(workflow_id, encounter_id)
+        # add encounter vr data to output report data
+        vr_meta_data = get_vr_meta_data(encounter, medical_record)
+        vr_service_encounter_report = create_vr_report_entry(encounter_id, "In Progress", **vr_meta_data)
+        return asdict(encounter)
 
     raise Exception(f'Encounter was not added.')
+
+
+def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dict:
+    """get VR Service meta data from Encounter
+
+    batch_id: Batch Id
+    medical_record_id: MedicalRecord Id
+    file_name: MR pdf name
+    page_count: MR page count
+    patient_name: patient's name
+    patient_name_page: page number patient's name was identified on
+    patient_date_of_birth: patient's date of birth
+    patient_date_of_birth_page: page number patient's date of birth was identified on
+    patient_provider_name: patient's provider name
+    patient_provider_name_page: page number patient's provider name was identified on
+    patient_provider_credential: patient's provider credential
+    patient_provider_credential_page: page number patient's provider credential was identified on
+    patient_provider_signature: patient's provider signature
+    patient_provider_signature_page: page number patient's provider signature was identified on
+    patient_dos: encounter dos
+    patient_dos_page: str = encounter start page number
+
+    Args:
+        encounter: Encounter to extract data from
+        medical_record: MedicalRecord to extract data from
+
+    Returns:
+        dict representation of above fields
+    """
+    patient_name_data = get_label_data(encounter, "Patient_Name")
+    patient_dob_data = get_label_data(encounter, "Patient_DOB")
+    patient_provider_name_data = get_label_data(encounter, "Provider_Name")
+    patient_provider_credential_data = get_label_data(encounter, "Provider_Credential")
+    patient_provider_signature_data = get_label_data(encounter, "Provider_Signature")
+    patient_dos_data = get_label_data(encounter, "DOS")
+    vr_service_data = {
+        "batch_id": medical_record.batch_id,
+        "medical_record_id": medical_record._id,
+        "file_name": medical_record.medical_record_name,
+        "page_count": medical_record.total_pages,
+        "patient_name": patient_name_data[VALUE],
+        "patient_name_page": patient_name_data[PAGE_NUMBER],
+        "patient_date_of_birth": patient_dob_data[VALUE],
+        "patient_date_of_birth_page": patient_dob_data[PAGE_NUMBER],
+        "patient_provider_name": patient_provider_name_data[VALUE],
+        "patient_provider_name_page": patient_provider_name_data[PAGE_NUMBER],
+        "patient_provider_credential": patient_provider_credential_data[VALUE],
+        "patient_provider_credential_page": patient_provider_credential_data[PAGE_NUMBER],
+        "patient_provider_signature": patient_provider_signature_data[VALUE],
+        "patient_provider_signature_page": patient_provider_signature_data[PAGE_NUMBER],
+        "patient_dos": patient_dos_data[VALUE],
+        "patient_dos_page": patient_dos_data[PAGE_NUMBER]
+    }
+    return vr_service_data
+
+
+def get_label_data(encounter: Encounter, label_name: str, is_icd_code: bool = False) -> dict:
+    """Get Label data from encounter and handle exception.
+
+    Args:
+        encounter: Encounter to extract Label data
+        label_name: Label data to extract
+        is_icd_code: is this an icd code
+
+    Returns:
+        dict data for label
+    """
+    from v2.ocr.service import get_ocr_page_number
+
+    label_id = get_id_for_label_name(label_name)
+    label_data = {
+        PAGE_NUMBER: NOT_FOUND,
+        VALUE: NOT_FOUND
+    }
+
+    try:
+        label_meta_data = asdict(encounter.get_label(label_id, is_icd_code).locations[0])
+        # get ocr page number
+        ocr_page_number = get_ocr_page_number(label_meta_data[PAGE_ID])
+        # set value and label meta data
+        label_data = {
+            **label_data, **label_meta_data,
+            VALUE: label_meta_data[VALUE] if label_meta_data[VALUE] else NOT_FOUND,
+            PAGE_NUMBER: str(ocr_page_number) if str(ocr_page_number) else NOT_FOUND
+        }
+    except EntityNotFound:
+        encounter_v2_logger.warning(
+            f"Unable to get VR data for label {label_name} on encounter {encounter._id}"
+        )
+
+    return label_data
 
 
 def get_encounter_by_id(_id: str, return_raw: bool = False) -> Encounter or dict:

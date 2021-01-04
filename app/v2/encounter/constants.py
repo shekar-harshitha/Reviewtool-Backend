@@ -12,6 +12,14 @@ ENCOUNTER_V2 = 'encounter_v2'
 ENCOUNTERS = "encounters"
 LABEL = "label"
 
+
+# service layer constants
+VALUE = "value"
+PAGE_NUMBER = "page_number"
+NOT_FOUND = "Not Found"
+PAGE_ID = "page_id"
+
+
 # model layer constants
 ENCOUNTERS_COLLECTION = "encounters"
 

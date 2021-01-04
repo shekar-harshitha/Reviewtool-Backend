@@ -291,7 +291,7 @@ def get_vr_report_entry_by_encounter_id(
     raw_vr_report_entries = get_vr_report_entry_dao_by_encounter_id(encounter_id)
     if not raw_vr_report_entries:
         message = (
-            f"ReportEntry with encounter_id:{encounter_id} does not exist"
+            f"VR ReportEntry with encounter_id:{encounter_id} does not exist"
         )
         if raise_exception:
             reporting_v2_logger.exception(message)

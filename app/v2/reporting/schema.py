@@ -38,6 +38,44 @@ class ReportEntry(CamelCaseSchema):
     hhs_cc: str = fields.Str(required=False)
 
 
+class VRReportEntry(CamelCaseSchema):
+    """VR Report Collection document"""
+    _id: str = fields.Str(required=False)
+    encounter_id: str = fields.Str(required=True, validate=must_not_be_blank)
+    batch_id: str = fields.Str(required=False)
+    medical_record_id: str = fields.Str(required=False)
+    status: str = fields.Str(required=True, validate=must_not_be_blank)
+    # output report meta data
+    file_name: str = fields.Str(required=False)
+    page_count: str = fields.Str(required=False)
+    patient_name: str = fields.Str(required=False)
+    patient_name_page: str = fields.Str(required=False)
+    patient_date_of_birth: str = fields.Str(required=False)
+    patient_date_of_birth_page: str = fields.Str(required=False)
+    patient_provider_name: str = fields.Str(required=False)
+    patient_provider_name_page: str = fields.Str(required=False)
+    patient_provider_credential: str = fields.Str(required=False)
+    patient_provider_credential_page: str = fields.Str(required=False)
+    patient_provider_signature: str = fields.Str(required=False)
+    patient_provider_signature_page: str = fields.Str(required=False)
+    patient_dos: str = fields.Str(required=False)
+    patient_dos_page: str = fields.Str(required=False)
+
+
+class ICDReportEntry(CamelCaseSchema):
+    """Report Collection document"""
+    _id: str = fields.Str(required=False)
+    encounter_id: str = fields.Str(required=True, validate=must_not_be_blank)
+    batch_id: str = fields.Str(required=False)
+    medical_record_id: str = fields.Str(required=False)
+    status: str = fields.Str(required=True, validate=must_not_be_blank)
+    # output report meta data
+    hcc_found: bool = fields.Bool(required=False)
+    icd_code: str = fields.Str(required=False)
+    icd_code_page: str = fields.Str(required=False)
+    hhs_cc: str = fields.Str(required=False)
+
+
 # API Schemas
 class APISaveReportEntryRequest(ReportEntry):
     """Save Report Entry Request"""
@@ -45,6 +83,10 @@ class APISaveReportEntryRequest(ReportEntry):
 
 class APISaveReportEntryResponse(ReportEntry):
     """Save Report Entry Response"""
+
+
+class APIGetVRReportEntryResponse(VRReportEntry):
+    """Get VR Report Entry Response"""
 
 
 class APIDeletedReportEntryResponse(CamelCaseSchema):

@@ -13,7 +13,8 @@ from v2.reporting.constants import (
     ENCOUNTER_ID,
     REPORTING_VR_COLLECTION,
     REPORTING_ICD_COLLECTION,
-    ICD_CODE
+    ICD_CODE,
+    MEDICAL_RECORD_ID
 )
 
 
@@ -167,6 +168,54 @@ def get_vr_report_entry_dao_by_id(
         raw_report_entry = db[
             REPORTING_VR_COLLECTION
         ].find_one(_filter)
+
+        return raw_report_entry
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_vr_report_entry_dao_by_medical_record_id(
+    medical_record_id: str,
+) -> dict:
+    """Get VR Report Entry by MedicalRecord Id.
+
+    Args:
+        medical_record_id: MedicalRecord id
+
+    Returns:
+        Report Row
+    """
+    try:
+        medical_record_object_id = ObjectId(medical_record_id)
+        _filter = {MEDICAL_RECORD_ID: medical_record_object_id}
+        raw_report_entry = db[
+            REPORTING_VR_COLLECTION
+        ].find(_filter)
+
+        return raw_report_entry
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_icd_report_entry_dao_by_medical_record_id(
+    medical_record_id: str,
+) -> dict:
+    """Get ICD Report Entry by Encounter Id.
+
+    Args:
+        medical_record_id: Encounter id
+
+    Returns:
+        Report Row
+    """
+    try:
+        medical_record_object_id = ObjectId(medical_record_id)
+        _filter = {MEDICAL_RECORD_ID: medical_record_object_id}
+        raw_report_entry = db[
+            REPORTING_ICD_COLLECTION
+        ].find(_filter)
 
         return raw_report_entry
     except Exception as error:

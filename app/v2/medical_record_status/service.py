@@ -105,6 +105,8 @@ def update_medical_record_status_by_id(
     """
     from workflow.models import validate_workflow_id
     from v2.medical_record.service import get_medical_record_by_id
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.reporting.service import update_report_status_for_medical_record
 
     valid_work_flow_id = (
         work_flow_id
@@ -130,6 +132,23 @@ def update_medical_record_status_by_id(
             user_id
         )
     )
+
+    # TODO update methods to return str and not Object ids
+    rejected_workflow_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
+    soft_reject_id = str(workflow_id_from_workflow_collection("Soft Reject")["_id"])
+    complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+
+    label_by_id = {
+        rejected_workflow_id: "Rejected",
+        soft_reject_id: "Soft Reject",
+        complete_id: "Complete",
+    }
+
+    if valid_work_flow_id in label_by_id:
+        vr_output_ids, icd_output_ids = update_report_status_for_medical_record(
+            medical_record._id,
+            label_by_id[valid_work_flow_id]
+        )
 
     updated_medical_record_status = update_medical_record_status(medical_record_status)
     return asdict(updated_medical_record_status)

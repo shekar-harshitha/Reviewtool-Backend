@@ -15,7 +15,8 @@ from v2.reporting.models import (
     get_vr_report_entry_dao_by_id,
     save_icd_report_entry_dao,
     update_vr_report_entry_dao,
-    update_icd_report_entry_dao, get_icd_report_entry_dao_by_encounter_id
+    update_icd_report_entry_dao, get_icd_report_entry_dao_by_encounter_id,
+    get_vr_report_entry_dao_by_medical_record_id, get_icd_report_entry_dao_by_medical_record_id
 )
 
 
@@ -305,6 +306,75 @@ def get_vr_report_entry_by_encounter_id(
     return generate_vr_report_entry(**raw_vr_report_entries)
 
 
+def get_vr_report_entry_by_medical_record_id(
+    medical_record_id: str,
+    return_raw: bool = False,
+    raise_exception: bool = True
+) -> List[VRReportEntry] or None:
+    """Get Report Entry for given MedicalRecord id.
+
+    Args:
+        medical_record_id: MedicalRecord id
+        return_raw: should return as raw ReportEntry
+        raise_exception: should raise exception
+
+    Returns:
+        ReportEntry
+    """
+    raw_vr_report_entries = list(get_vr_report_entry_dao_by_medical_record_id(medical_record_id))
+    if not raw_vr_report_entries:
+        message = (
+            f"ReportEntry with medical_record_id:{medical_record_id} does not exist"
+        )
+        if raise_exception:
+            reporting_v2_logger.exception(message)
+            raise EntityNotFound(message)
+        else:
+            reporting_v2_logger.warning(message)
+            return None
+
+    if return_raw:
+        return raw_vr_report_entries
+
+    return [generate_vr_report_entry(**raw_vr_report_entry)
+            for raw_vr_report_entry in raw_vr_report_entries]
+
+
+def get_icd_report_entry_by_medical_record_id(
+    medical_record_id: str,
+    return_raw: bool = False,
+    raise_exception: bool = True
+) -> List[ICDReportEntry or dict] or None:
+    """Get ICD Report Entry for given MedicalRecord id.
+
+    Args:
+        medical_record_id: MedicalRecord id
+        return_raw: should return as raw ReportEntry
+        raise_exception: should raise exception
+
+    Returns:
+        ReportEntry
+    """
+    raw_icd_report_entries = list(get_icd_report_entry_dao_by_medical_record_id(medical_record_id))
+
+    if not raw_icd_report_entries:
+        message = (
+            f"ICD ReportEntry with encounter_id:{medical_record_id} does not exist"
+        )
+        if raise_exception:
+            reporting_v2_logger.exception(message)
+            raise EntityNotFound(message)
+        else:
+            reporting_v2_logger.warning(message)
+            return None
+
+    if return_raw:
+        return raw_icd_report_entries
+
+    return [generate_icd_report_entry(**raw_icd_report_entry)
+            for raw_icd_report_entry in raw_icd_report_entries]
+
+
 def get_icd_report_entry_by_encounter_id_and_icd_code(
     encounter_id: str,
     icd_code: str,
@@ -355,9 +425,9 @@ def get_icd_report_entry_by_encounter_id(
     Returns:
         ReportEntry
     """
-    raw_report_entry = list(get_icd_report_entry_dao_by_encounter_id(encounter_id))
+    raw_icd_report_entries = list(get_icd_report_entry_dao_by_encounter_id(encounter_id))
 
-    if not raw_report_entry:
+    if not raw_icd_report_entries:
         message = (
             f"ICD ReportEntry with encounter_id:{encounter_id} does not exist"
         )
@@ -369,9 +439,10 @@ def get_icd_report_entry_by_encounter_id(
             return None
 
     if return_raw:
-        return raw_report_entry
+        return raw_icd_report_entries
 
-    return generate_icd_report_entry(**raw_report_entry)
+    return [generate_icd_report_entry(**raw_icd_report_entry)
+            for raw_icd_report_entry in raw_icd_report_entries]
 
 
 def get_vr_report_entry_by_id(
@@ -438,7 +509,7 @@ def update_report_status_for_encounter(
     encounter_id: str,
     status: str
 ) -> (str, List[str]):
-    """
+    """Update Report status for all entries of the given Encounter id
 
     Args:
         encounter_id: Encounter id
@@ -456,7 +527,7 @@ def update_report_status_for_encounter(
         updated_vr_report = update_vr_report_entry_data(vr_report_data)
     except EntityNotFound:
         reporting_v2_logger.warning(
-            f"Status for VR Report entry with encounter id {encounter_id} "
+            f"Status for VR Report entry with encounter_id:{encounter_id} "
             f"was not updated to {status}."
         )
 
@@ -468,10 +539,53 @@ def update_report_status_for_encounter(
             icd_report.status = status
             updated_icd_report = update_icd_report_entry_data(icd_report)
             icd_report_ids.append(icd_report._id)
-
     except EntityNotFound:
         reporting_v2_logger.warning(
-            f"Status for ICD Report entry with encounter id {encounter_id} "
+            f"Status for ICD Report entry with encounter_id:{encounter_id} "
+            f"was not updated to {status}."
+        )
+
+    return vr_report_data_id, icd_report_ids
+
+
+def update_report_status_for_medical_record(
+    medical_record_id: str,
+    status: str
+) -> (List[str], List[str]):
+    """Update Report status for all entries of the given MedicalRecord id
+
+    Args:
+        medical_record_id: MedicalRecord id
+        status: status
+
+    Returns:
+        vr_output_ids, icd_output_ids
+    """
+    # update deleted status on VR report data
+    vr_report_data_id = []
+    try:
+        vr_report_data = get_vr_report_entry_by_medical_record_id(medical_record_id)
+        for vr_report in vr_report_data:
+            vr_report.status = status
+            updated_vr_report = update_vr_report_entry_data(vr_report)
+            vr_report_data_id.append(vr_report._id)
+    except EntityNotFound:
+        reporting_v2_logger.warning(
+            f"Status for VR Report entry with medical_record_id:{medical_record_id} "
+            f"was not updated to {status}."
+        )
+
+    # update status on ICD report data
+    icd_report_ids = []
+    try:
+        icd_report_data = get_icd_report_entry_by_medical_record_id(medical_record_id)
+        for icd_report in icd_report_data:
+            icd_report.status = status
+            updated_icd_report = update_icd_report_entry_data(icd_report)
+            icd_report_ids.append(icd_report._id)
+    except EntityNotFound:
+        reporting_v2_logger.warning(
+            f"Status for ICD Report entry with medical_record_id:{medical_record_id} "
             f"was not updated to {status}."
         )
 

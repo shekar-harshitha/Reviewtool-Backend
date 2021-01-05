@@ -9,14 +9,11 @@ from typing import List
 from v2.errors import EntityNotFound
 from v2.reporting import reporting_v2_logger
 from v2.reporting.models import (
-    get_vr_report_entry_dao_by_encounter_id,
-    save_vr_report_entry_dao,
-    get_icd_report_entry_dao_by_encounter_id_and_icd_code,
-    get_vr_report_entry_dao_by_id,
-    save_icd_report_entry_dao,
-    update_vr_report_entry_dao,
-    update_icd_report_entry_dao, get_icd_report_entry_dao_by_encounter_id,
-    get_vr_report_entry_dao_by_medical_record_id, get_icd_report_entry_dao_by_medical_record_id
+    get_vr_report_entry_dao_by_encounter_id, save_vr_report_entry_dao,
+    get_icd_report_entry_dao_by_encounter_id_and_icd_code, get_vr_report_entry_dao_by_id,
+    save_icd_report_entry_dao, update_vr_report_entry_dao, update_icd_report_entry_dao,
+    get_icd_report_entry_dao_by_encounter_id, get_vr_report_entry_dao_by_medical_record_id,
+    get_icd_report_entry_dao_by_medical_record_id, delete_report_entries_daos_for_encounter_id
 )
 
 
@@ -49,14 +46,18 @@ class VRReportEntry:
     page_count: str = field(default='')
     patient_name: str = field(default='')
     patient_name_page: str = field(default='')
+    patient_name_matches: str = field(default='')
     patient_date_of_birth: str = field(default='')
     patient_date_of_birth_page: str = field(default='')
+    patient_date_of_birth_matches: str = field(default='')
     patient_provider_name: str = field(default='')
     patient_provider_name_page: str = field(default='')
     patient_provider_credential: str = field(default='')
     patient_provider_credential_page: str = field(default='')
+    patient_provider_credential_matches: str = field(default='')
     patient_provider_signature: str = field(default='')
     patient_provider_signature_page: str = field(default='')
+    patient_provider_signature_present: str = field(default='')
     patient_dos: str = field(default='')
     patient_dos_page: str = field(default='')
 
@@ -93,6 +94,41 @@ def generate_vr_report_entry(
         status=status,
         **kwargs
     )
+
+
+def create_encounter_patient_report_entry(
+    encounter_id: str,
+) -> dict:
+    """create VR reporting entry data for Encounter
+
+    Args:
+        encounter_id: Encounter id
+
+    Returns:
+        ReportEntry
+    """
+    from v2.medical_record.service import get_medical_record_by_id
+    from v2.encounter.service import get_encounter_by_id
+
+    encounter = get_encounter_by_id(encounter_id)
+    medical_record = get_medical_record_by_id(encounter.medical_record_id)
+    batch_id = medical_record.batch_id
+
+    report_row = get_vr_report_entry_by_encounter_id(
+        encounter._id,
+        raise_exception=False
+    )
+    if report_row:
+        raise Exception(
+            f"VR Report Entry already exist for Encounter {encounter_id}"
+        )
+    else:
+        # create an entry
+        from v2.encounter.service import get_vr_meta_data
+        vr_meta_data = get_vr_meta_data(encounter, medical_record)
+        created_report = create_vr_report_entry(encounter_id, "In Progress", **vr_meta_data)
+
+    return asdict(created_report)
 
 
 def save_encounter_patient_report_entry(
@@ -156,6 +192,46 @@ def save_encounter_patient_report_entry(
     return asdict(created_report)
 
 
+def create_encounter_report_icd_entry(
+    encounter_id: str,
+) -> List:
+    """Save ICD reporting entry data for Encounter
+
+    - Validate Encounter id
+    - Get MR and Batch id from MR.
+    - Validate Status in kwargs.
+    - upsert ICD data
+
+    Args:
+        encounter_id: Encounter id
+        icd_code: icd code found
+        status:
+        **kwargs: ReportEntry meta data
+
+    Returns:
+        ReportEntry
+    """
+    from v2.medical_record.service import get_medical_record_by_id
+    from v2.encounter.service import get_encounter_by_id, get_icd_meta_data
+
+    encounter = get_encounter_by_id(encounter_id)
+    medical_record = get_medical_record_by_id(encounter.medical_record_id)
+    batch_id = medical_record.batch_id
+    icd_codes = get_icd_meta_data(encounter, medical_record)
+    created_reports = []
+    for icd_code in icd_codes:
+        updated_report = generate_icd_report_entry(
+            encounter_id=encounter._id,
+            status="Complete",
+            **icd_code,
+        )
+        created_reports.append(
+            create_icd_report_entry(**asdict(updated_report))
+        )
+
+    return created_reports
+
+
 def save_encounter_report_icd_entry(
     encounter_id: str,
     icd_code: str,
@@ -203,7 +279,7 @@ def save_encounter_report_icd_entry(
             icd_code=icd_code,
             **kwargs,
         )
-        created_report = update_encounter_report_entry_icd_data(updated_report)
+        created_report = update_icd_report_entry_data(updated_report)
     else:
         # create an entry
         updated_report = generate_vr_report_entry(
@@ -251,8 +327,8 @@ def create_icd_report_entry(
     encounter_id: str,
     status,
     **kwargs
-) -> VRReportEntry:
-    """Create VR ReportEntry in database
+) -> ICDReportEntry:
+    """Create ICD ReportEntry in database
 
     Args:
         encounter_id: Encounter id
@@ -262,15 +338,13 @@ def create_icd_report_entry(
     Returns:
         ReportEntry
     """
-    raw_report_encounter_id = save_icd_report_entry_dao(
+    report_entry = save_icd_report_entry_dao(
         encounter_id,
         status,
         **kwargs
     )
 
-    report_entry = get_vr_report_entry_by_id(raw_report_encounter_id)
-
-    return report_entry
+    return generate_icd_report_entry(**report_entry)
 
 
 def get_vr_report_entry_by_encounter_id(
@@ -607,6 +681,6 @@ def delete_encounter_report_entry(
     Returns:
         bool
     """
-    vr_output_id, icd_output_ids = update_report_status_for_encounter(encounter_id, "Deleted")
+    deleted_count = delete_report_entries_daos_for_encounter_id(encounter_id)
 
     return True

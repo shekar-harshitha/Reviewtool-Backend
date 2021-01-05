@@ -20,7 +20,7 @@ from v2.label.service import (
     get_id_for_label_name,
 )
 from v2.label.models import is_valid_label_id, get_id_for_label_by_label_name
-from v2.medical_record.schema import MedicalRecord
+from v2.medical_record.service import MedicalRecord
 from v2.encounter.constants import (
     NOT_FOUND,
     PAGE_NUMBER,
@@ -264,6 +264,49 @@ def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dic
         "patient_dos_page": patient_dos_data[PAGE_NUMBER]
     }
     return vr_service_data
+
+
+def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> List:
+    """Get ICD Service meta data from Encounter
+
+    Args:
+        encounter: Encounter to extract data from
+        medical_record: MedicalRecord  to extract data from
+
+    Returns:
+        dict
+    """
+    from v2.ocr.service import get_ocr_page_number
+    from v2.icd_model_mapping.service import get_icd_meta_data_by_id
+
+    icd_service_data = []
+    icd_labels = encounter.get_labels(is_icd_labels=True)
+
+    for icd_label in icd_labels:
+        if icd_label.deleted:
+            continue
+        # TODO select active or highest confidence locations
+        current_location = icd_label.locations[0]
+        # get ocr page number
+        ocr_page_number = get_ocr_page_number(current_location.page_id)
+        icd_label_meta_data = get_icd_meta_data_by_id(icd_label.label_id)
+        icd_code = icd_label_meta_data.icd_code
+        cc = icd_label_meta_data.cc
+        hcc_found = True
+
+        data = {
+            "batch_id": medical_record.batch_id,
+            "medical_record_id": medical_record._id,
+            "file_name": medical_record.medical_record_name,
+            "icd_code": icd_code,
+            "icd_code_page": ocr_page_number,
+            "hhs_cc": cc,
+            "hcc_found": hcc_found,
+        }
+
+        icd_service_data.append(data)
+
+    return icd_service_data
 
 
 def get_label_data(encounter: Encounter, label_name: str, is_icd_code: bool = False) -> dict:

@@ -18,7 +18,8 @@ from v2.reporting.service import (
     delete_encounter_report_entry,
     save_encounter_patient_report_entry,
     save_encounter_report_icd_entry,
-    get_vr_report_entry_by_encounter_id,
+    get_vr_report_entry_by_encounter_id, create_encounter_patient_report_entry,
+    create_encounter_report_icd_entry,
 )
 
 reporting = Blueprint(REPORTING_V2, __name__)
@@ -54,6 +55,37 @@ def get_encounter_vr_report_entry_data_by_encounter_id_request(encounter_id) -> 
         encounter_id,
         return_raw=True
     )
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+
+@reporting.route("/encounter/<encounter_id>/patient", methods=[const.POST])
+@jwt_required
+def create_encounter_patient_report_entry_request(encounter_id) -> Response:
+    """
+    Create reporting patient entry data for Encounter.
+    ---
+    put:
+        tags:
+            - Reporting -v2
+        description: Create reporting patient entry data for Encounter.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: Entry Saved
+                content:
+                    application/json:
+                        schema: APISaveReportEntryResponse
+        security:
+            - bearerAuth: []
+    """
+    response_schema = APISaveReportEntryResponse()
+    response_dict = create_encounter_patient_report_entry(encounter_id)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
 
@@ -96,6 +128,39 @@ def save_encounter_patient_report_entry_request(encounter_id) -> Response:
     validated_request = request_schema.load(request_data)
     response_dict = save_encounter_patient_report_entry(
         **validated_request
+    )
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+
+@reporting.route("/encounter/<encounter_id>/icd-code", methods=[const.POST])
+@jwt_required
+def create_encounter_report_icd_entry_request(encounter_id) -> Response:
+    """
+    create icd reporting entry data for Encounter icd codes.
+    ---
+    put:
+        tags:
+            - Reporting -v2
+        description: create icd reporting entry data for Encounter icd codes.
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: Entry Saved
+                content:
+                    application/json:
+                        schema: APISaveReportEntryResponse
+        security:
+            - bearerAuth: []
+    """
+    response_schema = APISaveReportEntryResponse()
+    response_dict = create_encounter_report_icd_entry(
+        encounter_id
     )
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)

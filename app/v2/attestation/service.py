@@ -102,10 +102,11 @@ def create_attestation(
     )
 
     if attestation_type == 'visit-recognition-validation':
-        attestation_ids = create_visit_recognition_validation_attestation(valid_user_id, entity_id,
-                                                                          phase)
+        attestation_ids = create_visit_recognition_validation_attestation(
+            valid_user_id, entity_id, phase)
     else:
-        attestation_ids = create_final_review_attestation()
+        attestation_ids = create_final_review_attestation(
+            valid_user_id, entity_id, phase)
 
     return attestation_ids
 
@@ -192,9 +193,70 @@ def create_visit_recognition_validation_attestation(
     return attestations_ids
 
 
-def create_final_review_attestation() -> str:
-    """Create Attestation for Final Review"""
-    pass
+def create_final_review_attestation(
+    user_id: str,
+    entity_id: str,
+    phase: str,
+) -> List[str]:
+    """Create Attestation for Final Review
+
+    Args:
+        user_id: User taking action
+        entity_id: Entity User is making attestation for
+        phase: phase user is in.
+
+    Returns:
+
+    """
+    from v2.reporting.service import create_encounter_report_icd_entry
+    from v2.encounter.service import (
+        get_encounters_by_medical_record_id,
+        get_encounter_by_id
+    )
+
+    attestations_ids = []
+    if phase == 'step-1':
+        # - Validate entity_id belongs to an EncounterMedical record
+        encounter = get_encounter_by_id(entity_id)
+
+        # - Create a `step-1` Attestation for the Encounter, attestation must include.
+        #     all ICD Labels
+        encounters_labels = encounter.get_labels(is_icd_labels=True)
+        encounters_labels_raw = [asdict(label) for label in encounters_labels]
+
+        attestations_id = add_encounter_attestation(
+            attestation_type='final-review',
+            user_id=user_id, entity_id=encounter._id,
+            phase=phase, labels=encounters_labels_raw
+        )
+
+        if attestations_id:
+            create_encounter_report_icd_entry(encounter._id)
+            attestation = get_attestation_by_id(attestations_id)
+            attestations_ids.append(str(attestation._id))
+    elif phase == 'step-2':
+        # - Validate entity_id belongs to Medical record
+        from v2.medical_record.service import get_medical_record_by_id
+        medical_record = get_medical_record_by_id(entity_id)
+
+        # - Get all encounters for given Medical Record
+        encounters_for_medical_record = get_encounters_by_medical_record_id(
+            medical_record._id, return_raw=False
+        )
+
+        # - Create a `step-2` Attestation for the Medical Record.
+        attestations_id = add_medical_record_attestation(
+            attestation_type='final-review',
+            encounter_ids=[encounter._id for encounter in encounters_for_medical_record],
+            user_id=user_id, entity_id=medical_record._id,
+            phase=phase
+        )
+
+        if attestations_id:
+            attestation = get_attestation_by_id(attestations_id)
+            attestations_ids.append(str(attestation._id))
+
+    return attestations_ids
 
 
 def get_attestation_by_id(_id: str, return_raw: bool = False) -> Attestation or dict:

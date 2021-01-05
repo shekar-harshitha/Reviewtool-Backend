@@ -16,6 +16,7 @@ class Error(CamelCaseSchema):
     rationale = fields.Str(required=True, validate=must_not_be_blank)
     error_ratio = fields.Float(required=True)
 
+
 class MedicalRecord(CamelCaseSchema):
     """MedicalRecord Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)

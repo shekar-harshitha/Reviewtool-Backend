@@ -102,7 +102,8 @@ def add_or_update_encounter_status(
     from workflow.models import validate_workflow_id
     from v2.encounter.service import get_encounter_by_id
     from workflow.models import workflow_id_from_workflow_collection
-    from v2.reporting.service import update_report_status_for_encounter
+    from v2.reporting.service import (
+        update_report_status_for_encounter, delete_encounter_report_entry)
 
     valid_work_flow_id = (
         workflow_id
@@ -140,11 +141,11 @@ def add_or_update_encounter_status(
 
     label_by_id = {
         in_progress_workflow_id: "In Progress",
-        deleted_id: "Deleted",
         complete_id: "Complete",
     }
-
-    if valid_work_flow_id in label_by_id:
+    if valid_work_flow_id == deleted_id:
+        delete_encounter_report_entry(encounter._id)
+    elif valid_work_flow_id in label_by_id:
         vr_output_id, icd_output_ids = update_report_status_for_encounter(
             encounter._id,
             label_by_id[valid_work_flow_id]

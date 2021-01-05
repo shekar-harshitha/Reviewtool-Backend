@@ -3,8 +3,9 @@
 
 This module perform data CRUD base operations for the reporting collection.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from bson import ObjectId
+from pymongo import ReturnDocument
 
 from manage import microservice_db as db
 from v2.models import MONGO_ID, DAOAbstract
@@ -31,14 +32,18 @@ class VRReportEntryDAO(DAOAbstract):
     page_count: str = field(default='')
     patient_name: str = field(default='')
     patient_name_page: str = field(default='')
+    patient_name_matches: str = field(default='')
     patient_date_of_birth: str = field(default='')
     patient_date_of_birth_page: str = field(default='')
+    patient_date_of_birth_matches: str = field(default='')
     patient_provider_name: str = field(default='')
     patient_provider_name_page: str = field(default='')
     patient_provider_credential: str = field(default='')
     patient_provider_credential_page: str = field(default='')
+    patient_provider_credential_matches: str = field(default='')
     patient_provider_signature: str = field(default='')
     patient_provider_signature_page: str = field(default='')
+    patient_provider_signature_present: str = field(default='')
     patient_dos: str = field(default='')
     patient_dos_page: str = field(default='')
 
@@ -125,16 +130,16 @@ def save_vr_report_entry_dao(
 
 def save_icd_report_entry_dao(
     encounter_id: str,
-    icd_code: str,
     status: str,
+    icd_code: str,
     **kwargs
-) -> str:
+) -> dict:
     """Create ICD encounter report entry
 
     Args:
         encounter_id: Encounter Id
-        icd_code: Icd Code
         status: status for entry
+        icd_code: Icd Code
         **kwargs: ReportEntry meta data
 
     Returns:
@@ -144,8 +149,15 @@ def save_icd_report_entry_dao(
         report_entry = generate_icd_report_entry_dao(
             encounter_id=encounter_id, icd_code=icd_code, status=status, **kwargs
         )
-        raw_report_entry = db[REPORTING_ICD_COLLECTION].insert_one(report_entry.as_dao_dic())
-        return str(raw_report_entry.inserted_id)
+        raw_report_entry = db[
+            REPORTING_ICD_COLLECTION
+        ].find_one_and_update(
+            {ENCOUNTER_ID: ObjectId(encounter_id)},
+            {"$set": report_entry.as_dao_dic()},
+            upsert=True,
+            return_document=ReturnDocument.AFTER
+        )
+        return asdict(generate_icd_report_entry_dao(**raw_report_entry))
     except Exception as error:
         reporting_v2_logger.exception(error)
         raise Exception(error)
@@ -382,3 +394,36 @@ def update_icd_report_entry_dao(
     except Exception as error:
         reporting_v2_logger.exception(error)
         raise Exception(error)
+
+
+def delete_vr_report_entry_for_encounter_id(encounter_id: str) -> int:
+    """Delete Documents for encounter id on both VR collection"""
+    try:
+        # set Object ids
+        db_filter = {ENCOUNTER_ID: ObjectId(encounter_id)}
+        deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
+        return deleted.deleted_count
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def delete_icd_report_entry_for_encounter_id(encounter_id: str) -> int:
+    """Delete Documents for encounter id on bothICD collection"""
+    try:
+        # set Object ids
+        db_filter = {ENCOUNTER_ID: ObjectId(encounter_id)}
+        deleted = db[REPORTING_ICD_COLLECTION].delete_many(db_filter)
+        return deleted.deleted_count
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def delete_report_entries_daos_for_encounter_id(
+    encounter_id: str
+) -> int:
+    """Delete Documents for encounter id on both VR and ICD collection"""
+    vr_reports_deleted = delete_vr_report_entry_for_encounter_id(encounter_id)
+    icd_reports_deleted = delete_icd_report_entry_for_encounter_id(encounter_id)
+    return vr_reports_deleted + icd_reports_deleted

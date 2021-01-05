@@ -20,7 +20,6 @@ medical_record_status = Blueprint(MEDICAL_RECORD_STATUS_V2, __name__)
 
 @medical_record_status.route("/<workflow_status_id>", methods=[const.PUT])
 @jwt_required
-@admin_required
 def update_medical_record_status_request(workflow_status_id) -> Response:
     """
     Update Status for Medical Record

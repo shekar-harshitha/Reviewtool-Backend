@@ -88,7 +88,7 @@ def get_encounter_by_id_request(encounter_id: str) -> Response:
             - bearerAuth: []
     """
     response_schema = Encounter()
-    encounters = get_encounter_by_id(encounter_id, return_raw=True)
+    encounters = get_encounter_by_id(encounter_id, get_status=True, return_raw=True)
     validated_request = response_schema.dump(encounters)
     return make_response(validated_request, 200)
 

@@ -56,7 +56,10 @@ class Encounter:
     # The below keys are populated when we call the get_current_status method
     state_id: str = field(default=-1)
     assigned_id: str = field(default=-1)
+    # The below keys are populated when we call the get_details method
     details: dict = field(default=dict)
+    # The below keys are populated when we call the get_vr_report_data method
+    vr_report: dict = field(default=dict)
 
     @property
     def get_position_page_id(self) -> (str, str):
@@ -140,6 +143,13 @@ class Encounter:
         """Get encounter VR details Current Status of Encounter"""
         medical_record = get_medical_record_by_id(self.medical_record_id)
         self.details = get_vr_meta_data(self, medical_record)
+        return self
+
+    def get_vr_report_data(self):
+        """Get encounter VR Report details Current Status of Encounter"""
+        from v2.reporting.service import get_vr_report_entry_by_encounter_id
+
+        self.vr_report = get_vr_report_entry_by_encounter_id(self._id, raise_exception=False)
         return self
 
 
@@ -418,7 +428,7 @@ def get_encounters_by_medical_record_id(
     raw_encounters = get_encounter_daos_by_medical_record_id(medical_record._id)
 
     encounters = [
-        generate_encounter(**encounter).get_current_status().get_details()
+        generate_encounter(**encounter).get_current_status().get_details().get_vr_report_data()
         for encounter in raw_encounters
     ]
 

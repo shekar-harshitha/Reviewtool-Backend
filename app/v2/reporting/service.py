@@ -572,7 +572,10 @@ def update_icd_report_entry_data(
     )
 
     if report_entry_id:
-        updated_report_entry = get_vr_report_entry_dao_by_id(report_entry_id)
+        updated_report_entry = get_icd_report_entry_by_encounter_id_and_icd_code(
+            raw_report_entry["encounter_id"],
+            raw_report_entry["icd_code"],
+        )
     else:
         raise EntityNotFound(f"ICD ReportEntry id:{raw_report_entry['_id']} does not exist")
 

@@ -56,6 +56,10 @@ class Details(CamelCaseSchema):
     patient_provider_signature_page = fields.Str(required=False)
     patient_dos = fields.Str(required=False)
     patient_dos_page = fields.Str(required=False)
+    patient_name_matches = fields.Str(required=False, allow_none=True)
+    patient_date_of_birth_matches = fields.Str(required=False, allow_none=True)
+    patient_provider_credential_matches = fields.Str(required=False, allow_none=True)
+    patient_provider_signature_present = fields.Str(required=False, allow_none=True)
 
 
 class Encounter(CamelCaseSchema):
@@ -70,6 +74,7 @@ class Encounter(CamelCaseSchema):
     icd_attestations = fields.List(fields.Nested(Attestation))
     state_id = fields.Str(required=False)
     details = fields.Nested(Details, required=False)
+    vr_report = fields.Nested(Details, required=False)
 
 
 class ListOfEncounters(CamelCaseSchema):

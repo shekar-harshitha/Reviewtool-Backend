@@ -5,6 +5,7 @@ This module contains the business logic for EncounterStatus
 """
 from dataclasses import dataclass, asdict, field
 from datetime import datetime
+from functools import reduce
 from typing import List, TypeVar, Type
 
 from v2.encounter_status import encounter_status_v2_logger
@@ -13,7 +14,6 @@ from v2.encounter_status.models import (
     get_encounter_status_doa_by_encounter_id,
     update_encounter_status_dao, add_encounter_status, get_encounter_status_doa_by_id,
 )
-from v2.models import MONGO_ID
 
 T = TypeVar('T')
 
@@ -36,6 +36,35 @@ class EncounterStatus:
         """Create a StateHistory object and add it to the MedicalRecordStatus"""
         self.state_history.insert(0, new_state_history)
         return self
+
+    def get_current_state(self) -> EncounterStateHistory:
+        """Get The current StateHistory object"""
+
+        def reduce_by_time(
+            state_history_1: EncounterStateHistory,
+            state_history_2: EncounterStateHistory
+        ) -> EncounterStateHistory:
+            """
+
+            Args:
+                state_history_1: StateHistory compare time
+                state_history_2: StateHistory compare time
+            Returns:
+                StateHistory
+            """
+            state_history_1_time = state_history_1.time_stamp
+            state_history_2_time = state_history_2.time_stamp
+
+            if state_history_1_time > state_history_2_time:
+                return state_history_1
+
+            return state_history_2
+
+        current_state_history = reduce(
+            reduce_by_time,
+            self.state_history
+        )
+        return current_state_history
 
 
 def generate_encounter_state_history(

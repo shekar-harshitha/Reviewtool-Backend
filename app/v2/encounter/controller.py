@@ -10,22 +10,14 @@ import constants as const
 from manage import admin_required
 from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2, LABEL
 from v2.encounter.schema import (
-    APIAddEncounterRequestSchema,
-    APIIsEncounterValidRequestSchema,
-    ListOfEncounters,
-    Encounter,
-    APIUpdateEncounterResponseSchema,
-    APIUpdateEncounterLabelRequestSchema,
+    APIAddEncounterRequestSchema, APIIsEncounterValidRequestSchema, ListOfEncounters, Encounter,
+    APIUpdateEncounterResponseSchema, APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
-    APIDeleteICDLabelRequestSchema, APIDeleteICDLabelResponseSchema, APIPutICDLabelRequestSchema
+    APIDeleteICDLabelRequestSchema, APIPutICDLabelRequestSchema
 )
 from v2.encounter.service import (
-    create_encounter,
-    get_encounters_by_medical_record_id,
-    update_encounter_validation,
-    get_encounter_by_id,
-    update_encounter_labels,
-    get_label_data_by_encounter_id,
+    create_encounter, get_encounters_by_medical_record_id, update_encounter_validation,
+    get_encounter_by_id, update_encounter_labels, get_label_data_by_encounter_id,
     delete_icd_label_on_encounter, update_icd_label_on_encounter, add_icd_label_on_encounter
 )
 from v2.ocr.constants import PAGES

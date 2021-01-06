@@ -39,7 +39,7 @@ class MedicalRecord:
     record_content: list = field(default_factory=list)
     total_pages: int = field(default=0)
     priority: str = field(default='low')
-    # The below keys are populated when we call the get_current_status method
+    # The below keys are populated when we call the get_current_status_and_assignee method
     state_id: str = field(default=-1)
     assigned_id: str = field(default=-1)
     # The below keys are populated when we call the get_batch_meta method

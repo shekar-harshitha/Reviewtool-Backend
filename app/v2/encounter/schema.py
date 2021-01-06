@@ -48,6 +48,7 @@ class Encounter(CamelCaseSchema):
     vr_attestations = fields.List(fields.Nested(Attestation))
     icd_recognition_labels = fields.List(fields.Nested(Label))
     icd_attestations = fields.List(fields.Nested(Attestation))
+    state_id = fields.Str(required=False)
 
 
 class ListOfEncounters(CamelCaseSchema):

@@ -53,6 +53,9 @@ class Encounter:
     vr_attestations: List[Attestation] = field(default_factory=list)
     icd_recognition_labels: List[Label] = field(default_factory=list)
     icd_attestations: List[Attestation] = field(default_factory=list)
+    # The below keys are populated when we call the get_current_status method
+    state_id: str = field(default=-1)
+    assigned_id: str = field(default=-1)
 
     @property
     def get_position_page_id(self) -> (str, str):
@@ -112,6 +115,25 @@ class Encounter:
         labels_to_update.extend(labels)
 
         return True
+
+    def get_current_status(self):
+        """Get Current Status of Encounter"""
+        from v2.encounter_status.service import get_encounter_status_by_encounter_id, add_or_update_encounter_status
+        from workflow.models import workflow_id_from_workflow_collection
+        current_encounter_status = get_encounter_status_by_encounter_id(
+            self._id,
+            raise_exception=False
+        )
+
+        # hack to check if encounter has status if it does not create it.
+        if current_encounter_status is None:
+            new_workflow_id = workflow_id_from_workflow_collection("New")["_id"]
+            workflow_id = add_or_update_encounter_status(new_workflow_id, self._id)["state"]
+        else:
+            workflow_id = current_encounter_status.get_current_state().state
+
+        self.state_id = workflow_id
+        return self
 
 
 def generate_encounter(
@@ -346,12 +368,13 @@ def get_label_data(encounter: Encounter, label_name: str, is_icd_code: bool = Fa
     return label_data
 
 
-def get_encounter_by_id(_id: str, return_raw: bool = False) -> Encounter or dict:
+def get_encounter_by_id(_id: str, return_raw: bool = False, get_status=False) -> Encounter or dict:
     """Get encounter by id.
 
     Args:
         _id: Encounter id
         return_raw: return as dict
+        get_status: get status of encounter
 
     Returns:
         Encounter
@@ -361,6 +384,10 @@ def get_encounter_by_id(_id: str, return_raw: bool = False) -> Encounter or dict
         raise EntityNotFound(f"Encounter id: {_id} does not exist")
 
     encounter = generate_encounter(**encounter_raw)
+
+    if get_status:
+        encounter.get_current_status()
+
     if return_raw:
         return asdict(encounter)
 
@@ -380,20 +407,21 @@ def get_encounters_by_medical_record_id(
     Returns:
         list of Encounters belonging to a given MedicalRecord.
     """
-    from v2.medical_record.models import is_valid_medical_record_id
+    from v2.medical_record.service import get_medical_record_by_id
 
-    if is_valid_medical_record_id(medical_record_id, raise_exception=True):
-        raw_encounters = get_encounter_daos_by_medical_record_id(medical_record_id)
-        if return_raw:
-            return [
-                asdict(Encounter(**encounter)) for encounter in raw_encounters
-            ]
+    medical_record = get_medical_record_by_id(medical_record_id)
 
-        return [
-            generate_encounter(**encounter) for encounter in raw_encounters
-        ]
+    raw_encounters = get_encounter_daos_by_medical_record_id(medical_record._id)
 
-    raise Exception
+    encounters = [
+        generate_encounter(**encounter).get_current_status()
+        for encounter in raw_encounters
+    ]
+
+    if return_raw:
+        return [asdict(encounter) for encounter in encounters]
+
+    return encounters
 
 
 def update_encounter_validation(

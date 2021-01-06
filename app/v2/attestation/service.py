@@ -289,6 +289,8 @@ def create_missing_entity_attestation(
     reason: str = None,
 ) -> str:
     """Create an Attestation for the given entity, attestation type, phase, comment and user"""
+    from v2.medical_record_status.service import update_medical_record_status_by_id
+    from workflow.models import workflow_id_from_workflow_collection
     valid_user_id = (
         user_id
         if is_valid_user_id(user_id, raise_exception=True)
@@ -296,6 +298,7 @@ def create_missing_entity_attestation(
     )
 
     attestation_id = None
+    medical_record_id = entity_id
     if attestation_type == 'visit-recognition-validation-missing-encounter':
         attestation_id = missing_encounter(
             valid_user_id,
@@ -304,20 +307,30 @@ def create_missing_entity_attestation(
             comment
         )
     elif attestation_type == 'visit-recognition-validation-missing-label':
+        from v2.encounter.service import get_encounter_by_id
+        encounter = get_encounter_by_id(entity_id)
+        medical_record_id = encounter.medical_record_id
         attestation_id = missing_label(
-            user_id,
+            valid_user_id,
             entity_id,
             phase,
             comment
         )
     elif attestation_type == 'final-review':
         attestation_id = final_review_escalation(
-            user_id,
+            valid_user_id,
             entity_id,
             phase,
             comment,
             reason
         )
+
+    workflow_id = workflow_id_from_workflow_collection("Soft Reject")["_id"]
+    update_medical_record_status_by_id(
+        workflow_id,
+        medical_record_id,
+        valid_user_id
+    )
 
     return attestation_id
 
@@ -357,13 +370,12 @@ def missing_label(
     comment: str
 ) -> str:
     """Create an Attestation for the given entity, phase, comment and user"""
-    from v2.encounter.models import is_valid_encounter_id
+    from v2.encounter.service import get_encounter_by_id
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.encounter_status.service import add_or_update_encounter_status
 
-    valid_encounter_id = (
-        encounter_id
-        if is_valid_encounter_id(encounter_id, raise_exception=True)
-        else None
-    )
+    encounter = get_encounter_by_id(encounter_id)
+    valid_encounter_id = encounter._id
 
     attestation_id = add_missing_entity_attestation(
         attestation_type='visit-recognition-validation-missing-label',
@@ -375,6 +387,11 @@ def missing_label(
 
     if attestation_id:
         attestation = get_attestation_by_id(attestation_id)
+        workflow_id = workflow_id_from_workflow_collection("Soft Reject")["_id"]
+        add_or_update_encounter_status(
+            workflow_id,
+            valid_encounter_id
+        )
         return attestation._id
 
 

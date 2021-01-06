@@ -575,6 +575,7 @@ def update_icd_report_entry_data(
         updated_report_entry = get_icd_report_entry_by_encounter_id_and_icd_code(
             raw_report_entry["encounter_id"],
             raw_report_entry["icd_code"],
+            return_raw=True
         )
     else:
         raise EntityNotFound(f"ICD ReportEntry id:{raw_report_entry['_id']} does not exist")

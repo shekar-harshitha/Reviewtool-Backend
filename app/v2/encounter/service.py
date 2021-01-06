@@ -20,7 +20,7 @@ from v2.label.service import (
     get_id_for_label_name,
 )
 from v2.label.models import is_valid_label_id, get_id_for_label_by_label_name
-from v2.medical_record.service import MedicalRecord
+from v2.medical_record.service import MedicalRecord, get_medical_record_by_id
 from v2.encounter.constants import (
     NOT_FOUND,
     PAGE_NUMBER,
@@ -56,6 +56,7 @@ class Encounter:
     # The below keys are populated when we call the get_current_status method
     state_id: str = field(default=-1)
     assigned_id: str = field(default=-1)
+    details: dict = field(default=dict)
 
     @property
     def get_position_page_id(self) -> (str, str):
@@ -135,6 +136,12 @@ class Encounter:
         self.state_id = workflow_id
         return self
 
+    def get_details(self):
+        """Get encounter VR details Current Status of Encounter"""
+        medical_record = get_medical_record_by_id(self.medical_record_id)
+        self.details = get_vr_meta_data(self, medical_record)
+        return self
+
 
 def generate_encounter(
     medical_record_id: str,
@@ -193,7 +200,6 @@ def create_encounter(
 
     TODO: 23209 clean up exception handling
     """
-    from v2.medical_record.service import get_medical_record_by_id
     from workflow.models import workflow_id_from_workflow_collection
     from v2.encounter_status.service import add_or_update_encounter_status
     from v2.reporting.service import create_vr_report_entry
@@ -407,14 +413,12 @@ def get_encounters_by_medical_record_id(
     Returns:
         list of Encounters belonging to a given MedicalRecord.
     """
-    from v2.medical_record.service import get_medical_record_by_id
-
     medical_record = get_medical_record_by_id(medical_record_id)
 
     raw_encounters = get_encounter_daos_by_medical_record_id(medical_record._id)
 
     encounters = [
-        generate_encounter(**encounter).get_current_status()
+        generate_encounter(**encounter).get_current_status().get_details()
         for encounter in raw_encounters
     ]
 

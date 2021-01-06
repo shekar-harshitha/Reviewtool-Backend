@@ -38,6 +38,26 @@ class Position(CamelCaseSchema):
     end_page = fields.Nested(Label, required=True)
 
 
+class Details(CamelCaseSchema):
+    """Encounter VR Details"""
+    batch_id = fields.Str(required=False)
+    medical_record_id = fields.Str(required=False)
+    file_name = fields.Str(required=False)
+    page_count = fields.Str(required=False)
+    patient_name = fields.Str(required=False)
+    patient_name_page = fields.Str(required=False)
+    patient_date_of_birth = fields.Str(required=False)
+    patient_date_of_birth_page = fields.Str(required=False)
+    patient_provider_name = fields.Str(required=False)
+    patient_provider_name_page = fields.Str(required=False)
+    patient_provider_credential = fields.Str(required=False)
+    patient_provider_credential_page = fields.Str(required=False)
+    patient_provider_signature = fields.Str(required=False)
+    patient_provider_signature_page = fields.Str(required=False)
+    patient_dos = fields.Str(required=False)
+    patient_dos_page = fields.Str(required=False)
+
+
 class Encounter(CamelCaseSchema):
     """Encounter Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
@@ -49,6 +69,7 @@ class Encounter(CamelCaseSchema):
     icd_recognition_labels = fields.List(fields.Nested(Label))
     icd_attestations = fields.List(fields.Nested(Attestation))
     state_id = fields.Str(required=False)
+    details = fields.Nested(Details, required=False)
 
 
 class ListOfEncounters(CamelCaseSchema):

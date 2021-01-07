@@ -47,6 +47,13 @@ from v2.encounter.service import (
     get_encounter_by_id,
     update_encounter_labels
 )
+
+from v2.medical_record_status.schema import APIUpdateMedicalRecordStatusRequestSchema, \
+    APIUpdateMedicalRecordStatusResponseSchema
+from v2.medical_record_status.service import (
+    update_medical_record_status_by_id
+)
+
 from v2.label.constants import LABELS
 from v2.ocr.constants import PAGES
 from v2.label.schema import LabelMetaData, ListOfLabelMetaData
@@ -357,22 +364,38 @@ def add_icd_labels_to_encounter(encounter_id) -> Response:
     return make_response(validated_response, 200)
 
 
-@dapr.route("/dapr-create-illegible-medical-record", methods=["POST"])
-def dapr_save_illegible_medical_record() -> Response:
+@dapr.route("/dapr-update-medical-record-status/<workflow_status_id>", methods=["PUT"])
+def dapr_update_medical_record_status(workflow_status_id) -> Response:
     """
-    Add illegible Medical Record data to database from OCR Microservice.
+    Update Status for Medical Record
     ---
-    post:
-        description: Add a  illegible MedicalRecord information to the database.
-        parameters: []
+    put:
+        description: Update Status for a Medical Record.
+        parameters:
+            - name: workflow_status_id
+              in: path
+              required: true
+              schema:
+                type: string
         requestBody:
             content:
-                application/json
+                application/json:
+                    schema: APIUpdateMedicalRecordStatusRequestSchema
         responses:
             "200":
+                description: created batch data
                 content:
-                    application/json
+                    application/json:
+                        schema: APIUpdateMedicalRecordStatusResponseSchema
     """
-    print("Request to save illegible Medical Record infor from OCR Microservice")
+    print("Dapr request to update medical record status {}".format(workflow_status_id), flush=True)
     print(request.json, flush=True)
-    return json.dumps({'success': True}), 200, {'ContentType': 'application/json'}
+    request_schema = APIUpdateMedicalRecordStatusRequestSchema()
+    response_schema = APIUpdateMedicalRecordStatusResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_dict = update_medical_record_status_by_id(
+        work_flow_id=workflow_status_id,
+        **validated_request
+    )
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)

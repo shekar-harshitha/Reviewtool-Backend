@@ -420,5 +420,5 @@ def dapr_get_workflow_id_for_label(label):
                             "workflow_object_id": ""
                         }
     """
-    print("Dapr request to get workflow id for label {}".format(label), flush=True)
+    print("Dapr request to get workflow id for label \"{}\"".format(label), flush=True)
     return get_workflow_id(label)

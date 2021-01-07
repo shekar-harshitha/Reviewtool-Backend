@@ -61,7 +61,7 @@ dapr = Blueprint("dapr", __name__)
 @dapr.route("/dapr-save-batch", methods=["POST"])
 def dapr_save_batch_document() -> Response:
     """
-    This method receives batch data from OCR Microservice.
+    This method receives batch data from OCR Microservice to create Batch document.
     ---
     post:
         description: Create a Batch. optionally provide a list of Medical Record id to link.
@@ -77,7 +77,7 @@ def dapr_save_batch_document() -> Response:
                     application/json:
                         schema: APIAddBatchResponseSchema
     """
-    print("Request to save batch data from OCR Microservice")
+    print("Dapr request to create Batch", flush=True)
     request_schema = APIAddBatchRequestSchema()
     response_schema = APIAddBatchResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -112,7 +112,7 @@ def dapr_update_batch_by_batchid(batch_id: str) -> Response:
                     application/json:
                         schema: APIUpdateBatchResponseSchema
     """
-    print("Update batch by batch id")
+    print("Dapr request to update batch by ID {}".format(batch_id), flush=True)
     request_schema = APIUpdateBatchRequestSchema()
     response_schema = APIUpdateBatchResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -140,7 +140,7 @@ def dapr_save_medical_record() -> Response:
                     application/json:
                         schema: APIAddMedicalRecordResponseSchema
     """
-    print("Request to save Medical Record from OCR Microservice")
+    print("Dapr request to save Medical Record", flush=True)
     print(request.json, flush=True)
     request_schema = APIAddMedicalRecordRequestSchema()
     response_schema = APIAddMedicalRecordResponseSchema()
@@ -173,6 +173,7 @@ def dapr_update_medical_record(medical_record_id: str) -> Response:
                     application/json:
                         schema: APIUpdateMedicalRecordResponseSchema
     """
+    print("Dapr request to update Medical Record by ID {}".format(medical_record_id), flush=True)
     request_schema = APIUpdateMedicalRecordRequestSchema()
     response_schema = APIUpdateMedicalRecordResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -200,7 +201,7 @@ def dapr_create_ocr_page() -> Response:
                     application/json:
                         schema: APIAddOCRPageResponseSchema
     """
-    print("Request to create OCR page")
+    print("Dapr request to create OCR page", flush=True)
     request_schema = APIAddOCRPageRequestSchema()
     response_schema = APIAddOCRPageResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -230,7 +231,7 @@ def dapr_create_encounter() -> Response:
                     application/json:
                         schema: Encounter
     """
-    print("Request to create Encounter using data from Visit Recognition Microservice")
+    print("Dapr request to create Encounter", flush=True)
     print(request.json, flush=True)
     request_schema = APIAddEncounterRequestSchema()
     response_schema = Encounter()
@@ -257,7 +258,7 @@ def dapr_get_labels() -> Response:
                     application/json:
                         schema: ListOfLabelMetaData
     """
-    print("Request to get all labels")
+    print("Dapr request to get all labels", flush=True)
     response_schema = ListOfLabelMetaData()
     raw_labels = get_all_labels_meta_data()
     response_envelope = {LABELS: raw_labels}
@@ -285,7 +286,7 @@ def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
                     application/json:
                         schema: APIAddOCRPageResponseSchema
     """
-    print("Request to get OCR Pages by encounter ID")
+    print("Dapr request to get OCR Pages by encounter ID {}".format(encounter_id), flush=True)
     response_schema = APIGetOCRPagesResponse()
     response_dict = get_ocr_pages_for_encounter_id(encounter_id)
     response_envelope = {PAGES: response_dict}
@@ -310,7 +311,8 @@ def get_icd_label_meta_data_request() -> Response:
                     application/json:
                         schema: ICDSingleLabelResponse
     """
-    print("Request to get UUID for ICD Label")
+    print("Dapr request to get UUID for ICD Label", flush=True)
+    print(request.json, flush=True)
     request_schema = ICDLabelRequest()
     response_schema = ICDSingleLabelResponse()
     validated_request = request_schema.load(request.json)
@@ -342,7 +344,7 @@ def add_icd_labels_to_encounter(encounter_id) -> Response:
                     application/json:
                         schema: APIUpdateEncounterLabelResponseSchema
     """
-    print("Update Encounter with ICD Labels")
+    print("Dapr request to update Encounter ID {} with ICD Labels".format(encounter_id), flush=True)
     print(request.json, flush=True)
     request_schema = APIUpdateEncounterLabelRequestSchema()
     response_schema = APIUpdateEncounterLabelResponseSchema()

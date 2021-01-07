@@ -95,18 +95,34 @@ def create_attestation(
     Returns:
         raw attestation
     """
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.medical_record_status.service import update_medical_record_status_by_id
+
     valid_user_id = (
         user_id
         if is_valid_user_id(user_id, raise_exception=True)
         else None
     )
 
+    status = None
     if attestation_type == 'visit-recognition-validation':
         attestation_ids = create_visit_recognition_validation_attestation(
             valid_user_id, entity_id, phase)
+        if phase == "step-3":
+            status = "VR Validation Complete"
     else:
         attestation_ids = create_final_review_attestation(
             valid_user_id, entity_id, phase)
+        if phase == "step-2":
+            status = "Complete"
+
+    if status:
+        workflow_status_id = str(workflow_id_from_workflow_collection(status)["_id"])
+        update_medical_record_status_by_id(
+            workflow_status_id,
+            entity_id,
+            valid_user_id
+        )
 
     return attestation_ids
 
@@ -115,8 +131,17 @@ def create_visit_recognition_validation_attestation(
     user_id: str,
     entity_id: str,
     phase: str,
-) -> List[str]:
-    """Create Attestation for VR Validation"""
+) -> (List[str], str):
+    """Create Attestation for VR Validation
+
+    Args:
+        user_id: User id
+        entity_id: Entity User is Attesting too
+        phase: Phase of VR Validation
+
+    Returns:
+        List of attestation ids, state to move
+    """
     from v2.encounter.service import (
         get_id_for_label_by_label_name,
         get_encounters_by_medical_record_id,

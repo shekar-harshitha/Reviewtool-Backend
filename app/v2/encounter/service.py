@@ -415,12 +415,18 @@ def get_encounter_by_id(_id: str, return_raw: bool = False, get_status=False) ->
 
 def get_encounters_by_medical_record_id(
     medical_record_id: str,
+    get_status: bool = False,
+    get_details: bool = False,
+    get_vr_report_data: bool = False,
     return_raw: bool = False
 ) -> List[dict or Encounter]:
     """Get Encounters for a given MedicalRecord id.
 
     Args:
         medical_record_id: MedicalRecord id
+        get_status: get encounter status
+        get_details: get encounter vr service details
+        get_vr_report_data: get vr output report
         return_raw: should return MedicalRecord as raw dict
 
     Returns:
@@ -430,10 +436,19 @@ def get_encounters_by_medical_record_id(
 
     raw_encounters = get_encounter_daos_by_medical_record_id(medical_record._id)
 
-    encounters = [
-        generate_encounter(**encounter).get_current_status().get_details().get_vr_report_data()
-        for encounter in raw_encounters
-    ]
+    encounters = []
+    for encounter in raw_encounters:
+        new_encounter = generate_encounter(**encounter)
+        if get_status:
+            new_encounter.get_current_status()
+
+        if get_details:
+            new_encounter.get_details()
+
+        if get_vr_report_data:
+            new_encounter.get_vr_report_data()
+
+        encounters.append(new_encounter)
 
     if return_raw:
         return [asdict(encounter) for encounter in encounters]

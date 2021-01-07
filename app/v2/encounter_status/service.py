@@ -115,6 +115,30 @@ def generate_encounter_status(
     )
 
 
+def update_encounter_status_by_medical_record_id(
+    workflow_id: str,
+    medical_record_id: str,
+) -> EncounterStatus:
+    """Update encounter status for all encounter that belong to a given medical record
+
+    Args:
+        workflow_id: Workflow Id
+        medical_record_id: Medical Record Id
+
+    Returns:
+        List EncounterStatus
+    """
+    from v2.encounter.service import get_encounters_by_medical_record_id
+
+    encounters = get_encounters_by_medical_record_id(medical_record_id)
+
+    for encounter in encounters:
+        add_or_update_encounter_status(
+            workflow_id,
+            encounter._id
+        )
+
+
 def add_or_update_encounter_status(
     workflow_id: str,
     entity_id: str,

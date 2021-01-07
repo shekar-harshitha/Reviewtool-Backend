@@ -68,6 +68,7 @@ def generate_encounter(
     icd_recognition_labels: List[dict] = None,
     icd_attestations: List[dict] = None,
     _id: str = -1,
+    **kwargs
 ) -> EncounterDAO:
     """Generate EncounterDAO
 
@@ -83,7 +84,6 @@ def generate_encounter(
 
     Returns:
         EncounterDAO
-
     """
     if not vr_recognition_labels:
         vr_recognition_labels = []

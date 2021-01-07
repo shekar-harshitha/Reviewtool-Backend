@@ -135,8 +135,11 @@ def update_medical_record_status_by_id(
 
     # TODO update methods to return str and not Object ids
     rejected_workflow_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
+    new_workflow_id = str(workflow_id_from_workflow_collection("New")["_id"])
     soft_reject_id = str(workflow_id_from_workflow_collection("Soft Reject")["_id"])
     complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+    vr_validation_complete_workflow_id = str(
+        workflow_id_from_workflow_collection("VR Validation Complete")["_id"])
 
     label_by_id = {
         rejected_workflow_id: "Rejected",
@@ -144,6 +147,15 @@ def update_medical_record_status_by_id(
         complete_id: "Complete",
     }
 
+    # update encounter status
+    if valid_work_flow_id == vr_validation_complete_workflow_id:
+        from v2.encounter_status.service import update_encounter_status_by_medical_record_id
+        update_encounter_status_by_medical_record_id(
+            new_workflow_id,
+            medical_record._id,
+        )
+
+    # update report status
     if valid_work_flow_id in label_by_id:
         vr_output_ids, icd_output_ids = update_report_status_for_medical_record(
             medical_record._id,

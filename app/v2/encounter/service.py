@@ -186,7 +186,8 @@ def generate_encounter(
         vr_attestations=[generate_attestation(**attestation) for attestation in vr_attestations],
         icd_recognition_labels=[generate_label(**label) for label in icd_recognition_labels],
         icd_attestations=[generate_attestation(**attestation) for attestation in icd_attestations],
-        _id=_id
+        _id=_id,
+        **kwargs
     )
 
 

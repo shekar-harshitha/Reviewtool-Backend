@@ -63,6 +63,7 @@ def generate_encounter(
     medical_record_id: str,
     positions: dict,
     vr_recognition_labels: List[dict] = None,
+    confidence_score: float = 0,
     is_valid: bool = False,
     vr_attestations: List[dict] = None,
     icd_recognition_labels: List[dict] = None,
@@ -75,8 +76,9 @@ def generate_encounter(
     Args:
         medical_record_id: database id
         positions: PositionDAO as dict
-        is_valid: bool
         vr_recognition_labels: list of Labels DAO as dicts
+        confidence_score: confidence score
+        is_valid: bool
         vr_attestations:  list of AttestationDAO as dicts
         icd_recognition_labels: list of Labels DAO as dicts
         icd_attestations: list of AttestationDAO as dicts
@@ -109,6 +111,7 @@ def generate_encounter(
         icd_attestations=[
             generate_attestation_dao(**attestation) for attestation in icd_attestations
         ],
+        confidence_score=confidence_score,
         _id=_id
     )
 
@@ -139,7 +142,8 @@ def add_encounter(
                 START_PAGE: encounter_start_page,
                 END_PAGE: encounter_end_page
             },
-            vr_recognition_labels
+            vr_recognition_labels,
+            confidence_score
         )
         raw_encounter = encounter_dao.as_dao_dic()
         encounter_entry = db[

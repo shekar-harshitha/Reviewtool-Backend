@@ -39,6 +39,7 @@ class EncounterDAO(DAOAbstract):
     vr_attestations: List[AttestationDAO] = field(default_factory=list)
     icd_recognition_labels: List[LabelDAO] = field(default_factory=list)
     icd_attestations: List[AttestationDAO] = field(default_factory=list)
+    confidence_score: float = field(default=0)
 
 
 def generate_position(start_page: dict, end_page: dict) -> PositionDAO:
@@ -114,14 +115,16 @@ def generate_encounter(
 
 def add_encounter(
         medical_record_id: str,
+        confidence_score: float,
         encounter_start_page: dict,
         encounter_end_page: dict,
-        vr_recognition_labels: List[dict]
+        vr_recognition_labels: List[dict],
 ) -> str:
     """Add Encounter to the encounter collection
 
     Args:
         medical_record_id: MedicalRecord id
+        confidence_score: VR confidence score threshold
         encounter_start_page: Encounter_Start Label dict representation
         encounter_end_page: Encounter_End Label dict representation
         vr_recognition_labels: list of Labels dict representation

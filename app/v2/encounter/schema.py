@@ -75,6 +75,7 @@ class Encounter(CamelCaseSchema):
     state_id = fields.Str(required=False)
     details = fields.Nested(Details, required=False)
     vr_report = fields.Nested(Details, required=False)
+    confidence_score = fields.Float(required=False)
 
 
 class ListOfEncounters(CamelCaseSchema):
@@ -97,6 +98,7 @@ class PositionRequestSchema(CamelCaseSchema):
 class APIAddEncounterRequestSchema(CamelCaseSchema):
     """Schema used to validate a create encounter request"""
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
+    confidence_score = fields.Float(required=False)
     vr_recognition_labels = fields.List(fields.Nested(Label), required=True)
 
 

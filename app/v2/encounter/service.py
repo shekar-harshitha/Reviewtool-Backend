@@ -60,6 +60,7 @@ class Encounter:
     details: dict = field(default=dict)
     # The below keys are populated when we call the get_vr_report_data method
     vr_report: dict = field(default=dict)
+    confidence_score: float = field(default=0)
 
     @property
     def get_position_page_id(self) -> (str, str):
@@ -190,6 +191,7 @@ def generate_encounter(
 
 def create_encounter(
     medical_record_id: str,
+    confidence_score: float,
     vr_recognition_labels: List[dict] = list
 ) -> dict:
     """Create an encounter.
@@ -232,6 +234,7 @@ def create_encounter(
 
     encounter_id = add_encounter(
         medical_record._id,
+        confidence_score,
         asdict(encounter_start_page_label),
         asdict(encounter_end_page_label),
         [asdict(label) for label in validated_labels]

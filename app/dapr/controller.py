@@ -404,18 +404,21 @@ def dapr_update_medical_record_status(workflow_status_id) -> Response:
 
 
 @dapr.route("/dapr-get-workflow-id/<label>", methods=["GET"])
-def dapr_get_workflow_id(label):
+def dapr_get_workflow_id_for_label(label):
     """
     Get workflow id by label.
     ---
     get:
         description: Get workflow id by label
-        requestBody:{}}
+        requestBody:{}
         responses:
             "200":
                 description: workflow id
                 content:
-                    application/json: workflow id
+                    application/json:  
+                        {
+                            "workflow_object_id": ""
+                        }
     """
     print("Dapr request to get workflow id for label {}".format(label), flush=True)
     return get_workflow_id(label)

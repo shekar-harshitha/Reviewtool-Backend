@@ -163,6 +163,7 @@ def generate_encounter(
     icd_recognition_labels: List[dict] = None,
     icd_attestations: List[dict] = None,
     _id: str = -1,
+    **kwargs
 ) -> Encounter:
     """Generate Encounter"""
     if not vr_recognition_labels:

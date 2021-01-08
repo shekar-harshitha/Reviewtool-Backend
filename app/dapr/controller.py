@@ -62,6 +62,8 @@ from v2.label.service import get_all_labels_meta_data, get_label_meta_data
 from v2.icd_model_mapping.schema import ICDLabelRequest, ICDSingleLabelResponse
 from v2.icd_model_mapping.service import get_icd_label_meta_data
 
+from workflow.views import get_workflow_id
+
 dapr = Blueprint("dapr", __name__)
 
 
@@ -399,3 +401,24 @@ def dapr_update_medical_record_status(workflow_status_id) -> Response:
     )
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
+
+
+@dapr.route("/dapr-get-workflow-id/<label>", methods=["GET"])
+def dapr_get_workflow_id_for_label(label):
+    """
+    Get workflow id by label.
+    ---
+    get:
+        description: Get workflow id by label
+        requestBody:{}
+        responses:
+            "200":
+                description: workflow id
+                content:
+                    application/json:  
+                        {
+                            "workflow_object_id": ""
+                        }
+    """
+    print("Dapr request to get workflow id for label \"{}\"".format(label), flush=True)
+    return get_workflow_id(label)

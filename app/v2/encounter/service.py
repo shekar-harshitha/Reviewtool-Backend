@@ -123,7 +123,8 @@ class Encounter:
 
     def get_current_status(self):
         """Get Current Status of Encounter"""
-        from v2.encounter_status.service import get_encounter_status_by_encounter_id, add_or_update_encounter_status
+        from v2.encounter_status.service import get_encounter_status_by_encounter_id, \
+            add_or_update_encounter_status
         from workflow.models import workflow_id_from_workflow_collection
         current_encounter_status = get_encounter_status_by_encounter_id(
             self._id,

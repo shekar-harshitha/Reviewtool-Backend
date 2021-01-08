@@ -16,6 +16,7 @@ from v2.attestation.models import (
     add_delete_icd_label_attestation,
     add_update_icd_label_attestation, add_add_icd_label_attestation,
 )
+from v2.encounter_status.service import add_or_update_encounter_status
 from v2.errors import EntityNotFound
 from v2.label.service import Label
 
@@ -233,6 +234,7 @@ def create_final_review_attestation(
     Returns:
 
     """
+    from workflow.models import workflow_id_from_workflow_collection
     from v2.reporting.service import create_encounter_report_icd_entry
     from v2.encounter.service import (
         get_encounters_by_medical_record_id,
@@ -259,6 +261,13 @@ def create_final_review_attestation(
             create_encounter_report_icd_entry(encounter._id)
             attestation = get_attestation_by_id(attestations_id)
             attestations_ids.append(str(attestation._id))
+
+        # Update encounter status to complete
+        new_workflow_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+        add_or_update_encounter_status(
+            new_workflow_id,
+            encounter._id,
+        )
     elif phase == 'step-2':
         # - Validate entity_id belongs to Medical record
         from v2.medical_record.service import get_medical_record_by_id

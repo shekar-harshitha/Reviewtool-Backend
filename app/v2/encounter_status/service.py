@@ -34,7 +34,8 @@ class EncounterStatus:
 
     def add_state_history(self: Type[T], new_state_history: EncounterStateHistory) -> T:
         """Create a StateHistory object and add it to the MedicalRecordStatus"""
-        self.state_history.insert(0, new_state_history)
+        state_history = self.state_history
+        state_history.append(new_state_history)
         return self
 
     def get_current_state(self) -> EncounterStateHistory:
@@ -60,10 +61,7 @@ class EncounterStatus:
 
             return state_history_2
 
-        current_state_history = reduce(
-            reduce_by_time,
-            self.state_history
-        )
+        current_state_history = sorted(self.state_history, key=lambda x: x.time_stamp)[-1]
         return current_state_history
 
 

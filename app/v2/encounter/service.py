@@ -134,7 +134,10 @@ class Encounter:
         # hack to check if encounter has status if it does not create it.
         if current_encounter_status is None:
             new_workflow_id = workflow_id_from_workflow_collection("New")["_id"]
-            workflow_id = add_or_update_encounter_status(new_workflow_id, self._id)["state"]
+            # hack for old data if this method fails retry.
+            workflow_status = add_or_update_encounter_status(new_workflow_id, self._id)
+            assert(str(workflow_status["state_history"][0]["state"]) == str(new_workflow_id))
+            workflow_id = new_workflow_id
         else:
             workflow_id = current_encounter_status.get_current_state().state
 

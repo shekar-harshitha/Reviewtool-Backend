@@ -157,7 +157,7 @@ def add_or_update_encounter_status(
         update_report_status_for_encounter, delete_encounter_report_entry)
 
     valid_work_flow_id = (
-        workflow_id
+        str(workflow_id)
         if validate_workflow_id(workflow_id)
         else False
     )

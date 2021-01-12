@@ -243,13 +243,19 @@ def dapr_create_encounter() -> Response:
     print("Dapr request to create Encounter", flush=True)
     print(request.json, flush=True)
     encounter = request.json
+    # check if to perform icd extraction
     perform_icd_extraction = encounter.pop("performIcdExtraction", True)
+    # check if last encounter
+    last_encounter = encounter.pop("last", False)
+    # create encounter
     request_schema = APIAddEncounterRequestSchema()
     response_schema = Encounter()
     validated_request = request_schema.load(encounter)
     response_dict = create_encounter(**validated_request)
     validated_response = response_schema.dump(response_dict)
     if perform_icd_extraction:
+        if last_encounter:
+            validated_response['last'] = True
         invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", validated_response)
         # invoke_microservice_to_extract_icd_labels("ner-icd-extraction", validated_response)
     return make_response(validated_response, 201)

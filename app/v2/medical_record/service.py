@@ -39,6 +39,9 @@ class MedicalRecord:
     record_content: list = field(default_factory=list)
     total_pages: int = field(default=0)
     priority: str = field(default='low')
+    reject: bool = field(default=False)
+    error: dict = field(default_factory=dict)
+    confidence_score: float = field(default=0)
     # The below keys are populated when we call the get_current_status_and_assignee method
     state_id: str = field(default=-1)
     assigned_id: str = field(default=-1)
@@ -46,9 +49,6 @@ class MedicalRecord:
     year: str = field(default=None)
     plan: str = field(default=None)
     type: str = field(default=None)
-    reject: bool = field(default=False)
-    error: dict = field(default_factory=dict)
-    confidence_score: float = field(default=0)
 
     def add_record_content_ids(self, record_content: list):
         """Validate and add all ocr page id's"""

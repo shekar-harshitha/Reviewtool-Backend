@@ -34,9 +34,9 @@ class Batch:
     total_pages: int = field(default=0)
     type: str = field(default='')
     batch_name: str = field(default='client_plan_customer_model')
+    metadata: dict = field(default_factory=dict)
     # populated from the Batch status collection
     state_id: str = field(default=-1)
-    metadata: dict = field(default_factory=dict)
 
     def add_medical_records(self, medical_record_ids):
         """Validate and add all medical record id's"""

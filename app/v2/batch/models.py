@@ -7,6 +7,7 @@ TODO: 23209 clean up exception handling
 """
 from collections import Generator
 from dataclasses import dataclass, field, asdict
+from typing import List
 
 from bson.errors import InvalidId
 from bson.objectid import ObjectId
@@ -34,17 +35,17 @@ class BatchDAO(DAOAbstract):
 
 
 def generate_batch(
-    year: int,
-    plan: str,
-    provider: str,
-    customer: str,
-    priority: str,
-    batch_name: str,
-    type: str = None,
-    medical_records: list = None,
-    metadata: dict = None,
-    _id: str = -1,
-    **kwargs
+        year: int,
+        plan: str,
+        provider: str,
+        customer: str,
+        priority: str,
+        batch_name: str,
+        type: str = None,
+        medical_records: list = None,
+        metadata: dict = None,
+        _id: str = -1,
+        **kwargs
 ) -> BatchDAO:
     """Generate BatchDAO
 
@@ -80,13 +81,13 @@ def generate_batch(
 
 
 def add_batch(
-    year: int,
-    plan: str,
-    provider: str,
-    customer: str,
-    priority: str,
-    type: str,
-    batch_name,
+        year: int,
+        plan: str,
+        provider: str,
+        customer: str,
+        priority: str,
+        type: str,
+        batch_name,
 ) -> str:
     """Add Batch to the batch collection
 
@@ -250,3 +251,71 @@ def is_valid_batch_id(batch_id: str, raise_exception: bool = False) -> bool:
         raise ValidationError(f"{batch_object_id} is not a valid Batch id.")
 
     return False
+
+
+def get_batches_by_batch_status_id(workflow_status_id: str) -> list:
+    """Get Batches by Workflow Status id
+
+    Args:
+        workflow_status_id: Workflow Status id
+
+    Returns:
+        List of Batches
+    """
+    from v2.batch_status.constants import BATCH_STATUS_COLLECTION
+    try:
+        # get all Batches status with sorted state history.
+        pipeline = [
+            {
+                "$unwind": "$state_history",
+            },
+            {
+                "$sort": {"state_history.time_stamp": -1}
+            },
+            {
+                "$group": {
+                    "_id": "$_id",
+                    "batch_id": {'$first': '$batch_id'},
+                    "state_history": {'$push': {'$ifNull': ['$state_history', None]}}
+                }
+            }
+        ]
+        batch_status = db[BATCH_STATUS_COLLECTION].aggregate(pipeline)
+        filtered_batches = filter_batch_status_not_in_correct_status(batch_status, workflow_status_id)
+
+        # Get batch ids from filtered batches
+        batch_ids = [ObjectId(raw_batch_status["batch_id"]) for raw_batch_status in
+                     filtered_batches]
+
+        # Search fro Batches in Batches collection by Id
+        _filter = {
+            MONGO_ID: {
+                "$in": batch_ids,
+            }
+        }
+        batches = db[BATCHES_COLLECTION].find(_filter)
+        return batches
+
+    except Exception as error:
+        batch_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def filter_batch_status_not_in_correct_status(
+        raw_batch_status: List[dict],
+        workflow_status_id: str
+) -> Generator:
+    """Filtered Batches status
+
+    Args:
+        raw_batch_status: Pymongo Generator
+        workflow_status_id: Workflow Status id to check against
+
+    Returns:
+        Yields Batch Status with the correct workflow status
+    """
+    for batch in raw_batch_status:
+
+        current_state = batch["state_history"][0]["state"]
+        if ObjectId(current_state) == ObjectId(workflow_status_id):
+            yield batch

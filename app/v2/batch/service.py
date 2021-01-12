@@ -12,7 +12,7 @@ from v2.batch.models import (
     add_batch,
     get_all_batches_daos,
     update_batch_dao,
-    is_valid_batch_id,
+    is_valid_batch_id, get_batches_by_batch_status_id,
 )
 from v2.errors import EntityNotFound
 from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record, \
@@ -305,3 +305,28 @@ def get_medical_records(batch_id: str) -> list:
     ]
 
     return validated_medical_records
+
+
+def get_batches_by_workflow_status_id(workflow_id: str) -> list:
+    """Get Batches by its current Workflow Status id.
+
+    Args:
+        workflow_id: Workflow Status Id
+
+    Returns:
+        Batches
+    """
+    from workflow.models import validate_workflow_id
+
+    valid_work_flow_id = (
+        workflow_id
+        if validate_workflow_id(workflow_id)
+        else False
+    )
+
+    if not valid_work_flow_id:
+        raise EntityNotFound(f"Workflow id:{workflow_id} does not exist")
+
+    raw_batches = get_batches_by_batch_status_id(valid_work_flow_id)
+
+    return [asdict(generate_batch(**batch)) for batch in raw_batches]

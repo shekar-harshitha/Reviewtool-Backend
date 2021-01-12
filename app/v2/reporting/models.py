@@ -15,7 +15,7 @@ from v2.reporting.constants import (
     REPORTING_VR_COLLECTION,
     REPORTING_ICD_COLLECTION,
     ICD_CODE,
-    MEDICAL_RECORD_ID
+    MEDICAL_RECORD_ID, BATCH_ID
 )
 
 
@@ -211,13 +211,37 @@ def get_vr_report_entry_dao_by_medical_record_id(
         raise Exception(error)
 
 
+def get_icd_report_entry_dao_by_batch_id(
+    batch_id: str,
+) -> dict:
+    """Get ICD Report Entry by Batch Id.
+
+    Args:
+        batch_id: Batch id
+
+    Returns:
+        Report Row
+    """
+    try:
+        batch_object_id = ObjectId(batch_id)
+        _filter = {BATCH_ID: batch_object_id}
+        raw_report_entry = db[
+            REPORTING_ICD_COLLECTION
+        ].find(_filter)
+
+        return raw_report_entry
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
 def get_icd_report_entry_dao_by_medical_record_id(
     medical_record_id: str,
 ) -> dict:
-    """Get ICD Report Entry by Encounter Id.
+    """Get ICD Report Entry by MedicalRecord Id.
 
     Args:
-        medical_record_id: Encounter id
+        medical_record_id: MedicalRecord id
 
     Returns:
         Report Row
@@ -230,6 +254,30 @@ def get_icd_report_entry_dao_by_medical_record_id(
         ].find(_filter)
 
         return raw_report_entry
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_vr_report_entry_dao_by_batch_id(
+    batch_id: str,
+) -> list:
+    """Get VR Report Entries by Batch Id.
+
+    Args:
+        batch_id: Batch id
+
+    Returns:
+
+    """
+    try:
+        batch_object_id = ObjectId(batch_id)
+        _filter = {BATCH_ID: batch_object_id}
+        raw_report_entries = db[
+            REPORTING_VR_COLLECTION
+        ].find(_filter)
+
+        return raw_report_entries
     except Exception as error:
         reporting_v2_logger.exception(error)
         raise Exception(error)

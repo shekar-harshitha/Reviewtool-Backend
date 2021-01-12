@@ -84,7 +84,6 @@ class ICDReportEntry(CamelCaseSchema):
     hhs_cc: str = fields.Str(required=False)
 
 
-# API Schemas
 class APISaveReportEntryRequest(ReportEntry):
     """Save Report Entry Request"""
 
@@ -100,3 +99,8 @@ class APIGetVRReportEntryResponse(VRReportEntry):
 class APIDeletedReportEntryResponse(CamelCaseSchema):
     """Delete Report Entry Response"""
     message = "Success"
+
+
+class APIGetReportEntryResponse(CamelCaseSchema):
+    """Delete Report Entry Response"""
+    report = fields.List(fields.Nested(ReportEntry))

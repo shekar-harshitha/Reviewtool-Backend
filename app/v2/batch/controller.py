@@ -212,7 +212,7 @@ def get_batches_by_status_id(workflow_id: str) -> Response:
     get:
         tags:
             - Batch-v2
-        description: Get MedicalRecord by MedicalRecord ID.
+        description: Get all batches by its current Batch Status Id.
         parameters:
             - name: workflow_id
               in: path
@@ -221,7 +221,7 @@ def get_batches_by_status_id(workflow_id: str) -> Response:
                 type: string
         responses:
             "200":
-                description: retrieved Medical Record
+                description: Batches by its current Batch Status Id.
                 content:
                     application/json:
                         schema: APIGetBatchesResponseSchema

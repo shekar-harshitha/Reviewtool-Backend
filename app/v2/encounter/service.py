@@ -53,6 +53,7 @@ class Encounter:
     vr_attestations: List[Attestation] = field(default_factory=list)
     icd_recognition_labels: List[Label] = field(default_factory=list)
     icd_attestations: List[Attestation] = field(default_factory=list)
+    confidence_score: float = field(default=0)
     # The below keys are populated when we call the get_current_status method
     state_id: str = field(default=-1)
     assigned_id: str = field(default=-1)
@@ -60,7 +61,6 @@ class Encounter:
     details: dict = field(default=dict)
     # The below keys are populated when we call the get_vr_report_data method
     vr_report: dict = field(default=dict)
-    confidence_score: float = field(default=0)
 
     @property
     def get_position_page_id(self) -> (str, str):

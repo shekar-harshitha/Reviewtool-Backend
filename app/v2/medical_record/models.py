@@ -36,6 +36,7 @@ class MedicalRecord(DAOAbstract):
     priority: str = field(default='low')
     reject: bool = field(default=False)
     error: dict = field(default_factory=dict)
+    confidence_score: float = field(default=0)
 
 
 def generate_medical_record_dao(
@@ -48,6 +49,7 @@ def generate_medical_record_dao(
     priority: str = 'low',
     reject: bool = False,
     error: dict = None,
+    confidence_score: float = 0,
     **kwargs
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -78,7 +80,8 @@ def generate_medical_record_dao(
         comment=comment,
         priority=priority.lower(),
         reject=reject,
-        error=error
+        error=error,
+        confidence_score=confidence_score
     )
 
 

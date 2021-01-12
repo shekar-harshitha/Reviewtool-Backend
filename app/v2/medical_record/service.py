@@ -48,6 +48,7 @@ class MedicalRecord:
     type: str = field(default=None)
     reject: bool = field(default=False)
     error: dict = field(default_factory=dict)
+    confidence_score: float = field(default=0)
 
     def add_record_content_ids(self, record_content: list):
         """Validate and add all ocr page id's"""
@@ -69,6 +70,10 @@ class MedicalRecord:
     def update_error(self, error):
         """Update error on MedicalRecord"""
         self.error = error
+
+    def update_confidence_score(self, confidence_score):
+        """Update confidence score on MedicalRecord"""
+        self.confidence_score = confidence_score
 
     def get_current_status_and_assignee(self):
         """Get Current Status of MedicalRecord"""
@@ -318,7 +323,8 @@ def update_medical_record_by_id(
     comment: str = None,
     priority: str = None,
     reject: bool = False,
-    error: dict = None
+    error: dict = None,
+    confidence_score: float = None,
 ) -> dict:
     """Update MedicalRecord by id
 
@@ -347,6 +353,9 @@ def update_medical_record_by_id(
 
     if error:
         medical_record.update_error(error)
+
+    if confidence_score:
+        medical_record.update_confidence_score(confidence_score)
 
     updated_medical_record = update_medical_record(medical_record)
 

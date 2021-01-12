@@ -37,6 +37,7 @@ class MedicalRecord(CamelCaseSchema):
     priority = fields.Str(required=False)
     reject = fields.Boolean(required=False, default=False)
     error = fields.Nested(Error,required=False)
+    confidence_score = fields.Float(required=False)
 
 
 class APIAddMedicalRecordRequestSchema(CamelCaseSchema):
@@ -56,6 +57,7 @@ class APIUpdateMedicalRecordRequestSchema(CamelCaseSchema):
     comment = fields.Str(required=False)
     reject = fields.Boolean(required=False)
     error = fields.Nested(Error,required=False)
+    confidence_score = fields.Float(required=False)
 
 
 class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):

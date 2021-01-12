@@ -40,6 +40,8 @@ class ReportEntry(CamelCaseSchema):
     icd_code: str = fields.Str(required=False)
     icd_code_page: str = fields.Str(required=False)
     hhs_cc: str = fields.Str(required=False)
+    # Reject Report
+    reason: str = fields.Str(required=False)
 
 
 class VRReportEntry(CamelCaseSchema):
@@ -103,4 +105,8 @@ class APIDeletedReportEntryResponse(CamelCaseSchema):
 
 class APIGetReportEntryResponse(CamelCaseSchema):
     """Delete Report Entry Response"""
+    report = fields.List(fields.Nested(ReportEntry))
+
+
+class APIGetRejectReportEntryResponse(CamelCaseSchema):
     report = fields.List(fields.Nested(ReportEntry))

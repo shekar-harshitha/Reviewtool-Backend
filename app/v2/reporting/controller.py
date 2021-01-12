@@ -12,14 +12,14 @@ from v2.reporting.schema import (
     APISaveReportEntryRequest,
     APISaveReportEntryResponse,
     APIDeletedReportEntryResponse,
-    APIGetVRReportEntryResponse, APIGetReportEntryResponse
+    APIGetVRReportEntryResponse, APIGetReportEntryResponse, APIGetRejectReportEntryResponse
 )
 from v2.reporting.service import (
     delete_encounter_report_entry,
     save_encounter_patient_report_entry,
     save_encounter_report_icd_entry,
     get_vr_report_entry_by_encounter_id, create_encounter_patient_report_entry,
-    create_encounter_report_icd_entry, get_output_report_by_batch_id,
+    create_encounter_report_icd_entry, get_output_report_by_batch_id, get_reject_report_by_batch_id,
 )
 
 reporting = Blueprint(REPORTING_V2, __name__)
@@ -27,7 +27,7 @@ reporting = Blueprint(REPORTING_V2, __name__)
 
 @reporting.route("/batch/<batch_id>/output-report", methods=[const.GET])
 @jwt_required
-def get_report_report_by_batch_id(batch_id) -> Response:
+def get_output_report_by_batch_id_request(batch_id) -> Response:
     """
     Get Output Report for Batch id.
     ---
@@ -51,10 +51,39 @@ def get_report_report_by_batch_id(batch_id) -> Response:
             - bearerAuth: []
     """
     response_schema = APIGetReportEntryResponse()
-    response_list = get_output_report_by_batch_id(
-        batch_id,
-        return_raw=True
-    )
+    response_list = get_output_report_by_batch_id(batch_id)
+    response_envelope = {REPORT: response_list}
+    validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)
+
+
+@reporting.route("/batch/<batch_id>/reject-report", methods=[const.GET])
+@jwt_required
+def get_reject_report_by_batch_id_request(batch_id) -> Response:
+    """
+    Get Output Report for Batch id.
+    ---
+    get:
+        tags:
+            - Reporting -v2
+        description: Get Output Report for Batch id.
+        parameters:
+            - name: batch_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: Get Output Report for Batch id.
+                content:
+                    application/json:
+                        schema: APIGetReportEntryResponse
+        security:
+            - bearerAuth: []
+    """
+    response_schema = APIGetRejectReportEntryResponse()
+    response_list = get_reject_report_by_batch_id(batch_id)
     response_envelope = {REPORT: response_list}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

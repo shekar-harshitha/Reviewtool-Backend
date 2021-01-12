@@ -9,6 +9,7 @@ REPORTING_V2 = 'reporting_v2'
 REPORT = 'report'
 
 # model layer constants
+REPORTING_REJECT_COLLECTION = "reportingReject"
 REPORTING_ICD_COLLECTION = "reportingIcd"
 REPORTING_VR_COLLECTION = "reportingVr"
 MEDICAL_RECORD_ID = "medical_record_id"

@@ -15,7 +15,7 @@ from v2.reporting.constants import (
     REPORTING_VR_COLLECTION,
     REPORTING_ICD_COLLECTION,
     ICD_CODE,
-    MEDICAL_RECORD_ID, BATCH_ID
+    MEDICAL_RECORD_ID, BATCH_ID, REPORTING_REJECT_COLLECTION
 )
 
 
@@ -64,6 +64,17 @@ class ICDReportEntryDAO(DAOAbstract):
     hhs_cc: str = field(default='')
 
 
+@dataclass
+class RejectReportDAO(DAOAbstract):
+    """Reject Report"""
+    _id: ObjectId
+    batch_id: ObjectId
+    medical_record_id: ObjectId
+    file_name: str
+    page_count: str
+    reason: str
+
+
 def generate_vr_report_entry_dao(
     batch_id: str or ObjectId,
     medical_record_id: str or ObjectId,
@@ -91,13 +102,28 @@ def generate_icd_report_entry_dao(
     _id: str or ObjectId = None,
     **kwargs
 ) -> ICDReportEntryDAO:
-    """Generate Report collection service model"""
+    """Generate ICD Report"""
     return ICDReportEntryDAO(
         _id=ObjectId(_id) if _id else -1,
         batch_id=ObjectId(batch_id),
         medical_record_id=ObjectId(medical_record_id),
         encounter_id=ObjectId(encounter_id),
         status=status,
+        **kwargs
+    )
+
+
+def generate_reject_report_dao(
+    batch_id: str or ObjectId,
+    medical_record_id: str or ObjectId,
+    _id: str or ObjectId = None,
+    **kwargs
+) -> RejectReportDAO:
+    """Generate Reject Report"""
+    return RejectReportDAO(
+        _id=ObjectId(_id) if _id else -1,
+        batch_id=batch_id,
+        medical_record_id=medical_record_id,
         **kwargs
     )
 
@@ -475,3 +501,89 @@ def delete_report_entries_daos_for_encounter_id(
     vr_reports_deleted = delete_vr_report_entry_for_encounter_id(encounter_id)
     icd_reports_deleted = delete_icd_report_entry_for_encounter_id(encounter_id)
     return vr_reports_deleted + icd_reports_deleted
+
+
+def delete_vr_report_entry_for_medical_record_id(medical_record_id: str) -> int:
+    """Delete Documents for MedicalRecord id on both VR collection"""
+    try:
+        # set Object ids
+        db_filter = {MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
+        deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
+        return deleted.deleted_count
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def delete_icd_report_entry_for_medical_record_id(medical_record_id: str) -> int:
+    """Delete Documents for MedicalRecord id on both VR collection"""
+    try:
+        # set Object ids
+        db_filter = {MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
+        deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
+        return deleted.deleted_count
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def delete_report_entries_daos_for_medical_record_id(
+    medical_record_id: str
+) -> int:
+    """Delete Documents for MedicalRecord on both VR and ICD collection"""
+    vr_reports_deleted = delete_vr_report_entry_for_medical_record_id(medical_record_id)
+    icd_reports_deleted = delete_icd_report_entry_for_medical_record_id(medical_record_id)
+    return vr_reports_deleted + icd_reports_deleted
+
+
+def create_reject_entry_dao(
+    batch_id: str,
+    medical_record_id: str,
+    **kwargs
+) -> dict:
+    """Create Reject Report for Rejected Medical Record"""
+    try:
+        reject_report = generate_reject_report_dao(
+            batch_id=batch_id,
+            medical_record_id=medical_record_id,
+            **kwargs
+        )
+        raw_report_entry = db[
+            REPORTING_REJECT_COLLECTION
+        ].find_one_and_update(
+            {
+                BATCH_ID: ObjectId(batch_id),
+                MEDICAL_RECORD_ID: ObjectId(medical_record_id)
+            },
+            {"$set": reject_report.as_dao_dic()},
+            upsert=True,
+            return_document=ReturnDocument.AFTER
+        )
+        return asdict(generate_reject_report_dao(**raw_report_entry))
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_reject_report_entries_by_batch_id(
+    batch_id: str
+) -> list:
+    """Get Reject Report Entry by Batch Id.
+
+        Args:
+            batch_id: Batch id
+
+        Returns:
+            list of Reject Report Entries
+        """
+    try:
+        batch_object_id = ObjectId(batch_id)
+        _filter = {BATCH_ID: batch_object_id}
+        raw_report_entry = db[
+            REPORTING_REJECT_COLLECTION
+        ].find(_filter)
+
+        return raw_report_entry
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)

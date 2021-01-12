@@ -7,6 +7,8 @@ from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
 
+from marshmallow import ValidationError
+
 from v2.errors import EntityNotFound
 from v2.reporting import reporting_v2_logger
 from v2.reporting.models import (
@@ -15,7 +17,8 @@ from v2.reporting.models import (
     save_icd_report_entry_dao, update_vr_report_entry_dao, update_icd_report_entry_dao,
     get_icd_report_entry_dao_by_encounter_id, get_vr_report_entry_dao_by_medical_record_id,
     get_icd_report_entry_dao_by_medical_record_id, delete_report_entries_daos_for_encounter_id,
-    get_vr_report_entry_dao_by_batch_id
+    get_vr_report_entry_dao_by_batch_id, delete_report_entries_daos_for_medical_record_id,
+    create_reject_entry_dao, get_reject_report_entries_by_batch_id
 )
 
 
@@ -53,6 +56,17 @@ class OutputReport:
     icd_code: str
     icd_code_page: str
     hhs_cc: str
+
+
+@dataclass
+class RejectReport:
+    """Reject Report"""
+    _id: str
+    batch_id: str
+    medical_record_id: str
+    file_name: str
+    page_count: str
+    reason: str
 
 
 @dataclass
@@ -135,6 +149,21 @@ def generate_output_report_entry(
         icd_code=icd_code,
         icd_code_page=icd_code_page,
         hhs_cc=hhs_cc
+    )
+
+
+def generate_reject_report(
+    _id: str,
+    batch_id: str,
+    medical_record_id: str,
+    **kwargs
+) -> RejectReport:
+    """Generate Reject Report"""
+    return RejectReport(
+        _id=_id,
+        batch_id=batch_id,
+        medical_record_id=medical_record_id,
+        **kwargs
     )
 
 
@@ -373,6 +402,42 @@ def save_encounter_report_icd_entry(
     return asdict(created_report)
 
 
+def create_reject_report(
+    medical_record_id: str,
+    reason: str,
+) -> RejectReport:
+    """Create Reject Report for a Medical Record
+
+    Args:
+        medical_record_id:
+        reason:
+
+    Returns:
+
+    """
+    from v2.medical_record.service import get_medical_record_by_id
+
+    medical_record = get_medical_record_by_id(medical_record_id)
+    batch_id = medical_record.batch_id
+    page_count = medical_record.total_pages
+    file_name = medical_record.medical_record_name
+
+    # Reason can not be None if Medical Record is not Rejected
+    if not medical_record.reject and not reason:
+        msg = f"Reason can not be None"
+        reporting_v2_logger.exception(msg)
+        raise ValidationError(msg)
+
+    reason = reason or medical_record.error.rationale
+    kwargs = {"reason": reason, "page_count": page_count, "file_name": file_name}
+    raw_reject_entry = create_reject_entry_dao(
+        batch_id,
+        medical_record_id,
+        **kwargs
+    )
+    return asdict(generate_reject_report(**raw_reject_entry))
+
+
 def create_vr_report_entry(
     encounter_id: str,
     status,
@@ -423,12 +488,11 @@ def create_icd_report_entry(
     return generate_icd_report_entry(**report_entry)
 
 
-def get_output_report_by_batch_id(batch_id: str, return_raw: bool = False) -> List:
+def get_output_report_by_batch_id(batch_id: str) -> List:
     """Get Output Report by Batch id
 
     Args:
         batch_id: Batch id
-        return_raw: Should return report as raw report
 
     Returns:
         List of reports
@@ -489,6 +553,24 @@ def get_output_report_by_batch_id(batch_id: str, return_raw: bool = False) -> Li
             )
 
     return report_for_batch
+
+
+def get_reject_report_by_batch_id(batch_id: str) -> List:
+    """Get Reject Report by Batch id
+
+    Args:
+        batch_id: Batch id
+
+    Returns:
+        List of reports
+    """
+    from v2.batch.service import get_batch_by_id
+    batch = get_batch_by_id(batch_id)
+
+    # One Reject Report per Rejected Medical Record
+    reject_entries_for_batch = get_reject_report_entries_by_batch_id(batch._id)
+
+    return [generate_reject_report(**reject_entry) for reject_entry in reject_entries_for_batch]
 
 
 def get_vr_report_entry_by_batch_id(
@@ -901,3 +983,44 @@ def delete_encounter_report_entry(
     deleted_count = delete_report_entries_daos_for_encounter_id(encounter_id)
 
     return True
+
+
+def delete_medical_record_report_entries(
+    medical_record_id: str
+) -> int:
+    """Delete reporting entry data for MedicalRecord
+
+    Args:
+        medical_record_id: Encounter id
+
+    Returns:
+        int
+    """
+    deleted_count = delete_report_entries_daos_for_medical_record_id(medical_record_id)
+
+    return deleted_count
+
+
+def reject_medical_record(
+    medical_record_id: str,
+    reason: str
+) -> RejectReport:
+    """Reject a Medical record.Delete Output Report data for
+
+    Delete vr and icd report data
+    Add Reject Report meta data
+
+    Args:
+        medical_record_id: Medical Record id
+        reason: reason for rejection
+
+    Returns:
+        Reject Report
+    """
+    deleted_count = delete_medical_record_report_entries(medical_record_id)
+    reject_report_entry = create_reject_report(
+        medical_record_id,
+        reason
+    )
+
+    return reject_report_entry

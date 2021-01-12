@@ -243,7 +243,7 @@ def dapr_create_encounter() -> Response:
     print("Dapr request to create Encounter", flush=True)
     print(request.json, flush=True)
     encounter = request.json
-    perform_icd_extraction = encounter.pop("performIcdExtraction", False)
+    perform_icd_extraction = encounter.pop("performIcdExtraction", True)
     request_schema = APIAddEncounterRequestSchema()
     response_schema = Encounter()
     validated_request = request_schema.load(encounter)

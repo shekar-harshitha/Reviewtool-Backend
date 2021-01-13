@@ -22,6 +22,7 @@ class LabelLocation:
     start_idx: int
     end_idx: int
     value: str = field(default='')
+    deleted: bool = field(default=False)
 
 
 @dataclass
@@ -52,14 +53,14 @@ def generate_label_location(
     page_id: str,
     start_idx,
     end_idx,
-    value=None
+    **kwargs
 ) -> LabelLocation:
     """Generate an instance of a LabelLocation data class"""
     return LabelLocation(
         page_id=str(page_id),
         start_idx=start_idx,
         end_idx=end_idx,
-        value=value
+        **kwargs
     )
 
 

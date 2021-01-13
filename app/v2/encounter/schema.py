@@ -15,6 +15,7 @@ class LabelLocation(CamelCaseSchema):
     start_idx = fields.Int(required=True)
     end_idx = fields.Int(required=True)
     value = fields.Str(required=False, allow_none=True)
+    deleted = fields.Boolean(default=False)
 
 
 class Label(CamelCaseSchema):

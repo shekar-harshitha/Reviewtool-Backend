@@ -1,5 +1,6 @@
 from datetime import timedelta, datetime
-from string import Template
+from string import Template, ascii_letters, digits
+from secrets import choice
 from typing import Dict
 from pymongo import errors
 import jwt
@@ -112,6 +113,20 @@ def send_email(username: str, user_email: str, password: str) -> None:
     mail.send(msg)
 
 
+def generate_secure_password(password_length: int) -> (str):
+    """
+    Generate secure password
+    Args:
+        password_length: int
+    
+    Returns: 
+        string
+    """
+    alphabet = ascii_letters + digits
+    password = ''.join(choice(alphabet) for i in range(password_length))
+    return password
+
+
 def forgot_password_response(request: Request) -> (str, int):
     """
     Get user email and password from Request object. Validates get user by email and update password
@@ -121,8 +136,7 @@ def forgot_password_response(request: Request) -> (str, int):
     which will have expiry time.
     Args:
         request: {
-            "email": "string",
-            "password": "string
+            "email": "string"
         }
 
     Returns:
@@ -150,7 +164,7 @@ def forgot_password_response(request: Request) -> (str, int):
             status.HTTP_403_FORBIDDEN
         )
 
-    password = request.json.get(const.PASSWORD)
+    password = generate_secure_password(const.PASSWORD_LENGTH)
     update_user_password_email(user_email, password)
     change_status_user({const.EMAIL: user_email}, const.INACTIVE)
 

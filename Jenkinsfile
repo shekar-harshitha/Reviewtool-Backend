@@ -92,10 +92,10 @@ pipeline {
             steps {
             	echo "Deploying"
                 script {
-                    if (env.ENV == 'uat5') {
-                        echo 'uat5'
-                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id 4ftv5femo4 --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat5.json'"
-                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id 4ftv5femo4 --stage-name uat5"
+                    if (env.ENV == 'uat') {
+                        echo 'uat'
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id bqd0a3sjo5 --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat.json'"
+                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id bqd0a3sjo5 --stage-name uat"
                     } else if (env.ENV == 'uat4') {
                         echo 'uat4'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat4.json'"

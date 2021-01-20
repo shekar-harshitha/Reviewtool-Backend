@@ -13,12 +13,14 @@ from v2.encounter.schema import (
     APIAddEncounterRequestSchema, APIIsEncounterValidRequestSchema, ListOfEncounters, Encounter,
     APIUpdateEncounterResponseSchema, APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
-    APIDeleteICDLabelRequestSchema, APIPutICDLabelRequestSchema
+    APIDeleteICDLabelRequestSchema, APIPutICDLabelRequestSchema,
+    APIDeleteICDLabelLocationRequestSchema
 )
 from v2.encounter.service import (
     create_encounter, get_encounters_by_medical_record_id, update_encounter_validation,
     get_encounter_by_id, update_encounter_labels, get_label_data_by_encounter_id,
-    delete_icd_label_on_encounter, update_icd_label_on_encounter, add_icd_label_on_encounter
+    delete_icd_label_on_encounter, update_icd_label_on_encounter, add_icd_label_on_encounter,
+    delete_icd_label_location_on_encounter
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -290,12 +292,23 @@ def delete_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     """
     request_schema = APIDeleteICDLabelRequestSchema()
     response_schema = Encounter()
-    validated_request = request_schema.load(request.json)
-    updated_encounter = delete_icd_label_on_encounter(
-        encounter_id,
-        label_id,
-        **validated_request
-    )
+    # if request has location values are present delete location
+    if request.json['location']:
+        request_schema = APIDeleteICDLabelLocationRequestSchema()
+        validated_request = request_schema.load(request.json)
+        updated_encounter = delete_icd_label_location_on_encounter(
+            encounter_id,
+            label_id,
+            **validated_request
+        )
+    else:
+        request_schema = APIDeleteICDLabelRequestSchema()
+        validated_request = request_schema.load(request.json)
+        updated_encounter = delete_icd_label_on_encounter(
+            encounter_id,
+            label_id,
+            **validated_request
+        )
     return make_response(response_schema.dump(updated_encounter), 200)
 
 

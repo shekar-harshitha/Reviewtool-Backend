@@ -697,6 +697,41 @@ def delete_icd_label_on_encounter(
     return encounter
 
 
+def delete_icd_label_location_on_encounter(
+    encounter_id: str,
+    label_id: str,
+    location: dict,
+) -> dict:
+    """Delete Location on Encounter ICD Label
+
+    Args:
+        encounter_id: Encounter id
+        label_id: Label id
+        location: raw Location dict
+
+    Returns:
+        Encounter
+    """
+    from v2.icd_model_mapping.service import get_icd_meta_data_by_id
+
+    encounter = get_encounter_by_id(encounter_id)
+
+    icd_label = get_icd_meta_data_by_id(label_id)
+    label_to_delete = encounter.get_label(icd_label._id, is_icd_label=True)
+    for _location in label_to_delete.locations:
+        # if location is deleted ignore it
+        if _location.deleted:
+            continue
+
+        # check if location should be deleted
+        if location['value'] == _location.value:
+            _location.deleted = True
+            break
+
+    update_encounter(encounter)
+    return asdict(encounter)
+
+
 def update_icd_label_on_encounter(
     encounter_id,
     current_label_id,

@@ -131,6 +131,11 @@ class APIDeleteICDLabelRequestSchema(CamelCaseSchema):
     comment = fields.Str(required=True, validate=must_not_be_blank)
 
 
+class APIDeleteICDLabelLocationRequestSchema(CamelCaseSchema):
+    """ICD Location to delete"""
+    location = fields.Nested(LabelLocation)
+
+
 class APIPutICDLabelRequestSchema(CamelCaseSchema):
     """Update Encounter's ICD Label Request Schema"""
     user_id = fields.Str(required=True, validate=must_not_be_blank)

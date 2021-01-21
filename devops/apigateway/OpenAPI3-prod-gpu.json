@@ -3,7 +3,7 @@
   "info": {
     "title": "prod-gpu-iquartic-workflow-backend-api",
     "description": "This is API for Workflow Microservice",
-    "version": "2021-01-21T04:16:17Z"
+    "version": "2020-06-24T20:58:26Z"
   },
   "servers": [
     {
@@ -24950,7 +24950,9 @@
         "Resource": "arn:aws:execute-api:us-east-1:829132655142:b63s9k6qth/prod-gpu/*/*",
         "Condition": {
           "IpAddress": {
-            "aws:SourceIp": "73.81.104.32/32"
+            "aws:SourceIp": [
+              "3.87.108.211/32",
+              "73.81.104.32/32"
             ]
           }
         }

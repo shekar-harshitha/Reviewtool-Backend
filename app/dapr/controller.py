@@ -12,6 +12,13 @@ from v2.batch.service import (
     create_batch,
     update_batch_by_batch_id
 )
+from v2.batch_status.schema import (
+    APIUpdateBatchStatusRequestSchema,
+    APIUpdateBatchStatusResponseSchema
+)
+from v2.batch_status.service import (
+    add_or_update_batch_status
+)
 from v2.medical_record.schema import (
     APIAddMedicalRecordRequestSchema,
     APIUpdateMedicalRecordRequestSchema,
@@ -126,6 +133,35 @@ def dapr_update_batch_by_batchid(batch_id: str) -> Response:
     response_schema = APIUpdateBatchResponseSchema()
     validated_request = request_schema.load(request.json)
     response_dict = update_batch_by_batch_id(batch_id=batch_id, **validated_request)
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+@dapr.route("/dapr-update-batch-status", methods=["PUT"])
+def dapr_update_batch_status() -> Response:
+    """
+    Create or Update Batch Status for an Batch
+    ---
+    put:
+        description: Update Status for an Batch.
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateBatchStatusRequestSchema
+        responses:
+            "200":
+                description: attestation id
+                content:
+                    application/json:
+                        schema: APIUpdateBatchStatusResponseSchema
+    """
+    print("Dapr request to update batch status", flush=True)
+    print(request.json, flush=True)
+    request_schema = APIUpdateBatchStatusRequestSchema()
+    response_schema = APIUpdateBatchStatusResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_dict = add_or_update_batch_status(
+        **validated_request
+    )
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
 

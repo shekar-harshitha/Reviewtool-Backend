@@ -14,10 +14,11 @@ from v2.batch.service import (
 )
 from v2.batch_status.schema import (
     APIUpdateBatchStatusRequestSchema,
-    APIUpdateBatchStatusResponseSchema
+    APIUpdateBatchStatusResponseSchema,
+    APIGetBatchStatusResponseSchema,
 )
 from v2.batch_status.service import (
-    add_or_update_batch_status
+    add_or_update_batch_status, get_batch_status_by_batch_id
 )
 from v2.medical_record.schema import (
     APIAddMedicalRecordRequestSchema,
@@ -61,6 +62,7 @@ from v2.medical_record_status.service import (
     update_medical_record_status_by_id
 )
 
+from v2.batch_status.constants import BATCH_STATUS
 from v2.label.constants import LABELS
 from v2.ocr.constants import PAGES
 from v2.label.schema import LabelMetaData, ListOfLabelMetaData
@@ -163,6 +165,36 @@ def dapr_update_batch_status() -> Response:
         **validated_request
     )
     validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+@dapr.route("/dapr-get-batch-status/<batch_id>", methods=["GET"])
+def dapr_get_batch_status(batch_id: str) -> Response:
+    """
+    Get BatchStatus objet by Batch id
+    ---
+    get:
+        description: Get BatchStatus objet by Batch id
+        parameters:
+            - name: batch_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: Batch Status Object
+                content:
+                    application/json:
+                        schema: APIGetBatchStatusResponseSchema
+    """
+    print("Dapr request to get batch status {}".format(batch_id), flush=True)
+    response_schema = APIGetBatchStatusResponseSchema()
+    response_dict = get_batch_status_by_batch_id(
+        batch_id,
+        return_raw=True
+    )
+    envelope = {BATCH_STATUS: response_dict}
+    validated_response = response_schema.dump(envelope)
     return make_response(validated_response, 200)
 
 

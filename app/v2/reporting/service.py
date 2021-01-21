@@ -428,7 +428,7 @@ def create_reject_report(
         reporting_v2_logger.exception(msg)
         raise ValidationError(msg)
 
-    reason = reason or medical_record.error.rationale
+    reason = reason or medical_record.error['rationale']
     kwargs = {"reason": reason, "page_count": page_count, "file_name": file_name}
     raw_reject_entry = create_reject_entry_dao(
         batch_id,

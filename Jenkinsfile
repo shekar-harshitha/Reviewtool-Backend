@@ -100,10 +100,10 @@ pipeline {
                         echo 'uat4'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat4.json'"
                         sh "aws apigateway --region us-east-1 create-deployment --rest-api-id ejnul6cm5i --stage-name uat4"
-                    } else if (env.ENV == 'uat2') {
-                        echo 'uat2'
-                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id xf1yjx5jk9 --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat2.json'"
-                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id xf1yjx5jk9 --stage-name uat2"
+                    } else if (env.ENV == 'prod-gpu') {
+                        echo 'prod-gpu'
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id b63s9k6qth --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-prod-gpu.json'"
+                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id b63s9k6qth --stage-name prod-gpu"
                     } else if (env.ENV == 'dev') {
                         echo 'dev'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id 4r30909v0e --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-dev.json'"

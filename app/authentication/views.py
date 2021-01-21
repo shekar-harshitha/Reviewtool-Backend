@@ -113,6 +113,20 @@ def send_email(username: str, user_email: str, password: str) -> None:
     mail.send(msg)
 
 
+def is_valid(password: str, special_char: str):
+    if len(password) < 8:
+        return False
+    if not any(c in password for c in special_char):
+        return False
+    if not any(c.isdigit() for c in password):
+        return False
+    if not any(c.islower() for c in password):
+        return False
+    if not any(c.isupper() for c in password):
+        return False
+    return True
+
+
 def generate_secure_password(password_length: int) -> (str):
     """
     Generate secure password
@@ -122,8 +136,11 @@ def generate_secure_password(password_length: int) -> (str):
     Returns: 
         string
     """
-    alphabet = ascii_letters + digits
-    password = ''.join(choice(alphabet) for i in range(password_length))
+    special_char = "~!@#$%^&*"
+    alphabet = ascii_letters + digits  + special_char
+    password = ''
+    while not is_valid(password, special_char):
+        password = "".join(choice(alphabet) for i in range(password_length))
     return password
 
 

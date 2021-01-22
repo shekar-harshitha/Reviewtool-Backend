@@ -136,10 +136,9 @@ def generate_secure_password(password_length: int) -> (str):
     Returns: 
         string
     """
-    special_char = "~!@#$%^&*"
-    alphabet = ascii_letters + digits  + special_char
+    alphabet = ascii_letters + digits  + const.SPECIAL_CHAR
     password = ''
-    while not is_valid(password, special_char):
+    while not is_valid(password, const.SPECIAL_CHAR):
         password = "".join(choice(alphabet) for i in range(password_length))
     return password
 
@@ -328,11 +327,6 @@ def add_user_response(request: Request):
                 "example": "oliver oliver",
                 "required": true
             },
-            "password": {
-                "type": "string",
-                "example": "12345",
-                "required": true
-            },
             "username": {
                 "type": "string",
                 "example": "Oliver",
@@ -390,6 +384,7 @@ def add_user_response(request: Request):
     """
     required = [const.USER_ROLE, const.USER_TYPE, const.EMAIL, const.PASSWORD, const.USERNAME]
     user_raw = request.json
+    user_raw[const.PASSWORD] = generate_secure_password(const.PASSWORD_LENGTH)
     if not all([user_raw.get(k) for k in required]):
         return make_response({ERROR: const.NO_REQUIRED_FIELD}, status.HTTP_400_BAD_REQUEST)
     try:

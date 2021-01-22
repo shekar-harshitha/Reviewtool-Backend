@@ -6,6 +6,7 @@ TOKEN_EXPIRE_DELTA = "TOKEN_EXPIRE_DELTA"
 TOKEN_EXPIRY_MINUTES = "token_expiration"
 PASSWORD = "password"
 PASSWORD_LENGTH = 15
+SPECIAL_CHAR = "~!@#$%^&*"
 CREATION_TIME = "account_created"
 EXPIRY_TIME = "expiry_time"
 UTF_8 = "UTF-8"

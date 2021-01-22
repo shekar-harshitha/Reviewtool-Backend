@@ -118,7 +118,6 @@ def generate_batch(
     if state_id is None:
         state_id = get_current_status(_id)
 
-
     return Batch(
         year=year,
         plan=plan,

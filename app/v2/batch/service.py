@@ -14,6 +14,9 @@ from v2.batch.models import (
     update_batch_dao,
     is_valid_batch_id, get_batches_by_batch_status_id,
 )
+from v2.batch_status.service import (
+    get_batch_status_by_batch_id,
+)
 from v2.errors import EntityNotFound
 from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record, \
     get_medical_records_by_batch_id_with_status, get_medical_record_by_id
@@ -50,6 +53,24 @@ class Batch:
     def update_metadata(self, metadata):
         """Update metadata on Batch"""
         self.metadata = metadata
+
+
+def get_current_status(batch_id):
+    """Get Current Status of Batch"""
+    try:
+        current_batch_status = get_batch_status_by_batch_id(
+            batch_id,
+            return_raw = True,
+            raise_exception = False
+        )
+    except:
+        current_batch_status = None
+
+    if current_batch_status is None:
+        from workflow.models import workflow_id_from_workflow_collection
+        return workflow_id_from_workflow_collection("New")["_id"]
+    else:
+        return current_batch_status['state_history'][0]['state']
 
 
 def generate_batch(
@@ -95,8 +116,7 @@ def generate_batch(
         # )
 
     if state_id is None:
-        from workflow.models import workflow_id_from_workflow_collection
-        state_id = workflow_id_from_workflow_collection("New")["_id"]
+        state_id = get_current_status(_id)
 
 
     return Batch(

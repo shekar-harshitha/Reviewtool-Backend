@@ -320,7 +320,6 @@ def update_medical_record_by_id(
     Returns:
         MedicalRecord id
     """
-    print("update_medical_record_by_id state_id {}".format(state_id), flush = True)
     medical_record = get_medical_record_by_id(
         medical_record_id
     )

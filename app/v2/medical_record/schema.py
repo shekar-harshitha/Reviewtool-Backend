@@ -29,6 +29,7 @@ class MedicalRecord(CamelCaseSchema):
     )
     comment = fields.Str(required=False)
     total_pages = fields.Int(required=False)
+    assignee = fields.Str(required=False)
     state_id = fields.Str(required=False)
     assigned_id = fields.Str(required=False)
     year = fields.Str(required=False)
@@ -58,6 +59,8 @@ class APIUpdateMedicalRecordRequestSchema(CamelCaseSchema):
     reject = fields.Boolean(required=False)
     error = fields.Nested(Error,required=False)
     confidence_score = fields.Float(required=False)
+    state_id = fields.Str(required=False)
+    assigned_id = fields.Str(required=False)
 
 
 class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):

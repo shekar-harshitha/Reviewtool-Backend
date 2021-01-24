@@ -19,6 +19,9 @@ from v2.attestation.models import (
 from v2.encounter_status.service import add_or_update_encounter_status
 from v2.errors import EntityNotFound
 from v2.label.service import Label
+from v2.medical_record.service import (
+    update_medical_record_by_id
+)
 
 
 @dataclass
@@ -124,6 +127,15 @@ def create_attestation(
             entity_id,
             valid_user_id
         )
+
+        # update medical record state id
+        try:
+            update_medical_record_by_id(
+                medical_record_id=entity_id,
+                state_id=workflow_status_id,
+            ) 
+        except:
+            print("Unable to update medical record {} state id {}".format(entity_id, workflow_status_id), flush=True)
 
     return attestation_ids
 
@@ -365,6 +377,12 @@ def create_missing_entity_attestation(
         medical_record_id,
         valid_user_id
     )
+
+    # update medical record state id
+    update_medical_record_by_id(
+        medical_record_id=medical_record_id,
+        state_id=workflow_id,
+    )  
 
     return attestation_id
 

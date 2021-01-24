@@ -476,6 +476,17 @@ def dapr_update_medical_record_status(workflow_status_id) -> Response:
         work_flow_id=workflow_status_id,
         **validated_request
     )
+    # update workflow state id or assignee id
+    if request.json['userId']:
+        update_medical_record_by_id(
+            medical_record_id=request.json['entityId'],
+            assigned_id=request.json['userId'],
+        )
+    else:
+        update_medical_record_by_id(
+            medical_record_id=request.json['entityId'],
+            state_id=workflow_status_id,
+        )
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
 

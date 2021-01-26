@@ -7,6 +7,7 @@ from flask import Blueprint, Response, request, make_response
 from flask_jwt_extended import jwt_required
 
 import constants as const
+from dapr.service import invoke_microservice_to_extract_icd_labels
 from manage import admin_required
 from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2, LABEL
 from v2.encounter.schema import (
@@ -60,6 +61,8 @@ def add_encounter() -> Response:
     validated_request = request_schema.load(request.json)
     response_dict = create_encounter(**validated_request)
     validated_response = response_schema.dump(response_dict)
+    invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", validated_response)
+    # invoke_microservice_to_extract_icd_labels("ner-icd-extraction", validated_response)
     return make_response(validated_response, 200)
 
 

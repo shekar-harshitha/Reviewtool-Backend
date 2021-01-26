@@ -58,7 +58,7 @@ def update_medical_record_status_request(workflow_status_id) -> Response:
         **validated_request
     )
     # update workflow state id or assignee id
-    if request.json['userId']:
+    if 'userId' in request.json:
         update_medical_record_by_id(
             medical_record_id=request.json['entityId'],
             assigned_id=request.json['userId'],

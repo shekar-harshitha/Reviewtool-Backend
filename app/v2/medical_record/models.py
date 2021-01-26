@@ -37,8 +37,8 @@ class MedicalRecord(DAOAbstract):
     reject: bool = field(default=False)
     error: dict = field(default_factory=dict)
     confidence_score: float = field(default=0)
-    state_id: str = field(default = None)
-    assigned_id: str = field(default = None)
+    state_id: ObjectId or str = field(default = None)
+    assigned_id: ObjectId or str = field(default = None)
 
 
 def generate_medical_record_dao(

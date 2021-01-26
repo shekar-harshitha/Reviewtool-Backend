@@ -339,10 +339,10 @@ def update_medical_record_by_id(
         medical_record.update_confidence_score(confidence_score)
 
     if state_id:
-        medical_record.update_state_id(state_id)
+        medical_record.update_state_id(ObjectId(state_id))
 
     if assigned_id:
-        medical_record.update_assigned_id(assigned_id)
+        medical_record.update_assigned_id(ObjectId(assigned_id))
 
     updated_medical_record = update_medical_record(medical_record)
 

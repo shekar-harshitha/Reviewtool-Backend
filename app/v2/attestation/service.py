@@ -20,7 +20,7 @@ from v2.encounter_status.service import add_or_update_encounter_status
 from v2.errors import EntityNotFound
 from v2.label.service import Label
 from v2.medical_record.service import (
-    update_medical_record_by_id
+    update_medical_record_by_id, start_icd_extraction
 )
 
 
@@ -136,6 +136,10 @@ def create_attestation(
             ) 
         except:
             print("Unable to update medical record {} state id {}".format(entity_id, workflow_status_id), flush=True)
+
+    if status == "VR Validation Complete":
+        # Start ICD extraction on entity_id {Medical Record Id}
+        start_icd_extraction(entity_id)
 
     return attestation_ids
 

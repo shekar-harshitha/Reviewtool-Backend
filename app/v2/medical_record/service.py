@@ -297,7 +297,6 @@ def get_medical_records_assigned_to_user(user_id: str) -> Generator:
         yield generate_medical_record(**medical_record)
 
 
-
 def update_medical_record_by_id(
     medical_record_id: str,
     comment: str = None,
@@ -453,3 +452,15 @@ def get_medical_record_pdf(medical_record_id: str) -> dict:
     # logic copied from patient.views.signed_url
     s3_bucket, s3_key, _ = get_bucket_and_key(s3_url)
     return create_presigned_url(s3_bucket, s3_key)
+
+
+def start_icd_extraction(medical_record_id: str):
+    """
+    Method that starts ICD extraction for given medical record id
+    Args:
+        medical_record_id: Medical Record Id
+
+    Returns:
+        TBD
+    """
+    pass

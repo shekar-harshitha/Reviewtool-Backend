@@ -161,7 +161,7 @@ def get_medical_records_all_medical_record_assigned_to_user_daos(user_id: str) -
     Returns:
         raw List of MedicalRecordDAO
     """
-    all_medical_records_assigned_to_user = db[MEDICAL_RECORD_COLLECTION].find({"assigned_id": user_id})
+    all_medical_records_assigned_to_user = db[MEDICAL_RECORD_COLLECTION].find({"assigned_id": ObjectId(user_id)})
 
     filtered_raw_medical_records = filter_medical_record_daos(all_medical_records_assigned_to_user)
 

@@ -108,6 +108,14 @@ class APIIsEncounterValidRequestSchema(CamelCaseSchema):
     is_valid = fields.Boolean(required=True)
 
 
+class APIGetEncounterResponseSchema(CamelCaseSchema):
+    """Update encounter Response Schema"""
+    get_status = fields.Bool(default=False)
+    get_details = fields.Bool(default=False)
+    get_vr_report_data = fields.Bool(default=False)
+    filter_non_valid = fields.Bool(default=False)
+
+
 class APIUpdateEncounterResponseSchema(CamelCaseSchema):
     """Update encounter Response Schema"""
     _id = fields.Str(required=True)

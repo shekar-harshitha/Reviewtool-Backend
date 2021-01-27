@@ -15,7 +15,7 @@ from v2.encounter.schema import (
     APIUpdateEncounterResponseSchema, APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
     APIDeleteICDLabelRequestSchema, APIPutICDLabelRequestSchema,
-    APIDeleteICDLabelLocationRequestSchema
+    APIDeleteICDLabelLocationRequestSchema, APIGetEncounterResponseSchema
 )
 from v2.encounter.service import (
     create_encounter, get_encounters_by_medical_record_id, update_encounter_validation,
@@ -124,13 +124,13 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
         security:
             - bearerAuth: []
     """
+    request_schema = APIGetEncounterResponseSchema()
     response_schema = ListOfEncounters()
+    validated_request = request_schema.load(request.values)
     encounters = get_encounters_by_medical_record_id(
         medical_record_id,
-        get_status=True,
-        get_details=True,
-        get_vr_report_data=True,
-        return_raw=True
+        return_raw=True,
+        ** validated_request
     )
     response_envelope = {ENCOUNTERS: encounters}
     validated_request = response_schema.dump(response_envelope)

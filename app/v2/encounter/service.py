@@ -424,6 +424,7 @@ def get_encounters_by_medical_record_id(
     get_status: bool = False,
     get_details: bool = False,
     get_vr_report_data: bool = False,
+    filter_non_valid: bool = False,
     return_raw: bool = False
 ) -> List[dict or Encounter]:
     """Get Encounters for a given MedicalRecord id.
@@ -433,6 +434,7 @@ def get_encounters_by_medical_record_id(
         get_status: get encounter status
         get_details: get encounter vr service details
         get_vr_report_data: get vr output report
+        filter_non_valid: Remove encounters with False is_valid filed
         return_raw: should return MedicalRecord as raw dict
 
     Returns:
@@ -445,6 +447,11 @@ def get_encounters_by_medical_record_id(
     encounters = []
     for encounter in raw_encounters:
         new_encounter = generate_encounter(**encounter)
+
+        if filter_non_valid:
+            if not new_encounter.is_valid:
+                continue
+
         if get_status:
             new_encounter.get_current_status()
 
@@ -454,10 +461,10 @@ def get_encounters_by_medical_record_id(
         if get_vr_report_data:
             new_encounter.get_vr_report_data()
 
-        encounters.append(new_encounter)
-
-    if return_raw:
-        return [asdict(encounter) for encounter in encounters]
+        if return_raw:
+            encounters.append(asdict(new_encounter))
+        else:
+            encounters.append(new_encounter)
 
     return encounters
 

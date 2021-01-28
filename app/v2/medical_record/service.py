@@ -468,9 +468,9 @@ def start_icd_extraction(medical_record_id: str):
     from dapr.service import invoke_microservice_to_extract_icd_labels
     import json
 
-    encounters = get_encounters_by_medical_record_id(medical_record_id, filter_non_valid=True, return_raw=True)
+    encounters = get_encounters_by_medical_record_id(medical_record_id, filter_non_valid=True)
 
-    encounter_ids = [encounter['Id'] for encounter in encounters]
+    encounter_ids = [str(encounter._id) for encounter in encounters]
     request_object = {
         "encounterIds": encounter_ids,
         "medicalRecordId": medical_record_id

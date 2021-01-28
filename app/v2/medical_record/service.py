@@ -466,13 +466,15 @@ def start_icd_extraction(medical_record_id: str):
     """
     from v2.encounter.service import get_encounters_by_medical_record_id
     from dapr.service import invoke_microservice_to_extract_icd_labels
+    import json
 
     encounters = get_encounters_by_medical_record_id(medical_record_id, filter_non_valid=True)
 
     encounter_ids = [encounter._id for encounter in encounters]
-    invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", {
+    request_object = {
         "encounterIds": encounter_ids,
         "medicalRecordId": medical_record_id
-        })
+        }
     medical_record_v2_logger.info(
-        f'Starting ICD extraction for MedicalRecord id:{medical_record_id}')
+        f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
+    invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", json.dumps(request_object, indent=4))

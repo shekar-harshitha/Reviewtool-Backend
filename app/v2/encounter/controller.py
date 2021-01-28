@@ -11,7 +11,8 @@ from dapr.service import invoke_microservice_to_extract_icd_labels
 from manage import admin_required
 from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2, LABEL
 from v2.encounter.schema import (
-    APIAddEncounterRequestSchema, APIIsEncounterValidRequestSchema, ListOfEncounters, Encounter,
+    APIAddEncounterRequestSchema, APIIsEncounterLabelValidRequestSchema, 
+    APIIsEncounterValidRequestSchema, ListOfEncounters, Encounter,
     APIUpdateEncounterResponseSchema, APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
     APIDeleteICDLabelRequestSchema, APIPutICDLabelRequestSchema,
@@ -210,7 +211,7 @@ def is_encounter_valid(encounter_id: str) -> Response:
         security:
             - bearerAuth: []
     """
-    request_schema = APIIsEncounterValidRequestSchema()
+    request_schema = APIIsEncounterLabelValidRequestSchema()
     response_schema = APIUpdateEncounterResponseSchema()
     validated_request = request_schema.load(request.json)
     updated_encounter_id = update_encounter_validation(

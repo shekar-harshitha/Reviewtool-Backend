@@ -103,7 +103,7 @@ class Encounter:
         try:
             requested_label = next(
                 label for label in labels
-                if (not label.deleted) and (str(label.label_id) == str(label_id))
+                if not label.deleted and label.is_valid is 'yes' and (str(label.label_id) == str(label_id))
             )
         except StopIteration:
             raise EntityNotFound(f'label_id: {label_id} does not exist for encounter: {self._id}')
@@ -449,7 +449,7 @@ def get_encounters_by_medical_record_id(
         new_encounter = generate_encounter(**encounter)
 
         if filter_non_valid:
-            if not new_encounter.is_valid:
+            if new_encounter.is_valid is 'no':
                 continue
 
         if get_status:
@@ -617,7 +617,6 @@ def validate_encounter_label(
         validate_schema = generate_label(
             valid_label_id,
             label_locations,
-            is_valid=False,
             deleted=False,
         )
 

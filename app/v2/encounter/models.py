@@ -33,7 +33,7 @@ class EncounterDAO(DAOAbstract):
     """EncounterDAO Object"""
     medical_record_id: ObjectId or str
     positions: PositionDAO
-    is_valid: bool = field(default=False)
+    is_valid: str = field(default=None)
     _id: ObjectId or str = field(default=-1)
     vr_recognition_labels: List[LabelDAO] = field(default_factory=list)
     vr_attestations: List[AttestationDAO] = field(default_factory=list)
@@ -64,7 +64,7 @@ def generate_encounter(
     positions: dict,
     vr_recognition_labels: List[dict] = None,
     confidence_score: float = 0,
-    is_valid: bool = False,
+    is_valid: str = None,
     vr_attestations: List[dict] = None,
     icd_recognition_labels: List[dict] = None,
     icd_attestations: List[dict] = None,
@@ -78,7 +78,7 @@ def generate_encounter(
         positions: PositionDAO as dict
         vr_recognition_labels: list of Labels DAO as dicts
         confidence_score: confidence score
-        is_valid: bool
+        is_valid: string "yes" or "no"
         vr_attestations:  list of AttestationDAO as dicts
         icd_recognition_labels: list of Labels DAO as dicts
         icd_attestations: list of AttestationDAO as dicts

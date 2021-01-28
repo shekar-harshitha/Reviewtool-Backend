@@ -48,7 +48,7 @@ class Encounter:
     _id: str
     medical_record_id: str
     positions: Position
-    is_valid: bool = field(default=False)
+    is_valid: str= field(default=None)
     vr_recognition_labels: List[Label] = field(default_factory=list)
     vr_attestations: List[Attestation] = field(default_factory=list)
     icd_recognition_labels: List[Label] = field(default_factory=list)
@@ -89,7 +89,7 @@ class Encounter:
 
         return self.vr_recognition_labels
 
-    def update_is_valid(self, is_valid: bool) -> bool:
+    def update_is_valid(self, is_valid: str) -> str:
         """Update is valid"""
         self.is_valid = is_valid
         return self.is_valid
@@ -162,7 +162,7 @@ def generate_encounter(
     medical_record_id: str,
     positions: dict,
     vr_recognition_labels: List[dict] = None,
-    is_valid: bool = False,
+    is_valid: str = None,
     vr_attestations: List[dict] = None,
     icd_recognition_labels: List[dict] = None,
     icd_attestations: List[dict] = None,
@@ -471,7 +471,7 @@ def get_encounters_by_medical_record_id(
 
 def update_encounter_validation(
     encounter_id: str,
-    is_valid: bool,
+    is_valid: str,
     label_id: str = None,
     is_icd_label: bool = False
 ) -> Encounter:

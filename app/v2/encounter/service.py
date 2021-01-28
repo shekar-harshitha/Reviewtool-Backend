@@ -103,7 +103,7 @@ class Encounter:
         try:
             requested_label = next(
                 label for label in labels
-                if not label.deleted and label.is_valid == 'yes' and (str(label.label_id) == str(label_id))
+                if not label.deleted and (str(label.label_id) == str(label_id))
             )
         except StopIteration:
             raise EntityNotFound(f'label_id: {label_id} does not exist for encounter: {self._id}')

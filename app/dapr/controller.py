@@ -12,6 +12,14 @@ from v2.batch.service import (
     create_batch,
     update_batch_by_batch_id
 )
+from v2.batch_status.schema import (
+    APIUpdateBatchStatusRequestSchema,
+    APIUpdateBatchStatusResponseSchema,
+    APIGetBatchStatusResponseSchema,
+)
+from v2.batch_status.service import (
+    add_or_update_batch_status, get_batch_status_by_batch_id
+)
 from v2.medical_record.schema import (
     APIAddMedicalRecordRequestSchema,
     APIUpdateMedicalRecordRequestSchema,
@@ -47,6 +55,14 @@ from v2.encounter.service import (
     get_encounter_by_id,
     update_encounter_labels
 )
+
+from v2.medical_record_status.schema import APIUpdateMedicalRecordStatusRequestSchema, \
+    APIUpdateMedicalRecordStatusResponseSchema
+from v2.medical_record_status.service import (
+    update_medical_record_status_by_id
+)
+
+from v2.batch_status.constants import BATCH_STATUS
 from v2.label.constants import LABELS
 from v2.ocr.constants import PAGES
 from v2.label.schema import LabelMetaData, ListOfLabelMetaData
@@ -55,13 +71,15 @@ from v2.label.service import get_all_labels_meta_data, get_label_meta_data
 from v2.icd_model_mapping.schema import ICDLabelRequest, ICDSingleLabelResponse
 from v2.icd_model_mapping.service import get_icd_label_meta_data
 
+from workflow.views import get_workflow_id
+
 dapr = Blueprint("dapr", __name__)
 
 
 @dapr.route("/dapr-save-batch", methods=["POST"])
 def dapr_save_batch_document() -> Response:
     """
-    This method receives batch data from OCR Microservice.
+    This method receives batch data from OCR Microservice to create Batch document.
     ---
     post:
         description: Create a Batch. optionally provide a list of Medical Record id to link.
@@ -77,7 +95,7 @@ def dapr_save_batch_document() -> Response:
                     application/json:
                         schema: APIAddBatchResponseSchema
     """
-    print("Request to save batch data from OCR Microservice")
+    print("Dapr request to create Batch", flush=True)
     request_schema = APIAddBatchRequestSchema()
     response_schema = APIAddBatchResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -112,12 +130,71 @@ def dapr_update_batch_by_batchid(batch_id: str) -> Response:
                     application/json:
                         schema: APIUpdateBatchResponseSchema
     """
-    print("Update batch by batch id")
+    print("Dapr request to update batch by ID {}".format(batch_id), flush=True)
     request_schema = APIUpdateBatchRequestSchema()
     response_schema = APIUpdateBatchResponseSchema()
     validated_request = request_schema.load(request.json)
     response_dict = update_batch_by_batch_id(batch_id=batch_id, **validated_request)
     validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+@dapr.route("/dapr-update-batch-status", methods=["PUT"])
+def dapr_update_batch_status() -> Response:
+    """
+    Create or Update Batch Status for an Batch
+    ---
+    put:
+        description: Update Status for an Batch.
+        requestBody:
+            content:
+                application/json:
+                    schema: APIUpdateBatchStatusRequestSchema
+        responses:
+            "200":
+                description: attestation id
+                content:
+                    application/json:
+                        schema: APIUpdateBatchStatusResponseSchema
+    """
+    print("Dapr request to update batch status", flush=True)
+    print(request.json, flush=True)
+    request_schema = APIUpdateBatchStatusRequestSchema()
+    response_schema = APIUpdateBatchStatusResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_dict = add_or_update_batch_status(
+        **validated_request
+    )
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+@dapr.route("/dapr-get-batch-status/<batch_id>", methods=["GET"])
+def dapr_get_batch_status(batch_id: str) -> Response:
+    """
+    Get BatchStatus objet by Batch id
+    ---
+    get:
+        description: Get BatchStatus objet by Batch id
+        parameters:
+            - name: batch_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: Batch Status Object
+                content:
+                    application/json:
+                        schema: APIGetBatchStatusResponseSchema
+    """
+    print("Dapr request to get batch status {}".format(batch_id), flush=True)
+    response_schema = APIGetBatchStatusResponseSchema()
+    response_dict = get_batch_status_by_batch_id(
+        batch_id,
+        return_raw=True
+    )
+    envelope = {BATCH_STATUS: response_dict}
+    validated_response = response_schema.dump(envelope)
     return make_response(validated_response, 200)
 
 
@@ -140,7 +217,7 @@ def dapr_save_medical_record() -> Response:
                     application/json:
                         schema: APIAddMedicalRecordResponseSchema
     """
-    print("Request to save Medical Record from OCR Microservice")
+    print("Dapr request to save Medical Record", flush=True)
     print(request.json, flush=True)
     request_schema = APIAddMedicalRecordRequestSchema()
     response_schema = APIAddMedicalRecordResponseSchema()
@@ -173,6 +250,7 @@ def dapr_update_medical_record(medical_record_id: str) -> Response:
                     application/json:
                         schema: APIUpdateMedicalRecordResponseSchema
     """
+    print("Dapr request to update Medical Record by ID {}".format(medical_record_id), flush=True)
     request_schema = APIUpdateMedicalRecordRequestSchema()
     response_schema = APIUpdateMedicalRecordResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -200,7 +278,7 @@ def dapr_create_ocr_page() -> Response:
                     application/json:
                         schema: APIAddOCRPageResponseSchema
     """
-    print("Request to create OCR page")
+    print("Dapr request to create OCR page", flush=True)
     request_schema = APIAddOCRPageRequestSchema()
     response_schema = APIAddOCRPageResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -230,15 +308,24 @@ def dapr_create_encounter() -> Response:
                     application/json:
                         schema: Encounter
     """
-    print("Request to create Encounter using data from Visit Recognition Microservice")
+    print("Dapr request to create Encounter", flush=True)
     print(request.json, flush=True)
+    encounter = request.json
+    # check if to perform icd extraction
+    perform_icd_extraction = encounter.pop("performIcdExtraction", True)
+    # check if last encounter
+    last_encounter = encounter.pop("last", False)
+    # create encounter
     request_schema = APIAddEncounterRequestSchema()
     response_schema = Encounter()
-    validated_request = request_schema.load(request.json)
+    validated_request = request_schema.load(encounter)
     response_dict = create_encounter(**validated_request)
     validated_response = response_schema.dump(response_dict)
-    invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", validated_response)
-    # invoke_microservice_to_extract_icd_labels("ner-icd-extraction", validated_response)
+    if perform_icd_extraction:
+        if last_encounter:
+            validated_response['last'] = True
+        invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", validated_response)
+        # invoke_microservice_to_extract_icd_labels("ner-icd-extraction", validated_response)
     return make_response(validated_response, 201)
 
 @dapr.route("/dapr-get-labels", methods=["GET"])
@@ -257,7 +344,7 @@ def dapr_get_labels() -> Response:
                     application/json:
                         schema: ListOfLabelMetaData
     """
-    print("Request to get all labels")
+    print("Dapr request to get all labels", flush=True)
     response_schema = ListOfLabelMetaData()
     raw_labels = get_all_labels_meta_data()
     response_envelope = {LABELS: raw_labels}
@@ -285,7 +372,7 @@ def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
                     application/json:
                         schema: APIAddOCRPageResponseSchema
     """
-    print("Request to get OCR Pages by encounter ID")
+    print("Dapr request to get OCR Pages by encounter ID {}".format(encounter_id), flush=True)
     response_schema = APIGetOCRPagesResponse()
     response_dict = get_ocr_pages_for_encounter_id(encounter_id)
     response_envelope = {PAGES: response_dict}
@@ -310,7 +397,8 @@ def get_icd_label_meta_data_request() -> Response:
                     application/json:
                         schema: ICDSingleLabelResponse
     """
-    print("Request to get UUID for ICD Label")
+    print("Dapr request to get UUID for ICD Label", flush=True)
+    print(request.json, flush=True)
     request_schema = ICDLabelRequest()
     response_schema = ICDSingleLabelResponse()
     validated_request = request_schema.load(request.json)
@@ -342,7 +430,7 @@ def add_icd_labels_to_encounter(encounter_id) -> Response:
                     application/json:
                         schema: APIUpdateEncounterLabelResponseSchema
     """
-    print("Update Encounter with ICD Labels")
+    print("Dapr request to update Encounter ID {} with ICD Labels".format(encounter_id), flush=True)
     print(request.json, flush=True)
     request_schema = APIUpdateEncounterLabelRequestSchema()
     response_schema = APIUpdateEncounterLabelResponseSchema()
@@ -355,22 +443,65 @@ def add_icd_labels_to_encounter(encounter_id) -> Response:
     return make_response(validated_response, 200)
 
 
-@dapr.route("/dapr-create-illegible-medical-record", methods=["POST"])
-def dapr_save_illegible_medical_record() -> Response:
+@dapr.route("/dapr-update-medical-record-status/<workflow_status_id>", methods=["PUT"])
+def dapr_update_medical_record_status(workflow_status_id) -> Response:
     """
-    Add illegible Medical Record data to database from OCR Microservice.
+    Update Status for Medical Record
     ---
-    post:
-        description: Add a  illegible MedicalRecord information to the database.
-        parameters: []
+    put:
+        description: Update Status for a Medical Record.
+        parameters:
+            - name: workflow_status_id
+              in: path
+              required: true
+              schema:
+                type: string
         requestBody:
             content:
-                application/json
+                application/json:
+                    schema: APIUpdateMedicalRecordStatusRequestSchema
         responses:
             "200":
+                description: created batch data
                 content:
-                    application/json
+                    application/json:
+                        schema: APIUpdateMedicalRecordStatusResponseSchema
     """
-    print("Request to save illegible Medical Record infor from OCR Microservice")
+    print("Dapr request to update medical record status {}".format(workflow_status_id), flush=True)
     print(request.json, flush=True)
-    return json.dumps({'success': True}), 200, {'ContentType': 'application/json'}
+    request_schema = APIUpdateMedicalRecordStatusRequestSchema()
+    response_schema = APIUpdateMedicalRecordStatusResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_dict = update_medical_record_status_by_id(
+        work_flow_id=workflow_status_id,
+        **validated_request
+    )
+    # update workflow state id or assignee id
+    update_medical_record_by_id(
+        medical_record_id=request.json['entityId'],
+        state_id=workflow_status_id,
+    )
+        
+    validated_response = response_schema.dump(response_dict)
+    return make_response(validated_response, 200)
+
+
+@dapr.route("/dapr-get-workflow-id/<label>", methods=["GET"])
+def dapr_get_workflow_id_for_label(label):
+    """
+    Get workflow id by label.
+    ---
+    get:
+        description: Get workflow id by label
+        requestBody:{}
+        responses:
+            "200":
+                description: workflow id
+                content:
+                    application/json:  
+                        {
+                            "workflow_object_id": ""
+                        }
+    """
+    print("Dapr request to get workflow id for label \"{}\"".format(label), flush=True)
+    return get_workflow_id(label)

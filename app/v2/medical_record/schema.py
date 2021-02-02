@@ -16,6 +16,7 @@ class Error(CamelCaseSchema):
     rationale = fields.Str(required=True, validate=must_not_be_blank)
     error_ratio = fields.Float(required=True)
 
+
 class MedicalRecord(CamelCaseSchema):
     """MedicalRecord Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
@@ -28,6 +29,7 @@ class MedicalRecord(CamelCaseSchema):
     )
     comment = fields.Str(required=False)
     total_pages = fields.Int(required=False)
+    assignee = fields.Str(required=False)
     state_id = fields.Str(required=False)
     assigned_id = fields.Str(required=False)
     year = fields.Str(required=False)
@@ -36,6 +38,7 @@ class MedicalRecord(CamelCaseSchema):
     priority = fields.Str(required=False)
     reject = fields.Boolean(required=False, default=False)
     error = fields.Nested(Error,required=False)
+    confidence_score = fields.Float(required=False)
 
 
 class APIAddMedicalRecordRequestSchema(CamelCaseSchema):
@@ -55,6 +58,9 @@ class APIUpdateMedicalRecordRequestSchema(CamelCaseSchema):
     comment = fields.Str(required=False)
     reject = fields.Boolean(required=False)
     error = fields.Nested(Error,required=False)
+    confidence_score = fields.Float(required=False)
+    state_id = fields.Str(required=False)
+    assigned_id = fields.Str(required=False)
 
 
 class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):

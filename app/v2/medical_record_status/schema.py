@@ -13,6 +13,8 @@ class APIUpdateMedicalRecordStatusRequestSchema(CamelCaseSchema):
     """Add MedicalRecord Request Schema"""
     entity_id = fields.Str(required=True, validate=must_not_be_blank)
     user_id = fields.Str(required=False)
+    # reason will only be viewed when status is Rejected
+    reason: str = fields.Str(required=False)
 
 
 class APIUpdateMedicalRecordStatusResponseSchema(CamelCaseSchema):

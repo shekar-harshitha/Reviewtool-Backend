@@ -36,9 +36,9 @@ class EncounterStatusDAO(DAOAbstract):
 
 
 def generate_encounter_state_history_dao(
-    state: str or ObjectId,
-    time_stamp: datetime = None,
-    **kwargs
+        state: str or ObjectId,
+        time_stamp: datetime = None,
+        **kwargs
 ) -> EncounterStateHistoryDAO:
     """Generate EncounterStateHistoryDAO object
 
@@ -59,10 +59,10 @@ def generate_encounter_state_history_dao(
 
 
 def generate_encounter_status_dao(
-    encounter_id: str,
-    state_history: List[dict],
-    _id: str or ObjectId = None,
-    **kwargs,
+        encounter_id: str,
+        state_history: List[dict],
+        _id: str or ObjectId = None,
+        **kwargs,
 ) -> EncounterStatusDAO:
     """Generate a State MedicalRecordStatusDAO
 
@@ -93,9 +93,10 @@ def get_current_encounter_status(raw_encounter_status: dict) -> dict:
     Returns:
         EncounterStatusDAO
     """
-    def reduce_by_time(
-        state_history_1: EncounterStateHistoryDAO,
-        state_history_2: EncounterStateHistoryDAO
+
+    def filter_by_time(
+            state_history_1: EncounterStateHistoryDAO,
+            state_history_2: EncounterStateHistoryDAO
     ) -> EncounterStateHistoryDAO:
         """
 
@@ -119,15 +120,15 @@ def get_current_encounter_status(raw_encounter_status: dict) -> dict:
 
     encounter_state_history_list = encounter_status_dao.state_history
 
-    current_state_history = reduce(
-        reduce_by_time,
+    current_state_history = filter(
+        filter_by_time,
         encounter_state_history_list
     )
 
     # remove old state history object
     encounter_status_dao = asdict(encounter_status_dao)
     del encounter_status_dao['state_history']
-    encounter_status_dao['state_history'] = [asdict(current_state_history)]
+    encounter_status_dao['state_history'] = [current_state_history]
 
     return encounter_status_dao
 
@@ -156,7 +157,7 @@ def get_encounter_status_doa_by_id(_id: str) -> dict or None:
 
 
 def get_encounter_status_doa_by_encounter_id(
-    encounter_id: str
+        encounter_id: str
 ) -> dict or None:
     """ Get EncounterStatusDAO from the encounterStatus collection by Encounter id.
 
@@ -174,7 +175,15 @@ def get_encounter_status_doa_by_encounter_id(
         ].find_one(_filter)
 
         if raw_encounter_status:
-            return get_current_encounter_status(raw_encounter_status)
+            return asdict(
+                generate_encounter_status_dao(
+                    **{
+                        **raw_encounter_status,
+                        "state_history": sorted(
+                            raw_encounter_status["state_history"], key=lambda x: x["time_stamp"])
+                    }
+                )
+            )
 
         return None
     except Exception as error:
@@ -182,9 +191,9 @@ def get_encounter_status_doa_by_encounter_id(
 
 
 def update_encounter_status_dao(
-    _id: str,
-    encounter_id: str,
-    state_history: list,
+        _id: str,
+        encounter_id: str,
+        state_history: list,
 ) -> str or None:
     """
     Update the status object for an Encounter.
@@ -223,7 +232,7 @@ def update_encounter_status_dao(
 
 
 def add_encounter_status(
-    encounter_status: dict,
+        encounter_status: dict,
 ) -> str:
     """Add EncounterStatusDAO to the encounter status collection
 

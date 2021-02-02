@@ -7,26 +7,22 @@ from flask import Blueprint, Response, request, make_response
 from flask_jwt_extended import jwt_required
 
 import constants as const
+from dapr.service import invoke_microservice_to_extract_icd_labels
 from manage import admin_required
 from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2, LABEL
 from v2.encounter.schema import (
-    APIAddEncounterRequestSchema,
-    APIIsEncounterValidRequestSchema,
-    ListOfEncounters,
-    Encounter,
-    APIUpdateEncounterResponseSchema,
-    APIUpdateEncounterLabelRequestSchema,
+    APIAddEncounterRequestSchema, APIIsEncounterLabelValidRequestSchema, 
+    APIIsEncounterValidRequestSchema, ListOfEncounters, Encounter,
+    APIUpdateEncounterResponseSchema, APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
-    APIDeleteICDLabelRequestSchema, APIDeleteICDLabelResponseSchema, APIPutICDLabelRequestSchema
+    APIDeleteICDLabelRequestSchema, APIPutICDLabelRequestSchema,
+    APIDeleteICDLabelLocationRequestSchema, APIGetEncounterResponseSchema
 )
 from v2.encounter.service import (
-    create_encounter,
-    get_encounters_by_medical_record_id,
-    update_encounter_validation,
-    get_encounter_by_id,
-    update_encounter_labels,
-    get_label_data_by_encounter_id,
-    delete_icd_label_on_encounter, update_icd_label_on_encounter, add_icd_label_on_encounter
+    create_encounter, get_encounters_by_medical_record_id, update_encounter_validation,
+    get_encounter_by_id, update_encounter_labels, get_label_data_by_encounter_id,
+    delete_icd_label_on_encounter, update_icd_label_on_encounter, add_icd_label_on_encounter,
+    delete_icd_label_location_on_encounter
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -96,7 +92,7 @@ def get_encounter_by_id_request(encounter_id: str) -> Response:
             - bearerAuth: []
     """
     response_schema = Encounter()
-    encounters = get_encounter_by_id(encounter_id, return_raw=True)
+    encounters = get_encounter_by_id(encounter_id, get_status=True, return_raw=True)
     validated_request = response_schema.dump(encounters)
     return make_response(validated_request, 200)
 
@@ -127,8 +123,14 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
         security:
             - bearerAuth: []
     """
+    request_schema = APIGetEncounterResponseSchema()
     response_schema = ListOfEncounters()
-    encounters = get_encounters_by_medical_record_id(medical_record_id, return_raw=True)
+    validated_request = request_schema.load(request.values)
+    encounters = get_encounters_by_medical_record_id(
+        medical_record_id,
+        return_raw=True,
+        ** validated_request
+    )
     response_envelope = {ENCOUNTERS: encounters}
     validated_request = response_schema.dump(response_envelope)
     return make_response(validated_request, 200)
@@ -209,7 +211,7 @@ def is_encounter_valid(encounter_id: str) -> Response:
         security:
             - bearerAuth: []
     """
-    request_schema = APIIsEncounterValidRequestSchema()
+    request_schema = APIIsEncounterLabelValidRequestSchema()
     response_schema = APIUpdateEncounterResponseSchema()
     validated_request = request_schema.load(request.json)
     updated_encounter_id = update_encounter_validation(
@@ -292,12 +294,23 @@ def delete_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     """
     request_schema = APIDeleteICDLabelRequestSchema()
     response_schema = Encounter()
-    validated_request = request_schema.load(request.json)
-    updated_encounter = delete_icd_label_on_encounter(
-        encounter_id,
-        label_id,
-        **validated_request
-    )
+    # if request has location values are present delete location
+    if request.json['location']:
+        request_schema = APIDeleteICDLabelLocationRequestSchema()
+        validated_request = request_schema.load(request.json)
+        updated_encounter = delete_icd_label_location_on_encounter(
+            encounter_id,
+            label_id,
+            **validated_request
+        )
+    else:
+        request_schema = APIDeleteICDLabelRequestSchema()
+        validated_request = request_schema.load(request.json)
+        updated_encounter = delete_icd_label_on_encounter(
+            encounter_id,
+            label_id,
+            **validated_request
+        )
     return make_response(response_schema.dump(updated_encounter), 200)
 
 

@@ -13,6 +13,9 @@ from v2.medical_record_status.schema import APIUpdateMedicalRecordStatusRequestS
 from v2.medical_record_status.service import (
     update_medical_record_status_by_id
 )
+from v2.medical_record.service import (
+    update_medical_record_by_id
+)
 from v2.medical_record_status.constants import MEDICAL_RECORD_STATUS_V2
 
 medical_record_status = Blueprint(MEDICAL_RECORD_STATUS_V2, __name__)
@@ -20,7 +23,6 @@ medical_record_status = Blueprint(MEDICAL_RECORD_STATUS_V2, __name__)
 
 @medical_record_status.route("/<workflow_status_id>", methods=[const.PUT])
 @jwt_required
-@admin_required
 def update_medical_record_status_request(workflow_status_id) -> Response:
     """
     Update Status for Medical Record
@@ -55,5 +57,17 @@ def update_medical_record_status_request(workflow_status_id) -> Response:
         work_flow_id=workflow_status_id,
         **validated_request
     )
+    # update workflow state id or assignee id
+    if 'userId' in request.json:
+        update_medical_record_by_id(
+            medical_record_id=request.json['entityId'],
+            assigned_id=request.json['userId'],
+        )
+    else:
+        update_medical_record_by_id(
+            medical_record_id=request.json['entityId'],
+            state_id=workflow_status_id,
+        )
+        
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)

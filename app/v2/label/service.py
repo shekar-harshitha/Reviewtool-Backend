@@ -22,6 +22,7 @@ class LabelLocation:
     start_idx: int
     end_idx: int
     value: str = field(default='')
+    deleted: bool = field(default=False)
 
 
 @dataclass
@@ -29,10 +30,10 @@ class Label:
     """Encounter Label Object"""
     label_id: str
     locations: List[LabelLocation]
-    is_valid: bool = field(default=False)
+    is_valid: str = field(default=None)
     deleted: bool = field(default=False)
 
-    def update_is_valid(self: Type[T], is_valid: bool) -> T:
+    def update_is_valid(self: Type[T], is_valid: str) -> T:
         self.is_valid = is_valid
         return self
 
@@ -52,14 +53,14 @@ def generate_label_location(
     page_id: str,
     start_idx,
     end_idx,
-    value=None
+    **kwargs
 ) -> LabelLocation:
     """Generate an instance of a LabelLocation data class"""
     return LabelLocation(
         page_id=str(page_id),
         start_idx=start_idx,
         end_idx=end_idx,
-        value=value
+        **kwargs
     )
 
 
@@ -67,7 +68,7 @@ def generate_label(
     label_id: str,
     locations: list,
     deleted: bool = None,
-    is_valid: bool = None,
+    is_valid: str = None,
 ) -> Label:
     """Generate an instance of a Label data class"""
     return Label(

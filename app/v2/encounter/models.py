@@ -33,12 +33,13 @@ class EncounterDAO(DAOAbstract):
     """EncounterDAO Object"""
     medical_record_id: ObjectId or str
     positions: PositionDAO
-    is_valid: bool = field(default=False)
+    is_valid: str = field(default=None)
     _id: ObjectId or str = field(default=-1)
     vr_recognition_labels: List[LabelDAO] = field(default_factory=list)
     vr_attestations: List[AttestationDAO] = field(default_factory=list)
     icd_recognition_labels: List[LabelDAO] = field(default_factory=list)
     icd_attestations: List[AttestationDAO] = field(default_factory=list)
+    confidence_score: float = field(default=0)
 
 
 def generate_position(start_page: dict, end_page: dict) -> PositionDAO:
@@ -62,19 +63,22 @@ def generate_encounter(
     medical_record_id: str,
     positions: dict,
     vr_recognition_labels: List[dict] = None,
-    is_valid: bool = False,
+    confidence_score: float = 0,
+    is_valid: str = None,
     vr_attestations: List[dict] = None,
     icd_recognition_labels: List[dict] = None,
     icd_attestations: List[dict] = None,
     _id: str = -1,
+    **kwargs
 ) -> EncounterDAO:
     """Generate EncounterDAO
 
     Args:
         medical_record_id: database id
         positions: PositionDAO as dict
-        is_valid: bool
         vr_recognition_labels: list of Labels DAO as dicts
+        confidence_score: confidence score
+        is_valid: string "yes" or "no"
         vr_attestations:  list of AttestationDAO as dicts
         icd_recognition_labels: list of Labels DAO as dicts
         icd_attestations: list of AttestationDAO as dicts
@@ -82,7 +86,6 @@ def generate_encounter(
 
     Returns:
         EncounterDAO
-
     """
     if not vr_recognition_labels:
         vr_recognition_labels = []
@@ -108,20 +111,23 @@ def generate_encounter(
         icd_attestations=[
             generate_attestation_dao(**attestation) for attestation in icd_attestations
         ],
+        confidence_score=confidence_score,
         _id=_id
     )
 
 
 def add_encounter(
         medical_record_id: str,
+        confidence_score: float,
         encounter_start_page: dict,
         encounter_end_page: dict,
-        vr_recognition_labels: List[dict]
+        vr_recognition_labels: List[dict],
 ) -> str:
     """Add Encounter to the encounter collection
 
     Args:
         medical_record_id: MedicalRecord id
+        confidence_score: VR confidence score threshold
         encounter_start_page: Encounter_Start Label dict representation
         encounter_end_page: Encounter_End Label dict representation
         vr_recognition_labels: list of Labels dict representation
@@ -136,7 +142,8 @@ def add_encounter(
                 START_PAGE: encounter_start_page,
                 END_PAGE: encounter_end_page
             },
-            vr_recognition_labels
+            vr_recognition_labels,
+            confidence_score
         )
         raw_encounter = encounter_dao.as_dao_dic()
         encounter_entry = db[

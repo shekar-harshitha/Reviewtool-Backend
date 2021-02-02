@@ -20,7 +20,7 @@ from v2.label.service import (
     get_id_for_label_name,
 )
 from v2.label.models import is_valid_label_id, get_id_for_label_by_label_name
-from v2.medical_record.schema import MedicalRecord
+from v2.medical_record.service import MedicalRecord, get_medical_record_by_id
 from v2.encounter.constants import (
     NOT_FOUND,
     PAGE_NUMBER,
@@ -48,11 +48,19 @@ class Encounter:
     _id: str
     medical_record_id: str
     positions: Position
-    is_valid: bool = field(default=False)
+    is_valid: str= field(default=None)
     vr_recognition_labels: List[Label] = field(default_factory=list)
     vr_attestations: List[Attestation] = field(default_factory=list)
     icd_recognition_labels: List[Label] = field(default_factory=list)
     icd_attestations: List[Attestation] = field(default_factory=list)
+    confidence_score: float = field(default=0)
+    # The below keys are populated when we call the get_current_status method
+    state_id: str = field(default=-1)
+    assigned_id: str = field(default=-1)
+    # The below keys are populated when we call the get_details method
+    details: dict = field(default=dict)
+    # The below keys are populated when we call the get_vr_report_data method
+    vr_report: dict = field(default=dict)
 
     @property
     def get_position_page_id(self) -> (str, str):
@@ -81,7 +89,7 @@ class Encounter:
 
         return self.vr_recognition_labels
 
-    def update_is_valid(self, is_valid: bool) -> bool:
+    def update_is_valid(self, is_valid: str) -> str:
         """Update is valid"""
         self.is_valid = is_valid
         return self.is_valid
@@ -95,7 +103,7 @@ class Encounter:
         try:
             requested_label = next(
                 label for label in labels
-                if (not label.deleted) and (str(label.label_id) == str(label_id))
+                if not label.deleted and (str(label.label_id) == str(label_id))
             )
         except StopIteration:
             raise EntityNotFound(f'label_id: {label_id} does not exist for encounter: {self._id}')
@@ -113,16 +121,53 @@ class Encounter:
 
         return True
 
+    def get_current_status(self):
+        """Get Current Status of Encounter"""
+        from v2.encounter_status.service import get_encounter_status_by_encounter_id, \
+            add_or_update_encounter_status
+        from workflow.models import workflow_id_from_workflow_collection
+        current_encounter_status = get_encounter_status_by_encounter_id(
+            self._id,
+            raise_exception=False
+        )
+
+        # hack to check if encounter has status if it does not create it.
+        if current_encounter_status is None:
+            new_workflow_id = workflow_id_from_workflow_collection("New")["_id"]
+            # hack for old data if this method fails retry.
+            workflow_status = add_or_update_encounter_status(new_workflow_id, self._id)
+            assert(str(workflow_status["state_history"][0]["state"]) == str(new_workflow_id))
+            workflow_id = new_workflow_id
+        else:
+            workflow_id = current_encounter_status.get_current_state().state
+
+        self.state_id = workflow_id
+        return self
+
+    def get_details(self):
+        """Get encounter VR details Current Status of Encounter"""
+        medical_record = get_medical_record_by_id(self.medical_record_id)
+        self.details = get_vr_meta_data(self, medical_record)
+        return self
+
+    def get_vr_report_data(self):
+        """Get encounter VR Report details Current Status of Encounter"""
+        from v2.reporting.service import get_vr_report_entry_by_encounter_id
+
+        self.vr_report = get_vr_report_entry_by_encounter_id(self._id, raise_exception=False)
+        return self
+
 
 def generate_encounter(
     medical_record_id: str,
     positions: dict,
     vr_recognition_labels: List[dict] = None,
-    is_valid: bool = False,
+    is_valid: str = None,
     vr_attestations: List[dict] = None,
     icd_recognition_labels: List[dict] = None,
     icd_attestations: List[dict] = None,
     _id: str = -1,
+    **kwargs
 ) -> Encounter:
     """Generate Encounter"""
     if not vr_recognition_labels:
@@ -145,12 +190,14 @@ def generate_encounter(
         vr_attestations=[generate_attestation(**attestation) for attestation in vr_attestations],
         icd_recognition_labels=[generate_label(**label) for label in icd_recognition_labels],
         icd_attestations=[generate_attestation(**attestation) for attestation in icd_attestations],
-        _id=_id
+        _id=_id,
+        **kwargs
     )
 
 
 def create_encounter(
     medical_record_id: str,
+    confidence_score: float,
     vr_recognition_labels: List[dict] = list
 ) -> dict:
     """Create an encounter.
@@ -171,7 +218,6 @@ def create_encounter(
 
     TODO: 23209 clean up exception handling
     """
-    from v2.medical_record.service import get_medical_record_by_id
     from workflow.models import workflow_id_from_workflow_collection
     from v2.encounter_status.service import add_or_update_encounter_status
     from v2.reporting.service import create_vr_report_entry
@@ -194,6 +240,7 @@ def create_encounter(
 
     encounter_id = add_encounter(
         medical_record._id,
+        confidence_score,
         asdict(encounter_start_page_label),
         asdict(encounter_end_page_label),
         [asdict(label) for label in validated_labels]
@@ -266,6 +313,49 @@ def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dic
     return vr_service_data
 
 
+def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> List:
+    """Get ICD Service meta data from Encounter
+
+    Args:
+        encounter: Encounter to extract data from
+        medical_record: MedicalRecord  to extract data from
+
+    Returns:
+        dict
+    """
+    from v2.ocr.service import get_ocr_page_number
+    from v2.icd_model_mapping.service import get_icd_meta_data_by_id
+
+    icd_service_data = []
+    icd_labels = encounter.get_labels(is_icd_labels=True)
+
+    for icd_label in icd_labels:
+        if icd_label.deleted:
+            continue
+        # TODO select active or highest confidence locations
+        current_location = icd_label.locations[0]
+        # get ocr page number
+        ocr_page_number = get_ocr_page_number(current_location.page_id)
+        icd_label_meta_data = get_icd_meta_data_by_id(icd_label.label_id)
+        icd_code = icd_label_meta_data.icd_code
+        cc = icd_label_meta_data.cc
+        hcc_found = True
+
+        data = {
+            "batch_id": medical_record.batch_id,
+            "medical_record_id": medical_record._id,
+            "file_name": medical_record.medical_record_name,
+            "icd_code": icd_code,
+            "icd_code_page": ocr_page_number,
+            "hhs_cc": cc,
+            "hcc_found": hcc_found,
+        }
+
+        icd_service_data.append(data)
+
+    return icd_service_data
+
+
 def get_label_data(encounter: Encounter, label_name: str, is_icd_code: bool = False) -> dict:
     """Get Label data from encounter and handle exception.
 
@@ -303,12 +393,13 @@ def get_label_data(encounter: Encounter, label_name: str, is_icd_code: bool = Fa
     return label_data
 
 
-def get_encounter_by_id(_id: str, return_raw: bool = False) -> Encounter or dict:
+def get_encounter_by_id(_id: str, return_raw: bool = False, get_status=False) -> Encounter or dict:
     """Get encounter by id.
 
     Args:
         _id: Encounter id
         return_raw: return as dict
+        get_status: get status of encounter
 
     Returns:
         Encounter
@@ -318,6 +409,10 @@ def get_encounter_by_id(_id: str, return_raw: bool = False) -> Encounter or dict
         raise EntityNotFound(f"Encounter id: {_id} does not exist")
 
     encounter = generate_encounter(**encounter_raw)
+
+    if get_status:
+        encounter.get_current_status()
+
     if return_raw:
         return asdict(encounter)
 
@@ -326,36 +421,57 @@ def get_encounter_by_id(_id: str, return_raw: bool = False) -> Encounter or dict
 
 def get_encounters_by_medical_record_id(
     medical_record_id: str,
+    get_status: bool = False,
+    get_details: bool = False,
+    get_vr_report_data: bool = False,
+    filter_non_valid: bool = False,
     return_raw: bool = False
 ) -> List[dict or Encounter]:
     """Get Encounters for a given MedicalRecord id.
 
     Args:
         medical_record_id: MedicalRecord id
+        get_status: get encounter status
+        get_details: get encounter vr service details
+        get_vr_report_data: get vr output report
+        filter_non_valid: Remove encounters with False is_valid filed
         return_raw: should return MedicalRecord as raw dict
 
     Returns:
         list of Encounters belonging to a given MedicalRecord.
     """
-    from v2.medical_record.models import is_valid_medical_record_id
+    medical_record = get_medical_record_by_id(medical_record_id)
 
-    if is_valid_medical_record_id(medical_record_id, raise_exception=True):
-        raw_encounters = get_encounter_daos_by_medical_record_id(medical_record_id)
+    raw_encounters = get_encounter_daos_by_medical_record_id(medical_record._id)
+
+    encounters = []
+    for encounter in raw_encounters:
+        new_encounter = generate_encounter(**encounter)
+
+        if filter_non_valid:
+            if new_encounter.is_valid == 'no':
+                continue
+
+        if get_status:
+            new_encounter.get_current_status()
+
+        if get_details:
+            new_encounter.get_details()
+
+        if get_vr_report_data:
+            new_encounter.get_vr_report_data()
+
         if return_raw:
-            return [
-                asdict(Encounter(**encounter)) for encounter in raw_encounters
-            ]
+            encounters.append(asdict(new_encounter))
+        else:
+            encounters.append(new_encounter)
 
-        return [
-            generate_encounter(**encounter) for encounter in raw_encounters
-        ]
-
-    raise Exception
+    return encounters
 
 
 def update_encounter_validation(
     encounter_id: str,
-    is_valid: bool,
+    is_valid: str,
     label_id: str = None,
     is_icd_label: bool = False
 ) -> Encounter:
@@ -501,7 +617,6 @@ def validate_encounter_label(
         validate_schema = generate_label(
             valid_label_id,
             label_locations,
-            is_valid=False,
             deleted=False,
         )
 
@@ -586,6 +701,41 @@ def delete_icd_label_on_encounter(
     deleted_label = label_to_delete.update_deleted(True)
     update_encounter(encounter)
     return encounter
+
+
+def delete_icd_label_location_on_encounter(
+    encounter_id: str,
+    label_id: str,
+    location: dict,
+) -> dict:
+    """Delete Location on Encounter ICD Label
+
+    Args:
+        encounter_id: Encounter id
+        label_id: Label id
+        location: raw Location dict
+
+    Returns:
+        Encounter
+    """
+    from v2.icd_model_mapping.service import get_icd_meta_data_by_id
+
+    encounter = get_encounter_by_id(encounter_id)
+
+    icd_label = get_icd_meta_data_by_id(label_id)
+    label_to_delete = encounter.get_label(icd_label._id, is_icd_label=True)
+    for _location in label_to_delete.locations:
+        # if location is deleted ignore it
+        if _location.deleted:
+            continue
+
+        # check if location should be deleted
+        if location['value'] == _location.value:
+            _location.deleted = True
+            break
+
+    update_encounter(encounter)
+    return asdict(encounter)
 
 
 def update_icd_label_on_encounter(

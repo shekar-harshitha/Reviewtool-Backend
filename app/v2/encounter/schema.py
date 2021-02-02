@@ -15,13 +15,14 @@ class LabelLocation(CamelCaseSchema):
     start_idx = fields.Int(required=True)
     end_idx = fields.Int(required=True)
     value = fields.Str(required=False, allow_none=True)
+    deleted = fields.Boolean(default=False)
 
 
 class Label(CamelCaseSchema):
     """Encounter Label Schema"""
     label_id = fields.Str(required=True, validate=must_not_be_blank)
     locations = fields.List(fields.Nested(LabelLocation), required=True)
-    is_valid = fields.Boolean(default=False)
+    is_valid = fields.Str(default=None)
     deleted = fields.Boolean(default=False)
 
 
@@ -38,16 +39,44 @@ class Position(CamelCaseSchema):
     end_page = fields.Nested(Label, required=True)
 
 
+class Details(CamelCaseSchema):
+    """Encounter VR Details"""
+    batch_id = fields.Str(required=False)
+    medical_record_id = fields.Str(required=False)
+    file_name = fields.Str(required=False)
+    page_count = fields.Str(required=False)
+    patient_name = fields.Str(required=False)
+    patient_name_page = fields.Str(required=False)
+    patient_date_of_birth = fields.Str(required=False)
+    patient_date_of_birth_page = fields.Str(required=False)
+    patient_provider_name = fields.Str(required=False)
+    patient_provider_name_page = fields.Str(required=False)
+    patient_provider_credential = fields.Str(required=False)
+    patient_provider_credential_page = fields.Str(required=False)
+    patient_provider_signature = fields.Str(required=False)
+    patient_provider_signature_page = fields.Str(required=False)
+    patient_dos = fields.Str(required=False)
+    patient_dos_page = fields.Str(required=False)
+    patient_name_matches = fields.Str(required=False, allow_none=True)
+    patient_date_of_birth_matches = fields.Str(required=False, allow_none=True)
+    patient_provider_credential_matches = fields.Str(required=False, allow_none=True)
+    patient_provider_signature_present = fields.Str(required=False, allow_none=True)
+
+
 class Encounter(CamelCaseSchema):
     """Encounter Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
     positions = fields.Nested(Position, required=True)
-    is_valid = fields.Boolean(default=False)
+    is_valid = fields.Str(default=None)
     vr_recognition_labels = fields.List(fields.Nested(Label))
     vr_attestations = fields.List(fields.Nested(Attestation))
     icd_recognition_labels = fields.List(fields.Nested(Label))
     icd_attestations = fields.List(fields.Nested(Attestation))
+    state_id = fields.Str(required=False)
+    details = fields.Nested(Details, required=False)
+    vr_report = fields.Nested(Details, required=False)
+    confidence_score = fields.Float(required=False)
 
 
 class ListOfEncounters(CamelCaseSchema):
@@ -70,12 +99,27 @@ class PositionRequestSchema(CamelCaseSchema):
 class APIAddEncounterRequestSchema(CamelCaseSchema):
     """Schema used to validate a create encounter request"""
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
+    confidence_score = fields.Float(required=False)
     vr_recognition_labels = fields.List(fields.Nested(Label), required=True)
 
 
 class APIIsEncounterValidRequestSchema(CamelCaseSchema):
-    """Schema used to validate a is encounter valid request"""
-    is_valid = fields.Boolean(required=True)
+    """Schema used to validate an encounter valid request"""
+    is_valid = fields.Str(required=True)
+
+
+class APIIsEncounterLabelValidRequestSchema(CamelCaseSchema):
+    """Schema used to validate an encounter label valid request"""
+    label_id = fields.Str()
+    is_valid = fields.Str()
+
+
+class APIGetEncounterResponseSchema(CamelCaseSchema):
+    """Update encounter Response Schema"""
+    get_status = fields.Bool(default=False)
+    get_details = fields.Bool(default=False)
+    get_vr_report_data = fields.Bool(default=False)
+    filter_non_valid = fields.Bool(default=False)
 
 
 class APIUpdateEncounterResponseSchema(CamelCaseSchema):
@@ -99,6 +143,11 @@ class APIDeleteICDLabelRequestSchema(CamelCaseSchema):
     user_id = fields.Str(required=True, validate=must_not_be_blank)
     reason = fields.Str(required=True, validate=must_not_be_blank)
     comment = fields.Str(required=True, validate=must_not_be_blank)
+
+
+class APIDeleteICDLabelLocationRequestSchema(CamelCaseSchema):
+    """ICD Location to delete"""
+    location = fields.Nested(LabelLocation)
 
 
 class APIPutICDLabelRequestSchema(CamelCaseSchema):

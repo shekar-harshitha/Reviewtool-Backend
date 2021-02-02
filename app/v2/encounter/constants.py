@@ -16,7 +16,7 @@ LABEL = "label"
 # service layer constants
 VALUE = "value"
 PAGE_NUMBER = "page_number"
-NOT_FOUND = "Not Found"
+NOT_FOUND = ""
 PAGE_ID = "page_id"
 
 

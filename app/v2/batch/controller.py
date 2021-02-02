@@ -21,7 +21,7 @@ from v2.batch.service import (
     get_all_batches,
     get_batch_by_id,
     update_batch_by_batch_id,
-    get_medical_records
+    get_medical_records, get_batches_by_workflow_status_id
 )
 from v2.medical_record.constants import MEDICAL_RECORDS
 from v2.medical_record.schema import APIListOfMedicalRecordResponseSchema
@@ -198,6 +198,39 @@ def get_batches_medical_records(batch_id: str) -> Response:
     response_schema = APIListOfMedicalRecordResponseSchema()
     medical_records = get_medical_records(batch_id)
     response_envelope = {MEDICAL_RECORDS: medical_records}
+    validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)
+
+
+@batches.route("/batch-status/<workflow_id>")
+@jwt_required
+@admin_required
+def get_batches_by_status_id(workflow_id: str) -> Response:
+    """
+    Get all batches by its current Batch Status Id.
+    ---
+    get:
+        tags:
+            - Batch-v2
+        description: Get all batches by its current Batch Status Id.
+        parameters:
+            - name: workflow_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: Batches by its current Batch Status Id.
+                content:
+                    application/json:
+                        schema: APIGetBatchesResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    response_schema = APIGetBatchesResponseSchema()
+    batches = get_batches_by_workflow_status_id(workflow_id)
+    response_envelope = {BATCHES: batches}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 

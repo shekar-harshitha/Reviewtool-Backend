@@ -5,6 +5,7 @@ This module contains the business logic for EncounterStatus
 """
 from dataclasses import dataclass, asdict, field
 from datetime import datetime
+from functools import reduce
 from typing import List, TypeVar, Type
 
 from v2.encounter_status import encounter_status_v2_logger
@@ -13,7 +14,6 @@ from v2.encounter_status.models import (
     get_encounter_status_doa_by_encounter_id,
     update_encounter_status_dao, add_encounter_status, get_encounter_status_doa_by_id,
 )
-from v2.models import MONGO_ID
 
 T = TypeVar('T')
 
@@ -34,8 +34,35 @@ class EncounterStatus:
 
     def add_state_history(self: Type[T], new_state_history: EncounterStateHistory) -> T:
         """Create a StateHistory object and add it to the MedicalRecordStatus"""
-        self.state_history.insert(0, new_state_history)
+        state_history = self.state_history
+        state_history.append(new_state_history)
         return self
+
+    def get_current_state(self) -> EncounterStateHistory:
+        """Get The current StateHistory object"""
+
+        def reduce_by_time(
+            state_history_1: EncounterStateHistory,
+            state_history_2: EncounterStateHistory
+        ) -> EncounterStateHistory:
+            """
+
+            Args:
+                state_history_1: StateHistory compare time
+                state_history_2: StateHistory compare time
+            Returns:
+                StateHistory
+            """
+            state_history_1_time = state_history_1.time_stamp
+            state_history_2_time = state_history_2.time_stamp
+
+            if state_history_1_time > state_history_2_time:
+                return state_history_1
+
+            return state_history_2
+
+        current_state_history = sorted(self.state_history, key=lambda x: x.time_stamp)[-1]
+        return current_state_history
 
 
 def generate_encounter_state_history(
@@ -86,6 +113,30 @@ def generate_encounter_status(
     )
 
 
+def update_encounter_status_by_medical_record_id(
+    workflow_id: str,
+    medical_record_id: str,
+) -> EncounterStatus:
+    """Update encounter status for all encounter that belong to a given medical record
+
+    Args:
+        workflow_id: Workflow Id
+        medical_record_id: Medical Record Id
+
+    Returns:
+        List EncounterStatus
+    """
+    from v2.encounter.service import get_encounters_by_medical_record_id
+
+    encounters = get_encounters_by_medical_record_id(medical_record_id)
+
+    for encounter in encounters:
+        add_or_update_encounter_status(
+            workflow_id,
+            encounter._id
+        )
+
+
 def add_or_update_encounter_status(
     workflow_id: str,
     entity_id: str,
@@ -102,10 +153,11 @@ def add_or_update_encounter_status(
     from workflow.models import validate_workflow_id
     from v2.encounter.service import get_encounter_by_id
     from workflow.models import workflow_id_from_workflow_collection
-    from v2.reporting.service import update_report_status_for_encounter
+    from v2.reporting.service import (
+        update_report_status_for_encounter, delete_encounter_report_entry)
 
     valid_work_flow_id = (
-        workflow_id
+        str(workflow_id)
         if validate_workflow_id(workflow_id)
         else False
     )
@@ -140,11 +192,11 @@ def add_or_update_encounter_status(
 
     label_by_id = {
         in_progress_workflow_id: "In Progress",
-        deleted_id: "Deleted",
         complete_id: "Complete",
     }
-
-    if valid_work_flow_id in label_by_id:
+    if valid_work_flow_id == deleted_id:
+        delete_encounter_report_entry(encounter._id)
+    elif valid_work_flow_id in label_by_id:
         vr_output_id, icd_output_ids = update_report_status_for_encounter(
             encounter._id,
             label_by_id[valid_work_flow_id]

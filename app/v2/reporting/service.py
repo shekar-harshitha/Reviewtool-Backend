@@ -4,20 +4,69 @@
 This module contains the business logic for reporting
 """
 from dataclasses import dataclass, field, asdict
+from functools import reduce
 from typing import List
+
+from marshmallow import ValidationError
 
 from v2.errors import EntityNotFound
 from v2.reporting import reporting_v2_logger
 from v2.reporting.models import (
-    get_vr_report_entry_dao_by_encounter_id,
-    save_vr_report_entry_dao,
-    get_icd_report_entry_dao_by_encounter_id_and_icd_code,
-    get_vr_report_entry_dao_by_id,
-    save_icd_report_entry_dao,
-    update_vr_report_entry_dao,
-    update_icd_report_entry_dao, get_icd_report_entry_dao_by_encounter_id,
-    get_vr_report_entry_dao_by_medical_record_id, get_icd_report_entry_dao_by_medical_record_id
+    get_vr_report_entry_dao_by_encounter_id, save_vr_report_entry_dao,
+    get_icd_report_entry_dao_by_encounter_id_and_icd_code, get_vr_report_entry_dao_by_id,
+    save_icd_report_entry_dao, update_vr_report_entry_dao, update_icd_report_entry_dao,
+    get_icd_report_entry_dao_by_encounter_id, get_vr_report_entry_dao_by_medical_record_id,
+    get_icd_report_entry_dao_by_medical_record_id, delete_report_entries_daos_for_encounter_id,
+    get_vr_report_entry_dao_by_batch_id, delete_report_entries_daos_for_medical_record_id,
+    create_reject_entry_dao, get_reject_report_entries_by_batch_id
 )
+
+
+@dataclass
+class OutputReport:
+    """Output Report Combination of VR Report and ICD Report"""
+    batch_id: str
+    medical_record_id: str
+    encounter_id: str
+    status: str
+    # output report meta data
+    file_name: str
+    # VR data
+    vr_report_id: str
+    page_count: str
+    patient_name: str
+    patient_name_page: str
+    patient_name_matches: str
+    patient_date_of_birth: str
+    patient_date_of_birth_page: str
+    patient_date_of_birth_matches: str
+    patient_provider_name: str
+    patient_provider_name_page: str
+    patient_provider_credential: str
+    patient_provider_credential_page: str
+    patient_provider_credential_matches: str
+    patient_provider_signature: str
+    patient_provider_signature_page: str
+    patient_provider_signature_present: str
+    patient_dos: str
+    patient_dos_page: str
+    # ICD data
+    icd_report_id: str
+    hcc_found: bool
+    icd_code: str
+    icd_code_page: str
+    hhs_cc: str
+
+
+@dataclass
+class RejectReport:
+    """Reject Report"""
+    _id: str
+    batch_id: str
+    medical_record_id: str
+    file_name: str
+    page_count: str
+    reason: str
 
 
 @dataclass
@@ -49,16 +98,73 @@ class VRReportEntry:
     page_count: str = field(default='')
     patient_name: str = field(default='')
     patient_name_page: str = field(default='')
+    patient_name_matches: str = field(default='')
     patient_date_of_birth: str = field(default='')
     patient_date_of_birth_page: str = field(default='')
+    patient_date_of_birth_matches: str = field(default='')
     patient_provider_name: str = field(default='')
     patient_provider_name_page: str = field(default='')
     patient_provider_credential: str = field(default='')
     patient_provider_credential_page: str = field(default='')
+    patient_provider_credential_matches: str = field(default='')
     patient_provider_signature: str = field(default='')
     patient_provider_signature_page: str = field(default='')
+    patient_provider_signature_present: str = field(default='')
     patient_dos: str = field(default='')
     patient_dos_page: str = field(default='')
+
+
+def generate_output_report_entry(
+    vr_report: VRReportEntry,
+    icd_report: ICDReportEntry = None
+) -> OutputReport:
+    """Generate Report collection service model"""
+    # No icd_report signals no ICD codes were found.
+    if icd_report is None:
+        # create empty icd report
+        icd_report = generate_icd_report_entry(
+            batch_id=vr_report.batch_id,
+            medical_record_id=vr_report.medical_record_id,
+            encounter_id=vr_report.encounter_id,
+            file_name=vr_report.file_name,
+            status=vr_report.status
+        )
+
+    # REMOVE _id
+    vr_report = asdict(vr_report)
+    vr_report["vr_report_id"] = vr_report["_id"]
+    del vr_report["_id"]
+
+    # fetch needed values from icd report
+    icd_report_id = icd_report._id
+    hcc_found = icd_report.hcc_found
+    icd_code = icd_report.icd_code
+    icd_code_page = icd_report.icd_code_page
+    hhs_cc = icd_report.hhs_cc
+
+    return OutputReport(
+        **vr_report,
+        icd_report_id=icd_report_id,
+        hcc_found=hcc_found,
+        icd_code=icd_code,
+        icd_code_page=icd_code_page,
+        hhs_cc=hhs_cc
+    )
+
+
+def generate_reject_report(
+    _id: str,
+    batch_id: str,
+    medical_record_id: str,
+    **kwargs
+) -> RejectReport:
+    """Generate Reject Report"""
+    return RejectReport(
+        _id=_id,
+        batch_id=batch_id,
+        medical_record_id=medical_record_id,
+        **kwargs
+    )
 
 
 def generate_icd_report_entry(
@@ -93,6 +199,41 @@ def generate_vr_report_entry(
         status=status,
         **kwargs
     )
+
+
+def create_encounter_patient_report_entry(
+    encounter_id: str,
+) -> dict:
+    """create VR reporting entry data for Encounter
+
+    Args:
+        encounter_id: Encounter id
+
+    Returns:
+        ReportEntry
+    """
+    from v2.medical_record.service import get_medical_record_by_id
+    from v2.encounter.service import get_encounter_by_id
+
+    encounter = get_encounter_by_id(encounter_id)
+    medical_record = get_medical_record_by_id(encounter.medical_record_id)
+    batch_id = medical_record.batch_id
+
+    report_row = get_vr_report_entry_by_encounter_id(
+        encounter._id,
+        raise_exception=False
+    )
+    if report_row:
+        raise Exception(
+            f"VR Report Entry already exist for Encounter {encounter_id}"
+        )
+    else:
+        # create an entry
+        from v2.encounter.service import get_vr_meta_data
+        vr_meta_data = get_vr_meta_data(encounter, medical_record)
+        created_report = create_vr_report_entry(encounter_id, "In Progress", **vr_meta_data)
+
+    return asdict(created_report)
 
 
 def save_encounter_patient_report_entry(
@@ -156,6 +297,46 @@ def save_encounter_patient_report_entry(
     return asdict(created_report)
 
 
+def create_encounter_report_icd_entry(
+    encounter_id: str,
+) -> List:
+    """Save ICD reporting entry data for Encounter
+
+    - Validate Encounter id
+    - Get MR and Batch id from MR.
+    - Validate Status in kwargs.
+    - upsert ICD data
+
+    Args:
+        encounter_id: Encounter id
+        icd_code: icd code found
+        status:
+        **kwargs: ReportEntry meta data
+
+    Returns:
+        ReportEntry
+    """
+    from v2.medical_record.service import get_medical_record_by_id
+    from v2.encounter.service import get_encounter_by_id, get_icd_meta_data
+
+    encounter = get_encounter_by_id(encounter_id)
+    medical_record = get_medical_record_by_id(encounter.medical_record_id)
+    batch_id = medical_record.batch_id
+    icd_codes = get_icd_meta_data(encounter, medical_record)
+    created_reports = []
+    for icd_code in icd_codes:
+        updated_report = generate_icd_report_entry(
+            encounter_id=encounter._id,
+            status="Complete",
+            **icd_code,
+        )
+        created_reports.append(
+            create_icd_report_entry(**asdict(updated_report))
+        )
+
+    return created_reports
+
+
 def save_encounter_report_icd_entry(
     encounter_id: str,
     icd_code: str,
@@ -203,7 +384,7 @@ def save_encounter_report_icd_entry(
             icd_code=icd_code,
             **kwargs,
         )
-        created_report = update_encounter_report_entry_icd_data(updated_report)
+        created_report = update_icd_report_entry_data(updated_report)
     else:
         # create an entry
         updated_report = generate_vr_report_entry(
@@ -219,6 +400,42 @@ def save_encounter_report_icd_entry(
         )
 
     return asdict(created_report)
+
+
+def create_reject_report(
+    medical_record_id: str,
+    reason: str,
+) -> RejectReport:
+    """Create Reject Report for a Medical Record
+
+    Args:
+        medical_record_id:
+        reason:
+
+    Returns:
+
+    """
+    from v2.medical_record.service import get_medical_record_by_id
+
+    medical_record = get_medical_record_by_id(medical_record_id)
+    batch_id = medical_record.batch_id
+    page_count = medical_record.total_pages
+    file_name = medical_record.medical_record_name
+
+    # Reason can not be None if Medical Record is not Rejected
+    if not medical_record.reject and not reason:
+        msg = f"Reason can not be None"
+        reporting_v2_logger.exception(msg)
+        raise ValidationError(msg)
+
+    reason = reason or medical_record.error['rationale']
+    kwargs = {"reason": reason, "page_count": page_count, "file_name": file_name}
+    raw_reject_entry = create_reject_entry_dao(
+        batch_id,
+        medical_record_id,
+        **kwargs
+    )
+    return asdict(generate_reject_report(**raw_reject_entry))
 
 
 def create_vr_report_entry(
@@ -251,8 +468,8 @@ def create_icd_report_entry(
     encounter_id: str,
     status,
     **kwargs
-) -> VRReportEntry:
-    """Create VR ReportEntry in database
+) -> ICDReportEntry:
+    """Create ICD ReportEntry in database
 
     Args:
         encounter_id: Encounter id
@@ -262,15 +479,132 @@ def create_icd_report_entry(
     Returns:
         ReportEntry
     """
-    raw_report_encounter_id = save_icd_report_entry_dao(
+    report_entry = save_icd_report_entry_dao(
         encounter_id,
         status,
         **kwargs
     )
 
-    report_entry = get_vr_report_entry_by_id(raw_report_encounter_id)
+    return generate_icd_report_entry(**report_entry)
 
-    return report_entry
+
+def get_output_report_by_batch_id(batch_id: str) -> List:
+    """Get Output Report by Batch id
+
+    Args:
+        batch_id: Batch id
+
+    Returns:
+        List of reports
+    """
+    from v2.batch.service import get_batch_by_id
+    batch = get_batch_by_id(batch_id)
+
+    # One vr report entry per encounter
+    vr_report_entries_for_batch = get_vr_report_entry_by_batch_id(batch._id)
+
+    # Many ICD report entry per encounter
+    icd_report_entries_for_batch = get_icd_report_entry_by_batch_id(batch._id)
+
+    # Create list of icd reports by encounter id map
+    def reduce_icd_report_by_encounter_id(
+        _icd_report_by_encounter_id: dict, icd_report: ICDReportEntry
+    ) -> dict:
+        encounter_id = icd_report.encounter_id
+        try:
+            _icd_report_by_encounter_id[encounter_id].appened(icd_report)
+        except KeyError:
+            _icd_report_by_encounter_id[encounter_id] = [icd_report]
+
+        return icd_report_by_encounter_id
+
+    icd_report_by_encounter_id = reduce(
+        reduce_icd_report_by_encounter_id,
+        icd_report_entries_for_batch,
+        {}
+    )
+
+    # Loop over VR reports and pull ICD reports from icd_report_by_encounter_id and create a
+    # OutputReport from the two combined reports and push that into report_for_batch
+    report_for_batch = []
+
+    for vr_report in vr_report_entries_for_batch:
+        encounter_id = vr_report.encounter_id
+
+        try:
+            icd_reports = icd_report_by_encounter_id[encounter_id]
+        except KeyError:
+            icd_reports = None
+
+        if icd_reports:
+            for icd_report in icd_reports:
+                report_for_batch.append(
+                    generate_output_report_entry(
+                        vr_report,
+                        icd_report
+                    )
+                )
+        else:
+            report_for_batch.append(
+                generate_output_report_entry(
+                    vr_report,
+                    icd_reports
+                )
+            )
+
+    return report_for_batch
+
+
+def get_reject_report_by_batch_id(batch_id: str) -> List:
+    """Get Reject Report by Batch id
+
+    Args:
+        batch_id: Batch id
+
+    Returns:
+        List of reports
+    """
+    from v2.batch.service import get_batch_by_id
+    batch = get_batch_by_id(batch_id)
+
+    # One Reject Report per Rejected Medical Record
+    reject_entries_for_batch = get_reject_report_entries_by_batch_id(batch._id)
+
+    return [generate_reject_report(**reject_entry) for reject_entry in reject_entries_for_batch]
+
+
+def get_vr_report_entry_by_batch_id(
+    batch_id: str,
+    return_raw: bool = False,
+    raise_exception: bool = True
+) -> List[VRReportEntry or dict] or None:
+    """Get Report Entry for given Encounter id.
+
+    Args:
+        batch_id: Batch id
+        return_raw: should return as raw ReportEntry
+        raise_exception: should raise exception
+
+    Returns:
+        VRReportEntries
+    """
+    raw_vr_report_entries = get_vr_report_entry_dao_by_batch_id(batch_id)
+
+    if not raw_vr_report_entries:
+        message = (
+            f"VR ReportEntry with batch_id:{batch_id} does not exist"
+        )
+        if raise_exception:
+            reporting_v2_logger.exception(message)
+            raise EntityNotFound(message)
+        else:
+            reporting_v2_logger.warning(message)
+            return None
+
+    if return_raw:
+        return raw_vr_report_entries
+
+    return [generate_vr_report_entry(**raw_vr_report) for raw_vr_report in raw_vr_report_entries]
 
 
 def get_vr_report_entry_by_encounter_id(
@@ -291,7 +625,7 @@ def get_vr_report_entry_by_encounter_id(
     raw_vr_report_entries = get_vr_report_entry_dao_by_encounter_id(encounter_id)
     if not raw_vr_report_entries:
         message = (
-            f"ReportEntry with encounter_id:{encounter_id} does not exist"
+            f"VR ReportEntry with encounter_id:{encounter_id} does not exist"
         )
         if raise_exception:
             reporting_v2_logger.exception(message)
@@ -338,6 +672,41 @@ def get_vr_report_entry_by_medical_record_id(
 
     return [generate_vr_report_entry(**raw_vr_report_entry)
             for raw_vr_report_entry in raw_vr_report_entries]
+
+
+def get_icd_report_entry_by_batch_id(
+    batch_id: str,
+    return_raw: bool = False,
+    raise_exception: bool = True
+) -> List[ICDReportEntry or dict] or None:
+    """Get ICD Report Entry for given Batch id.
+
+    Args:
+        batch_id: Batch id
+        return_raw: should return as raw ReportEntry
+        raise_exception: should raise exception
+
+    Returns:
+        ReportEntry
+    """
+    raw_icd_report_entries = get_icd_report_entry_dao_by_medical_record_id(batch_id)
+
+    if not raw_icd_report_entries:
+        message = (
+            f"ICD ReportEntry with batch_id:{batch_id} does not exist"
+        )
+        if raise_exception:
+            reporting_v2_logger.exception(message)
+            raise EntityNotFound(message)
+        else:
+            reporting_v2_logger.warning(message)
+            return None
+
+    if return_raw:
+        return raw_icd_report_entries
+
+    return [generate_icd_report_entry(**raw_icd_report_entry)
+            for raw_icd_report_entry in raw_icd_report_entries]
 
 
 def get_icd_report_entry_by_medical_record_id(
@@ -498,7 +867,11 @@ def update_icd_report_entry_data(
     )
 
     if report_entry_id:
-        updated_report_entry = get_vr_report_entry_dao_by_id(report_entry_id)
+        updated_report_entry = get_icd_report_entry_by_encounter_id_and_icd_code(
+            raw_report_entry["encounter_id"],
+            raw_report_entry["icd_code"],
+            return_raw=True
+        )
     else:
         raise EntityNotFound(f"ICD ReportEntry id:{raw_report_entry['_id']} does not exist")
 
@@ -607,6 +980,47 @@ def delete_encounter_report_entry(
     Returns:
         bool
     """
-    vr_output_id, icd_output_ids = update_report_status_for_encounter(encounter_id, "Deleted")
+    deleted_count = delete_report_entries_daos_for_encounter_id(encounter_id)
 
     return True
+
+
+def delete_medical_record_report_entries(
+    medical_record_id: str
+) -> int:
+    """Delete reporting entry data for MedicalRecord
+
+    Args:
+        medical_record_id: Encounter id
+
+    Returns:
+        int
+    """
+    deleted_count = delete_report_entries_daos_for_medical_record_id(medical_record_id)
+
+    return deleted_count
+
+
+def reject_medical_record(
+    medical_record_id: str,
+    reason: str
+) -> RejectReport:
+    """Reject a Medical record.Delete Output Report data for
+
+    Delete vr and icd report data
+    Add Reject Report meta data
+
+    Args:
+        medical_record_id: Medical Record id
+        reason: reason for rejection
+
+    Returns:
+        Reject Report
+    """
+    deleted_count = delete_medical_record_report_entries(medical_record_id)
+    reject_report_entry = create_reject_report(
+        medical_record_id,
+        reason
+    )
+
+    return reject_report_entry

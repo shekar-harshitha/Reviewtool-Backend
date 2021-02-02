@@ -396,9 +396,6 @@ def add_user():
                             full_name:
                                 type: string
                                 example: oliver oliver
-                            password:
-                                type: string
-                                example: '12345'
                             username:
                                 type: string
                                 example: Oliver

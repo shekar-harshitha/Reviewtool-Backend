@@ -36,6 +36,9 @@ class MedicalRecord(DAOAbstract):
     priority: str = field(default='low')
     reject: bool = field(default=False)
     error: dict = field(default_factory=dict)
+    confidence_score: float = field(default=0)
+    state_id: ObjectId or str = field(default = None)
+    assigned_id: ObjectId or str = field(default = None)
 
 
 def generate_medical_record_dao(
@@ -48,6 +51,9 @@ def generate_medical_record_dao(
     priority: str = 'low',
     reject: bool = False,
     error: dict = None,
+    confidence_score: float = 0,
+    state_id: str = None,
+    assigned_id: str = None,
     **kwargs
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -62,6 +68,8 @@ def generate_medical_record_dao(
         priority: priority enum
         reject: is Medical Record Rejected,
         error: dict containing reason for reject,
+        state_id: the state id
+        assigned_id: the assignee id
 
     Returns:
         MedicalRecord
@@ -78,7 +86,10 @@ def generate_medical_record_dao(
         comment=comment,
         priority=priority.lower(),
         reject=reject,
-        error=error
+        error=error,
+        confidence_score=confidence_score,
+        state_id=state_id,
+        assigned_id=assigned_id
     )
 
 
@@ -140,6 +151,19 @@ def get_medical_records_all_medical_record_daos() -> Generator:
     all_medical_records = db[MEDICAL_RECORD_COLLECTION].find({})
 
     filtered_raw_medical_records = filter_medical_record_daos(all_medical_records)
+
+    return filtered_raw_medical_records
+
+
+def get_medical_records_all_medical_record_assigned_to_user_daos(user_id: str) -> Generator:
+    """Get MedicalRecords assigned to a given User.
+
+    Returns:
+        raw List of MedicalRecordDAO
+    """
+    all_medical_records_assigned_to_user = db[MEDICAL_RECORD_COLLECTION].find({"assigned_id": ObjectId(user_id)})
+
+    filtered_raw_medical_records = filter_medical_record_daos(all_medical_records_assigned_to_user)
 
     return filtered_raw_medical_records
 
@@ -264,7 +288,8 @@ def update_medical_record_dao(medical_record: dict) -> str or None:
             db_filter,
             {
                 "$set": medical_record_dao.as_dao_dic()
-            }
+            },
+            upsert=True
         )
         if raw_encounters.modified_count > 0:
             return medical_record_dao.__getattribute__(MONGO_ID)

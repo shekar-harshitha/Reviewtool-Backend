@@ -92,13 +92,15 @@ def update_medical_record_status_by_id(
     work_flow_id: str,
     entity_id: str,
     user_id: str = None,
+    reason: str = None,
 ) -> dict:
     """Update MedicalRecordStatus
 
     Args:
         work_flow_id: workflow status id
-        entity_id: Medical record id
+        entity_id: MedicalRecord id
         user_id: User
+        reason: Reason for Reject status
 
     Returns:
         MedicalRecordStatus
@@ -135,8 +137,13 @@ def update_medical_record_status_by_id(
 
     # TODO update methods to return str and not Object ids
     rejected_workflow_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
+    new_workflow_id = str(workflow_id_from_workflow_collection("New")["_id"])
     soft_reject_id = str(workflow_id_from_workflow_collection("Soft Reject")["_id"])
+    reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
+    deleted_id = str(workflow_id_from_workflow_collection("Deleted")["_id"])
     complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+    vr_validation_complete_workflow_id = str(
+        workflow_id_from_workflow_collection("VR Validation Complete")["_id"])
 
     label_by_id = {
         rejected_workflow_id: "Rejected",
@@ -144,6 +151,21 @@ def update_medical_record_status_by_id(
         complete_id: "Complete",
     }
 
+    # update encounter status to new
+    if valid_work_flow_id == vr_validation_complete_workflow_id:
+        from v2.encounter_status.service import update_encounter_status_by_medical_record_id
+        update_encounter_status_by_medical_record_id(
+            new_workflow_id,
+            medical_record._id,
+        )
+
+    # On update to Reject status
+    if valid_work_flow_id == reject_id:
+        from v2.reporting.service import reject_medical_record
+        # default reject reason
+        reject_medical_record(medical_record._id, reason)
+
+    # update report status
     if valid_work_flow_id in label_by_id:
         vr_output_ids, icd_output_ids = update_report_status_for_medical_record(
             medical_record._id,
@@ -273,6 +295,4 @@ def get_current_medical_record_status_by_medical_record_id(
         return asdict(medical_records_current_state_history)
 
     return medical_records_current_state_history
-
-
 

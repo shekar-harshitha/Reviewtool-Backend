@@ -5,7 +5,11 @@ This module contains contents for the medical record package.
 """
 
 # API layer constants
-MEDICAL_RECORD_STATUS_V2 = 'medical_record_status_v2'
+MEDICAL_RECORD_STATUS_V2 = "medical_record_status_v2"
+
+
+# Service Layer constants
+DEFAULT_REJECT_REASON = ""
 
 
 # model layer constants

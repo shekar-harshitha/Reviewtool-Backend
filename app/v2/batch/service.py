@@ -12,7 +12,10 @@ from v2.batch.models import (
     add_batch,
     get_all_batches_daos,
     update_batch_dao,
-    is_valid_batch_id,
+    is_valid_batch_id, get_batches_by_batch_status_id,
+)
+from v2.batch_status.service import (
+    get_batch_status_by_batch_id,
 )
 from v2.errors import EntityNotFound
 from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record, \
@@ -34,9 +37,9 @@ class Batch:
     total_pages: int = field(default=0)
     type: str = field(default='')
     batch_name: str = field(default='client_plan_customer_model')
+    metadata: dict = field(default_factory=dict)
     # populated from the Batch status collection
     state_id: str = field(default=-1)
-    metadata: dict = field(default_factory=dict)
 
     def add_medical_records(self, medical_record_ids):
         """Validate and add all medical record id's"""
@@ -50,6 +53,24 @@ class Batch:
     def update_metadata(self, metadata):
         """Update metadata on Batch"""
         self.metadata = metadata
+
+
+def get_current_status(batch_id):
+    """Get Current Status of Batch"""
+    try:
+        current_batch_status = get_batch_status_by_batch_id(
+            batch_id,
+            return_raw = True,
+            raise_exception = False
+        )
+    except:
+        current_batch_status = None
+
+    if current_batch_status is None:
+        from workflow.models import workflow_id_from_workflow_collection
+        return workflow_id_from_workflow_collection("New")["_id"]
+    else:
+        return current_batch_status['state_history'][0]['state']
 
 
 def generate_batch(
@@ -95,9 +116,7 @@ def generate_batch(
         # )
 
     if state_id is None:
-        from workflow.models import workflow_id_from_workflow_collection
-        state_id = workflow_id_from_workflow_collection("New")["_id"]
-
+        state_id = get_current_status(_id)
 
     return Batch(
         year=year,
@@ -305,3 +324,28 @@ def get_medical_records(batch_id: str) -> list:
     ]
 
     return validated_medical_records
+
+
+def get_batches_by_workflow_status_id(workflow_id: str) -> list:
+    """Get Batches by its current Workflow Status id.
+
+    Args:
+        workflow_id: Workflow Status Id
+
+    Returns:
+        Batches
+    """
+    from workflow.models import validate_workflow_id
+
+    valid_work_flow_id = (
+        workflow_id
+        if validate_workflow_id(workflow_id)
+        else False
+    )
+
+    if not valid_work_flow_id:
+        raise EntityNotFound(f"Workflow id:{workflow_id} does not exist")
+
+    raw_batches = get_batches_by_batch_status_id(valid_work_flow_id)
+
+    return [asdict(generate_batch(**batch)) for batch in raw_batches]

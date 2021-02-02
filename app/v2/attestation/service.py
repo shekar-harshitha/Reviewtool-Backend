@@ -16,8 +16,12 @@ from v2.attestation.models import (
     add_delete_icd_label_attestation,
     add_update_icd_label_attestation, add_add_icd_label_attestation,
 )
+from v2.encounter_status.service import add_or_update_encounter_status
 from v2.errors import EntityNotFound
 from v2.label.service import Label
+from v2.medical_record.service import (
+    update_medical_record_by_id, start_icd_extraction
+)
 
 
 @dataclass
@@ -95,17 +99,47 @@ def create_attestation(
     Returns:
         raw attestation
     """
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.medical_record_status.service import update_medical_record_status_by_id
+
     valid_user_id = (
         user_id
         if is_valid_user_id(user_id, raise_exception=True)
         else None
     )
 
+    status = None
     if attestation_type == 'visit-recognition-validation':
-        attestation_ids = create_visit_recognition_validation_attestation(valid_user_id, entity_id,
-                                                                          phase)
+        attestation_ids = create_visit_recognition_validation_attestation(
+            valid_user_id, entity_id, phase)
+        if phase == "step-3":
+            status = "VR Validation Complete"
     else:
-        attestation_ids = create_final_review_attestation()
+        attestation_ids = create_final_review_attestation(
+            valid_user_id, entity_id, phase)
+        if phase == "step-2":
+            status = "Complete"
+
+    if status:
+        workflow_status_id = str(workflow_id_from_workflow_collection(status)["_id"])
+        update_medical_record_status_by_id(
+            workflow_status_id,
+            entity_id,
+            valid_user_id
+        )
+
+        # update medical record state id
+        try:
+            update_medical_record_by_id(
+                medical_record_id=entity_id,
+                state_id=workflow_status_id,
+            ) 
+        except:
+            print("Unable to update medical record {} state id {}".format(entity_id, workflow_status_id), flush=True)
+
+    if status == "VR Validation Complete":
+        # Start ICD extraction on entity_id {Medical Record Id}
+        start_icd_extraction(entity_id)
 
     return attestation_ids
 
@@ -114,8 +148,17 @@ def create_visit_recognition_validation_attestation(
     user_id: str,
     entity_id: str,
     phase: str,
-) -> List[str]:
-    """Create Attestation for VR Validation"""
+) -> (List[str], str):
+    """Create Attestation for VR Validation
+
+    Args:
+        user_id: User id
+        entity_id: Entity User is Attesting too
+        phase: Phase of VR Validation
+
+    Returns:
+        List of attestation ids, state to move
+    """
     from v2.encounter.service import (
         get_id_for_label_by_label_name,
         get_encounters_by_medical_record_id,
@@ -192,9 +235,78 @@ def create_visit_recognition_validation_attestation(
     return attestations_ids
 
 
-def create_final_review_attestation() -> str:
-    """Create Attestation for Final Review"""
-    pass
+def create_final_review_attestation(
+    user_id: str,
+    entity_id: str,
+    phase: str,
+) -> List[str]:
+    """Create Attestation for Final Review
+
+    Args:
+        user_id: User taking action
+        entity_id: Entity User is making attestation for
+        phase: phase user is in.
+
+    Returns:
+
+    """
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.reporting.service import create_encounter_report_icd_entry
+    from v2.encounter.service import (
+        get_encounters_by_medical_record_id,
+        get_encounter_by_id
+    )
+
+    attestations_ids = []
+    if phase == 'step-1':
+        # - Validate entity_id belongs to an EncounterMedical record
+        encounter = get_encounter_by_id(entity_id)
+
+        # - Create a `step-1` Attestation for the Encounter, attestation must include.
+        #     all ICD Labels
+        encounters_labels = encounter.get_labels(is_icd_labels=True)
+        encounters_labels_raw = [asdict(label) for label in encounters_labels]
+
+        attestations_id = add_encounter_attestation(
+            attestation_type='final-review',
+            user_id=user_id, entity_id=encounter._id,
+            phase=phase, labels=encounters_labels_raw
+        )
+
+        if attestations_id:
+            create_encounter_report_icd_entry(encounter._id)
+            attestation = get_attestation_by_id(attestations_id)
+            attestations_ids.append(str(attestation._id))
+
+        # Update encounter status to complete
+        new_workflow_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+        add_or_update_encounter_status(
+            new_workflow_id,
+            encounter._id,
+        )
+    elif phase == 'step-2':
+        # - Validate entity_id belongs to Medical record
+        from v2.medical_record.service import get_medical_record_by_id
+        medical_record = get_medical_record_by_id(entity_id)
+
+        # - Get all encounters for given Medical Record
+        encounters_for_medical_record = get_encounters_by_medical_record_id(
+            medical_record._id, return_raw=False
+        )
+
+        # - Create a `step-2` Attestation for the Medical Record.
+        attestations_id = add_medical_record_attestation(
+            attestation_type='final-review',
+            encounter_ids=[encounter._id for encounter in encounters_for_medical_record],
+            user_id=user_id, entity_id=medical_record._id,
+            phase=phase
+        )
+
+        if attestations_id:
+            attestation = get_attestation_by_id(attestations_id)
+            attestations_ids.append(str(attestation._id))
+
+    return attestations_ids
 
 
 def get_attestation_by_id(_id: str, return_raw: bool = False) -> Attestation or dict:
@@ -227,6 +339,8 @@ def create_missing_entity_attestation(
     reason: str = None,
 ) -> str:
     """Create an Attestation for the given entity, attestation type, phase, comment and user"""
+    from v2.medical_record_status.service import update_medical_record_status_by_id
+    from workflow.models import workflow_id_from_workflow_collection
     valid_user_id = (
         user_id
         if is_valid_user_id(user_id, raise_exception=True)
@@ -234,6 +348,7 @@ def create_missing_entity_attestation(
     )
 
     attestation_id = None
+    medical_record_id = entity_id
     if attestation_type == 'visit-recognition-validation-missing-encounter':
         attestation_id = missing_encounter(
             valid_user_id,
@@ -242,20 +357,36 @@ def create_missing_entity_attestation(
             comment
         )
     elif attestation_type == 'visit-recognition-validation-missing-label':
+        from v2.encounter.service import get_encounter_by_id
+        encounter = get_encounter_by_id(entity_id)
+        medical_record_id = encounter.medical_record_id
         attestation_id = missing_label(
-            user_id,
+            valid_user_id,
             entity_id,
             phase,
             comment
         )
     elif attestation_type == 'final-review':
         attestation_id = final_review_escalation(
-            user_id,
+            valid_user_id,
             entity_id,
             phase,
             comment,
             reason
         )
+
+    workflow_id = workflow_id_from_workflow_collection("Soft Reject")["_id"]
+    update_medical_record_status_by_id(
+        workflow_id,
+        medical_record_id,
+        valid_user_id
+    )
+
+    # update medical record state id
+    update_medical_record_by_id(
+        medical_record_id=medical_record_id,
+        state_id=workflow_id,
+    )  
 
     return attestation_id
 
@@ -295,13 +426,12 @@ def missing_label(
     comment: str
 ) -> str:
     """Create an Attestation for the given entity, phase, comment and user"""
-    from v2.encounter.models import is_valid_encounter_id
+    from v2.encounter.service import get_encounter_by_id
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.encounter_status.service import add_or_update_encounter_status
 
-    valid_encounter_id = (
-        encounter_id
-        if is_valid_encounter_id(encounter_id, raise_exception=True)
-        else None
-    )
+    encounter = get_encounter_by_id(encounter_id)
+    valid_encounter_id = encounter._id
 
     attestation_id = add_missing_entity_attestation(
         attestation_type='visit-recognition-validation-missing-label',
@@ -313,6 +443,11 @@ def missing_label(
 
     if attestation_id:
         attestation = get_attestation_by_id(attestation_id)
+        workflow_id = workflow_id_from_workflow_collection("Soft Reject")["_id"]
+        add_or_update_encounter_status(
+            workflow_id,
+            valid_encounter_id
+        )
         return attestation._id
 
 

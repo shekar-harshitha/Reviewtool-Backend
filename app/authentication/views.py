@@ -1,5 +1,6 @@
 from datetime import timedelta, datetime
-from string import Template
+from string import Template, ascii_letters, digits
+from secrets import choice
 from typing import Dict
 from pymongo import errors
 import jwt
@@ -112,6 +113,36 @@ def send_email(username: str, user_email: str, password: str) -> None:
     mail.send(msg)
 
 
+def is_valid(password: str, special_char: str):
+    if len(password) < 8:
+        return False
+    if not any(c in password for c in special_char):
+        return False
+    if not any(c.isdigit() for c in password):
+        return False
+    if not any(c.islower() for c in password):
+        return False
+    if not any(c.isupper() for c in password):
+        return False
+    return True
+
+
+def generate_secure_password(password_length: int) -> (str):
+    """
+    Generate secure password
+    Args:
+        password_length: int
+    
+    Returns: 
+        string
+    """
+    alphabet = ascii_letters + digits  + const.SPECIAL_CHAR
+    password = ''
+    while not is_valid(password, const.SPECIAL_CHAR):
+        password = "".join(choice(alphabet) for i in range(password_length))
+    return password
+
+
 def forgot_password_response(request: Request) -> (str, int):
     """
     Get user email and password from Request object. Validates get user by email and update password
@@ -121,8 +152,7 @@ def forgot_password_response(request: Request) -> (str, int):
     which will have expiry time.
     Args:
         request: {
-            "email": "string",
-            "password": "string
+            "email": "string"
         }
 
     Returns:
@@ -150,7 +180,7 @@ def forgot_password_response(request: Request) -> (str, int):
             status.HTTP_403_FORBIDDEN
         )
 
-    password = request.json.get(const.PASSWORD)
+    password = generate_secure_password(const.PASSWORD_LENGTH)
     update_user_password_email(user_email, password)
     change_status_user({const.EMAIL: user_email}, const.INACTIVE)
 
@@ -297,11 +327,6 @@ def add_user_response(request: Request):
                 "example": "oliver oliver",
                 "required": true
             },
-            "password": {
-                "type": "string",
-                "example": "12345",
-                "required": true
-            },
             "username": {
                 "type": "string",
                 "example": "Oliver",
@@ -359,6 +384,7 @@ def add_user_response(request: Request):
     """
     required = [const.USER_ROLE, const.USER_TYPE, const.EMAIL, const.PASSWORD, const.USERNAME]
     user_raw = request.json
+    user_raw[const.PASSWORD] = generate_secure_password(const.PASSWORD_LENGTH)
     if not all([user_raw.get(k) for k in required]):
         return make_response({ERROR: const.NO_REQUIRED_FIELD}, status.HTTP_400_BAD_REQUEST)
     try:

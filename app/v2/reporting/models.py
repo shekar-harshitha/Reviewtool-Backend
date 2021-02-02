@@ -3,8 +3,9 @@
 
 This module perform data CRUD base operations for the reporting collection.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from bson import ObjectId
+from pymongo import ReturnDocument
 
 from manage import microservice_db as db
 from v2.models import MONGO_ID, DAOAbstract
@@ -14,7 +15,7 @@ from v2.reporting.constants import (
     REPORTING_VR_COLLECTION,
     REPORTING_ICD_COLLECTION,
     ICD_CODE,
-    MEDICAL_RECORD_ID
+    MEDICAL_RECORD_ID, BATCH_ID, REPORTING_REJECT_COLLECTION
 )
 
 
@@ -31,14 +32,18 @@ class VRReportEntryDAO(DAOAbstract):
     page_count: str = field(default='')
     patient_name: str = field(default='')
     patient_name_page: str = field(default='')
+    patient_name_matches: str = field(default='')
     patient_date_of_birth: str = field(default='')
     patient_date_of_birth_page: str = field(default='')
+    patient_date_of_birth_matches: str = field(default='')
     patient_provider_name: str = field(default='')
     patient_provider_name_page: str = field(default='')
     patient_provider_credential: str = field(default='')
     patient_provider_credential_page: str = field(default='')
+    patient_provider_credential_matches: str = field(default='')
     patient_provider_signature: str = field(default='')
     patient_provider_signature_page: str = field(default='')
+    patient_provider_signature_present: str = field(default='')
     patient_dos: str = field(default='')
     patient_dos_page: str = field(default='')
 
@@ -57,6 +62,17 @@ class ICDReportEntryDAO(DAOAbstract):
     icd_code: str = field(default='')
     icd_code_page: str = field(default='')
     hhs_cc: str = field(default='')
+
+
+@dataclass
+class RejectReportDAO(DAOAbstract):
+    """Reject Report"""
+    _id: ObjectId
+    batch_id: ObjectId
+    medical_record_id: ObjectId
+    file_name: str
+    page_count: str
+    reason: str
 
 
 def generate_vr_report_entry_dao(
@@ -86,13 +102,28 @@ def generate_icd_report_entry_dao(
     _id: str or ObjectId = None,
     **kwargs
 ) -> ICDReportEntryDAO:
-    """Generate Report collection service model"""
+    """Generate ICD Report"""
     return ICDReportEntryDAO(
         _id=ObjectId(_id) if _id else -1,
         batch_id=ObjectId(batch_id),
         medical_record_id=ObjectId(medical_record_id),
         encounter_id=ObjectId(encounter_id),
         status=status,
+        **kwargs
+    )
+
+
+def generate_reject_report_dao(
+    batch_id: str or ObjectId,
+    medical_record_id: str or ObjectId,
+    _id: str or ObjectId = None,
+    **kwargs
+) -> RejectReportDAO:
+    """Generate Reject Report"""
+    return RejectReportDAO(
+        _id=ObjectId(_id) if _id else -1,
+        batch_id=batch_id,
+        medical_record_id=medical_record_id,
         **kwargs
     )
 
@@ -125,16 +156,16 @@ def save_vr_report_entry_dao(
 
 def save_icd_report_entry_dao(
     encounter_id: str,
-    icd_code: str,
     status: str,
+    icd_code: str,
     **kwargs
-) -> str:
+) -> dict:
     """Create ICD encounter report entry
 
     Args:
         encounter_id: Encounter Id
-        icd_code: Icd Code
         status: status for entry
+        icd_code: Icd Code
         **kwargs: ReportEntry meta data
 
     Returns:
@@ -144,8 +175,15 @@ def save_icd_report_entry_dao(
         report_entry = generate_icd_report_entry_dao(
             encounter_id=encounter_id, icd_code=icd_code, status=status, **kwargs
         )
-        raw_report_entry = db[REPORTING_ICD_COLLECTION].insert_one(report_entry.as_dao_dic())
-        return str(raw_report_entry.inserted_id)
+        raw_report_entry = db[
+            REPORTING_ICD_COLLECTION
+        ].find_one_and_update(
+            {ENCOUNTER_ID: ObjectId(encounter_id)},
+            {"$set": report_entry.as_dao_dic()},
+            upsert=True,
+            return_document=ReturnDocument.AFTER
+        )
+        return asdict(generate_icd_report_entry_dao(**raw_report_entry))
     except Exception as error:
         reporting_v2_logger.exception(error)
         raise Exception(error)
@@ -199,13 +237,37 @@ def get_vr_report_entry_dao_by_medical_record_id(
         raise Exception(error)
 
 
+def get_icd_report_entry_dao_by_batch_id(
+    batch_id: str,
+) -> dict:
+    """Get ICD Report Entry by Batch Id.
+
+    Args:
+        batch_id: Batch id
+
+    Returns:
+        Report Row
+    """
+    try:
+        batch_object_id = ObjectId(batch_id)
+        _filter = {BATCH_ID: batch_object_id}
+        raw_report_entry = db[
+            REPORTING_ICD_COLLECTION
+        ].find(_filter)
+
+        return raw_report_entry
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
 def get_icd_report_entry_dao_by_medical_record_id(
     medical_record_id: str,
 ) -> dict:
-    """Get ICD Report Entry by Encounter Id.
+    """Get ICD Report Entry by MedicalRecord Id.
 
     Args:
-        medical_record_id: Encounter id
+        medical_record_id: MedicalRecord id
 
     Returns:
         Report Row
@@ -218,6 +280,30 @@ def get_icd_report_entry_dao_by_medical_record_id(
         ].find(_filter)
 
         return raw_report_entry
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_vr_report_entry_dao_by_batch_id(
+    batch_id: str,
+) -> list:
+    """Get VR Report Entries by Batch Id.
+
+    Args:
+        batch_id: Batch id
+
+    Returns:
+
+    """
+    try:
+        batch_object_id = ObjectId(batch_id)
+        _filter = {BATCH_ID: batch_object_id}
+        raw_report_entries = db[
+            REPORTING_VR_COLLECTION
+        ].find(_filter)
+
+        return raw_report_entries
     except Exception as error:
         reporting_v2_logger.exception(error)
         raise Exception(error)
@@ -379,6 +465,125 @@ def update_icd_report_entry_dao(
             return str(raw_entry["_id"])
 
         return None
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def delete_vr_report_entry_for_encounter_id(encounter_id: str) -> int:
+    """Delete Documents for encounter id on both VR collection"""
+    try:
+        # set Object ids
+        db_filter = {ENCOUNTER_ID: ObjectId(encounter_id)}
+        deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
+        return deleted.deleted_count
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def delete_icd_report_entry_for_encounter_id(encounter_id: str) -> int:
+    """Delete Documents for encounter id on bothICD collection"""
+    try:
+        # set Object ids
+        db_filter = {ENCOUNTER_ID: ObjectId(encounter_id)}
+        deleted = db[REPORTING_ICD_COLLECTION].delete_many(db_filter)
+        return deleted.deleted_count
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def delete_report_entries_daos_for_encounter_id(
+    encounter_id: str
+) -> int:
+    """Delete Documents for encounter id on both VR and ICD collection"""
+    vr_reports_deleted = delete_vr_report_entry_for_encounter_id(encounter_id)
+    icd_reports_deleted = delete_icd_report_entry_for_encounter_id(encounter_id)
+    return vr_reports_deleted + icd_reports_deleted
+
+
+def delete_vr_report_entry_for_medical_record_id(medical_record_id: str) -> int:
+    """Delete Documents for MedicalRecord id on both VR collection"""
+    try:
+        # set Object ids
+        db_filter = {MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
+        deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
+        return deleted.deleted_count
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def delete_icd_report_entry_for_medical_record_id(medical_record_id: str) -> int:
+    """Delete Documents for MedicalRecord id on both VR collection"""
+    try:
+        # set Object ids
+        db_filter = {MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
+        deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
+        return deleted.deleted_count
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def delete_report_entries_daos_for_medical_record_id(
+    medical_record_id: str
+) -> int:
+    """Delete Documents for MedicalRecord on both VR and ICD collection"""
+    vr_reports_deleted = delete_vr_report_entry_for_medical_record_id(medical_record_id)
+    icd_reports_deleted = delete_icd_report_entry_for_medical_record_id(medical_record_id)
+    return vr_reports_deleted + icd_reports_deleted
+
+
+def create_reject_entry_dao(
+    batch_id: str,
+    medical_record_id: str,
+    **kwargs
+) -> dict:
+    """Create Reject Report for Rejected Medical Record"""
+    try:
+        reject_report = generate_reject_report_dao(
+            batch_id=batch_id,
+            medical_record_id=medical_record_id,
+            **kwargs
+        )
+        raw_report_entry = db[
+            REPORTING_REJECT_COLLECTION
+        ].find_one_and_update(
+            {
+                BATCH_ID: ObjectId(batch_id),
+                MEDICAL_RECORD_ID: ObjectId(medical_record_id)
+            },
+            {"$set": reject_report.as_dao_dic()},
+            upsert=True,
+            return_document=ReturnDocument.AFTER
+        )
+        return asdict(generate_reject_report_dao(**raw_report_entry))
+    except Exception as error:
+        reporting_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_reject_report_entries_by_batch_id(
+    batch_id: str
+) -> list:
+    """Get Reject Report Entry by Batch Id.
+
+        Args:
+            batch_id: Batch id
+
+        Returns:
+            list of Reject Report Entries
+        """
+    try:
+        batch_object_id = ObjectId(batch_id)
+        _filter = {BATCH_ID: batch_object_id}
+        raw_report_entry = db[
+            REPORTING_REJECT_COLLECTION
+        ].find(_filter)
+
+        return raw_report_entry
     except Exception as error:
         reporting_v2_logger.exception(error)
         raise Exception(error)

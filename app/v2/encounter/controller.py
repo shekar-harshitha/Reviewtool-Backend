@@ -224,7 +224,6 @@ def is_encounter_valid(encounter_id: str) -> Response:
 
 @encounter.route("/update_label/<encounter_id>", methods=[const.PUT])
 @jwt_required
-@admin_required
 def add_labels_to_encounter(encounter_id) -> Response:
     """
     Update Labels to Encounter.

@@ -295,7 +295,7 @@ def delete_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     request_schema = APIDeleteICDLabelRequestSchema()
     response_schema = Encounter()
     # if request has location values are present delete location
-    if request.json['location']:
+    if 'location' in request.json:
         request_schema = APIDeleteICDLabelLocationRequestSchema()
         validated_request = request_schema.load(request.json)
         updated_encounter = delete_icd_label_location_on_encounter(

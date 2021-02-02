@@ -53,3 +53,6 @@ urllib3==1.25.10
 Werkzeug==1.0.1
 wrapt==1.12.1
 xlrd==1.2.0
+# dapr installation
+dapr==1.0.0rc2
+dapr-ext-grpc==1.0.0rc2

@@ -454,7 +454,7 @@ def get_medical_record_pdf(medical_record_id: str) -> dict:
     return create_presigned_url(s3_bucket, s3_key)
 
 
-def start_icd_extraction(medical_record_id: str):
+def start_icd_extraction(medical_record_id: str)-> bool:
     """
     Method that starts ICD extraction for given encounters Medical Id.
 
@@ -470,10 +470,15 @@ def start_icd_extraction(medical_record_id: str):
     encounters = get_encounters_by_medical_record_id(medical_record_id, filter_non_valid=True)
 
     encounter_ids = [str(encounter._id) for encounter in encounters]
-    request_object = {
-        "encounterIds": encounter_ids,
-        "medicalRecordId": medical_record_id
-        }
-    medical_record_v2_logger.info(
-        f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
-    invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", request_object)
+    if len(encounter_ids) > 0:
+        request_object = {
+            "encounterIds": encounter_ids,
+            "medicalRecordId": medical_record_id
+            }
+        medical_record_v2_logger.info(
+            f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
+        invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", request_object)
+        return True
+    else:
+        return False
+

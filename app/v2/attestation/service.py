@@ -139,7 +139,14 @@ def create_attestation(
 
     if status == "VR Validation Complete":
         # Start ICD extraction on entity_id {Medical Record Id}
-        start_icd_extraction(entity_id)
+        icd_extraction_invoked = start_icd_extraction(entity_id)
+        if icd_extraction_invoked == False:
+            workflow_status_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+            update_medical_record_status_by_id(
+                workflow_status_id,
+                entity_id,
+                valid_user_id
+            )
 
     return attestation_ids
 

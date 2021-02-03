@@ -122,8 +122,6 @@ def create_attestation(
     Returns:
         raw attestation
     """
-    from workflow.models import workflow_id_from_workflow_collection
-    from v2.medical_record_status.service import update_medical_record_status_by_id
 
     valid_user_id = (
         user_id

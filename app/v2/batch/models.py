@@ -319,3 +319,74 @@ def filter_batch_status_not_in_correct_status(
         current_state = batch["state_history"][0]["state"]
         if ObjectId(current_state) == ObjectId(workflow_status_id):
             yield batch
+
+
+def get_batches_for_newly_completed_medical_records(completed_workflow_status_id: str, rejected_workflow_status_id: str) -> str:
+    """Get Batches IDs with newly completed Medical Records
+
+    Args:
+        completed_workflow_status_id: uuid for completed workflow label
+        rejected_workflow_status_id: uuid for rejected workflow label
+
+    Returns:
+        list
+    """
+    print("get_batches_for_newly_completed_medical_records", flush=True)
+    from v2.batch_status.constants import (
+        BATCH_STATUS_COLLECTION,
+    )
+    new_completed_batches = db[
+            BATCH_STATUS_COLLECTION
+        ].aggregate([
+        { 
+            "$match": { 
+                "state_history.state": { "$nin": [ObjectId(completed_workflow_status_id)]} 
+            }
+        },
+        {
+            "$lookup":{
+                "from": "batches",
+                "localField": "batch_id",
+                "foreignField": "_id",
+                "as": "batches"
+            }
+        },
+        { "$unwind": "$batches" },
+        { 
+            "$project": {
+                "_id": {
+                    "_id": "$batch_id",
+                    "numberOfMedicalRecords": { "$size": "$batches.medical_records" }
+                }
+            }
+        },
+        {
+            "$lookup":{
+                "from": "patients",
+                "localField": "_id._id",
+                "foreignField": "batch_id",
+                "as": "patients"
+            }
+        },
+        { "$unwind": "$patients" },
+        { 
+            "$match": { 
+                "patients.state_id": { "$in": [ObjectId(completed_workflow_status_id), ObjectId(rejected_workflow_status_id)] } 
+            }
+        },
+        { 
+            "$group": {
+                "_id": "$patients.batch_id",
+                "numberOfMedicalRecords": { "$first": "$_id.numberOfMedicalRecords" },
+                "numberOfMedicalRecordsByStatus": { "$sum": 1 },
+            }
+        },
+        { 
+            "$project": { 
+                "match": { "$eq": [ "$numberOfMedicalRecords", "$numberOfMedicalRecordsByStatus" ] } 
+            }
+        },
+        { "$match": { "match": True } },
+    ])
+    print(new_completed_batches, flush=True)
+    return new_completed_batches

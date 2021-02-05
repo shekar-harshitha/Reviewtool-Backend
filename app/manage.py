@@ -419,4 +419,8 @@ if __name__ == "__main__":
         spec.path(view=v2_medical_record_status_controller.update_medical_record_status_request)
         spec.path(view=v2_reporting_controller.save_encounter_patient_report_entry_request)
 
+    # schedule job to update batch complete status
+    from v2.batch.service import schedule_job_to_update_batch_status_for_completed_medical_records
+    schedule_job_to_update_batch_status_for_completed_medical_records()
+
     manager.run()

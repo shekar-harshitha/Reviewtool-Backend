@@ -56,3 +56,5 @@ xlrd==1.2.0
 # dapr installation
 dapr==1.0.0rc2
 dapr-ext-grpc==1.0.0rc2
+# scheduler installatioon
+APScheduler==3.7.0

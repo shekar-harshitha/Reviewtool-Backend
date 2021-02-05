@@ -349,3 +349,31 @@ def get_batches_by_workflow_status_id(workflow_id: str) -> list:
     raw_batches = get_batches_by_batch_status_id(valid_work_flow_id)
 
     return [asdict(generate_batch(**batch)) for batch in raw_batches]
+
+
+def update_batch_status_for_completed_medical_records():
+    '''Update batch status for completed medical records'''
+    print("batch service update_batch_status_for_completed_medical_records", flush=True)
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.batch_status.service import add_or_update_batch_status
+    from v2.batch.models import (
+        get_batches_for_newly_completed_medical_records
+    )
+    complete_workflow_status_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+    rejected_workflow_status_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
+    # get Batches IDs with newly completed Medical Records
+    new_completed_batches = get_batches_for_newly_completed_medical_records(complete_workflow_status_id, rejected_workflow_status_id)
+    for batch in new_completed_batches:
+        add_or_update_batch_status(
+            complete_workflow_status_id,
+            str(batch['_id'])
+        )
+
+
+def schedule_job_to_update_batch_status_for_completed_medical_records():
+    '''Scheduler job to update batch status for completed medical records'''
+    print("schedule_job_to_update_batch_status_for_completed_medical_records", flush=True)
+    from apscheduler.schedulers.background import BackgroundScheduler
+    sched = BackgroundScheduler()
+    sched.add_job(update_batch_status_for_completed_medical_records, 'interval', minutes=60) 
+    sched.start()

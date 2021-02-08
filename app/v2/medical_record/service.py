@@ -23,7 +23,7 @@ from v2.medical_record.models import (
     get_medical_records_all_medical_record_assigned_to_user_daos
 )
 from v2.medical_record_status.service import (
-    create_medical_record_status,
+    create_medical_record_status, StateHistory,
 )
 from v2.models import MONGO_ID
 from v2.ocr.service import validate_list_of_record_content_id
@@ -482,3 +482,21 @@ def start_icd_extraction(medical_record_id: str)-> bool:
     else:
         return False
 
+
+def update_fields_on_medical_record(medical_record_id: str, state_history: StateHistory):
+    """Update Medical Record based on most state_history provided
+
+    Args:
+        medical_record_id: MedicalRecord Id
+        state_history: Most recent StateHistory object.
+
+    Returns:
+        Updated Medical Record
+    """
+    medical_record = get_medical_record_by_id(medical_record_id)
+    medical_record.assigned_id = state_history.assignee
+    medical_record.state_id = state_history.state
+
+    medical_record = update_medical_record(medical_record)
+
+    return medical_record

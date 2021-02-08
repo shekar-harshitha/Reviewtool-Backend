@@ -311,7 +311,7 @@ def dapr_create_encounter() -> Response:
     print("Dapr request to create Encounter", flush=True)
     encounter = request.json
     # check if to perform icd extraction
-    perform_icd_extraction = encounter.pop("performIcdExtraction", True)
+    perform_icd_extraction = encounter.pop("performIcdExtraction", False)
     # check if last encounter
     last_encounter = encounter.pop("last", False)
     # create encounter

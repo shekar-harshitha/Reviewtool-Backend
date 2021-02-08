@@ -309,7 +309,6 @@ def dapr_create_encounter() -> Response:
                         schema: Encounter
     """
     print("Dapr request to create Encounter", flush=True)
-    print(request.json, flush=True)
     encounter = request.json
     # check if to perform icd extraction
     perform_icd_extraction = encounter.pop("performIcdExtraction", True)

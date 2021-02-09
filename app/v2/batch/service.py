@@ -353,7 +353,6 @@ def get_batches_by_workflow_status_id(workflow_id: str) -> list:
 
 def update_batch_status_for_completed_medical_records():
     '''Update batch status for completed medical records'''
-    print("batch service update_batch_status_for_completed_medical_records", flush=True)
     from workflow.models import workflow_id_from_workflow_collection
     from v2.batch_status.service import add_or_update_batch_status
     from v2.batch.models import (
@@ -372,7 +371,6 @@ def update_batch_status_for_completed_medical_records():
 
 def schedule_job_to_update_batch_status_for_completed_medical_records():
     '''Scheduler job to update batch status for completed medical records'''
-    print("schedule_job_to_update_batch_status_for_completed_medical_records", flush=True)
     from apscheduler.schedulers.background import BackgroundScheduler
     sched = BackgroundScheduler()
     sched.add_job(update_batch_status_for_completed_medical_records, 'interval', minutes=60) 

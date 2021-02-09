@@ -16,4 +16,4 @@ ENV ENV <ENV>
 
 EXPOSE 5000
 
-CMD ["python", "manage.py", "runserver", "--host", "0.0.0.0"]
+CMD ["python", "manage.py", "runserver", "--no-reload", "--host", "0.0.0.0"]

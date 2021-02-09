@@ -331,7 +331,6 @@ def get_batches_for_newly_completed_medical_records(completed_workflow_status_id
     Returns:
         list
     """
-    print("get_batches_for_newly_completed_medical_records", flush=True)
     from v2.batch_status.constants import (
         BATCH_STATUS_COLLECTION,
     )
@@ -388,5 +387,4 @@ def get_batches_for_newly_completed_medical_records(completed_workflow_status_id
         },
         { "$match": { "match": True } },
     ])
-    print(new_completed_batches, flush=True)
     return new_completed_batches

@@ -17,7 +17,7 @@ from v2.errors import EntityNotFound
 from v2.label.service import (
     generate_label,
     Label,
-    get_id_for_label_name,
+    get_id_for_label_name, LabelLocation,
 )
 from v2.label.models import is_valid_label_id, get_id_for_label_by_label_name
 from v2.medical_record.service import MedicalRecord, get_medical_record_by_id
@@ -110,7 +110,7 @@ class Encounter:
 
         return requested_label
 
-    def update_labels(self, labels, is_icd_label: bool = False) -> bool:
+    def update_labels(self, labels: List[Label], is_icd_label: bool = False) -> bool:
         """Update Encounters labels"""
         if is_icd_label:
             labels_to_update = self.icd_recognition_labels
@@ -118,6 +118,33 @@ class Encounter:
             labels_to_update = self.vr_recognition_labels
 
         labels_to_update.extend(labels)
+
+        return True
+
+    def update_labels_location(self, locations: LabelLocation, label_id: str, is_icd_label: bool = False) -> bool:
+        """Update a single label location on an Encounter"""
+        if is_icd_label:
+            labels_to_update = self.icd_recognition_labels
+        else:
+            labels_to_update = self.vr_recognition_labels
+
+        label_to_update = next(
+            label_to_update
+            for label_to_update
+            in labels_to_update
+            if label_to_update.label_id == label_id
+        )
+
+        if label_to_update:
+            # delete all locations
+            for location in label_to_update.locations:
+                location.deleted = True
+
+            # add new label
+            label_to_update.locations.insert(0, locations)
+        else:
+            EntityNotFound(f'label_id {label_id} does not exit for encounter {self._id}.'
+                           f'Nothing to update.')
 
         return True
 
@@ -548,14 +575,31 @@ def update_encounter_labels(
     )
     validated_label_ids = [label.label_id for label in validated_labels]
 
-    # validate labels dont already exist
-    for label in encounter.get_labels(is_icd_labels):
-        label_id = label.label_id
-        if str(label.label_id) in validated_label_ids:
-            raise Exception(f'Label with the id :{label_id} already exist in Encounter with the id:'
-                            + f'{encounter_id} for {service} service')
+    label_not_found = True
 
-    encounter.update_labels(validated_labels, is_icd_labels)
+    # get encounters current labels
+    for encounters_label in encounter.get_labels(is_icd_labels):
+        label_id = encounters_label.label_id
+
+        # check if label exist is list of valid
+        if str(encounters_label.label_id) in validated_label_ids:
+
+            if encounters_label.is_valid == 'no':
+                label_not_found = False
+                label_location = list(filter(
+                    lambda current_label: str(current_label.label_id) == str(label_id),
+                    validated_labels
+                ))[0].locations[0]
+                encounter.update_labels_location(label_location, label_id, is_icd_labels)
+                encounters_label.is_valid = 'yes'
+            else:
+                raise Exception(f'Label with the id :{label_id} already exist in Encounter with '
+                                f'the id:{encounter_id} for {service} service')
+
+    if label_not_found:
+        # push all labels directly into encounter collection
+        encounter.update_labels(validated_labels, is_icd_labels)
+
     encounter_updated = update_encounter(encounter)
     return asdict(encounter_updated)
 

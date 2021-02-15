@@ -110,3 +110,8 @@ class APIGetReportEntryResponse(CamelCaseSchema):
 
 class APIGetRejectReportEntryResponse(CamelCaseSchema):
     report = fields.List(fields.Nested(ReportEntry))
+
+
+class APIGetBatchesForReportRequestSchema(CamelCaseSchema):
+    """Get reject report Schema"""
+    report_type = fields.Str(required=True)

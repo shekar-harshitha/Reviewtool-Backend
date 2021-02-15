@@ -23,7 +23,7 @@ from v2.medical_record.models import (
     get_medical_records_all_medical_record_assigned_to_user_daos
 )
 from v2.medical_record_status.service import (
-    create_medical_record_status, StateHistory,
+    create_medical_record_status, StateHistory, update_medical_record_status_by_id,
 )
 from v2.models import MONGO_ID
 from v2.ocr.service import validate_list_of_record_content_id
@@ -330,6 +330,11 @@ def update_medical_record_by_id(
         medical_record.update_comment(comment)
 
     if reject:
+        # update medical record state history to add rejected
+        from workflow.models import workflow_id_from_workflow_collection
+        reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
+        reason = error['rationale']
+        update_medical_record_status_by_id(reject_id, medical_record._id, reason=reason)
         medical_record.update_reject(reject)
 
     if error:

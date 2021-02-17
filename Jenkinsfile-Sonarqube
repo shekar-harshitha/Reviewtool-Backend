@@ -14,7 +14,7 @@ stages {
       script {
     def scannerHome = tool 'SonarScanner';
     withSonarQubeEnv('SonarCloud') { 
-      sh "${scannerHome}/bin/sonar-scanner -Dsonar.host.url=https://sonarcloud.io -Dsonar.login=8f7ae3861f3b2d17c4ad11dbf1a86149280d354b -Dsonar.organization=newwaveio -Dsonar.projectName=workflow -Dsonar.projectVersion=${env.BUILD_NUMBER} -Dsonar.projectKey=iq-workflow -Dsonar.branch.name=master"
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.host.url=https://sonarcloud.io -Dsonar.login=8f7ae3861f3b2d17c4ad11dbf1a86149280d354b -Dsonar.organization=newwaveio -Dsonar.projectName=workflow -Dsonar.projectVersion=${env.BUILD_NUMBER} -Dsonar.projectKey=iq-workflow -Dsonar.branch.name=dev"
     }
    }
   }

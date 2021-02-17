@@ -1,0 +1,23 @@
+pipeline {
+agent any
+stages {
+ stage("Code Checkout from AzureDevOps") {
+  steps {
+   git branch: 'uat',
+    credentialsId: 'cc3bfdc1-3fdf-425d-b07e-b717a6141e5a',
+    url: 'https://newwaveio.visualstudio.com/iQuartic/_git/Workflow-Microservice'
+  }
+ }
+
+  stage('Code Quality Check via SonarQube') {
+    steps {
+      script {
+    def scannerHome = tool 'SonarScanner';
+    withSonarQubeEnv('SonarCloud') { 
+      sh "${scannerHome}/bin/sonar-scanner -Dsonar.host.url=https://sonarcloud.io -Dsonar.login=8f7ae3861f3b2d17c4ad11dbf1a86149280d354b -Dsonar.organization=newwaveio -Dsonar.projectName=workflow -Dsonar.projectVersion=${env.BUILD_NUMBER} -Dsonar.projectKey=IQ -Dsonar.branch.name=master"
+    }
+   }
+  }
+ }
+}
+}

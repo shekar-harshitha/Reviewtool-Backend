@@ -23,6 +23,38 @@ pipeline {
                 APP_WORKFLOW_MAIL_PORT         = "587"
                 MICROSERVICE_PORT_REVIEW_TOOL  = "80"
             }
+
+            steps {
+            	echo "Creating .env file with Jenkins environment variables"
+                echo "APP_WORKFLOW_SECRET_KEY=\"${APP_WORKFLOW_SECRET_KEY}\"" > "app/.env"
+                echo "APP_WORKFLOW_RESET_PASSWORD_KEY=\"${APP_WORKFLOW_RESET_PASSWORD_KEY}\"" >> "app/.env"
+                echo "MICROSERVICE_PORT_MONGODB=\"${MICROSERVICE_PORT_MONGODB}\"" >> "app/.env"
+                echo "APP_MONGODB_DB_NAME=\"${APP_MONGODB_DB_NAME}\"" >> "app/.env"
+                // echo "WORKFLOW_REVIEWTOOL_DB_NAME=\"${WORKFLOW_REVIEWTOOL_DB_NAME}\"" >> "app/.env"
+                echo "APP_WORKFLOW_HOST_PORT=\"${APP_WORKFLOW_HOST_PORT}\"" >> "app/.env"
+                echo "APP_WORKFLOW_TOKEN_EXPIRY_TIME=\"${APP_WORKFLOW_TOKEN_EXPIRY_TIME}\"" >> "app/.env"
+                echo "APP_WORKFLOW_MAIL_SERVER=\"${APP_WORKFLOW_MAIL_SERVER}\"" >> "app/.env"
+                echo "APP_WORKFLOW_MAIL_PORT=\"${APP_WORKFLOW_MAIL_PORT}\"" >> "app/.env"
+                echo "APP_WORKFLOW_MAIL_USE_TLS=\"${APP_WORKFLOW_MAIL_USE_TLS}\"" >> "app/.env"
+                echo "APP_WORKFLOW_MAIL_USE_SSL=\"${APP_WORKFLOW_MAIL_USE_SSL}\"" >> "app/.env"
+                echo "APP_WORKFLOW_MAIL_USERNAME=\"${APP_WORKFLOW_MAIL_USERNAME}\"" >> "app/.env"
+                echo "APP_WORKFLOW_MAIL_SENDER=\"${APP_WORKFLOW_MAIL_SENDER}\"" >> "app/.env"
+                echo "APP_WORKFLOW_MAIL_PASSWORD=\"${APP_WORKFLOW_MAIL_PASSWORD}\"" >> "app/.env"
+                echo "APP_WORKFLOW_CLOUD_PLATFORM=\"${APP_WORKFLOW_CLOUD_PLATFORM}\"" >> "app/.env"
+                echo "APP_AWS_ACCESS_KEY=\"${APP_AWS_ACCESS_KEY}\"" >> "app/.env"
+                echo "APP_AWS_SECRET_KEY=\"${APP_AWS_SECRET_KEY}\"" >> "app/.env"
+                echo "APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION=\"${APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION}\"" >> "app/.env"
+                echo "APP_WORKFLOW_LOG_LEVEL=\"${APP_WORKFLOW_LOG_LEVEL}\"" >> "app/.env"
+                echo "TF_API_GATEWAY_URL_WORKFLOW=\"${TF_API_GATEWAY_URL_WORKFLOW}\"" >> "app/.env"
+                echo "MICROSERVICE_HOSTNAME_MONGODB=\"${MICROSERVICE_HOSTNAME_MONGODB}\"" >> "app/.env"
+                echo "MICROSERVICE_HOSTNAME_REVIEW_TOOL=\"${MICROSERVICE_HOSTNAME_REVIEW_TOOL}\"" >> "app/.env"
+                echo "MICROSERVICE_PORT_REVIEW_TOOL=\"${MICROSERVICE_PORT_REVIEW_TOOL}\"" >> "app/.env"
+                echo "ENV=\"${ENV}\"" >> "app/.env"
+                echo "SFTP_BUCKET_NAME=\"${SFTP_BUCKET_NAME}\"" >> "app/.env"
+                echo "TF_API_GATEWAY_URL_KINESIS=\"${TF_API_GATEWAY_URL_KINESIS}\"" >> "app/.env"
+                echo "KINESIS_STREAM_NAME=\"${KINESIS_STREAM_NAME}\"" >> "app/.env"
+                sh "cat app/.env"
+            }
         }
 
         stage('Build') {

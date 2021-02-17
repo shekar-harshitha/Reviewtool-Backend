@@ -4,7 +4,7 @@ stages {
  stage("Code Checkout from AzureDevOps") {
   steps {
    git branch: 'uat',
-    credentialsId: 'cc3bfdc1-3fdf-425d-b07e-b717a6141e5a',
+    credentialsId: 'd23d209e-daf3-4fc1-864b-e201133c572e',
     url: 'https://newwaveio.visualstudio.com/iQuartic/_git/Workflow-Microservice'
   }
  }

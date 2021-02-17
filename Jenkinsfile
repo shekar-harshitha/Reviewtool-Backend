@@ -23,39 +23,6 @@ pipeline {
                 APP_WORKFLOW_MAIL_PORT         = "587"
                 MICROSERVICE_PORT_REVIEW_TOOL  = "80"
             }
-
-            steps {
-            	echo "Updating Configs"
-                sh "sed -i 's@<APP_WORKFLOW_SECRET_KEY>@$APP_WORKFLOW_SECRET_KEY@g' app/config.py"
-                sh "sed -i 's@<APP_WORKFLOW_RESET_PASSWORD_KEY>@$APP_WORKFLOW_RESET_PASSWORD_KEY@g' app/config.py"
-                sh "sed -i 's@\"<MICROSERVICE_PORT_MONGODB>\"@$MICROSERVICE_PORT_MONGODB@g' app/config.py"
-                sh "sed -i 's@<APP_MONGODB_DB_NAME>@$APP_MONGODB_DB_NAME@g' app/config.py"
-                // sh "sed -i 's@<WORKFLOW_REVIEWTOOL_DB_NAME>@$WORKFLOW_REVIEWTOOL_DB_NAME@g' app/config.py"
-                sh "sed -i 's@\"<APP_WORKFLOW_HOST_PORT>\"@$APP_WORKFLOW_HOST_PORT@g' app/config.py"
-                sh "sed -i 's@\"<APP_WORKFLOW_TOKEN_EXPIRY_TIME>\"@$APP_WORKFLOW_TOKEN_EXPIRY_TIME@g' app/config.py"
-                sh "sed -i 's@<APP_WORKFLOW_MAIL_SERVER>@$APP_WORKFLOW_MAIL_SERVER@g' app/config.py"
-                sh "sed -i 's@\"<APP_WORKFLOW_MAIL_PORT>\"@$APP_WORKFLOW_MAIL_PORT@g' app/config.py"
-                sh "sed -i 's@\"<APP_WORKFLOW_MAIL_USE_TLS>\"@$APP_WORKFLOW_MAIL_USE_TLS@g' app/config.py"
-                sh "sed -i 's@\"<APP_WORKFLOW_MAIL_USE_SSL>\"@$APP_WORKFLOW_MAIL_USE_SSL@g' app/config.py"
-                sh "sed -i 's+<APP_WORKFLOW_MAIL_USERNAME>+$APP_WORKFLOW_MAIL_USERNAME+g' app/config.py"
-                sh "sed -i 's+<APP_WORKFLOW_MAIL_SENDER>+$APP_WORKFLOW_MAIL_SENDER+g' app/config.py"
-                sh "sed -i 's+<APP_WORKFLOW_MAIL_PASSWORD>+$APP_WORKFLOW_MAIL_PASSWORD+g' app/config.py"
-                sh "sed -i 's@<APP_WORKFLOW_CLOUD_PLATFORM>@$APP_WORKFLOW_CLOUD_PLATFORM@g' app/config.py"
-                sh "sed -i 's@<APP_AWS_ACCESS_KEY>@$APP_AWS_ACCESS_KEY@g' app/config.py"
-                sh "sed -i 's@<APP_AWS_SECRET_KEY>@$APP_AWS_SECRET_KEY@g' app/config.py"
-                sh "sed -i 's@\"<APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION>\"@$APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION@g' app/config.py"
-                sh "sed -i 's@\"<APP_WORKFLOW_LOG_LEVEL>\"@$APP_WORKFLOW_LOG_LEVEL@g' app/config.py"
-                sh "sed -i 's@<TF_API_GATEWAY_URL_WORKFLOW>@$TF_API_GATEWAY_URL_WORKFLOW@g' app/config.py"
-                sh "sed -i 's@<MICROSERVICE_HOSTNAME_MONGODB>@$MICROSERVICE_HOSTNAME_MONGODB@g' app/config.py"
-                sh "sed -i 's@<MICROSERVICE_HOSTNAME_REVIEW_TOOL>@$MICROSERVICE_HOSTNAME_REVIEW_TOOL@g' app/config.py"
-                sh "sed -i 's@<MICROSERVICE_PORT_REVIEW_TOOL>@$MICROSERVICE_PORT_REVIEW_TOOL@g' app/config.py"
-                sh "sed -i 's@<ENV>@$ENV@g' app/config.py"
-                sh "sed -i 's@<SFTP_BUCKET_NAME>@$SFTP_BUCKET_NAME@g' app/config.py"
-                sh "sed -i 's@<TF_API_GATEWAY_URL_KINESIS>@$TF_API_GATEWAY_URL_KINESIS@g' app/config.py"
-                sh "sed -i 's@<KINESIS_STREAM_NAME>@$KINESIS_STREAM_NAME@g' app/config.py"
-                sh "cat app/config.py"
-                
-            }
         }
 
         stage('Build') {

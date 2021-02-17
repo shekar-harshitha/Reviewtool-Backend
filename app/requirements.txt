@@ -58,3 +58,5 @@ dapr==1.0.0rc2
 dapr-ext-grpc==1.0.0rc2
 # scheduler installatioon
 APScheduler==3.7.0
+# dotenv for getting env vars into config
+python-dotenv==0.15.0

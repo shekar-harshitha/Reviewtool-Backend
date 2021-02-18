@@ -43,6 +43,7 @@ pipeline {
                 sh "echo 'APP_WORKFLOW_CLOUD_PLATFORM=$APP_WORKFLOW_CLOUD_PLATFORM' >> app/.env"
                 sh "echo 'APP_AWS_ACCESS_KEY=$APP_AWS_ACCESS_KEY' >> app/.env"
                 sh "echo 'APP_AWS_SECRET_KEY=$APP_AWS_SECRET_KEY' >> app/.env"
+                sh "echo 'APP_AWS_ENVIRONMENT_BUCKET=$APP_AWS_ENVIRONMENT_BUCKET' >> app/.env"
                 sh "echo 'APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION=$APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION' >> app/.env"
                 sh "echo 'APP_WORKFLOW_LOG_LEVEL=$APP_WORKFLOW_LOG_LEVEL' >> app/.env"
                 sh "echo 'TF_API_GATEWAY_URL_WORKFLOW=$TF_API_GATEWAY_URL_WORKFLOW' >> app/.env"

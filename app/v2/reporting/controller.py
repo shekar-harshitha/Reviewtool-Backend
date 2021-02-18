@@ -14,7 +14,8 @@ from v2.reporting.schema import (
     APISaveReportEntryResponse,
     APIDeletedReportEntryResponse,
     APIGetVRReportEntryResponse, APIGetReportEntryResponse, APIGetRejectReportEntryResponse,
-    APIGetBatchesForReportRequestSchema
+    APIGetBatchesForReportRequestSchema, APIPostReportForBatchRequestSchema,
+    APIS3UploadSuccessResponseSchema
 )
 from v2.reporting.service import (
     delete_encounter_report_entry,
@@ -22,6 +23,7 @@ from v2.reporting.service import (
     save_encounter_report_icd_entry,
     get_vr_report_entry_by_encounter_id, create_encounter_patient_report_entry,
     create_encounter_report_icd_entry, get_output_report_by_batch_id, get_reject_report_by_batch_id,
+    upload_report_for_batch_id,
 )
 
 reporting = Blueprint(REPORTING_V2, __name__)
@@ -329,12 +331,6 @@ def get_batches_for_report_request() -> Response:
 
             if report type is 'reject'
                 generate all batches with a status of not in `New` or `Submitted`
-        parameters:
-            - name: workflow_id
-              in: path
-              required: true
-              schema:
-                type: string
         responses:
             "200":
                 description: Batches by its current Batch Status Id.
@@ -354,6 +350,62 @@ def get_batches_for_report_request() -> Response:
     response_list = get_batches_for_report(**validated_request)
     response_envelope = {BATCHES: response_list}
     validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)
+
+
+@reporting.route("/send-report/<batch_id>", methods=[const.POST])
+@jwt_required
+@admin_required
+def upload_report_for_batch_id_request(batch_id) -> Response:
+    """
+    Upload csv file to s3 bucket.
+
+    if report type is 'output':
+        Get output report for batch id
+        Upload csv file to s3 bucket.
+            file name should match {batch name}-output
+        update batch status submitted.
+
+    if report type is 'reject':
+        Get Reject report for batch id
+        Upload csv file to s3 bucket.
+            file name should match {batch name}-reject
+
+    ---
+    get:
+        tags:
+            - Reporting -v2
+        description: Upload csv file to s3 bucket.
+            if report type is 'output'
+                Get output report for batch id
+                Upload csv file to s3 bucket.
+                    file name should match {batch name}-output
+                update batch status submitted.
+
+            if report type is 'reject'
+                Get Reject report for batch id
+                Upload csv file to s3 bucket.
+                    file name should match {batch name}-reject
+        parameters:
+            - name: batch_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: Output report uploaded
+                content:
+                    application/json:
+                        schema: csv
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIPostReportForBatchRequestSchema()
+    response_schema = APIS3UploadSuccessResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response_list = upload_report_for_batch_id(batch_id, **validated_request)
+    validated_response = response_schema.dump(response_list)
     return make_response(validated_response, 200)
 
 

@@ -12,6 +12,7 @@ class Config:
     """
     DEBUG = True
     HOST_IP = "0.0.0.0"
+<<<<<<< HEAD
     SECRET_KEY = os.environ.get("APP_WORKFLOW_SECRET_KEY")
     RESET_PASSWORD_KEY = os.environ.get("APP_WORKFLOW_RESET_PASSWORD_KEY")
     MONGO_PORT = int(os.environ.get("MICROSERVICE_PORT_MONGODB"))
@@ -29,6 +30,7 @@ class Config:
     PROVIDER = os.environ.get("APP_WORKFLOW_CLOUD_PLATFORM")
     AWS_ACCESS_KEY = os.environ.get("APP_AWS_ACCESS_KEY")
     AWS_SECRET_KEY = os.environ.get("APP_AWS_SECRET_KEY")
+    AWS_ENVIRONMENT_BUCKET = os.environ.get("AWS_ENVIRONMENT_BUCKET")
     S3_SIGNED_URL_EXPIRATION = os.environ.get("APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION")
     LOG_LEVEL = os.environ.get("APP_WORKFLOW_LOG_LEVEL")
     API_GATEWAY_URL = os.environ.get("TF_API_GATEWAY_URL_WORKFLOW")

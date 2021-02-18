@@ -3,8 +3,8 @@ apispec-webframeworks==0.5.2
 astroid==2.4.2
 bcrypt==3.2.0
 blinker==1.4
-boto3==1.16.37
-botocore==1.19.37
+boto3
+botocore
 certifi==2020.6.20
 cffi==1.14.3
 chardet==3.0.4
@@ -46,7 +46,7 @@ python-dateutil==2.8.1
 PyYAML==5.3.1
 redis==3.5.3
 requests==2.24.0
-s3fs==0.5.2
+s3fs
 s3transfer==0.3.3
 six==1.15.0
 texttable==1.6.3

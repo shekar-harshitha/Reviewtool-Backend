@@ -18,7 +18,7 @@ class Config:
     REDIS_PORT = int(os.environ.get('REDIS_PORT', 6379))
     MICROSERVICE_DB = os.environ.get("APP_MONGODB_DB_NAME")
     HOST_PORT = int(os.environ.get("APP_WORKFLOW_HOST_PORT"))
-    TOKEN_EXPIRE_DELTA = os.environ.get("APP_WORKFLOW_TOKEN_EXPIRY_TIME")
+    TOKEN_EXPIRE_DELTA = int(os.environ.get("APP_WORKFLOW_TOKEN_EXPIRY_TIME"))
     MAIL_SERVER = os.environ.get("APP_WORKFLOW_MAIL_SERVER")
     MAIL_PORT = int(os.environ.get("APP_WORKFLOW_MAIL_PORT"))
     MAIL_USE_TLS = os.environ.get("APP_WORKFLOW_MAIL_USE_TLS")

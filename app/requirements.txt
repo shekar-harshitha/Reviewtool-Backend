@@ -3,8 +3,8 @@ apispec-webframeworks==0.5.2
 astroid==2.4.2
 bcrypt==3.2.0
 blinker==1.4
-boto3==1.16.31
-botocore==1.20.11
+boto3==1.16.37
+botocore==1.19.37
 certifi==2020.6.20
 cffi==1.14.3
 chardet==3.0.4

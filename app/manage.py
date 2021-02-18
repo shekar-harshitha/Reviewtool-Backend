@@ -49,7 +49,7 @@ flask_excel.init_excel(app)
 microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]
 
 # Initialize JWT Manager
-app.config["JWT_SECRET_KEY"] = const.SECRET_KEY
+app.config["JWT_SECRET_KEY"] = app.config.get(const.SECRET_KEY)
 jwt = JWTManager(app)
 
 # Initialize Flask Bcrypt

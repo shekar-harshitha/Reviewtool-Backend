@@ -12,7 +12,6 @@ class Config:
     """
     DEBUG = True
     HOST_IP = "0.0.0.0"
-<<<<<<< HEAD
     SECRET_KEY = os.environ.get("APP_WORKFLOW_SECRET_KEY")
     RESET_PASSWORD_KEY = os.environ.get("APP_WORKFLOW_RESET_PASSWORD_KEY")
     MONGO_PORT = int(os.environ.get("MICROSERVICE_PORT_MONGODB"))

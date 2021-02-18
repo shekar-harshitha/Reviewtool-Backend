@@ -8,7 +8,6 @@ class Config:
     """
     Base Config that is used by Production, Development and Testing Environments.
     """
-
     DEBUG = True
     HOST_IP = "0.0.0.0"
     SECRET_KEY = "<APP_WORKFLOW_SECRET_KEY>"
@@ -28,6 +27,7 @@ class Config:
     PROVIDER = "<APP_WORKFLOW_CLOUD_PLATFORM>"
     AWS_ACCESS_KEY = "<APP_AWS_ACCESS_KEY>"
     AWS_SECRET_KEY = "<APP_AWS_SECRET_KEY>"
+    AWS_ENVIRONMENT_BUCKET = "<APP_AWS_ENVIRONMENT_BUCKET>"
     S3_SIGNED_URL_EXPIRATION = "<APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION>"
     LOG_LEVEL = "<APP_WORKFLOW_LOG_LEVEL>"
     API_GATEWAY_URL = "<TF_API_GATEWAY_URL_WORKFLOW>"

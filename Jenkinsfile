@@ -26,7 +26,7 @@ pipeline {
 
             steps {
             	echo "Creating .env file with Jenkins environment variables"
-                sh "echo APP_WORKFLOW_SECRET_KEY=${env.APP_WORKFLOW_SECRET_KEY} >> app/.env"
+                sh "echo APP_WORKFLOW_SECRET_KEY=\"${env.APP_WORKFLOW_SECRET_KEY}\" >> app/.env"
                 sh "echo APP_WORKFLOW_RESET_PASSWORD_KEY=${env.APP_WORKFLOW_RESET_PASSWORD_KEY} >> app/.env"
                 sh "echo MICROSERVICE_PORT_MONGODB=${env.MICROSERVICE_PORT_MONGODB} >> app/.env"
                 echo "APP_MONGODB_DB_NAME=${env.APP_MONGODB_DB_NAME} >> app/.env"

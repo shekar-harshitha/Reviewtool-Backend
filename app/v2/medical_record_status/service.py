@@ -106,7 +106,7 @@ def update_medical_record_status_by_id(
         MedicalRecordStatus
     """
     from workflow.models import validate_workflow_id
-    from v2.medical_record.service import get_medical_record_by_id
+    from v2.medical_record.service import get_medical_record_by_id, update_fields_on_medical_record
     from workflow.models import workflow_id_from_workflow_collection
     from v2.reporting.service import update_report_status_for_medical_record
 
@@ -182,6 +182,7 @@ def update_medical_record_status_by_id(
     if valid_work_flow_id in status_to_remove_assignee:
         updated_state_history_entry.assignee = None
 
+    # add new state history object to medical record status history.
     medical_record_status.add_state_history(
         updated_state_history_entry
     )

@@ -16,13 +16,14 @@ from v2.encounter.schema import (
     APIUpdateEncounterResponseSchema, APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
     APIDeleteICDLabelRequestSchema, APIPutICDLabelRequestSchema,
-    APIDeleteICDLabelLocationRequestSchema, APIGetEncounterResponseSchema
+    APIDeleteICDLabelLocationRequestSchema, APIGetEncounterResponseSchema,
+    Position
 )
 from v2.encounter.service import (
     create_encounter, get_encounters_by_medical_record_id, update_encounter_validation,
     get_encounter_by_id, update_encounter_labels, get_label_data_by_encounter_id,
     delete_icd_label_on_encounter, update_icd_label_on_encounter, add_icd_label_on_encounter,
-    delete_icd_label_location_on_encounter
+    delete_icd_label_location_on_encounter, get_position_by_encounter_id
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema

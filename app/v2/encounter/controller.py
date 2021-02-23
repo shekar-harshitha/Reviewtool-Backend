@@ -16,13 +16,14 @@ from v2.encounter.schema import (
     APIUpdateEncounterResponseSchema, APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
     APIDeleteICDLabelRequestSchema, APIPutICDLabelRequestSchema,
-    APIDeleteICDLabelLocationRequestSchema, APIGetEncounterResponseSchema
+    APIDeleteICDLabelLocationRequestSchema, APIGetEncounterResponseSchema,
+    Position
 )
 from v2.encounter.service import (
     create_encounter, get_encounters_by_medical_record_id, update_encounter_validation,
     get_encounter_by_id, update_encounter_labels, get_label_data_by_encounter_id,
     delete_icd_label_on_encounter, update_icd_label_on_encounter, add_icd_label_on_encounter,
-    delete_icd_label_location_on_encounter
+    delete_icd_label_location_on_encounter, get_position_by_encounter_id
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -427,4 +428,36 @@ def get_label_data_by_encounter_id_request(encounter_id: str, label_id: str) -> 
     label_data = get_label_data_by_encounter_id(encounter_id, label_id)
     response_envelope = {LABEL: label_data}
     validated_request = response_schema.dump(response_envelope)
+    return make_response(validated_request, 200)
+
+
+@encounter.route("/get-encounter-boundaries/<encounter_id>", methods=[const.GET])
+@jwt_required
+def get_encounter_boundaries_by_id_request(encounter_id: str) -> Response:
+    """
+    Get encounter boundaries by encounter_id
+    ---
+    get:
+        tags:
+            - Encounter-v2
+        description: Get encounter boundaries by encounter_id
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: Encounter boundaries were found.
+                content:
+                    application/json:
+                        schema: Position
+        security:
+            - bearerAuth: []
+    """
+    response_schema = Position()
+    position = get_position_by_encounter_id(encounter_id)
+    validated_request = response_schema.dump(position)
     return make_response(validated_request, 200)

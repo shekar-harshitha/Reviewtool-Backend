@@ -1,0 +1,53 @@
+trigger:
+  - master
+stages: 
+  - stage: codequalityscan
+    displayName: Code Quality Scan
+    jobs: 
+      - job: 'Build'
+        displayName: 'Build job'
+        pool:
+          vmImage: 'ubuntu-latest'
+        variables:
+          - group: sonarcloud-keys
+        steps:
+          - task: SonarCloudPrepare@1
+            displayName: 'Prepare analysis on SonarCloud'
+            inputs:
+              SonarCloud: 'mynewSonarNW19'
+              organization: '$(sonarorg)'
+              scannerMode: 'CLI'
+              configMode: 'manual'
+              cliProjectKey: '$(sonarclikey)'
+              cliProjectName: '$(sonarprojectname)'
+              cliSources: 'api'
+              extraProperties: |
+                sonar.exclusions=**/*.bin, bower_components/**/*, node_modules/**/*, migrations/*, api/models/*, api/helpers/*, api/data/*, config/*
+                sonar.javascript.lcov.reportPaths=coverage/lcov.info
+                sonar.log.level=debug
+
+
+          - task: SonarSource.sonarcloud.ce096e50-6155-4de8-8800-4221aaeed4a1.SonarCloudAnalyze@1
+            displayName: 'Run Code Analysis'
+
+          - task: SonarSource.sonarcloud.38b27399-a642-40af-bb7d-9971f69712e8.SonarCloudPublish@1
+            displayName: 'Publish Quality Gate Result'
+            inputs:
+              pollingTimeoutSec: 3000
+                
+          - task: Bash@3
+            displayName: 'RCreate Artifact'
+            inputs:
+                targetType: 'inline'
+                script: |
+                  tar zcvf /tmp/workflow.gzip .
+                  mv /tmp/workflow.gzip .
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Artifact: drop'
+            inputs:
+              PathtoPublish: workflow.gzip
+
+          - task: mspremier.PostBuildCleanup.PostBuildCleanup-task.PostBuildCleanup@3
+            displayName: 'Clean Agent Directories'
+            enabled: true               

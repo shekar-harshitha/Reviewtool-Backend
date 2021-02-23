@@ -9,7 +9,7 @@ stages:
         pool:
           vmImage: 'ubuntu-latest'
         variables:
-          - group: sonarcloud-keys
+          - group: sonarcloud-keys-workflow
         steps:
           - task: mspremier.PostBuildCleanup.PostBuildCleanup-task.PostBuildCleanup@3
             displayName: 'Clean Agent Directories'
@@ -23,7 +23,6 @@ stages:
               configMode: 'manual'
               cliProjectKey: '$(sonarclikey)'
               cliProjectName: '$(sonarprojectname)'
-
 
 
           - task: SonarSource.sonarcloud.ce096e50-6155-4de8-8800-4221aaeed4a1.SonarCloudAnalyze@1

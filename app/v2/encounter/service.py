@@ -729,7 +729,7 @@ def get_label_data_by_encounter_id(
 
 
 def get_position_by_encounter_id(
-    encounter_id,
+    encounter_id: str,
 ) -> dict:
     """Get Encounter's Position.
 

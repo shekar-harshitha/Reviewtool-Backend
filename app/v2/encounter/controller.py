@@ -429,35 +429,3 @@ def get_label_data_by_encounter_id_request(encounter_id: str, label_id: str) -> 
     response_envelope = {LABEL: label_data}
     validated_request = response_schema.dump(response_envelope)
     return make_response(validated_request, 200)
-
-
-@encounter.route("/get-encounter-boundaries/<encounter_id>", methods=[const.GET])
-@jwt_required
-def get_encounter_boundaries_by_id_request(encounter_id: str) -> Response:
-    """
-    Get encounter boundaries by encounter_id
-    ---
-    get:
-        tags:
-            - Encounter-v2
-        description: Get encounter boundaries by encounter_id
-        parameters:
-            - name: encounter_id
-              in: path
-              required: true
-              schema:
-                type: string
-        requestBody: {}
-        responses:
-            "200":
-                description: Encounter boundaries were found.
-                content:
-                    application/json:
-                        schema: Position
-        security:
-            - bearerAuth: []
-    """
-    response_schema = Position()
-    position = get_position_by_encounter_id(encounter_id)
-    validated_request = response_schema.dump(position)
-    return make_response(validated_request, 200)

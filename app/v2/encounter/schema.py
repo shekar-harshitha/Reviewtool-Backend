@@ -39,7 +39,7 @@ class Position(CamelCaseSchema):
     end_page = fields.Nested(Label, required=True)
 
 
-class Details(CamelCaseSchema):
+class VRDetails(CamelCaseSchema):
     """Encounter VR Details"""
     batch_id = fields.Str(required=False)
     medical_record_id = fields.Str(required=False)
@@ -74,8 +74,8 @@ class Encounter(CamelCaseSchema):
     icd_recognition_labels = fields.List(fields.Nested(Label))
     icd_attestations = fields.List(fields.Nested(Attestation))
     state_id = fields.Str(required=False)
-    details = fields.Nested(Details, required=False)
-    vr_report = fields.Nested(Details, required=False)
+    vr_details = fields.Nested(VRDetails, required=False)
+    vr_report = fields.Nested(VRDetails, required=False)
     confidence_score = fields.Float(required=False)
 
 

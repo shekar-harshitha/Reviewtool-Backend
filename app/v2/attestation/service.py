@@ -3,6 +3,8 @@
 
 This module contains the business logic for Attestation
 """
+from v2.attestation import attestation_v2_logger
+
 from dataclasses import dataclass, asdict
 from typing import List
 
@@ -63,6 +65,27 @@ def generate_attestation(
     )
 
 
+def update_medical_record_status_by_workflow_status(status: str, entity_id: str, valid_user_id):
+    '''Update medical record status by workflow status'''
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.medical_record_status.service import update_medical_record_status_by_id
+    workflow_status_id = str(workflow_id_from_workflow_collection(status)["_id"])
+    update_medical_record_status_by_id(
+        workflow_status_id,
+        entity_id,
+        valid_user_id
+    )
+
+    # update medical record state id
+    try:
+        update_medical_record_by_id(
+            medical_record_id=entity_id,
+            state_id=workflow_status_id,
+        ) 
+    except:
+        attestation_v2_logger.info("Unable to update medical record {} state id {}".format(entity_id, workflow_status_id))
+
+
 def create_attestation(
     user_id: str,
     entity_id: str,
@@ -99,8 +122,6 @@ def create_attestation(
     Returns:
         raw attestation
     """
-    from workflow.models import workflow_id_from_workflow_collection
-    from v2.medical_record_status.service import update_medical_record_status_by_id
 
     valid_user_id = (
         user_id
@@ -121,25 +142,13 @@ def create_attestation(
             status = "Complete"
 
     if status:
-        workflow_status_id = str(workflow_id_from_workflow_collection(status)["_id"])
-        update_medical_record_status_by_id(
-            workflow_status_id,
-            entity_id,
-            valid_user_id
-        )
-
-        # update medical record state id
-        try:
-            update_medical_record_by_id(
-                medical_record_id=entity_id,
-                state_id=workflow_status_id,
-            ) 
-        except:
-            print("Unable to update medical record {} state id {}".format(entity_id, workflow_status_id), flush=True)
+        update_medical_record_status_by_workflow_status(status, entity_id, valid_user_id)
 
     if status == "VR Validation Complete":
         # Start ICD extraction on entity_id {Medical Record Id}
-        start_icd_extraction(entity_id)
+        icd_extraction_invoked = start_icd_extraction(entity_id)
+        if icd_extraction_invoked == False:
+            update_medical_record_status_by_workflow_status("Complete", entity_id, valid_user_id)
 
     return attestation_ids
 

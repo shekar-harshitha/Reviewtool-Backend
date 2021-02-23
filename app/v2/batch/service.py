@@ -12,7 +12,8 @@ from v2.batch.models import (
     add_batch,
     get_all_batches_daos,
     update_batch_dao,
-    is_valid_batch_id, get_batches_by_batch_status_id,
+    is_valid_batch_id,
+    get_batches_by_batch_status_ids,
 )
 from v2.batch_status.service import (
     get_batch_status_by_batch_id,
@@ -60,8 +61,8 @@ def get_current_status(batch_id):
     try:
         current_batch_status = get_batch_status_by_batch_id(
             batch_id,
-            return_raw = True,
-            raise_exception = False
+            return_raw=True,
+            raise_exception=False
         )
     except:
         current_batch_status = None
@@ -346,6 +347,64 @@ def get_batches_by_workflow_status_id(workflow_id: str) -> list:
     if not valid_work_flow_id:
         raise EntityNotFound(f"Workflow id:{workflow_id} does not exist")
 
-    raw_batches = get_batches_by_batch_status_id(valid_work_flow_id)
+    raw_batches = get_batches_by_batch_status_ids(valid_work_flow_id)
 
     return [asdict(generate_batch(**batch)) for batch in raw_batches]
+
+
+def update_batch_status_for_completed_medical_records():
+    '''Update batch status for completed medical records'''
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.batch_status.service import add_or_update_batch_status
+    from v2.batch.models import (
+        get_batches_for_newly_completed_medical_records
+    )
+    complete_workflow_status_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+    rejected_workflow_status_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
+    # get Batches IDs with newly completed Medical Records
+    new_completed_batches = get_batches_for_newly_completed_medical_records(complete_workflow_status_id, rejected_workflow_status_id)
+    for batch in new_completed_batches:
+        add_or_update_batch_status(
+            complete_workflow_status_id,
+            str(batch['_id'])
+        )
+
+
+def schedule_job_to_update_batch_status_for_completed_medical_records():
+    '''Scheduler job to update batch status for completed medical records'''
+    from apscheduler.schedulers.background import BackgroundScheduler
+    sched = BackgroundScheduler()
+    sched.add_job(update_batch_status_for_completed_medical_records, 'interval', minutes=60) 
+    sched.start()
+
+
+def get_batches_for_report(report_type: str) -> List[dict]:
+    """
+    Get all Batches for report type
+
+    if report type is 'output'
+        generate all batches with a status of `Complete`
+
+    if report type is 'reject'
+        generate all batches with a status of not in `New` or `Submitted`
+
+    Args:
+        report_type: string to fetch report type based off
+
+    Returns:
+        dict
+    """
+    from workflow.models import workflow_id_from_workflow_collection
+
+    complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+    in_progress = str(workflow_id_from_workflow_collection("In Progress")["_id"])
+    workflow_ids = [complete_id]
+
+    batches = None
+    if report_type == 'output':
+        batches = get_batches_by_batch_status_ids(workflow_ids)
+    elif report_type == 'reject':
+        workflow_ids.append(in_progress)
+        batches = get_batches_by_batch_status_ids(workflow_ids)
+
+    return [asdict(generate_batch(**batch)) for batch in batches]

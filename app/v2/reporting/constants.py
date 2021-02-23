@@ -8,7 +8,35 @@ This module contains contents for the reporting package.
 REPORTING_V2 = 'reporting_v2'
 REPORT = 'report'
 
-# model layer constants
+# Service layer constants
+OUTPUT_HEADER = [
+    "File Name",
+    "Page Count",
+    "Patient Name",
+    "PtN Page",
+    "Patient DOB",
+    "PD Page",
+    "Provider Name",
+    "PrN Page",
+    "Provider Credential",
+    "Pr Cred Page",
+    "Provider Signature",
+    "PrSig Page",
+    "Date of Service",
+    "DOS Page",
+    "HCC Found Y/N",
+    "ICD Dx Code",
+    "ICD Page",
+    "HHS CC Category"
+]
+
+REJECT_HEADER = [
+    "File Name",
+    "Page Count",
+    "Rationale"
+]
+
+# Model layer constants
 REPORTING_REJECT_COLLECTION = "reportingReject"
 REPORTING_ICD_COLLECTION = "reportingIcd"
 REPORTING_VR_COLLECTION = "reportingVr"

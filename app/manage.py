@@ -49,7 +49,7 @@ flask_excel.init_excel(app)
 microservice_db = mongo[app.config.get(const.MICROSERVICE_DB)]
 
 # Initialize JWT Manager
-app.config["JWT_SECRET_KEY"] = const.SECRET_KEY
+app.config["JWT_SECRET_KEY"] = app.config.get(const.SECRET_KEY)
 jwt = JWTManager(app)
 
 # Initialize Flask Bcrypt
@@ -418,5 +418,9 @@ if __name__ == "__main__":
         spec.path(view=v2_attestation_controller.get_attestation_by_entity_id_request)
         spec.path(view=v2_medical_record_status_controller.update_medical_record_status_request)
         spec.path(view=v2_reporting_controller.save_encounter_patient_report_entry_request)
+
+    # schedule job to update batch complete status
+    from v2.batch.service import schedule_job_to_update_batch_status_for_completed_medical_records
+    schedule_job_to_update_batch_status_for_completed_medical_records()
 
     manager.run()

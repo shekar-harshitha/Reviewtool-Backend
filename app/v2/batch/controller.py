@@ -10,18 +10,12 @@ import constants as const
 from manage import admin_required
 from v2.batch.constants import BATCHES_V2, BATCHES
 from v2.batch.schema import (
-    APIAddBatchRequestSchema,
-    APIUpdateBatchRequestSchema,
-    APIAddBatchResponseSchema,
-    APIGetBatchesResponseSchema,
-    APIUpdateBatchResponseSchema,
+    APIAddBatchRequestSchema, APIUpdateBatchRequestSchema, APIAddBatchResponseSchema,
+    APIGetBatchesResponseSchema, APIUpdateBatchResponseSchema,
 )
 from v2.batch.service import (
-    create_batch,
-    get_all_batches,
-    get_batch_by_id,
-    update_batch_by_batch_id,
-    get_medical_records, get_batches_by_workflow_status_id
+    create_batch, get_all_batches, get_batch_by_id, update_batch_by_batch_id,
+    get_medical_records, get_batches_by_workflow_status_id, get_batches_for_report
 )
 from v2.medical_record.constants import MEDICAL_RECORDS
 from v2.medical_record.schema import APIListOfMedicalRecordResponseSchema
@@ -168,7 +162,7 @@ def update_batch(batch_id: str) -> Response:
     return make_response(validated_response, 200)
 
 
-@batches.route("/<batch_id>/medical-records")
+@batches.route("/<batch_id>/medical-records", methods=[const.GET])
 @jwt_required
 @admin_required
 def get_batches_medical_records(batch_id: str) -> Response:
@@ -202,7 +196,7 @@ def get_batches_medical_records(batch_id: str) -> Response:
     return make_response(validated_response, 200)
 
 
-@batches.route("/batch-status/<workflow_id>")
+@batches.route("/batch-status/<workflow_id>", methods=[const.GET])
 @jwt_required
 @admin_required
 def get_batches_by_status_id(workflow_id: str) -> Response:
@@ -229,8 +223,8 @@ def get_batches_by_status_id(workflow_id: str) -> Response:
             - bearerAuth: []
     """
     response_schema = APIGetBatchesResponseSchema()
-    batches = get_batches_by_workflow_status_id(workflow_id)
-    response_envelope = {BATCHES: batches}
+    response_list = get_batches_by_workflow_status_id(workflow_id)
+    response_envelope = {BATCHES: response_list}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 

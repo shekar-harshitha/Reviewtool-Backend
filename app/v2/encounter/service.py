@@ -75,6 +75,12 @@ class Encounter:
 
         return start_page_id, end_page_id
 
+    def get_position(self) -> Position:
+        """Get position"""
+        positions = self.positions
+
+        return positions
+
     def get_labels(self, is_icd_labels: bool) -> List[Label]:
         """Get Labels
 
@@ -720,6 +726,23 @@ def get_label_data_by_encounter_id(
     vr_label = encounter.get_label(label_id)
 
     return vr_label
+
+
+def get_position_by_encounter_id(
+    encounter_id: str,
+) -> dict:
+    """Get Encounter's Position.
+
+    Args:
+        encounter_id: Encounter Id
+
+    Returns:
+        Position as dict
+    """
+    encounter = get_encounter_by_id(encounter_id)
+    position = encounter.get_position()
+
+    return position
 
 
 def delete_icd_label_on_encounter(

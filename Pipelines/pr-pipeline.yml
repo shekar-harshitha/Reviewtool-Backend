@@ -20,7 +20,6 @@ stages:
               configMode: 'manual'
               cliProjectKey: '$(sonarclikey)'
               cliProjectName: '$(sonarprojectname)'
-              cliSources: 'api'
 
 
 

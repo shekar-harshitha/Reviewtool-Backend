@@ -21,10 +21,7 @@ stages:
               cliProjectKey: '$(sonarclikey)'
               cliProjectName: '$(sonarprojectname)'
               cliSources: 'api'
-              extraProperties: |
-                sonar.exclusions=**/*.bin, bower_components/**/*, node_modules/**/*, migrations/*, api/models/*, api/helpers/*, api/data/*, config/*
-                sonar.javascript.lcov.reportPaths=coverage/lcov.info
-                sonar.log.level=debug
+
 
 
           - task: SonarSource.sonarcloud.ce096e50-6155-4de8-8800-4221aaeed4a1.SonarCloudAnalyze@1

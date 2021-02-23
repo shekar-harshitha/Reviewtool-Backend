@@ -11,6 +11,9 @@ stages:
         variables:
           - group: sonarcloud-keys
         steps:
+          - task: mspremier.PostBuildCleanup.PostBuildCleanup-task.PostBuildCleanup@3
+            displayName: 'Clean Agent Directories'
+            enabled: true         
           - task: SonarCloudPrepare@1
             displayName: 'Prepare analysis on SonarCloud'
             inputs:

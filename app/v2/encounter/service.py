@@ -5,6 +5,10 @@ This module contains the business logic for encounters.
 """
 from dataclasses import dataclass, field, asdict
 from typing import List
+import datetime
+import re
+
+from dateutil import parser
 
 from v2.attestation.service import (
     Attestation,
@@ -17,7 +21,7 @@ from v2.errors import EntityNotFound
 from v2.label.service import (
     generate_label,
     Label,
-    get_id_for_label_name,
+    get_id_for_label_name, LabelLocation,
 )
 from v2.label.models import is_valid_label_id, get_id_for_label_by_label_name
 from v2.medical_record.service import MedicalRecord, get_medical_record_by_id
@@ -48,7 +52,7 @@ class Encounter:
     _id: str
     medical_record_id: str
     positions: Position
-    is_valid: str= field(default=None)
+    is_valid: str = field(default=None)
     vr_recognition_labels: List[Label] = field(default_factory=list)
     vr_attestations: List[Attestation] = field(default_factory=list)
     icd_recognition_labels: List[Label] = field(default_factory=list)
@@ -57,8 +61,8 @@ class Encounter:
     # The below keys are populated when we call the get_current_status method
     state_id: str = field(default=-1)
     assigned_id: str = field(default=-1)
-    # The below keys are populated when we call the get_details method
-    details: dict = field(default=dict)
+    # The below keys are populated when we call the get_vr_details method
+    vr_details: dict = field(default=dict)
     # The below keys are populated when we call the get_vr_report_data method
     vr_report: dict = field(default=dict)
 
@@ -74,6 +78,12 @@ class Encounter:
         end_page_id = positions.end_page['locations'][0]['page_id']
 
         return start_page_id, end_page_id
+
+    def get_position(self) -> Position:
+        """Get position"""
+        positions = self.positions
+
+        return positions
 
     def get_labels(self, is_icd_labels: bool) -> List[Label]:
         """Get Labels
@@ -110,7 +120,7 @@ class Encounter:
 
         return requested_label
 
-    def update_labels(self, labels, is_icd_label: bool = False) -> bool:
+    def update_labels(self, labels: List[Label], is_icd_label: bool = False) -> bool:
         """Update Encounters labels"""
         if is_icd_label:
             labels_to_update = self.icd_recognition_labels
@@ -118,6 +128,33 @@ class Encounter:
             labels_to_update = self.vr_recognition_labels
 
         labels_to_update.extend(labels)
+
+        return True
+
+    def update_labels_location(self, locations: LabelLocation, label_id: str, is_icd_label: bool = False) -> bool:
+        """Update a single label location on an Encounter"""
+        if is_icd_label:
+            labels_to_update = self.icd_recognition_labels
+        else:
+            labels_to_update = self.vr_recognition_labels
+
+        label_to_update = next(
+            label_to_update
+            for label_to_update
+            in labels_to_update
+            if label_to_update.label_id == label_id
+        )
+
+        if label_to_update:
+            # delete all locations
+            for location in label_to_update.locations:
+                location.deleted = True
+
+            # add new label
+            label_to_update.locations.insert(0, locations)
+        else:
+            EntityNotFound(f'label_id {label_id} does not exit for encounter {self._id}.'
+                           f'Nothing to update.')
 
         return True
 
@@ -136,7 +173,7 @@ class Encounter:
             new_workflow_id = workflow_id_from_workflow_collection("New")["_id"]
             # hack for old data if this method fails retry.
             workflow_status = add_or_update_encounter_status(new_workflow_id, self._id)
-            assert(str(workflow_status["state_history"][0]["state"]) == str(new_workflow_id))
+            assert (str(workflow_status["state_history"][0]["state"]) == str(new_workflow_id))
             workflow_id = new_workflow_id
         else:
             workflow_id = current_encounter_status.get_current_state().state
@@ -144,10 +181,10 @@ class Encounter:
         self.state_id = workflow_id
         return self
 
-    def get_details(self):
+    def get_vr_details(self):
         """Get encounter VR details Current Status of Encounter"""
         medical_record = get_medical_record_by_id(self.medical_record_id)
-        self.details = get_vr_meta_data(self, medical_record)
+        self.vr_details = get_vr_meta_data(self, medical_record)
         return self
 
     def get_vr_report_data(self):
@@ -248,10 +285,7 @@ def create_encounter(
 
     if encounter_id:
         encounter = get_encounter_by_id(encounter_id)
-        # add encounter vr data to output report data
-        vr_meta_data = get_vr_meta_data(encounter, medical_record)
-        vr_service_encounter_report = create_vr_report_entry(encounter_id, "In Progress", **vr_meta_data)
-        # set encounter status to in progress
+        # set encounter status to New
         workflow_id = workflow_id_from_workflow_collection("New")["_id"]
         encounter_status = add_or_update_encounter_status(workflow_id, encounter_id)
         return asdict(encounter)
@@ -259,8 +293,26 @@ def create_encounter(
     raise Exception(f'Encounter was not added.')
 
 
+def remove_non_alphabetic_chars_from_string(string_to_parse: str) -> str:
+    """Removes non alphabetic chars from a string"""
+    regex = re.compile("[^a-zA-Z ]")
+    # First parameter is the replacement, second parameter is your input string
+    return regex.sub('', string_to_parse)
+
+
+def string_to_date_parser(string: str) -> str:
+    """Removes non alphabetic chars from a string"""
+    formatted_string = string
+    try:
+        formatted_string = datetime.date.strftime(parser.parse(string), "%m/%d/%Y")
+    except ValueError as e:
+        encounter_v2_logger.exception(f'Unable to parse date {string} due to: {e}')
+
+    return formatted_string
+
+
 def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dict:
-    """get VR Service meta data from Encounter
+    """get VR Service meta data from Encounter collection with formatted values
 
     batch_id: Batch Id
     medical_record_id: MedicalRecord Id
@@ -297,17 +349,20 @@ def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dic
         "medical_record_id": medical_record._id,
         "file_name": medical_record.medical_record_name,
         "page_count": medical_record.total_pages,
-        "patient_name": patient_name_data[VALUE],
+        "patient_name": remove_non_alphabetic_chars_from_string(patient_name_data[VALUE]),
         "patient_name_page": patient_name_data[PAGE_NUMBER],
-        "patient_date_of_birth": patient_dob_data[VALUE],
+        "patient_date_of_birth": string_to_date_parser(patient_dob_data[VALUE]),
         "patient_date_of_birth_page": patient_dob_data[PAGE_NUMBER],
-        "patient_provider_name": patient_provider_name_data[VALUE],
+        "patient_provider_name":
+            remove_non_alphabetic_chars_from_string(patient_provider_name_data[VALUE]),
         "patient_provider_name_page": patient_provider_name_data[PAGE_NUMBER],
-        "patient_provider_credential": patient_provider_credential_data[VALUE],
+        "patient_provider_credential":
+            remove_non_alphabetic_chars_from_string(patient_provider_credential_data[VALUE]),
         "patient_provider_credential_page": patient_provider_credential_data[PAGE_NUMBER],
-        "patient_provider_signature": patient_provider_signature_data[VALUE],
+        "patient_provider_signature":
+            remove_non_alphabetic_chars_from_string(patient_provider_signature_data[VALUE]),
         "patient_provider_signature_page": patient_provider_signature_data[PAGE_NUMBER],
-        "patient_dos": patient_dos_data[VALUE],
+        "patient_dos": string_to_date_parser(patient_dos_data[VALUE]),
         "patient_dos_page": patient_dos_data[PAGE_NUMBER]
     }
     return vr_service_data
@@ -376,14 +431,33 @@ def get_label_data(encounter: Encounter, label_name: str, is_icd_code: bool = Fa
     }
 
     try:
-        label_meta_data = asdict(encounter.get_label(label_id, is_icd_code).locations[0])
+        # Get label and find first valid location
+        label_meta_data = encounter.get_label(label_id, is_icd_code)
+        location_value = NOT_FOUND
+        location_page_id = NOT_FOUND
+        location_page = NOT_FOUND
+
+        # If label has no human in the loop action or
+        # is valid is `yes` is the only time we populate the label data.
+        if (label_meta_data.is_valid != 'no' or
+            label_meta_data.is_valid is None or
+            label_meta_data.is_valid == 'yes'):
+            for location in label_meta_data.locations:
+                if location.deleted:
+                    continue
+
+                location_value = location.value
+                location_page = location.page_id
+
         # get ocr page number
-        ocr_page_number = get_ocr_page_number(label_meta_data[PAGE_ID])
+        if location_page_id:
+            location_page = get_ocr_page_number(location_page_id)
+
         # set value and label meta data
         label_data = {
-            **label_data, **label_meta_data,
-            VALUE: label_meta_data[VALUE] if label_meta_data[VALUE] else NOT_FOUND,
-            PAGE_NUMBER: str(ocr_page_number) if str(ocr_page_number) else NOT_FOUND
+            **label_data, **asdict(label_meta_data),
+            VALUE: location_value,
+            PAGE_NUMBER: str(location_page) if str(location_page) else NOT_FOUND
         }
     except EntityNotFound:
         encounter_v2_logger.warning(
@@ -393,13 +467,19 @@ def get_label_data(encounter: Encounter, label_name: str, is_icd_code: bool = Fa
     return label_data
 
 
-def get_encounter_by_id(_id: str, return_raw: bool = False, get_status=False) -> Encounter or dict:
+def get_encounter_by_id(
+    _id: str,
+    return_raw: bool = False,
+    get_status: bool = False,
+    get_vr_details: bool = False
+) -> Encounter or dict:
     """Get encounter by id.
 
     Args:
         _id: Encounter id
         return_raw: return as dict
         get_status: get status of encounter
+        get_vr_details: get vr details from vr data store
 
     Returns:
         Encounter
@@ -412,6 +492,9 @@ def get_encounter_by_id(_id: str, return_raw: bool = False, get_status=False) ->
 
     if get_status:
         encounter.get_current_status()
+
+    if get_vr_details:
+        encounter.get_vr_details()
 
     if return_raw:
         return asdict(encounter)
@@ -456,7 +539,7 @@ def get_encounters_by_medical_record_id(
             new_encounter.get_current_status()
 
         if get_details:
-            new_encounter.get_details()
+            new_encounter.get_vr_details()
 
         if get_vr_report_data:
             new_encounter.get_vr_report_data()
@@ -470,10 +553,10 @@ def get_encounters_by_medical_record_id(
 
 
 def update_encounter_validation(
-    encounter_id: str,
-    is_valid: str,
-    label_id: str = None,
-    is_icd_label: bool = False
+        encounter_id: str,
+        is_valid: str,
+        label_id: str = None,
+        is_icd_label: bool = False
 ) -> Encounter:
     """Update is_valid field for the encounter or label of a given Encounter if label_id is present.
 
@@ -523,14 +606,31 @@ def update_encounter_labels(
     )
     validated_label_ids = [label.label_id for label in validated_labels]
 
-    # validate labels dont already exist
-    for label in encounter.get_labels(is_icd_labels):
-        label_id = label.label_id
-        if str(label.label_id) in validated_label_ids:
-            raise Exception(f'Label with the id :{label_id} already exist in Encounter with the id:'
-                            + f'{encounter_id} for {service} service')
+    label_not_found = True
 
-    encounter.update_labels(validated_labels, is_icd_labels)
+    # get encounters current labels
+    for encounters_label in encounter.get_labels(is_icd_labels):
+        label_id = encounters_label.label_id
+
+        # check if label exist is list of valid
+        if str(encounters_label.label_id) in validated_label_ids:
+
+            if encounters_label.is_valid == 'no':
+                label_not_found = False
+                label_location = list(filter(
+                    lambda current_label: str(current_label.label_id) == str(label_id),
+                    validated_labels
+                ))[0].locations[0]
+                encounter.update_labels_location(label_location, label_id, is_icd_labels)
+                encounters_label.is_valid = 'yes'
+            else:
+                raise Exception(f'Label with the id :{label_id} already exist in Encounter with '
+                                f'the id:{encounter_id} for {service} service')
+
+    if label_not_found:
+        # push all labels directly into encounter collection
+        encounter.update_labels(validated_labels, is_icd_labels)
+
     encounter_updated = update_encounter(encounter)
     return asdict(encounter_updated)
 
@@ -651,6 +751,23 @@ def get_label_data_by_encounter_id(
     vr_label = encounter.get_label(label_id)
 
     return vr_label
+
+
+def get_position_by_encounter_id(
+    encounter_id: str,
+) -> dict:
+    """Get Encounter's Position.
+
+    Args:
+        encounter_id: Encounter Id
+
+    Returns:
+        Position as dict
+    """
+    encounter = get_encounter_by_id(encounter_id)
+    position = encounter.get_position()
+
+    return position
 
 
 def delete_icd_label_on_encounter(

@@ -35,7 +35,8 @@ MANIFEST
 pip-log.txt
 pip-delete-this-directory.txt
 
-# Unit test / coverage reports
+# Unit tests / coverage reports
+tests/output/
 htmlcov/
 .tox/
 .coverage

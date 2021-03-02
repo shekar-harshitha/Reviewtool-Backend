@@ -57,17 +57,5 @@ def update_medical_record_status_request(workflow_status_id) -> Response:
         work_flow_id=workflow_status_id,
         **validated_request
     )
-    # update workflow state id or assignee id
-    if 'userId' in request.json:
-        update_medical_record_by_id(
-            medical_record_id=request.json['entityId'],
-            assigned_id=request.json['userId'],
-        )
-    else:
-        update_medical_record_by_id(
-            medical_record_id=request.json['entityId'],
-            state_id=workflow_status_id,
-        )
-        
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)

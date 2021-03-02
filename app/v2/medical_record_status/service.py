@@ -106,7 +106,7 @@ def update_medical_record_status_by_id(
         MedicalRecordStatus
     """
     from workflow.models import validate_workflow_id
-    from v2.medical_record.service import get_medical_record_by_id
+    from v2.medical_record.service import get_medical_record_by_id, update_fields_on_medical_record
     from workflow.models import workflow_id_from_workflow_collection
     from v2.reporting.service import update_report_status_for_medical_record
 
@@ -122,17 +122,19 @@ def update_medical_record_status_by_id(
     # Validate MedicalRecord id down stream
     medical_record = get_medical_record_by_id(entity_id)
 
+    current_status = get_medical_record_status_doa_by_medical_record_id(
+        medical_record._id
+    )
+
     medical_record_status = generate_medical_record_status(
         **get_medical_record_status_doa_by_medical_record_id(
             medical_record._id
         )
     )
 
-    medical_record_status.add_state_history(
-        generate_state_history(
-            valid_work_flow_id,
-            user_id
-        )
+    updated_state_history_entry = generate_state_history(
+        valid_work_flow_id,
+        user_id
     )
 
     # TODO update methods to return str and not Object ids
@@ -149,6 +151,10 @@ def update_medical_record_status_by_id(
         rejected_workflow_id: "Rejected",
         soft_reject_id: "Soft Reject",
         complete_id: "Complete",
+    }
+    status_to_remove_assignee = {
+        complete_id: "Complete",
+        vr_validation_complete_workflow_id: "VR Validation Complete",
     }
 
     # update encounter status to new
@@ -172,6 +178,15 @@ def update_medical_record_status_by_id(
             label_by_id[valid_work_flow_id]
         )
 
+    # Remove assignee prior to updating medical record
+    if valid_work_flow_id in status_to_remove_assignee:
+        updated_state_history_entry.assignee = None
+
+    # add new state history object to medical record status history.
+    medical_record_status.add_state_history(
+        updated_state_history_entry
+    )
+
     updated_medical_record_status = update_medical_record_status(medical_record_status)
     return asdict(updated_medical_record_status)
 
@@ -190,6 +205,11 @@ def update_medical_record_status(
     )
 
     if medical_record_status_id:
+        from v2.medical_record.service import update_fields_on_medical_record
+        update_fields_on_medical_record(
+            medical_record_status.medical_record_id,
+            medical_record_status.state_history[0]
+        )
         return get_medical_record_status_by_id(medical_record_status_id)
 
     raise Exception(f"MedicalRecordStatus Id:{medical_record_status_id} was not updated")

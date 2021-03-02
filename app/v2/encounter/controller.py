@@ -16,13 +16,14 @@ from v2.encounter.schema import (
     APIUpdateEncounterResponseSchema, APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
     APIDeleteICDLabelRequestSchema, APIPutICDLabelRequestSchema,
-    APIDeleteICDLabelLocationRequestSchema, APIGetEncounterResponseSchema
+    APIDeleteICDLabelLocationRequestSchema, APIGetEncounterResponseSchema,
+    Position
 )
 from v2.encounter.service import (
     create_encounter, get_encounters_by_medical_record_id, update_encounter_validation,
     get_encounter_by_id, update_encounter_labels, get_label_data_by_encounter_id,
     delete_icd_label_on_encounter, update_icd_label_on_encounter, add_icd_label_on_encounter,
-    delete_icd_label_location_on_encounter
+    delete_icd_label_location_on_encounter, get_position_by_encounter_id
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -92,7 +93,8 @@ def get_encounter_by_id_request(encounter_id: str) -> Response:
             - bearerAuth: []
     """
     response_schema = Encounter()
-    encounters = get_encounter_by_id(encounter_id, get_status=True, return_raw=True)
+    encounters = get_encounter_by_id(
+        encounter_id, get_status=True, get_vr_details=True, return_raw=True)
     validated_request = response_schema.dump(encounters)
     return make_response(validated_request, 200)
 
@@ -224,7 +226,6 @@ def is_encounter_valid(encounter_id: str) -> Response:
 
 @encounter.route("/update_label/<encounter_id>", methods=[const.PUT])
 @jwt_required
-@admin_required
 def add_labels_to_encounter(encounter_id) -> Response:
     """
     Update Labels to Encounter.
@@ -295,7 +296,7 @@ def delete_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     request_schema = APIDeleteICDLabelRequestSchema()
     response_schema = Encounter()
     # if request has location values are present delete location
-    if request.json['location']:
+    if 'location' in request.json:
         request_schema = APIDeleteICDLabelLocationRequestSchema()
         validated_request = request_schema.load(request.json)
         updated_encounter = delete_icd_label_location_on_encounter(

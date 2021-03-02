@@ -7,10 +7,15 @@ from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
 
+import pandas
+import s3fs
 from marshmallow import ValidationError
 
+from config import Config
+from v2.batch.service import get_batch_by_id
 from v2.errors import EntityNotFound
 from v2.reporting import reporting_v2_logger
+from v2.reporting.constants import OUTPUT_HEADER, REJECT_HEADER
 from v2.reporting.models import (
     get_vr_report_entry_dao_by_encounter_id, save_vr_report_entry_dao,
     get_icd_report_entry_dao_by_encounter_id_and_icd_code, get_vr_report_entry_dao_by_id,
@@ -1024,3 +1029,143 @@ def reject_medical_record(
     )
 
     return reject_report_entry
+
+
+def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
+    """
+    Upload Report to s3 bucket
+
+    Args:
+        batch_id: Batch Id
+        report_type: string to fetch report type based off
+
+    Returns:
+
+    """
+    batch = get_batch_by_id(batch_id)
+    report_name = f'{batch.batch_name}-{report_type}'
+    is_output = report_type == 'output'
+    report_folder = 'Results' if is_output else 'Rejects'
+    s3_folder = f's3://{Config.AWS_ENVIRONMENT_BUCKET}/{batch.customer}/{report_folder}/' \
+                f'{report_name}.csv'
+
+    if is_output:
+        reports = get_output_report_by_batch_id(batch._id)
+        report_header = OUTPUT_HEADER
+    else:
+        report_header = REJECT_HEADER
+        reports = get_reject_report_by_batch_id(batch._id)
+
+    # TODO: WATCH FOR OUT OF MEMORY ISSUE
+    # We are loading full CSV data into memory
+    csv_reports = create_csv_report(reports, report_header)
+    # creating a DataFrame duplicate in memory
+    df = pandas.DataFrame(csv_reports, columns=report_header)
+    # creating a CSV File in memory
+    bytes_to_write = df.to_csv().encode()
+
+    # upload to s3
+    file_was_uploaded = upload_report_file(s3_folder, bytes_to_write)
+
+    if not file_was_uploaded:
+        reporting_v2_logger.exception(
+            f'unable to upload {report_type} report for batch: {batch_id}')
+        raise Exception(f'unable to upload {report_type} report for batch: {batch_id}')
+
+    # update batch status if output report was generated
+    if is_output:
+        from v2.batch_status.service import add_or_update_batch_status
+        from workflow.models import workflow_id_from_workflow_collection
+
+        submitted_id = str(workflow_id_from_workflow_collection("Submitted")["_id"])
+        add_or_update_batch_status(submitted_id, batch_id)
+
+    return True
+
+
+def create_csv_report(
+        reports_to_convert: List[OutputReport or RejectReport], headers: list) -> list:
+    """
+    Convert list of report entries to csv entries based on provided headers
+    Args:
+        reports_to_convert: reports
+        headers: csv headers
+
+    Returns:
+        list
+    """
+    csv_data = []
+
+    # loop over each report entry
+    for report in reports_to_convert:
+        row_entry = []
+        # loop over each header and pull data from current report
+        for header in headers:
+            # Output Report Starts here
+            if header == "File Name":
+                row_entry.append(report.file_name)
+            elif header == "Page Count":
+                row_entry.append(report.page_count)
+            elif header == "Patient Name":
+                row_entry.append(report.patient_name)
+            elif header == "PtN Page":
+                row_entry.append(report.patient_name_page)
+            elif header == "Patient DOB":
+                row_entry.append(report.patient_date_of_birth)
+            elif header == "PD Page":
+                row_entry.append(report.patient_date_of_birth_page)
+            elif header == "Provider Name":
+                row_entry.append(report.patient_provider_name)
+            elif header == "PrN Page":
+                row_entry.append(report.patient_provider_name_page)
+            elif header == "Provider Credential":
+                row_entry.append(report.patient_provider_credential)
+            elif header == "Pr Cred Page":
+                row_entry.append(report.patient_provider_credential_page)
+            elif header == "Provider Signature":
+                row_entry.append(report.patient_provider_signature)
+            elif header == "PrSig Page":
+                row_entry.append(report.patient_provider_signature_page)
+            elif header == "Date of Service":
+                row_entry.append(report.patient_dos)
+            elif header == "DOS Page":
+                row_entry.append(report.patient_dos)
+            elif header == "HCC Found Y/N":
+                row_entry.append(report.hcc_found)
+            elif header == "ICD Dx Code":
+                row_entry.append(report.icd_code)
+            elif header == "ICD Page":
+                row_entry.append(report.icd_code_page)
+            elif header == "HHS CC Category":
+                row_entry.append(report.hhs_cc)
+            # Reject Report Starts here
+            elif header == "Rationale":
+                row_entry.append(report.reason)
+
+        csv_data.append(row_entry)
+
+    return csv_data
+
+
+def upload_report_file(path: str, bytes_to_write: any):
+    """
+    Upload a file to an S3 bucket
+
+    Args:
+        path: s3 path
+        bytes_to_write: file bytes to push
+
+
+    Returns:
+        True if file was uploaded, else False
+    """
+    # TODO: 24998 make this dynamic per environment
+    try:
+        fs = s3fs.S3FileSystem(key=Config.AWS_ACCESS_KEY, secret=Config.AWS_SECRET_KEY)
+        with fs.open(path, 'wb') as f:
+            f.write(bytes_to_write)
+    except Exception as err:
+        reporting_v2_logger.exception(err)
+        return False
+
+    return True

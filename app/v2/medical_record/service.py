@@ -23,7 +23,7 @@ from v2.medical_record.models import (
     get_medical_records_all_medical_record_assigned_to_user_daos
 )
 from v2.medical_record_status.service import (
-    create_medical_record_status,
+    create_medical_record_status, StateHistory, update_medical_record_status_by_id,
 )
 from v2.models import MONGO_ID
 from v2.ocr.service import validate_list_of_record_content_id
@@ -330,6 +330,11 @@ def update_medical_record_by_id(
         medical_record.update_comment(comment)
 
     if reject:
+        # update medical record state history to add rejected
+        from workflow.models import workflow_id_from_workflow_collection
+        reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
+        reason = error['rationale']
+        update_medical_record_status_by_id(reject_id, medical_record._id, reason=reason)
         medical_record.update_reject(reject)
 
     if error:
@@ -454,7 +459,7 @@ def get_medical_record_pdf(medical_record_id: str) -> dict:
     return create_presigned_url(s3_bucket, s3_key)
 
 
-def start_icd_extraction(medical_record_id: str):
+def start_icd_extraction(medical_record_id: str)-> bool:
     """
     Method that starts ICD extraction for given encounters Medical Id.
 
@@ -470,10 +475,33 @@ def start_icd_extraction(medical_record_id: str):
     encounters = get_encounters_by_medical_record_id(medical_record_id, filter_non_valid=True)
 
     encounter_ids = [str(encounter._id) for encounter in encounters]
-    request_object = {
-        "encounterIds": encounter_ids,
-        "medicalRecordId": medical_record_id
-        }
-    medical_record_v2_logger.info(
-        f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
-    invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", request_object)
+    if len(encounter_ids) > 0:
+        request_object = {
+            "encounterIds": encounter_ids,
+            "medicalRecordId": medical_record_id
+            }
+        medical_record_v2_logger.info(
+            f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
+        invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", request_object)
+        return True
+    else:
+        return False
+
+
+def update_fields_on_medical_record(medical_record_id: str, state_history: StateHistory):
+    """Update Medical Record based on most state_history provided
+
+    Args:
+        medical_record_id: MedicalRecord Id
+        state_history: Most recent StateHistory object.
+
+    Returns:
+        Updated Medical Record
+    """
+    medical_record = get_medical_record_by_id(medical_record_id)
+    medical_record.assigned_id = state_history.assignee
+    medical_record.state_id = state_history.state
+
+    medical_record = update_medical_record(medical_record)
+
+    return medical_record

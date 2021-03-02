@@ -1,0 +1,23 @@
+# .coveragerc to control coverage.py
+[run]
+branch = True
+
+[report]
+# Regexes for lines to exclude from consideration
+exclude_lines =
+    # Have to re-enable the standard pragma
+    pragma: no cover
+    # ignore imports
+    #^\s*import (\w+)
+    #^\s*from (\w+)
+    # ignore multiline comments
+    #^"""
+    # ignore annotations
+    #@(\w+)
+    # ignore function declarations
+    #def (\w+)
+    # ignore class declarations
+    #class (\w+)
+
+
+ignore_errors = True

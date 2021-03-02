@@ -110,3 +110,18 @@ class APIGetReportEntryResponse(CamelCaseSchema):
 
 class APIGetRejectReportEntryResponse(CamelCaseSchema):
     report = fields.List(fields.Nested(ReportEntry))
+
+
+class APIGetBatchesForReportRequestSchema(CamelCaseSchema):
+    """Get reject report Schema"""
+    report_type = fields.Str(required=True)
+
+
+class APIPostReportForBatchRequestSchema(CamelCaseSchema):
+    """Create Report for Batch"""
+    report_type = fields.Str(required=True)
+
+
+class APIS3UploadSuccessResponseSchema(CamelCaseSchema):
+    """Response for uploading File to S3"""
+    response = 'Success'

@@ -44,6 +44,7 @@ from v2.encounter.schema import (
     APIIsEncounterValidRequestSchema,
     ListOfEncounters,
     Encounter,
+    Position,
     APIUpdateEncounterResponseSchema,
     APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema
@@ -53,7 +54,8 @@ from v2.encounter.service import (
     get_encounters_by_medical_record_id,
     update_encounter_validation,
     get_encounter_by_id,
-    update_encounter_labels
+    update_encounter_labels,
+    get_position_by_encounter_id
 )
 
 from v2.medical_record_status.schema import APIUpdateMedicalRecordStatusRequestSchema, \
@@ -309,10 +311,9 @@ def dapr_create_encounter() -> Response:
                         schema: Encounter
     """
     print("Dapr request to create Encounter", flush=True)
-    print(request.json, flush=True)
     encounter = request.json
     # check if to perform icd extraction
-    perform_icd_extraction = encounter.pop("performIcdExtraction", True)
+    perform_icd_extraction = encounter.pop("performIcdExtraction", False)
     # check if last encounter
     last_encounter = encounter.pop("last", False)
     # create encounter
@@ -505,3 +506,33 @@ def dapr_get_workflow_id_for_label(label):
     """
     print("Dapr request to get workflow id for label \"{}\"".format(label), flush=True)
     return get_workflow_id(label)
+
+
+@dapr.route("/dapr-get-encounter-boundaries/<encounter_id>", methods=["GET"])
+def dapr_get_encounter_boundaries_by_id_request(encounter_id: str):
+    """
+    Get encounter boundaries by encounter_id
+    ---
+    get:
+        description: Get encounter boundaries by encounter_id
+        parameters:
+            - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: Encounter boundaries were found.
+                content:
+                    application/json:
+                        schema: Encounter
+        security:
+            - bearerAuth: []
+    """
+    print("Dapr request to get encounter boundaries by encounter id \"{}\"".format(encounter_id), flush=True)
+    response_schema = Position()
+    position = get_position_by_encounter_id(encounter_id)
+    validated_request = response_schema.dump(position)
+    return make_response(validated_request, 200)

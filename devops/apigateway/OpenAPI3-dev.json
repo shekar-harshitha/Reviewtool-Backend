@@ -9952,7 +9952,7 @@
         }
       }
     },
-    "/v2/batch/{batch_id}/output-report": {
+    "/v2/reporting/batch/{batch_id}/output-report": {
       "get": {
         "parameters": [
           {
@@ -10093,7 +10093,7 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "uri": "http://dev-iquartic-nlb-49695d848162307e.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}/output-report",
+          "uri": "http://dev-iquartic-nlb-49695d848162307e.elb.us-east-1.amazonaws.com:5000/v2/reporting/batch/{batch_id}/output-report",
           "httpMethod": "GET",
           "responses": {
             "200": {
@@ -14264,7 +14264,7 @@
         }
       }
     },
-    "/v2/batch/{batch_id}/reject-report": {
+    "/v2/reporting/batch/{batch_id}/reject-report": {
       "get": {
         "parameters": [
           {
@@ -14405,7 +14405,7 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "uri": "http://dev-iquartic-nlb-49695d848162307e.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}/reject-report",
+          "uri": "http://dev-iquartic-nlb-49695d848162307e.elb.us-east-1.amazonaws.com:5000/v2/reporting/batch/{batch_id}/reject-report",
           "httpMethod": "GET",
           "responses": {
             "200": {
@@ -16757,9 +16757,9 @@
           "requestParameters": {
             "integration.request.querystring.Id": "method.request.querystring.Id",
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.description": "method.request.querystring.description",
+            "integration.request.querystring.icdCode": "method.request.querystring.icdCode",
             "integration.request.querystring.year": "method.request.querystring.year",
-            "integration.request.querystring.icdCode": "method.request.querystring.icdCode"
+            "integration.request.querystring.description": "method.request.querystring.description"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

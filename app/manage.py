@@ -4,14 +4,13 @@ import os
 import sys
 import unittest
 import json
-import requests
 from functools import wraps
 from datetime import datetime
 from typing import Dict
 from apispec import APISpec
 from apispec.ext.marshmallow import MarshmallowPlugin
 from apispec_webframeworks.flask import FlaskPlugin
-from flask import request, Flask, jsonify, make_response, Response
+from flask import Flask, jsonify, make_response, Response
 from flask_api import status
 from flask_bcrypt import Bcrypt
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt_claims
@@ -20,11 +19,13 @@ from flask_script import Manager
 from flask_mail import Mail
 import flask_excel
 from flask_swagger_ui import get_swaggerui_blueprint
-
+import HtmlTestRunner
 from pymongo import MongoClient
 import redis
 import constants as const
+import tests.constants as test_const
 from config import Config
+import coverage
 
 
 def create_app():
@@ -67,6 +68,7 @@ file_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message
 stdout_handler = log.StreamHandler(stream=sys.stdout)
 stdout_handler.setFormatter(log.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
 
+# Initialize Flask Logging
 app.logger.handlers = [file_handler, stdout_handler]
 app.logger.setLevel(app.config.get(const.LOG_LEVEL))
 
@@ -175,38 +177,145 @@ def run():
 
 
 @manager.command
-def test():
+def unittests(
+        test_module='',
+        file_pattern=test_const.UNIT_TEST_FILE_PATTERN,
+        stop_on_fail=False,
+        verbosity=2,
+        generate_report=False,
+        cover=False,
+        html_coverage_report=False,
+        xml_coverage_report=False):
     """
-    Runs all test Cases with this manager command
+    Runs all unit test Cases with this manager command
     """
+    # convert string command line args if needed
+    if type(verbosity) == str:
+        verbosity = int(verbosity)
+    print(f"Running Unit Tests with Args:\n"
+          f"\ttest_module = {test_module}\n"
+          f"\tfile_pattern = {file_pattern}\n"
+          f"\tstop_on_fail = {stop_on_fail}\n"
+          f"\tverbosity = {verbosity}\n"
+          f"\tgenerate_report = {generate_report}\n"
+          f"\tcoverage = {cover}\n"
+          f"\thtml_coverage_report = {html_coverage_report}\n"
+          f"\txml_coverage_report = {xml_coverage_report}\n")
+    # get base path for generating test suite
     base_path = os.getcwd()
     suite = unittest.TestSuite()
     print("#" * 40)
-    for directory in os.listdir(base_path):
-        if os.path.isdir(directory):
-            try:
-                suite.addTests(
-                    unittest.TestLoader().discover(
-                        f"{base_path}/{directory}/tests", pattern="test*.py"
-                    )
-                )
-                print(f"Found test cases in {directory} directory")
-            except:
-                print(f"No tests in {directory} directory")
-            finally:
-                print("#" * 40)
+    modules_under_test = []
+    # can specify to only test a specific module
+    if test_module != '':
+        modules_under_test.append(test_module)
+    else:
+        modules_under_test = [os.path.join(base_path, module) for module in test_const.MODULES_FOR_UNIT_TESTS]
+    # adding all modules_under_test to test suite
+    for module_path in modules_under_test:
+        module_test_path = os.path.join(module_path, 'tests/unit_tests')
+        if os.path.isdir(module_test_path):
+            suite.addTests(unittest.TestLoader().discover(module_test_path, pattern=file_pattern))
+            print(f"Found test cases in module: {module_path}")
+        else:
+            print(f"No tests in module: {module_path}")
+        print("#" * 40)
     print("Executing all test cases now...")
-    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    cov = None
+    if cover:
+        cov = coverage.Coverage(
+            source=modules_under_test,
+            include=test_const.FILE_TYPES_FOR_UNIT_TESTS,
+            omit=[test_const.TEST_FILE_PATTERN])
+        cov.start()
+    if generate_report:
+        result = HtmlTestRunner.HTMLTestRunner(
+            output=test_const.TEST_OUTPUT_PATH,
+            verbosity=verbosity,
+            failfast=stop_on_fail,
+            report_name=test_const.UNIT_TESTS_REPORT_NAME,
+            report_title=test_const.UNIT_TESTS_REPORT_TITLE,
+            combine_reports=True).run(suite)
+    else:
+        result = unittest.TextTestRunner(verbosity=verbosity, failfast=stop_on_fail).run(suite)
+    if cover:
+        cov.stop()
+        cov.report()
+        if html_coverage_report:
+            cov.html_report(
+                title=test_const.UNIT_TESTS_COVERAGE_REPORT_TITLE,
+                directory=os.path.join(test_const.TEST_OUTPUT_PATH,test_const.UNIT_TESTS_COVERAGE_REPORT_NAME))
+        if xml_coverage_report:
+            cov.xml_report(outfile=os.path.join(test_const.TEST_OUTPUT_PATH,test_const.UNIT_TESTS_COVERAGE_REPORT_NAME+".xml"))
     if result.wasSuccessful():
         print(f"Successfully executed all tests in all directories")
         return 0
-    return 1
+    else:
+        print("Failed test suite")
+        return 1
 
 
-@app.route("/redis-test", methods=[const.GET])
+@manager.command
+def apitests(
+        test_module='',
+        file_pattern=test_const.API_TEST_FILE_PATTERN,
+        stop_on_fail=False,
+        verbosity=2,
+        generate_report=False):
+    """
+    Runs all API tests Cases with this manager command
+    """
+    # convert string command line args if needed
+    if type(verbosity) == str:
+        verbosity = int(verbosity)
+    print(f"Running API Tests with Args:\n"
+        f"\ttest_module = {test_module}\n"
+        f"\tfile_pattern = {file_pattern}\n"
+        f"\tstop_on_fail = {stop_on_fail}\n"
+        f"\tverbosity = {verbosity}\n"
+        f"\tgenerate_report = {generate_report}\n")
+    # get base path for generating test suite
+    base_path = os.getcwd()
+    suite = unittest.TestSuite()
+    print("#" * 40)
+    modules_under_test = []
+    # can specify to only test a specific module
+    if test_module != '':
+        modules_under_test.append(test_module)
+    else:
+        modules_under_test = [os.path.join(base_path, module) for module in test_const.MODULES_FOR_API_TESTS]
+    # adding all modules_under_test to test suite
+    for module_path in modules_under_test:
+        module_test_path = os.path.join(module_path, 'tests/api_tests')
+        if os.path.isdir(module_test_path):
+            suite.addTests(unittest.TestLoader().discover(module_test_path, pattern=file_pattern))
+            print(f"Found test cases in module: {module_path}")
+        else:
+            print(f"No tests in module: {module_path}")
+        print("#" * 40)
+    print("Executing all test cases now...")
+    if generate_report:
+        result = HtmlTestRunner.HTMLTestRunner(
+            output=test_const.TEST_OUTPUT_PATH,
+            verbosity=verbosity,
+            failfast=stop_on_fail,
+            report_name=test_const.API_TESTS_REPORT_NAME,
+            report_title=test_const.API_TESTS_REPORT_TITLE,
+            combine_reports=True).run(suite)
+    else:
+        result = unittest.TextTestRunner(verbosity=verbosity,failfast=stop_on_fail).run(suite)
+    if result.wasSuccessful():
+        print(f"Successfully executed all tests in all directories")
+        return 0
+    else:
+        print("Failed tests suite execution")
+        return 1
+
+
+@app.route("/redis-tests", methods=[const.GET])
 def redis_test():
     try:
-        redis_client.publish('test', 'hello from workflow')
+        redis_client.publish('tests', 'hello from workflow')
         return make_response('publish success', status.HTTP_200_OK)
     except:
         return make_response('no redis connected', status.HTTP_400_BAD_REQUEST)

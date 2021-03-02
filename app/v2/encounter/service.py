@@ -5,6 +5,10 @@ This module contains the business logic for encounters.
 """
 from dataclasses import dataclass, field, asdict
 from typing import List
+import datetime
+import re
+
+from dateutil import parser
 
 from v2.attestation.service import (
     Attestation,
@@ -289,8 +293,26 @@ def create_encounter(
     raise Exception(f'Encounter was not added.')
 
 
+def remove_non_alphabetic_chars_from_string(string_to_parse: str) -> str:
+    """Removes non alphabetic chars from a string"""
+    regex = re.compile("[^a-zA-Z ]")
+    # First parameter is the replacement, second parameter is your input string
+    return regex.sub('', string_to_parse)
+
+
+def string_to_date_parser(string: str) -> str:
+    """Removes non alphabetic chars from a string"""
+    formatted_string = string
+    try:
+        formatted_string = datetime.date.strftime(parser.parse(string), "%m/%d/%Y")
+    except ValueError as e:
+        encounter_v2_logger.exception(f'Unable to parse date {string} due to: {e}')
+
+    return formatted_string
+
+
 def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dict:
-    """get VR Service meta data from Encounter
+    """get VR Service meta data from Encounter collection with formatted values
 
     batch_id: Batch Id
     medical_record_id: MedicalRecord Id
@@ -327,17 +349,20 @@ def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dic
         "medical_record_id": medical_record._id,
         "file_name": medical_record.medical_record_name,
         "page_count": medical_record.total_pages,
-        "patient_name": patient_name_data[VALUE],
+        "patient_name": remove_non_alphabetic_chars_from_string(patient_name_data[VALUE]),
         "patient_name_page": patient_name_data[PAGE_NUMBER],
-        "patient_date_of_birth": patient_dob_data[VALUE],
+        "patient_date_of_birth": string_to_date_parser(patient_dob_data[VALUE]),
         "patient_date_of_birth_page": patient_dob_data[PAGE_NUMBER],
-        "patient_provider_name": patient_provider_name_data[VALUE],
+        "patient_provider_name":
+            remove_non_alphabetic_chars_from_string(patient_provider_name_data[VALUE]),
         "patient_provider_name_page": patient_provider_name_data[PAGE_NUMBER],
-        "patient_provider_credential": patient_provider_credential_data[VALUE],
+        "patient_provider_credential":
+            remove_non_alphabetic_chars_from_string(patient_provider_credential_data[VALUE]),
         "patient_provider_credential_page": patient_provider_credential_data[PAGE_NUMBER],
-        "patient_provider_signature": patient_provider_signature_data[VALUE],
+        "patient_provider_signature":
+            remove_non_alphabetic_chars_from_string(patient_provider_signature_data[VALUE]),
         "patient_provider_signature_page": patient_provider_signature_data[PAGE_NUMBER],
-        "patient_dos": patient_dos_data[VALUE],
+        "patient_dos": string_to_date_parser(patient_dos_data[VALUE]),
         "patient_dos_page": patient_dos_data[PAGE_NUMBER]
     }
     return vr_service_data

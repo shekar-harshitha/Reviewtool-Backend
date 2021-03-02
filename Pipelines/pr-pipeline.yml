@@ -1,5 +1,5 @@
 trigger:
-  - master
+  - main
 stages: 
   - stage: codequalityscan
     displayName: Code Quality Scan

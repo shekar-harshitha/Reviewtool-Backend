@@ -22,7 +22,8 @@ def get_users():
         {
             const.ID: str(user[const.MONGO_ID]),
             const.LOGIN: user[const.LOGIN],
-            const.NAME: user[const.NAME]
+            const.NAME: user[const.NAME],
+            const.STATUS: user[const.STATUS]
         }
         for user in user_list
     ]
@@ -98,6 +99,8 @@ def login_configurations(user_id):
         return make_response(const.USER_INVALID, status.HTTP_404_NOT_FOUND)
 
     users = get_users()
+    # filter active user only
+    users = list(filter(lambda user: user['status'] == 'Active', users))
     stages = get_stages()
     colors = get_user_colors(ObjectId(user_id))
     vr_labels = get_all_labels_meta_data()

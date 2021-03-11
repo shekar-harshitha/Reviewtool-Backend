@@ -3,6 +3,7 @@
 
 This module contains the business logic for Attestation
 """
+from constants import PAGE_NUMBER
 from v2.attestation import attestation_v2_logger
 
 from dataclasses import dataclass, asdict
@@ -272,8 +273,14 @@ def create_final_review_attestation(
         encounter = get_encounter_by_id(entity_id)
 
         # - Create a `step-1` Attestation for the Encounter, attestation must include.
-        #     all ICD Labels
-        encounters_labels = encounter.get_labels(is_icd_labels=True)
+        #     all valid ICD Labels
+        encounters_labels = encounter.get_valid_labels(is_icd_labels=True)
+
+        # validate only one valid encounter label
+        if not (len(encounters_labels) == 1):
+            # Raised for 500 error message
+            raise Exception("An encounter should have no more than 1 ICD label when submitting")
+
         encounters_labels_raw = [asdict(label) for label in encounters_labels]
 
         attestations_id = add_encounter_attestation(

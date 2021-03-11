@@ -2,16 +2,16 @@ import unittest
 from logger import BaseLogger
 import requests
 import tests.constants as test_const
-import tests.test_data as test_data
+import tests.test_data.test_data as test_data
 from config import Config
-from tests.test_data import (
-    qa_admin_user)
 from tests.test_helper import (
     get_mongodb_client,
     get_auth,
+)
+from tests.setup_mock_data import (
     setupMockData,
     tearDownMockData,
-    MockMetaData
+    MockMetaData,
 )
 
 
@@ -23,33 +23,32 @@ class TestOCRApi(unittest.TestCase):
     ocr_collection = test_const.COLLECTIONS['ocr']
     encounter_collection = test_const.COLLECTIONS['encounters']
     sut_config = Config()
-    user_auth = get_auth(qa_admin_user['username'],qa_admin_user['password'])
+    user_auth = None
     mongodb_client = get_mongodb_client()
-    insert_data = MockMetaData()
+    mock_data = MockMetaData()
 
 
     @classmethod
     def setUpClass(cls):
         cls.log.info("setting up authentication api tests")
-        # insert tests data
-        cls.insert_data = setupMockData(cls.mongodb_client)
+        cls.mock_data = setupMockData(cls.mongodb_client)
+        cls.user_auth = get_auth(cls.mock_data.qa_admin_user['username'],cls.mock_data.qa_admin_user['password'])
 
 
     def test_get_ocrs(self):
-        expected_ocr = self.mongodb_client[self.ocr_collection].find_one({'_id':self.insert_data.inserted_ocr_ids[0]})
+        expected_ocr = self.mongodb_client[self.ocr_collection].find_one({'_id':self.mock_data.inserted_ocr_ids[0]})
         path = test_const.OCR_PATHS['get_ocr'].replace('<ocr_page_id>',str(expected_ocr['_id']))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
-        # assert that we are getting all medical_records from mongodb
-        # TODO: may want to suggest returning one rather than a list of one
+        # assert that we are getting all OCRs from mongodb
         actual_ocr = resp.json()['pages'][0]
         self.assertEqual(expected_ocr['content'],actual_ocr['content'])
         self.assertEqual(expected_ocr['page_number'],actual_ocr['pageNumber'])
 
 
     def test_get_ocrs_by_medical_record_id(self):
-        expected_ocrs = self.mongodb_client[self.ocr_collection].find({'medical_record_id': self.insert_data.ocrs_mr_id})
-        path = test_const.OCR_PATHS['get_ocr_by_medical_record_id'].replace('<medical_record_id>', str(self.insert_data.ocrs_mr_id))
+        expected_ocrs = self.mongodb_client[self.ocr_collection].find({'medical_record_id': self.mock_data.inserted_ocrs_mr_id})
+        path = test_const.OCR_PATHS['get_ocr_by_medical_record_id'].replace('<medical_record_id>', str(self.mock_data.inserted_ocrs_mr_id))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
         actual_ocrs = resp.json()['pages']
@@ -63,7 +62,7 @@ class TestOCRApi(unittest.TestCase):
 
     def test_create_ocr_happy(self):
         created_ocr = test_data.sample_ocr_insert
-        created_ocr['medicalRecordId'] = str(self.insert_data.ocrs_mr_id)
+        created_ocr['medicalRecordId'] = str(self.mock_data.inserted_ocrs_mr_id)
         path = test_const.OCR_PATHS['create_ocr']
         resp = requests.post(url=test_const.HOST_SERVER + path, json=created_ocr, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
@@ -83,7 +82,7 @@ class TestOCRApi(unittest.TestCase):
     def test_get_ocrs_by_encounter_id(self):
         # note need to have ocr's for each consecutive page from start page to end page
         # with encounter's medical record id in order to not fail endpoint
-        encounter_id = self.insert_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.inserted_encounter_ids[0]
         encounter = self.mongodb_client[self.encounter_collection].find_one({'_id': encounter_id})
         # hard coded at this time to pages between 1 and 5
         expected_ocrs = self.mongodb_client[self.ocr_collection].find({"$and": [

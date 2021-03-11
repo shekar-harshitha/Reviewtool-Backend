@@ -172,14 +172,13 @@ def save_icd_report_entry_dao(
         entry id
     """
     try:
-        _filter = {ENCOUNTER_ID: ObjectId(encounter_id), ICD_CODE: icd_code}
         report_entry = generate_icd_report_entry_dao(
             encounter_id=encounter_id, icd_code=icd_code, status=status, **kwargs
         )
         raw_report_entry = db[
             REPORTING_ICD_COLLECTION
         ].find_one_and_update(
-            _filter,
+            {ENCOUNTER_ID: ObjectId(encounter_id)},
             {"$set": report_entry.as_dao_dic()},
             upsert=True,
             return_document=ReturnDocument.AFTER

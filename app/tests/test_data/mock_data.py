@@ -383,7 +383,8 @@ mock_data = {
         "medical_record_id": '{MEDICAL_RECORD_ID}',
         "file_name": "{MEDICAL_RECORD_NAME}",
         "page_count": 5,
-        "reason": "no reason...just testing"
+        "reason": "no reason...just testing",
+        "validated": False,
     },
 
     # sample icd report attached to mock batch and first medical record id and first encounter_id

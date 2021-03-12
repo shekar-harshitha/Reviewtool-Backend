@@ -8,6 +8,7 @@ from bson import ObjectId
 from pymongo import ReturnDocument
 
 from manage import microservice_db as db
+from v2.errors import EntityNotFound
 from v2.models import MONGO_ID, DAOAbstract
 from v2.reporting import reporting_v2_logger
 from v2.reporting.constants import (
@@ -15,7 +16,7 @@ from v2.reporting.constants import (
     REPORTING_VR_COLLECTION,
     REPORTING_ICD_COLLECTION,
     ICD_CODE,
-    MEDICAL_RECORD_ID, BATCH_ID, REPORTING_REJECT_COLLECTION
+    MEDICAL_RECORD_ID, BATCH_ID, REPORTING_REJECT_COLLECTION, IDS
 )
 
 
@@ -73,6 +74,7 @@ class RejectReportDAO(DAOAbstract):
     file_name: str
     page_count: str
     reason: str
+    validated: bool = field(default=False)
 
 
 def generate_vr_report_entry_dao(
@@ -536,12 +538,12 @@ def delete_report_entries_daos_for_medical_record_id(
     return vr_reports_deleted + icd_reports_deleted
 
 
-def create_reject_entry_dao(
+def upsert_reject_entry_dao(
     batch_id: str,
     medical_record_id: str,
     **kwargs
 ) -> dict:
-    """Create Reject Report for Rejected Medical Record"""
+    """upsert Reject Report for Rejected Medical Record"""
     try:
         reject_report = generate_reject_report_dao(
             batch_id=batch_id,
@@ -587,3 +589,69 @@ def get_reject_report_entries_by_batch_id(
     except Exception as error:
         reporting_v2_logger.exception(error)
         raise Exception(error)
+
+
+def get_reject_report(
+        **kwargs
+) -> list:
+    """
+    get a RejectReport document from the 'reportingReject' Collection.
+
+    Args:
+        **kwargs: args to filter collection by.
+
+    Returns:
+        RejectReport
+
+    Raises:
+        EntityNotFound if nothing is found
+    """
+    _filter = {**kwargs}
+
+    for _id in IDS:
+        if _id in _filter:
+            _filter[_id] = ObjectId(_filter[_id])
+
+    raw_report_entry = list(db[
+        REPORTING_REJECT_COLLECTION
+    ].find(_filter))
+
+    if raw_report_entry:
+        return raw_report_entry
+
+    raise EntityNotFound(f"RejectReport with values {_filter} do not exist.")
+
+
+def upsert_reject_report(
+        **kwargs
+) -> dict:
+    """
+    get a RejectReport document from the 'reportingReject' Collection.
+
+    Args:
+        **kwargs: args to filter collection by.
+
+    Returns:
+        RejectReport
+
+    Raises:
+        EntityNotFound if nothing is found
+    """
+    _filter = {}
+    upsert_values = {**kwargs}
+
+    for _id in IDS:
+        if _id in upsert_values:
+            uuid = ObjectId(upsert_values[_id])
+            _filter[_id] = uuid
+            upsert_values[_id] = uuid
+
+    raw_report_entry = db[
+        REPORTING_REJECT_COLLECTION
+    ].find_one_and_update(
+        _filter, {'$set': {**upsert_values}}, upsert=True, return_document=ReturnDocument.AFTER)
+
+    if raw_report_entry:
+        return raw_report_entry
+
+    raise EntityNotFound(f"RejectReport with values {_filter} do not exist.")

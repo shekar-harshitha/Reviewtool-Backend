@@ -162,4 +162,5 @@ REPORTING_PATHS = {
     'create_encounter_icd_report':'/v2/reporting/encounter/<encounter_id>/icd-code',
     'put_encounter_icd_report':'/v2/reporting/encounter/<encounter_id>/icd-code',
     'get_batches_for_report':'/v2/reporting/batches',
+    'validate_medical_record_for_report': '/v2/reporting/validate-report/<medical_record_id>',
 }

@@ -5,6 +5,8 @@ This module contains contents for the reporting package.
 """
 
 # API layer constants
+from v2.models import MONGO_ID
+
 REPORTING_V2 = 'reporting_v2'
 REPORT = 'report'
 
@@ -44,3 +46,9 @@ MEDICAL_RECORD_ID = "medical_record_id"
 BATCH_ID = "batch_id"
 ENCOUNTER_ID = "encounter_id"
 ICD_CODE = "icd_code"
+IDS = [
+    MONGO_ID,
+    BATCH_ID,
+    MEDICAL_RECORD_ID,
+    ENCOUNTER_ID,
+]

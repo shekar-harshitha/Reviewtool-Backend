@@ -137,6 +137,35 @@ class TestReportingApi(unittest.TestCase):
         self.assertEqual(str(first_report['batch_id']),str(self.mock_data.inserted_batch_id))
 
 
+    def test_validate_medical_record_for_report_for_reject_report(self):
+        """Test v2.reporting.controller.validate_medical_record_for_report
+        with reject report context
+
+        Validate a 200 response.
+        Validate after api call reporting validated field is true.
+        """
+        # reset mock data base
+        self.mock_data = resetMockData(self.mongodb_client)
+
+        # stage reject report
+        staged_reject_report = self.mock_data.inserted_reject_report
+        medical_record_id = str(staged_reject_report['medical_record_id'])
+
+        # get api path to test
+        path = test_const.REPORTING_PATHS['validate_medical_record_for_report']\
+            .replace('<medical_record_id>', str(medical_record_id))
+        resp = requests.put(url=test_const.HOST_SERVER + path, headers=self.user_auth)
+
+        # validate 200 response
+        self.assertEqual(200, resp.status_code)
+
+        # validate reject report validated is true in DB
+        db_reject_report = self.mongodb_client[test_const.COLLECTIONS['reporting_reject']].find_one(
+            {'medical_record_id': ObjectId(medical_record_id)})
+
+        self.assertEqual(True, db_reject_report['validated'])
+
+
     @parameterized.expand([
         ('A0221','insert'),
         ('A021','update'),

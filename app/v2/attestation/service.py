@@ -82,7 +82,7 @@ def update_medical_record_status_by_workflow_status(status: str, entity_id: str,
         update_medical_record_by_id(
             medical_record_id=entity_id,
             state_id=workflow_status_id,
-        ) 
+        )
     except:
         attestation_v2_logger.info("Unable to update medical record {} state id {}".format(entity_id, workflow_status_id))
 

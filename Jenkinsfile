@@ -15,8 +15,34 @@ pipeline {
         //     }
         // }
 
+        stage('Setup parameters') {
+            steps {
+                script {
+                    properties([
+                        parameters([
+                            string(
+                                name: 'BRANCH',
+                                description: 'Specify the branch you would like to build from (default is "main")',
+                                defaultValue: 'main'
+                            ),
+                            booleanParam(
+                                name: 'RUN_UNIT_TESTS',
+                                description: 'Choosing whether we would like to run Unit Tests or not',
+                                defaultValue: false
+                            ),
+                            booleanParam(
+                                name: 'RUN_API_TESTS',
+                                description: 'Choosing whether we would like to run API Tests or not',
+                                defaultValue: false
+                            )
+                        ])
+                    ])
+                }
+            }
+        }
+
         stage('Configuration') {
-            environment { 
+            environment {
                 SFTP_BUCKET_NAME        = "${env.ENV}-${env.TEAM}-${env.TF_SFTP_BUCKET}"
                 KINESIS_STREAM_NAME     = "${env.ENV}-${env.TEAM}-${env.TF_KINESIS_DATA_STREAM_STATUS}"
                 MICROSERVICE_PORT_MONGODB      = "27017"
@@ -66,7 +92,67 @@ pipeline {
                 sh 'docker push $AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG'
             }
         }
-                
+
+        stage('Tests') {
+            steps {
+                script {
+                    if (params.RUN_UNIT_TESTS || params.RUN_API_TESTS) {
+                        // container cleanup
+                        sh 'docker stop workflow_microservice_tests || true && docker rm workflow_microservice_tests || true'
+                        // create container
+                        sh 'mkdir -p ${WORKSPACE}/output/ && chmod -R 777 ${WORKSPACE}/output/ || true'
+                        sh '''DOCKER_IMAGE_ID=$(docker images --filter=reference=$AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG --format "{{.ID}}")\
+                            && docker run -d \
+                            --name workflow_microservice_tests \
+                            -v ${WORKSPACE}/output/:/usr/src/app/tests/output/ \
+                            -e MICROSERVICE_HOSTNAME_MONGODB="$MICROSERVICE_HOSTNAME_MONGODB_TEST" \
+                            ${DOCKER_IMAGE_ID}'''
+                        sh 'docker exec workflow_microservice_tests pip3 install -r requirements_test.txt'
+                        // execute tests
+                        if(params.RUN_UNIT_TESTS){
+                            sh 'echo "Running Unit test..."'
+                            sh 'echo "Running Unit Tests command"'
+                            sh 'docker exec workflow_microservice_tests coverage run manage.py test -t="unit_tests"'
+                            sh 'docker exec workflow_microservice_tests coverage report'
+                            sh 'docker exec workflow_microservice_tests coverage xml'
+                            sh "sed 's@/usr/src/@./@g' ${WORKSPACE}/output/unit_tests_with_coverage_report.xml > ${WORKSPACE}/app/coverage_report.xml"
+                        }
+                        if(params.RUN_API_TESTS){
+                            sh 'echo "Waiting ten seconds for API to start up..."'
+                            sh 'sleep 10'
+                            sh 'echo "Running API Tests command"'
+                            sh 'docker exec workflow_microservice_tests python manage.py test -t="api_tests"'
+                        }
+                        // container cleanup
+                        sh 'docker stop workflow_microservice_tests || true && docker rm workflow_microservice_tests || true'
+                    }
+                }
+            }
+        }
+
+        stage('Code Quality Check via SonarQube') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner';
+                    withSonarQubeEnv('SonarCloud') {
+                        sh """${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.host.url=https://sonarcloud.io \
+                            -Dsonar.login=8f7ae3861f3b2d17c4ad11dbf1a86149280d354b \
+                            -Dsonar.organization=newwaveio \
+                            -Dsonar.projectName=workflow \
+                            -Dsonar.projectVersion=${env.BUILD_NUMBER} \
+                            -Dsonar.projectKey=iq-workflow \
+                            -Dsonar.python.coverage.reportPaths=app/coverage_report.xml \
+                            -Dsonar.branch.name=${params.BRANCH} \
+                            -Dsonar.sources=app/v2/,app/authentication/,app/login_configurations/,app/dapr/ \
+                            -Dsonar.coverage.exclusions=app/*.py,app/batches/*,app/configurations/*,app/customer/*,app/encounter/*,app/global_metadata/*,app/icd/*,app/local_metadata/*,app/mapping/*,app/nlp/*,app/ocr/*,app/patient/*,app/save_page/*,app/static/*,app/test/*,app/workflow/*,app/workflow_management_view/* \
+                            -Dsonar.language=py \
+                            -Dsonar.tests=app/test/"""
+                    }
+                }
+           }
+        }
+
         stage('Deploy k8s') {
             environment { 
                 MICROSERVICE_PORT_WORKFLOW     = "5000"

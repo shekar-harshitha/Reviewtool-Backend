@@ -97,6 +97,7 @@ MEDICAL_RECORD_PATHS = {
     'get_medical_record':'/v2/medical-record/<medical_record_id>',
     'update_medical_record':'/v2/medical-record/<medical_record_id>',
     'get_medical_record_pdf':'/v2/medical-record/get-pdf/<medical_record_id>',
+    'reinstate_medical_record_request': '/v2/medical-record/reinstate/<medical_record_id>',
 }
 
 OCR_PATHS = {

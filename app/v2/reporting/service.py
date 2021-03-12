@@ -24,7 +24,8 @@ from v2.reporting.models import (
     get_icd_report_entry_dao_by_medical_record_id, delete_report_entries_daos_for_encounter_id,
     get_vr_report_entry_dao_by_batch_id, delete_report_entries_daos_for_medical_record_id,
     upsert_reject_entry_dao, get_reject_report_entries_by_batch_id,
-    get_icd_report_entry_dao_by_batch_id, get_reject_report, upsert_reject_report
+    get_icd_report_entry_dao_by_batch_id, get_reject_report, upsert_reject_report,
+    delete_reject_report
 )
 
 
@@ -505,6 +506,25 @@ def create_icd_report_entry(
     )
 
     return generate_icd_report_entry(**report_entry)
+
+
+def delete_reject_report_entry(
+        medical_record_id: str,
+) -> int:
+    """
+    Delete Reject Report Entries
+
+    Args:
+        medical_record_id: MedicalRecordId
+
+    Returns:
+        count
+    """
+    kwargs = {
+        'medical_record_id': medical_record_id
+    }
+    count = delete_reject_report(**kwargs)
+    return count
 
 
 def get_output_report_by_batch_id(batch_id: str) -> List:

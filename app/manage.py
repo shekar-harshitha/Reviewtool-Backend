@@ -507,6 +507,7 @@ if __name__ == "__main__":
         spec.path(view=v2_medical_record_controller.add_medical_record)
         spec.path(view=v2_medical_record_controller.get_medical_record_by_id_request)
         spec.path(view=v2_medical_record_controller.update_medical_record)
+        spec.path(view=v2_medical_record_controller.reinstate_medical_record_request)
         spec.path(view=v2_ocr_controller.add_ocr_page)
         spec.path(view=v2_ocr_controller.get_ocr_page_by_id_request)
         spec.path(view=v2_ocr_controller.get_ocr_page_by_encounter_id_request)

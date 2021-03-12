@@ -655,3 +655,37 @@ def upsert_reject_report(
         return raw_report_entry
 
     raise EntityNotFound(f"RejectReport with values {_filter} do not exist.")
+
+
+def delete_reject_report(
+        **kwargs
+) -> bool:
+    """
+    Delete RejectReport document from the 'reportingReject' Collection.
+
+    Args:
+        **kwargs: args to filter collection by.
+
+    Returns:
+        true if removed
+
+    Raises:
+        EntityNotFound if nothing is found
+    """
+    _filter = {}
+    upsert_values = {**kwargs}
+
+    for _id in IDS:
+        if _id in upsert_values:
+            uuid = ObjectId(upsert_values[_id])
+            _filter[_id] = uuid
+            upsert_values[_id] = uuid
+
+    raw_report_entry = db[
+        REPORTING_REJECT_COLLECTION
+    ].find_one_and_delete(_filter)
+
+    if raw_report_entry:
+        return raw_report_entry
+
+    raise EntityNotFound(f"RejectReport with values {_filter} do not exist.")

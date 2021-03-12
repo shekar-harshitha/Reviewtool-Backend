@@ -289,9 +289,11 @@ def update_medical_record_dao(medical_record: dict) -> str or None:
             {
                 "$set": medical_record_dao.as_dao_dic()
             },
-            upsert=True
+            upsert=True,
+
         )
-        if raw_encounters.modified_count > 0:
+
+        if raw_encounters.matched_count > 0:
             return medical_record_dao.__getattribute__(MONGO_ID)
 
         return None

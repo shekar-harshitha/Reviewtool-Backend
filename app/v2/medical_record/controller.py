@@ -15,7 +15,8 @@ from v2.medical_record.schema import (
     APIListOfMedicalRecordResponseSchema,
     APIUpdateMedicalRecordResponseSchema,
     APISignedURLResponseSchema,
-    APIGetMedicalRecordsAssignedToUserResponseSchema
+    APIGetMedicalRecordsAssignedToUserResponseSchema, APIReinstateMedicalRecordResponseSchema,
+    APIReinstateMedicalRecordRequestSchema
 )
 from v2.medical_record.constants import (
     MEDICAL_RECORD_V2,
@@ -26,7 +27,7 @@ from v2.medical_record.service import (
     get_medical_record_by_id,
     update_medical_record_by_id,
     get_medical_record_pdf,
-    get_medical_records_for_workflow,
+    get_medical_records_for_workflow, reinstate_medical_record,
 )
 
 medical_record = Blueprint(MEDICAL_RECORD_V2, __name__)
@@ -195,5 +196,43 @@ def get_medical_record_pdf_request(medical_record_id: str) -> Response:
     response_schema = APISignedURLResponseSchema()
     response = get_medical_record_pdf(medical_record_id)
     response_envelope = {"url": response}
+    validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)
+
+
+@medical_record.route("/reinstate/<medical_record_id>", methods=[const.PUT])
+@jwt_required
+def reinstate_medical_record_request(medical_record_id: str) -> Response:
+    """
+    Reinstate Medical record to previous state.
+    ---
+    put:
+        tags:
+            - Medical Records-v2
+        description: Reinstate Medical record to previous state.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIReinstateMedicalRecordRequestSchema
+        responses:
+            "200":
+                description: Success
+                content:
+                    application/json:
+                        schema: APIReinstateMedicalRecordResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    request_schema = APIReinstateMedicalRecordRequestSchema()
+    response_schema = APIReinstateMedicalRecordResponseSchema()
+    validated_request = request_schema.load(request.json)
+    response = reinstate_medical_record(medical_record_id, **validated_request)
+    response_envelope = {"medical_record": response}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

@@ -4,6 +4,7 @@ NAME = "name"
 LOGIN = "username"
 ID = "id"
 USER_ID = "user_id"
+STATUS = 'status'
 STAGES = 'Stages'
 COLORS = 'Colors'
 USERS = 'Users'

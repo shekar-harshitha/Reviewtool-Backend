@@ -21,8 +21,8 @@ class Config:
     TOKEN_EXPIRE_DELTA = int(os.environ.get("APP_WORKFLOW_TOKEN_EXPIRY_TIME"))
     MAIL_SERVER = os.environ.get("APP_WORKFLOW_MAIL_SERVER")
     MAIL_PORT = int(os.environ.get("APP_WORKFLOW_MAIL_PORT"))
-    MAIL_USE_TLS = os.environ.get("APP_WORKFLOW_MAIL_USE_TLS")
-    MAIL_USE_SSL = os.environ.get("APP_WORKFLOW_MAIL_USE_SSL")
+    MAIL_USE_TLS = os.environ.get("APP_WORKFLOW_MAIL_USE_TLS") in "True"
+    MAIL_USE_SSL = os.environ.get("APP_WORKFLOW_MAIL_USE_SSL") in "True"
     MAIL_USERNAME = os.environ.get("APP_WORKFLOW_MAIL_USERNAME")
     MAIL_SENDER = os.environ.get("APP_WORKFLOW_MAIL_SENDER")
     MAIL_PASSWORD = os.environ.get("APP_WORKFLOW_MAIL_PASSWORD")

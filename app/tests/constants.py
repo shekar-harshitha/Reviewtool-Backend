@@ -4,7 +4,6 @@ API_TESTS_REPORT_NAME = "api_tests_report"
 API_TESTS_REPORT_TITLE = 'API Tests Report'
 MODULES_TO_TEST = [
     'authentication/',
-    'dapr/',
     'login_configurations/',
     'v2/attestation/',
     'v2/batch/',
@@ -31,6 +30,7 @@ API_TEST_FILE_PATTERN = "test_*.py"
 
 HOST_SERVER = "http://localhost:5000"
 
+# mongodb collections
 COLLECTIONS = {
     'users':'users',
     'batches':'batches',
@@ -38,18 +38,31 @@ COLLECTIONS = {
     'ocr':'pages',
     'labels':'labels',
     'encounters':'encounters',
+    'attestations':'attestation',
+    'icd_model_mapping':'icdModelMapping',
+    'batch_status':'batchStatus',
+    'medical_record_status':'patientRecordStatus',
+    'encounter_status':'encounterStatus',
+    'reporting_icd':'reportingIcd',
+    'reporting_vr':'reportingVr',
+    'reporting_reject':'reportingReject',
+    'workflows':'workflows',
 }
 
+
+# JWT Claims Expected Values
 ADMIN_CLAIMS = {
     "type":"Admin",
     "role":"Admin"
 }
-
 CODER_CLAIMS = {
     "type":"Reviewer",
     "role":"RA Coder"
 }
 
+###################################
+# Workflow Microservice API PATHS #
+###################################
 MANAGE_PATHS = {
     'healthz':'/healthz',
     'open_api':'/open-api',
@@ -67,15 +80,6 @@ AUTH_PATHS = {
     "remove_user":"/auth/remove-user/<user_id>",
     "change_password":"/auth/change-password",
 }
-
-SECURE_ENDPOINTS = [
-    ("/auth/get-users",'get'),
-    ("/auth/get-user/<user_id>",'get'),
-    ("/auth/add-user",'post'),
-    ("/auth/edit-user/<user_id>",'put'),
-    ("/auth/remove-user/<user_id>",'put'),
-    ("/auth/change-password",'put'),
-]
 
 BATCH_PATHS = {
     'create_batch':'/v2/batch/',
@@ -114,5 +118,48 @@ ENCOUNTER_PATHS = {
     'post_icd_label_on_encounter':'/v2/encounter/update-icd-label/<encounter_id>/<label_id>',
 }
 
+LABELS_PATHS = {
+    'get_labels':'/v2/label/',
+    'get_label':'/v2/label/<label_id>'
+}
 
+ICD_MODEL_MAPPING_PATHS = {
+    'get_icd_model_mappings':'/v2/icd-label/',
+}
 
+ATTESTATION_PATHS = {
+    'get_attestation':'/v2/attestation/<attestation_id>',
+    'get_attestation_by_entity':'/v2/attestation/entity-id/<entity_id>',
+    'post_attestation':'/v2/attestation/',
+    'post_attestation_escalation':'/v2/attestation/missing-entity',
+}
+
+BATCH_STATUS_PATHS = {
+    'get_batch_status':'/v2/batch-status/batch/<batch_id>',
+    'update_batch_status':'/v2/batch-status/',
+}
+
+MEDICAL_RECORD_STATUS_PATHS = {
+    'update_medical_record_status':'/v2/medical-record-status/<workflow_status_id>',
+}
+
+ENCOUNTER_STATUS_PATHS = {
+    'get_encounter_status':'/v2/encounter-status/encounter/<encounter_id>',
+    'update_encounter_status':'/v2/encounter-status/',
+}
+
+LOGIN_CONFIGURATONS_PATHS = {
+    'get_login_configuration':'/user-config/login-configurations/<user_id>',
+}
+
+REPORTING_PATHS = {
+    'get_output_report':'/v2/reporting/batch/<batch_id>/output-report',
+    'get_reject_report':'/v2/reporting/batch/<batch_id>/reject-report',
+    'get_encounter_vr_report':'/v2/reporting/encounter/<encounter_id>/patient',
+    'create_encounter_vr_report':'/v2/reporting/encounter/<encounter_id>/patient',
+    'put_encounter_vr_report':'/v2/reporting/encounter/<encounter_id>/patient',
+    'delete_encounter_report': '/v2/reporting/encounter/<encounter_id>',
+    'create_encounter_icd_report':'/v2/reporting/encounter/<encounter_id>/icd-code',
+    'put_encounter_icd_report':'/v2/reporting/encounter/<encounter_id>/icd-code',
+    'get_batches_for_report':'/v2/reporting/batches',
+}

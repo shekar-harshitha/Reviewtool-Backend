@@ -155,6 +155,7 @@ def update_medical_record_status_by_id(
     status_to_remove_assignee = {
         complete_id: "Complete",
         vr_validation_complete_workflow_id: "VR Validation Complete",
+        soft_reject_id: "Soft Reject",
     }
 
     # update encounter status to new

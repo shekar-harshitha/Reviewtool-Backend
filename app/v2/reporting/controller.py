@@ -15,7 +15,7 @@ from v2.reporting.schema import (
     APIDeletedReportEntryResponse,
     APIGetVRReportEntryResponse, APIGetReportEntryResponse, APIGetRejectReportEntryResponse,
     APIGetBatchesForReportRequestSchema, APIPostReportForBatchRequestSchema,
-    APIS3UploadSuccessResponseSchema
+    APIS3UploadSuccessResponseSchema, APISaveICDReportEntryRequest, APISaveICDReportEntryResponse
 )
 from v2.reporting.service import (
     delete_encounter_report_entry,
@@ -253,18 +253,18 @@ def save_encounter_report_icd_entry_request(encounter_id) -> Response:
         requestBody:
             content:
                 application/json:
-                    schema: APISaveReportEntryRequest
+                    schema: APISaveICDReportEntryRequest
         responses:
             "200":
                 description: Entry Saved
                 content:
                     application/json:
-                        schema: APISaveReportEntryResponse
+                        schema: APISaveICDReportEntryResponse
         security:
             - bearerAuth: []
     """
-    request_schema = APISaveReportEntryRequest()
-    response_schema = APISaveReportEntryResponse()
+    request_schema = APISaveICDReportEntryRequest()
+    response_schema = APISaveICDReportEntryResponse()
     request_data = {
         "encounterId": encounter_id,
         **request.json

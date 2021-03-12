@@ -2,16 +2,16 @@ import unittest
 from logger import BaseLogger
 import requests
 import tests.constants as test_const
-import tests.test_data as test_data
+import tests.test_data.test_data as test_data
 from config import Config
-from tests.test_data import (
-    qa_admin_user)
 from tests.test_helper import (
     get_mongodb_client,
     get_auth,
-    MockMetaData,
+)
+from tests.setup_mock_data import (
     setupMockData,
-    tearDownMockData
+    tearDownMockData,
+    MockMetaData,
 )
 
 
@@ -21,17 +21,16 @@ class TestMedicalRecordApi(unittest.TestCase):
     batch_collection = test_const.COLLECTIONS['batches']
     mr_collection = test_const.COLLECTIONS['medical_records']
     sut_config = Config()
-    user_auth = get_auth(qa_admin_user['username'],qa_admin_user['password'])
+    user_auth = None
     mongocb_client = get_mongodb_client()
-    inserted_data = MockMetaData()
+    mock_data = MockMetaData()
 
 
     @classmethod
     def setUpClass(cls):
         cls.log.info("setting up authentication api tests")
-        # insert tests data
-        cls.inserted_data = setupMockData(cls.mongocb_client)
-
+        cls.mock_data = setupMockData(cls.mongocb_client)
+        cls.user_auth = get_auth(cls.mock_data.qa_admin_user['username'],cls.mock_data.qa_admin_user['password'])
 
 
     def test_get_medical_records(self):
@@ -47,7 +46,6 @@ class TestMedicalRecordApi(unittest.TestCase):
         path = test_const.MEDICAL_RECORD_PATHS['get_medical_record'].replace('<medical_record_id>',str(sample_mr['_id']))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
-        # TODO: may suggest altering response to just return single medical record rather than a list of one
         mr_resp = resp.json()['medicalRecords'][0]
         self.assertEqual(sample_mr['medical_record_name'],mr_resp['medicalRecordName'])
         self.assertEqual(sample_mr['state_id'],mr_resp['stateId'])
@@ -56,7 +54,7 @@ class TestMedicalRecordApi(unittest.TestCase):
 
     def test_create_medical_record_happy(self):
         insert_medical_record = test_data.sample_medical_record_insert
-        insert_medical_record['batchId'] = str(self.inserted_data.inserted_batch_id)
+        insert_medical_record['batchId'] = str(self.mock_data.inserted_batch_id)
         path = test_const.MEDICAL_RECORD_PATHS['create_medical_record']
         resp = requests.post(url=test_const.HOST_SERVER + path, json=insert_medical_record, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
@@ -64,7 +62,7 @@ class TestMedicalRecordApi(unittest.TestCase):
 
     def test_create_medical_record_invalid_request_schema(self):
         insert_medical_record = test_data.sample_medical_record_insert
-        insert_medical_record['batchId'] = str(self.inserted_data.inserted_batch_id)
+        insert_medical_record['batchId'] = str(self.mock_data.inserted_batch_id)
         insert_medical_record['invalidField'] = "tests"
         path = test_const.MEDICAL_RECORD_PATHS['create_medical_record']
         resp = requests.post(url=test_const.HOST_SERVER + path, json=insert_medical_record, headers=self.user_auth)
@@ -82,7 +80,7 @@ class TestMedicalRecordApi(unittest.TestCase):
         self.assertEqual(updated_sample_mr['comment'],update['comment'])
 
 
-    @unittest.skip("failing second assertion")
+    @unittest.skip("Need to finish unittest")
     def test_get_medical_record_pdf(self):
         # TODO: want to supply our own medical record with valid pdf path
         mr_id = '602a962c46e681a1fce875f2'

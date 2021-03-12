@@ -99,6 +99,19 @@ class Encounter:
 
         return self.vr_recognition_labels
 
+    def get_valid_labels(self, is_icd_labels: bool):
+        """Get valid Labels
+
+        Args:
+            is_icd_labels: Boolean for getting icd labels
+
+        Returns:
+            List of Labels
+        """
+        labels = self.get_labels(is_icd_labels)
+
+        return list(filter(lambda label:  (not label.deleted and label.is_valid != 'no'), labels))
+
     def update_is_valid(self, is_valid: str) -> str:
         """Update is valid"""
         self.is_valid = is_valid
@@ -109,6 +122,8 @@ class Encounter:
             labels = self.icd_recognition_labels
         else:
             labels = self.vr_recognition_labels
+
+        print('labels:::',labels)
 
         try:
             requested_label = next(
@@ -382,11 +397,9 @@ def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> Li
     from v2.icd_model_mapping.service import get_icd_meta_data_by_id
 
     icd_service_data = []
-    icd_labels = encounter.get_labels(is_icd_labels=True)
+    icd_labels = encounter.get_valid_labels(is_icd_labels=True)
 
     for icd_label in icd_labels:
-        if icd_label.deleted:
-            continue
         # TODO select active or highest confidence locations
         current_location = icd_label.locations[0]
         # get ocr page number

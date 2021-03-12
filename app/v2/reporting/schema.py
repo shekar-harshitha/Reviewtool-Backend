@@ -86,6 +86,14 @@ class ICDReportEntry(CamelCaseSchema):
     hhs_cc: str = fields.Str(required=False)
 
 
+class APISaveICDReportEntryRequest(ICDReportEntry):
+    """Save ICD Report Entry Request"""
+
+
+class APISaveICDReportEntryResponse(ICDReportEntry):
+    """Save ICD Report Entry Response"""
+
+
 class APISaveReportEntryRequest(ReportEntry):
     """Save Report Entry Request"""
 
@@ -109,6 +117,12 @@ class APIGetReportEntryResponse(CamelCaseSchema):
 
 
 class APIGetRejectReportEntryResponse(CamelCaseSchema):
+    """Reject Report Entry Response"""
+    report = fields.List(fields.Nested(ReportEntry))
+
+
+class APIGetOutputReportEntryResponse(CamelCaseSchema):
+    """Get Output Report Response"""
     report = fields.List(fields.Nested(ReportEntry))
 
 

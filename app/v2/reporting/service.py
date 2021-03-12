@@ -23,7 +23,8 @@ from v2.reporting.models import (
     get_icd_report_entry_dao_by_encounter_id, get_vr_report_entry_dao_by_medical_record_id,
     get_icd_report_entry_dao_by_medical_record_id, delete_report_entries_daos_for_encounter_id,
     get_vr_report_entry_dao_by_batch_id, delete_report_entries_daos_for_medical_record_id,
-    create_reject_entry_dao, get_reject_report_entries_by_batch_id
+    create_reject_entry_dao, get_reject_report_entries_by_batch_id,
+    get_icd_report_entry_dao_by_batch_id
 )
 
 
@@ -274,15 +275,15 @@ def save_encounter_patient_report_entry(
         raise_exception=False
     )
     if report_row:
+        # set KWARGS on report row and update.
+        report_row_update = {
+            **asdict(report_row),
+            **kwargs
+        }
+
         # update current entry
         updated_report = generate_vr_report_entry(
-            _id=report_row._id,
-            file_name=medical_record.medical_record_name,
-            batch_id=batch_id,
-            medical_record_id=medical_record._id,
-            encounter_id=encounter._id,
-            status=status,
-            **kwargs,
+            **report_row_update,
         )
         created_report = update_vr_report_entry_data(updated_report)
     else:
@@ -326,7 +327,6 @@ def create_encounter_report_icd_entry(
 
     encounter = get_encounter_by_id(encounter_id)
     medical_record = get_medical_record_by_id(encounter.medical_record_id)
-    batch_id = medical_record.batch_id
     icd_codes = get_icd_meta_data(encounter, medical_record)
     created_reports = []
     for icd_code in icd_codes:
@@ -335,6 +335,8 @@ def create_encounter_report_icd_entry(
             status="Complete",
             **icd_code,
         )
+        raw_report = asdict(updated_report)
+        create_icd_report_entry(**raw_report)
         created_reports.append(
             create_icd_report_entry(**asdict(updated_report))
         )
@@ -378,16 +380,14 @@ def save_encounter_report_icd_entry(
         raise_exception=False
     )
     if report_row:
+        # set KWARGS on report row and update.
+        report_row_update = {
+            **asdict(report_row),
+            **kwargs
+        }
         # update current entry
         updated_report = generate_icd_report_entry(
-            _id=report_row._id,
-            file_name=medical_record.medical_record_name,
-            batch_id=batch_id,
-            medical_record_id=medical_record._id,
-            encounter_id=encounter._id,
-            status=status,
-            icd_code=icd_code,
-            **kwargs,
+            **report_row_update
         )
         created_report = update_icd_report_entry_data(updated_report)
     else:
@@ -458,6 +458,23 @@ def create_vr_report_entry(
     Returns:
         ReportEntry
     """
+    from v2.ocr.service import get_ocr_page_by_id
+
+    vr_page_keys = [
+        "patient_name_page",
+        "patient_date_of_birth_page",
+        "patient_provider_name_page",
+        "patient_provider_credential_page",
+        "patient_provider_signature_page",
+        "patient_dos_page",
+    ]
+
+    # update page_ids to page numbers
+    for vr_key in vr_page_keys:
+        if vr_key in kwargs and kwargs[vr_key]:
+            # get page number and increase it by one since its 0 indexed
+            kwargs[vr_key] = get_ocr_page_by_id(kwargs[vr_key]).page_number + 1
+
     raw_report_encounter_id = save_vr_report_entry_dao(
         encounter_id,
         status,
@@ -513,15 +530,15 @@ def get_output_report_by_batch_id(batch_id: str) -> List:
 
     # Create list of icd reports by encounter id map
     def reduce_icd_report_by_encounter_id(
-        _icd_report_by_encounter_id: dict, icd_report: ICDReportEntry
+        _icd_report_by_encounter_id: dict, _icd_report: ICDReportEntry
     ) -> dict:
-        encounter_id = icd_report.encounter_id
+        _encounter_id = _icd_report.encounter_id
         try:
-            _icd_report_by_encounter_id[encounter_id].appened(icd_report)
+            _icd_report_by_encounter_id[_encounter_id].appened(_icd_report)
         except KeyError:
-            _icd_report_by_encounter_id[encounter_id] = [icd_report]
+            _icd_report_by_encounter_id[_encounter_id] = [_icd_report]
 
-        return icd_report_by_encounter_id
+        return _icd_report_by_encounter_id
 
     icd_report_by_encounter_id = reduce(
         reduce_icd_report_by_encounter_id,
@@ -694,7 +711,7 @@ def get_icd_report_entry_by_batch_id(
     Returns:
         ReportEntry
     """
-    raw_icd_report_entries = get_icd_report_entry_dao_by_medical_record_id(batch_id)
+    raw_icd_report_entries = list(get_icd_report_entry_dao_by_batch_id(batch_id))
 
     if not raw_icd_report_entries:
         message = (

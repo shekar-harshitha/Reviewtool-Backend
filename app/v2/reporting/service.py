@@ -551,7 +551,7 @@ def get_output_report_by_batch_id(batch_id: str) -> List:
     ) -> dict:
         _encounter_id = _icd_report.encounter_id
         try:
-            _icd_report_by_encounter_id[_encounter_id].appened(_icd_report)
+            _icd_report_by_encounter_id[_encounter_id].append(_icd_report)
         except KeyError:
             _icd_report_by_encounter_id[_encounter_id] = [_icd_report]
 

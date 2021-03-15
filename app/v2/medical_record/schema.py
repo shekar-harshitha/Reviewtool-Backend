@@ -3,7 +3,7 @@
 
 This module contains the schemas for the applications api layer.
 """
-from marshmallow import fields
+from marshmallow import fields, validate
 
 from v2.schema import must_not_be_blank, CamelCaseSchema
 
@@ -85,7 +85,9 @@ class APIGetMedicalRecordsAssignedToUserResponseSchema(CamelCaseSchema):
 
 class APIReinstateMedicalRecordRequestSchema(CamelCaseSchema):
     """Reinstate Medical Record Request"""
-    user_id = fields.Str(allow_none=True)
+    user_id = fields.Str(required=True)
+    comment = fields.Str(required=True, validate=validate.Length(min=1),)
+    assigned_to_id = fields.Str(allow_none=True)
     soft_reject = fields.Bool()
 
 

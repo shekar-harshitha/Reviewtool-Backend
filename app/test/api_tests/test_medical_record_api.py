@@ -84,10 +84,15 @@ class TestMedicalRecordApi(unittest.TestCase):
         """
         test v2.medical_record.controller.reinstate_medical_record_request
 
-        validate a 200 response
-        validate reject report is deleted
-        validate status is `Waiting for VR Validation`
+        Validate a 200 response
+        Validate reject report is deleted
+        Validate status is `Waiting for VR Validation`
+        Validate after api call an Attestation is created for
+            medical record of type 'Reinstated Medical Record'.
         """
+        # get user
+        assignee = self.mock_data.qa_coder_user
+        user_id = str(assignee['_id'])
         # stage reject report
         staged_reject_report = self.mock_data.inserted_reject_report
         medical_record_id = str(staged_reject_report['medical_record_id'])
@@ -100,18 +105,30 @@ class TestMedicalRecordApi(unittest.TestCase):
             url=test_const.HOST_SERVER + path,
             headers=self.user_auth,
             json={
-                'softReject': False
+                'assignedToId': user_id,
+                'softReject': False,
+                'comment': 'Hello World',
             },
         )
 
         # validate 200 response
         self.assertEqual(200, resp.status_code)
 
-        # validate reject report validated is true in DB
+        # validate reject report has been removed from the DB
         db_reject_report = self.mongodb_client[test_const.COLLECTIONS['reporting_reject']].find_one(
             {'_id': ObjectId(report_id)}
         )
         self.assertEqual(None, db_reject_report)
+
+        # validate Reinstated attestation was created
+        attestation_entity = self.mongodb_client[test_const.COLLECTIONS['attestations']].find_one(
+            {
+                'entity_id': ObjectId(medical_record_id),
+                'type': 'Reinstated Medical Record'
+            }
+        )
+
+        self.assertNotEqual(None, attestation_entity)
 
 
     @unittest.skip("Need to finish unittest")

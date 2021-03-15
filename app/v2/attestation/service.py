@@ -3,14 +3,21 @@
 
 This module contains the business logic for Attestation
 """
-from constants import PAGE_NUMBER
 from v2.attestation import attestation_v2_logger
 
 from dataclasses import dataclass, asdict, field
 from typing import List
 
 from authentication.models import is_valid_user_id
-from v2.attestation.constants import ENTITY_ID, USER_ID, TYPE, REJECT_VALIDATION_TYPE
+from v2.attestation.constants import (
+    ENTITY_ID,
+    USER_ID,
+    TYPE,
+    REJECT_VALIDATION_TYPE,
+    REINSTATE_TYPE,
+    ASSIGNED_TO_ID,
+    COMMENT,
+)
 from v2.attestation.models import (
     add_encounter_attestation,
     get_attestation_dao_by_id,
@@ -683,6 +690,37 @@ def create_validate_reject_report_attestation(medical_record_id: str, user_id: s
         ENTITY_ID: medical_record_id,
         USER_ID: user_id,
         TYPE: REJECT_VALIDATION_TYPE,
+    }
+
+    attestation_id = create_attestation_dao(**attestation)
+
+    return attestation_id
+
+
+def create_reinstate_medical_record_attestation(
+        medical_record_id: str,
+        user_id: str,
+        comment: str,
+        assigned_to_id: str = None
+) -> str:
+    """
+    Create a Reinstate Medical Record Attestation.
+
+    Args:
+        medical_record_id: MedicalRecord id for validated report.
+        user_id: User Id for user making the attestation.
+        comment: user entered comment.
+        assigned_to_id: User id MedicalRecord is being assigned to.
+
+    Returns:
+        Attestation id
+    """
+    attestation = {
+        ENTITY_ID: medical_record_id,
+        USER_ID: user_id,
+        ASSIGNED_TO_ID: assigned_to_id,
+        TYPE: REINSTATE_TYPE,
+        COMMENT: comment
     }
 
     attestation_id = create_attestation_dao(**attestation)

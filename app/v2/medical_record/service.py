@@ -507,7 +507,13 @@ def update_fields_on_medical_record(medical_record_id: str, state_history: State
     return medical_record
 
 
-def reinstate_medical_record(medical_record_id: str, user_id: str = None, soft_reject: bool = False) -> dict:
+def reinstate_medical_record(
+        medical_record_id: str,
+        user_id: str,
+        comment: str,
+        assigned_to_id: str or None,
+        soft_reject: bool = False
+) -> dict:
     """
     Reinstate medical record to previous state.
 
@@ -523,15 +529,27 @@ def reinstate_medical_record(medical_record_id: str, user_id: str = None, soft_r
     Args:
         medical_record_id: Medical Record id
         user_id: User id assigned medical record
+        comment: User entered attestation comment
+        assigned_to_id: User id medical Record should be assigned to
         soft_reject: does this reinstate come from soft reject
 
     Returns:
         MedicalRecord
     """
+    from v2.attestation.service import create_reinstate_medical_record_attestation
     from workflow.models import workflow_id_from_workflow_collection
     from v2.reporting.service import delete_reject_report_entry
+    from authentication.models import get_user_v2
 
     medical_record = get_medical_record_by_id(medical_record_id)
+
+    user = get_user_v2(user_id)
+    if user is None:
+        raise EntityNotFound(f'User id:{user_id} does not exist.')
+
+    user_assigned_to = get_user_v2(assigned_to_id)
+    if user_assigned_to is None:
+        raise EntityNotFound(f'User id:{user_assigned_to} does not exist.')
 
     status = None
 
@@ -542,6 +560,14 @@ def reinstate_medical_record(medical_record_id: str, user_id: str = None, soft_r
         delete_reject_report_entry(medical_record_id)
         status = str(workflow_id_from_workflow_collection("Waiting for VR Validation")["_id"])
 
-    updated_status = update_medical_record_status_by_id(status, medical_record._id, user_id)
+    # create attestation
+    create_reinstate_medical_record_attestation(
+        medical_record_id,
+        user_id,
+        comment,
+        assigned_to_id,
+    )
+
+    updated_status = update_medical_record_status_by_id(status, medical_record._id, assigned_to_id)
     medical_record = get_medical_record_by_id(medical_record_id)
     return asdict(medical_record)

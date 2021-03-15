@@ -154,8 +154,8 @@ class TestReportingApi(unittest.TestCase):
         medical_record_id = str(staged_reject_report['medical_record_id'])
 
         # get api path to test
-        path = test_const.REPORTING_PATHS['validate_medical_record_for_report'] \
-            .replace('<medical_record_id>', str(medical_record_id))
+        path = test_const.REPORTING_PATHS['validate_medical_record_for_report'].replace(
+            '<medical_record_id>', str(medical_record_id))
         resp = requests.put(url=test_const.HOST_SERVER + path, headers=self.user_auth)
 
         # validate 200 response
@@ -165,6 +165,47 @@ class TestReportingApi(unittest.TestCase):
         db_reject_report = self.mongodb_client[test_const.COLLECTIONS['reporting_reject']].find_one(
             {'medical_record_id': ObjectId(medical_record_id)})
 
+        self.assertEqual(True, db_reject_report['validated'])
+
+        # validate attestation was created
+        attestation_entity = self.mongodb_client[test_const.COLLECTIONS['attestations']].find_one(
+            {
+                'entity_id': ObjectId(medical_record_id),
+                'type': 'Reject Validation'
+            }
+        )
+
+        self.assertNotEqual(None, attestation_entity)
+
+    def test_validate_medical_record_for_report_for_soft_reject(self):
+        """Test v2.reporting.controller.validate_medical_record_for_report for a soft reject
+
+        Validate a 200 response.
+        Validate after api call reject report is created.
+        Validate after api call reject report has validated field set to true.
+        Validate after api call Attestation is created for
+            medical record of type 'Reject Validation'.
+        """
+        # reset mock data base
+        self.mock_data = resetMockData(self.mongodb_client)
+
+        # stage reject report
+        staged_soft_rejected_medical_record = self.mock_data.inserted_mrs[0]
+        medical_record_id = staged_soft_rejected_medical_record['_id']
+
+        # get api path to test
+        path = test_const.REPORTING_PATHS['validate_medical_record_for_report'].replace(
+            '<medical_record_id>', str(medical_record_id))
+        resp = requests.put(url=test_const.HOST_SERVER + path, headers=self.user_auth)
+
+        # validate 200 response
+        self.assertEqual(200, resp.status_code)
+
+        # validate reject report was created and validated is true in DB
+        db_reject_report = self.mongodb_client[test_const.COLLECTIONS['reporting_reject']].find_one(
+            {'medical_record_id': ObjectId(medical_record_id)})
+
+        self.assertNotEqual(None, db_reject_report)
         self.assertEqual(True, db_reject_report['validated'])
 
         # validate attestation was created

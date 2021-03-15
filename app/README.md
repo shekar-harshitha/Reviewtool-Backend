@@ -38,35 +38,39 @@ python manage.py run
 # Testing the API 
 There are both API and unit tests for this project.<br>
 
-API tests are under the /tests subdirectory within each module. Here we use unittest framework
+API tests are under the /test/api_tests/ subdirectory. Here we use unittest framework
 and requests library to perform end to end request testing and running assertions against the
 expected responses. To run API test you can run the following from cmd:
 ```commandline
 cd app
-python manage.py apitests
+python manage.py test -t=api
 ```
-Note there are the follow arguments which we could run tests with:
--   file_pattern (-f): specify a specific file pattern for test files to run (defaults to '\*test_\*.py')
--   stop_on_fail (-s): if set test suite execution stops on first failure
--   verbosity (-v): setting verbose level on tests (default is 2)
--   generate_report (-g): if set, generates the unittest framework html report detailing test suite execution results
 
-Unit tests are under the /tests subdirectory within each module. Here we tests service, views, and models
-from each module (currently focused on the authentication and v2/**/ modules). Tests are ran using the
-unittest framework. To run unit tests execute the following from the CMD:
+Unit tests are under the /test/unit_tests/ subdirectory. Here we test mainly the service, views, and models
+of non-deprecated models (dapr, authentication, login_configuration and v2/**/ modules). Tests are ran using the
+unittest framework. To run unit tests execute the following from the command:
+
 ```commandline
 cd app
-python manage.py unittests
+python manage.py test
 ```
+
 Note there are the follow arguments which we could run tests with:
--   test_module (-t): specify a specific module to run tests against rather than all modules
+-   test_type (-t): specify the test type (either API or Unit tests, default is unit tests)
 -   file_pattern (-f): specify a specific file pattern for test files to run (defaults to '\*test_\*.py')
 -   stop_on_fail (-s): if set test suite execution stops on first failure
 -   verbosity (-v): setting verbose level on tests (default is 2)
 -   generate_report (-g): if set, generates the unittest framework html report detailing test suite execution results
--   cover (-c): if set, coverage is recorded while running the tests and reported in the output
--   write_coverage_report (-w): if set, coverage html report is written to test output directory
 
+
+__NOTE:__ currently we can't have the same directory name in a root source module the same in 
+        test or there will be an import error in the test so these root directories under unit_test
+        are named {module_name}_test (ie. module source dir -> v2/batch/; module test dir -> v2_test/batch/).
+
+__NOTE:__ this can be solved by refactoring the application to the following structure:
+- manager.py (and other root files
+- app/
+- test/
 
 # MicroService Flask Server Code Structure
  - app

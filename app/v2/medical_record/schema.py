@@ -81,3 +81,14 @@ class APISignedURLResponseSchema(CamelCaseSchema):
 class APIGetMedicalRecordsAssignedToUserResponseSchema(CamelCaseSchema):
     """Get MedicalRecord Assigned to User Response Schema"""
     medical_records = fields.List(fields.Nested(MedicalRecord), required=True)
+
+
+class APIReinstateMedicalRecordRequestSchema(CamelCaseSchema):
+    """Reinstate Medical Record Request"""
+    user_id = fields.Str(allow_none=True)
+    soft_reject = fields.Bool()
+
+
+class APIReinstateMedicalRecordResponseSchema(CamelCaseSchema):
+    """Reinstate Medical Record Response"""
+    medical_record = fields.Nested(MedicalRecord, required=True)

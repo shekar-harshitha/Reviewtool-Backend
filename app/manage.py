@@ -2,7 +2,6 @@ import logging as log
 import logging.handlers as handlers
 import os
 import sys
-import unittest
 import json
 from functools import wraps
 from datetime import datetime
@@ -19,13 +18,11 @@ from flask_script import Manager
 from flask_mail import Mail
 import flask_excel
 from flask_swagger_ui import get_swaggerui_blueprint
-import HtmlTestRunner
 from pymongo import MongoClient
 import redis
 import constants as const
-import tests.constants as test_const
+import test.constants as test_const
 from config import Config
-import coverage
 
 
 def create_app():
@@ -177,138 +174,56 @@ def run():
 
 
 @manager.command
-def unittests(
-        test_module='',
+def test(
+        test_type='unit_tests',
+        module='',
         file_pattern=test_const.UNIT_TEST_FILE_PATTERN,
-        stop_on_fail=False,
-        verbosity=2,
-        generate_report=False,
-        cover=False,
-        html_coverage_report=False,
-        xml_coverage_report=False):
-    """
-    Runs all unit test Cases with this manager command
-    """
-    # convert string command line args if needed
-    if type(verbosity) == str:
-        verbosity = int(verbosity)
-    print(f"Running Unit Tests with Args:\n"
-          f"\ttest_module = {test_module}\n"
-          f"\tfile_pattern = {file_pattern}\n"
-          f"\tstop_on_fail = {stop_on_fail}\n"
-          f"\tverbosity = {verbosity}\n"
-          f"\tgenerate_report = {generate_report}\n"
-          f"\tcoverage = {cover}\n"
-          f"\thtml_coverage_report = {html_coverage_report}\n"
-          f"\txml_coverage_report = {xml_coverage_report}\n")
-    # get base path for generating test suite
-    base_path = os.getcwd()
-    suite = unittest.TestSuite()
-    print("#" * 40)
-    modules_under_test = []
-    # can specify to only test a specific module
-    if test_module != '':
-        modules_under_test.append(test_module)
-    else:
-        modules_under_test = [os.path.join(base_path, module) for module in test_const.MODULES_FOR_UNIT_TESTS]
-    # adding all modules_under_test to test suite
-    for module_path in modules_under_test:
-        module_test_path = os.path.join(module_path, 'tests/unit_tests')
-        if os.path.isdir(module_test_path):
-            suite.addTests(unittest.TestLoader().discover(module_test_path, pattern=file_pattern))
-            print(f"Found test cases in module: {module_path}")
-        else:
-            print(f"No tests in module: {module_path}")
-        print("#" * 40)
-    print("Executing all test cases now...")
-    cov = None
-    if cover:
-        cov = coverage.Coverage(
-            source=modules_under_test,
-            include=test_const.FILE_TYPES_FOR_UNIT_TESTS,
-            omit=[test_const.TEST_FILE_PATTERN])
-        cov.start()
-    if generate_report:
-        result = HtmlTestRunner.HTMLTestRunner(
-            output=test_const.TEST_OUTPUT_PATH,
-            verbosity=verbosity,
-            failfast=stop_on_fail,
-            report_name=test_const.UNIT_TESTS_REPORT_NAME,
-            report_title=test_const.UNIT_TESTS_REPORT_TITLE,
-            combine_reports=True).run(suite)
-    else:
-        result = unittest.TextTestRunner(verbosity=verbosity, failfast=stop_on_fail).run(suite)
-    if cover:
-        cov.stop()
-        cov.report()
-        if html_coverage_report:
-            cov.html_report(
-                title=test_const.UNIT_TESTS_COVERAGE_REPORT_TITLE,
-                directory=os.path.join(test_const.TEST_OUTPUT_PATH,test_const.UNIT_TESTS_COVERAGE_REPORT_NAME))
-        if xml_coverage_report:
-            cov.xml_report(outfile=os.path.join(test_const.TEST_OUTPUT_PATH,test_const.UNIT_TESTS_COVERAGE_REPORT_NAME+".xml"))
-    if result.wasSuccessful():
-        print(f"Successfully executed all tests in all directories")
-        return 0
-    else:
-        print("Failed test suite")
-        return 1
-
-
-@manager.command
-def apitests(
-        test_module='',
-        file_pattern=test_const.API_TEST_FILE_PATTERN,
         stop_on_fail=False,
         verbosity=2,
         generate_report=False):
     """
-    Runs all API tests Cases with this manager command
+    Runs all unit test Cases with this manager command
     """
+    # test imports
+    import HtmlTestRunner
+    import unittest
     # convert string command line args if needed
     if type(verbosity) == str:
         verbosity = int(verbosity)
-    print(f"Running API Tests with Args:\n"
-        f"\ttest_module = {test_module}\n"
-        f"\tfile_pattern = {file_pattern}\n"
-        f"\tstop_on_fail = {stop_on_fail}\n"
-        f"\tverbosity = {verbosity}\n"
-        f"\tgenerate_report = {generate_report}\n")
+    print(f"Running {test_type.upper()} with Args:\n"
+          f"\ttest_type = {test_type}\n"
+          f"\tmodule = {module}\n"
+          f"\tfile_pattern = {file_pattern}\n"
+          f"\tstop_on_fail = {stop_on_fail}\n"
+          f"\tverbosity = {verbosity}\n"
+          f"\tgenerate_report = {generate_report}\n")
     # get base path for generating test suite
-    base_path = os.getcwd()
     suite = unittest.TestSuite()
-    print("#" * 40)
-    modules_under_test = []
+    print("#"*50+"\n"+f"RUNNING {test_type.upper()}"+"\n"+"#"*50)
     # can specify to only test a specific module
-    if test_module != '':
-        modules_under_test.append(test_module)
+    if module != '':
+        suite.addTests(unittest.TestLoader().discover(module, pattern=file_pattern))
     else:
-        modules_under_test = [os.path.join(base_path, module) for module in test_const.MODULES_FOR_API_TESTS]
-    # adding all modules_under_test to test suite
-    for module_path in modules_under_test:
-        module_test_path = os.path.join(module_path, 'tests/api_tests')
-        if os.path.isdir(module_test_path):
-            suite.addTests(unittest.TestLoader().discover(module_test_path, pattern=file_pattern))
-            print(f"Found test cases in module: {module_path}")
-        else:
-            print(f"No tests in module: {module_path}")
-        print("#" * 40)
+        test_dir = test_const.UNIT_TESTS_DIR if test_type == 'unit_tests' else test_const.API_TESTS_DIR
+        suite.addTests(unittest.TestLoader().discover(test_dir, pattern=file_pattern))
     print("Executing all test cases now...")
     if generate_report:
         result = HtmlTestRunner.HTMLTestRunner(
             output=test_const.TEST_OUTPUT_PATH,
             verbosity=verbosity,
             failfast=stop_on_fail,
-            report_name=test_const.API_TESTS_REPORT_NAME,
-            report_title=test_const.API_TESTS_REPORT_TITLE,
+            report_name=test_const.UNIT_TESTS_REPORT_NAME
+                if test_type == 'unit_tests' else test_const.API_TESTS_REPORT_NAME,
+            report_title=test_const.UNIT_TESTS_REPORT_TITLE
+                if test_type == 'unit_tests' else test_const.API_TESTS_REPORT_TITLE,
             combine_reports=True).run(suite)
     else:
-        result = unittest.TextTestRunner(verbosity=verbosity,failfast=stop_on_fail).run(suite)
+        result = unittest.TextTestRunner(verbosity=verbosity, failfast=stop_on_fail).run(suite)
     if result.wasSuccessful():
-        print(f"Successfully executed all tests in all directories")
+        print(f"Successfully executed all test in all directories")
         return 0
     else:
-        print("Failed tests suite execution")
+        print("Failed test suite")
         return 1
 
 
@@ -507,6 +422,7 @@ if __name__ == "__main__":
         spec.path(view=v2_medical_record_controller.add_medical_record)
         spec.path(view=v2_medical_record_controller.get_medical_record_by_id_request)
         spec.path(view=v2_medical_record_controller.update_medical_record)
+        spec.path(view=v2_medical_record_controller.reinstate_medical_record_request)
         spec.path(view=v2_ocr_controller.add_ocr_page)
         spec.path(view=v2_ocr_controller.get_ocr_page_by_id_request)
         spec.path(view=v2_ocr_controller.get_ocr_page_by_encounter_id_request)

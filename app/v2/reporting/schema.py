@@ -42,6 +42,8 @@ class ReportEntry(CamelCaseSchema):
     hhs_cc: str = fields.Str(required=False)
     # Reject Report
     reason: str = fields.Str(required=False)
+    # shared
+    validated: bool = fields.Bool(default=False)
 
 
 class VRReportEntry(CamelCaseSchema):

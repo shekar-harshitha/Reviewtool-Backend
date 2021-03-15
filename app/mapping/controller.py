@@ -39,7 +39,7 @@ def get_icd(model, year):
 
 
 @mapping.route('/add_mapping', methods=[microservice_constants.GET, microservice_constants.POST])
-# comment out for testing 
+# comment out for testing
 @jwt_required
 def add_mapping():
     """

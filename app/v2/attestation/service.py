@@ -82,7 +82,7 @@ def update_medical_record_status_by_workflow_status(status: str, entity_id: str,
         update_medical_record_by_id(
             medical_record_id=entity_id,
             state_id=workflow_status_id,
-        ) 
+        )
     except:
         attestation_v2_logger.info("Unable to update medical record {} state id {}".format(entity_id, workflow_status_id))
 
@@ -275,11 +275,6 @@ def create_final_review_attestation(
         # - Create a `step-1` Attestation for the Encounter, attestation must include.
         #     all valid ICD Labels
         encounters_labels = encounter.get_valid_labels(is_icd_labels=True)
-
-        # validate only one valid encounter label
-        if not (len(encounters_labels) == 1):
-            # Raised for 500 error message
-            raise Exception("An encounter should have no more than 1 ICD label when submitting")
 
         encounters_labels_raw = [asdict(label) for label in encounters_labels]
 

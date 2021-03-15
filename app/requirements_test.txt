@@ -1,0 +1,4 @@
+html-testRunner==1.2.1
+coverage==5.4
+parameterized==0.8.1
+mongomock==3.22.1

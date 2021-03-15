@@ -23,7 +23,7 @@ from v2.reporting.service import (
     save_encounter_report_icd_entry,
     get_vr_report_entry_by_encounter_id, create_encounter_patient_report_entry,
     create_encounter_report_icd_entry, get_output_report_by_batch_id, get_reject_report_by_batch_id,
-    upload_report_for_batch_id,
+    upload_report_for_batch_id, validate_medical_record_report,
 )
 
 reporting = Blueprint(REPORTING_V2, __name__)
@@ -409,3 +409,38 @@ def upload_report_for_batch_id_request(batch_id) -> Response:
     return make_response(validated_response, 200)
 
 
+@reporting.route("/validate-report/<medical_record_id>", methods=[const.PUT])
+@jwt_required
+@admin_required
+def validate_medical_record_for_report(medical_record_id) -> Response:
+    """
+    Validate Medical Record as Rejected.
+
+        upsert validated field to true
+
+    ---
+    get:
+        tags:
+            - Reporting -v2
+        description:         Validate Medical Record as Rejected.
+            upsert validated field to true
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: Output report updated
+                content:
+                    application/json:
+                        schema: APIGetRejectReportEntryResponse
+        security:
+            - bearerAuth: []
+    """
+    response_schema = APIGetRejectReportEntryResponse()
+    response_list = validate_medical_record_report(medical_record_id)
+    response_envelope = {REPORT: response_list}
+    validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)

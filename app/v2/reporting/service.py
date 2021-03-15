@@ -15,7 +15,7 @@ from config import Config
 from v2.batch.service import get_batch_by_id
 from v2.errors import EntityNotFound
 from v2.reporting import reporting_v2_logger
-from v2.reporting.constants import OUTPUT_HEADER, REJECT_HEADER
+from v2.reporting.constants import OUTPUT_HEADER, REJECT_HEADER, MEDICAL_RECORD_ID
 from v2.reporting.models import (
     get_vr_report_entry_dao_by_encounter_id, save_vr_report_entry_dao,
     get_icd_report_entry_dao_by_encounter_id_and_icd_code, get_vr_report_entry_dao_by_id,
@@ -23,8 +23,9 @@ from v2.reporting.models import (
     get_icd_report_entry_dao_by_encounter_id, get_vr_report_entry_dao_by_medical_record_id,
     get_icd_report_entry_dao_by_medical_record_id, delete_report_entries_daos_for_encounter_id,
     get_vr_report_entry_dao_by_batch_id, delete_report_entries_daos_for_medical_record_id,
-    create_reject_entry_dao, get_reject_report_entries_by_batch_id,
-    get_icd_report_entry_dao_by_batch_id
+    upsert_reject_entry_dao, get_reject_report_entries_by_batch_id,
+    get_icd_report_entry_dao_by_batch_id, get_reject_report, upsert_reject_report,
+    delete_reject_report
 )
 
 
@@ -73,6 +74,7 @@ class RejectReport:
     file_name: str
     page_count: str
     reason: str
+    validated: bool = field(default=False)
 
 
 @dataclass
@@ -435,11 +437,7 @@ def create_reject_report(
 
     reason = reason or medical_record.error['rationale']
     kwargs = {"reason": reason, "page_count": page_count, "file_name": file_name}
-    raw_reject_entry = create_reject_entry_dao(
-        batch_id,
-        medical_record_id,
-        **kwargs
-    )
+    raw_reject_entry = upsert_reject_entry_dao(batch_id, medical_record_id, **kwargs)
     return asdict(generate_reject_report(**raw_reject_entry))
 
 
@@ -510,6 +508,25 @@ def create_icd_report_entry(
     return generate_icd_report_entry(**report_entry)
 
 
+def delete_reject_report_entry(
+        medical_record_id: str,
+) -> int:
+    """
+    Delete Reject Report Entries
+
+    Args:
+        medical_record_id: MedicalRecordId
+
+    Returns:
+        count
+    """
+    kwargs = {
+        'medical_record_id': medical_record_id
+    }
+    count = delete_reject_report(**kwargs)
+    return count
+
+
 def get_output_report_by_batch_id(batch_id: str) -> List:
     """Get Output Report by Batch id
 
@@ -534,7 +551,7 @@ def get_output_report_by_batch_id(batch_id: str) -> List:
     ) -> dict:
         _encounter_id = _icd_report.encounter_id
         try:
-            _icd_report_by_encounter_id[_encounter_id].appened(_icd_report)
+            _icd_report_by_encounter_id[_encounter_id].append(_icd_report)
         except KeyError:
             _icd_report_by_encounter_id[_encounter_id] = [_icd_report]
 
@@ -593,6 +610,40 @@ def get_reject_report_by_batch_id(batch_id: str) -> List:
     reject_entries_for_batch = get_reject_report_entries_by_batch_id(batch._id)
 
     return [generate_reject_report(**reject_entry) for reject_entry in reject_entries_for_batch]
+
+
+def get_reject_report_by_medical_record_id(medical_record_id: str) -> RejectReport:
+    """Get Reject Report by Medical Record id
+
+    Args:
+        medical_record_id: Medical Record id
+
+    Returns:
+        List of reports
+    """
+    from v2.medical_record.service import get_medical_record_by_id
+    medical_record = get_medical_record_by_id(medical_record_id)
+    kwargs = {
+        MEDICAL_RECORD_ID: medical_record._id
+    }
+    reject_entries_for_medical_record = get_reject_report(**kwargs)
+
+    return generate_reject_report(**reject_entries_for_medical_record[0])
+
+
+def update_reject_report(reject_report: RejectReport) -> RejectReport:
+    """
+    Update Reject report.
+
+    Args:
+        reject_report: RejectReport with updated values
+
+    Returns:
+        RejectReport
+    """
+    raw_report = asdict(reject_report)
+    updated_report = upsert_reject_report(**raw_report)
+    return generate_reject_report(**updated_report)
 
 
 def get_vr_report_entry_by_batch_id(
@@ -1186,3 +1237,36 @@ def upload_report_file(path: str, bytes_to_write: any):
         return False
 
     return True
+
+
+def validate_medical_record_report(medical_record_id: str) -> list:
+    """
+    Validate Medical Record on Reject Report.
+
+    upsert Medical Record Status to Rejected.
+    update Validated on report to True.
+
+    Returns:
+        RejectReport
+    """
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.medical_record.service import get_medical_record_by_id
+    from v2.medical_record_status.service import update_medical_record_status_by_id
+
+    reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
+    medical_record = get_medical_record_by_id(medical_record_id)
+
+    # update status to rejected if not already
+    if str(medical_record.state_id) != reject_id:
+        update_medical_record_status_by_id(
+            reject_id,
+            medical_record._id,
+            reason="Reject Validation"
+        )
+
+    # validate reject report
+    report = get_reject_report_by_medical_record_id(medical_record_id)
+    report.validated = True
+    updated_report = update_reject_report(report)
+    return [updated_report]
+

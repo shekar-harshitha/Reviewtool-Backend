@@ -505,3 +505,43 @@ def update_fields_on_medical_record(medical_record_id: str, state_history: State
     medical_record = update_medical_record(medical_record)
 
     return medical_record
+
+
+def reinstate_medical_record(medical_record_id: str, user_id: str = None, soft_reject: bool = False) -> dict:
+    """
+    Reinstate medical record to previous state.
+
+    if soft_reject is True
+        get mr status sorted by time.
+        loop over till find last valid status.
+        set MR to found status.
+    else:
+        delete reject report if any.
+        set MR to Waiting for VR Validation.
+
+
+    Args:
+        medical_record_id: Medical Record id
+        user_id: User id assigned medical record
+        soft_reject: does this reinstate come from soft reject
+
+    Returns:
+        MedicalRecord
+    """
+    from workflow.models import workflow_id_from_workflow_collection
+    from v2.reporting.service import delete_reject_report_entry
+
+    medical_record = get_medical_record_by_id(medical_record_id)
+
+    status = None
+
+    if soft_reject:
+        # TODO: 26228
+        pass
+    else:
+        delete_reject_report_entry(medical_record_id)
+        status = str(workflow_id_from_workflow_collection("Waiting for VR Validation")["_id"])
+
+    updated_status = update_medical_record_status_by_id(status, medical_record._id, user_id)
+    medical_record = get_medical_record_by_id(medical_record_id)
+    return asdict(medical_record)

@@ -1,23 +1,27 @@
 # .coveragerc to control coverage.py
 [run]
-branch = True
+
+branch = true
+
+source =
+    ./
+
+omit =
+    test/**
+    #**/__init__.py
 
 [report]
-# Regexes for lines to exclude from consideration
-exclude_lines =
-    # Have to re-enable the standard pragma
-    pragma: no cover
-    # ignore imports
-    #^\s*import (\w+)
-    #^\s*from (\w+)
-    # ignore multiline comments
-    #^"""
-    # ignore annotations
-    #@(\w+)
-    # ignore function declarations
-    #def (\w+)
-    # ignore class declarations
-    #class (\w+)
 
+omit =
+    test/**
+    #**/__init__.py
 
 ignore_errors = True
+
+[html]
+
+directory = test/output/unit_tests_with_coverage_report
+
+[xml]
+
+output = test/output/unit_tests_with_coverage_report.xml

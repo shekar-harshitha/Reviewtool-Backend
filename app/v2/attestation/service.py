@@ -6,10 +6,11 @@ This module contains the business logic for Attestation
 from constants import PAGE_NUMBER
 from v2.attestation import attestation_v2_logger
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from typing import List
 
 from authentication.models import is_valid_user_id
+from v2.attestation.constants import ENTITY_ID, USER_ID, TYPE, REJECT_VALIDATION_TYPE
 from v2.attestation.models import (
     add_encounter_attestation,
     get_attestation_dao_by_id,
@@ -17,7 +18,7 @@ from v2.attestation.models import (
     add_missing_entity_attestation,
     add_medical_record_attestation,
     add_delete_icd_label_attestation,
-    add_update_icd_label_attestation, add_add_icd_label_attestation,
+    add_update_icd_label_attestation, add_add_icd_label_attestation, create_attestation_dao,
 )
 from v2.encounter_status.service import add_or_update_encounter_status
 from v2.errors import EntityNotFound
@@ -39,6 +40,7 @@ class Attestation:
     comment: str
     type: str
     reason: str
+    assigned_to: str = field(default=None)
 
 
 def generate_attestation(
@@ -51,6 +53,7 @@ def generate_attestation(
     type: str,
     comment: str = '',
     reason: str = '',
+    **kwargs
 ) -> Attestation:
     """Generate Attestation"""
     return Attestation(
@@ -62,7 +65,8 @@ def generate_attestation(
         encounter_ids=[str(encounter_id) for encounter_id in encounter_ids],
         comment=comment,
         reason=reason,
-        _id=_id
+        _id=_id,
+        **kwargs
     )
 
 
@@ -662,3 +666,25 @@ def add_icd_label_attestation(
         attestation = get_attestation_by_id(attestation_id, return_raw=return_raw)
 
         return attestation
+
+
+def create_validate_reject_report_attestation(medical_record_id: str, user_id: str) -> str:
+    """
+    Create a Reject Attestation for the user validating the Reject Report.
+
+    Args:
+        medical_record_id: MedicalRecord id for validated report.
+        user_id: User Id for user making the attestation.
+
+    Returns:
+        Attestation id
+    """
+    attestation = {
+        ENTITY_ID: medical_record_id,
+        USER_ID: user_id,
+        TYPE: REJECT_VALIDATION_TYPE,
+    }
+
+    attestation_id = create_attestation_dao(**attestation)
+
+    return attestation_id

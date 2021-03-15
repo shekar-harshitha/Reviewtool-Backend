@@ -17,3 +17,8 @@ USER_ID = "user_id"
 ENTITY_ID = "entity_id"
 PHASE = "phase"
 TYPE = "type"
+REJECT_VALIDATION_TYPE = "Reject Validation"
+IDS = [
+USER_ID,
+ENTITY_ID,
+]

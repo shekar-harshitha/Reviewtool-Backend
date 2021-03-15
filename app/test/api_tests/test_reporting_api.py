@@ -143,6 +143,8 @@ class TestReportingApi(unittest.TestCase):
 
         Validate a 200 response.
         Validate after api call reporting validated field is true.
+        Validate after api call Attestation is created for
+            medical record of type 'Reject Validation'.
         """
         # reset mock data base
         self.mock_data = resetMockData(self.mongodb_client)
@@ -164,6 +166,16 @@ class TestReportingApi(unittest.TestCase):
             {'medical_record_id': ObjectId(medical_record_id)})
 
         self.assertEqual(True, db_reject_report['validated'])
+
+        # validate attestation was created
+        attestation_entity = self.mongodb_client[test_const.COLLECTIONS['attestations']].find_one(
+            {
+                'entity_id': ObjectId(medical_record_id),
+                'type': 'Reject Validation'
+            }
+        )
+
+        self.assertNotEqual(None, attestation_entity)
 
 
     @parameterized.expand([

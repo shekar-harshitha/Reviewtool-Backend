@@ -14,6 +14,7 @@ from marshmallow import ValidationError
 from config import Config
 from v2.batch.service import get_batch_by_id
 from v2.errors import EntityNotFound
+from v2.models import MONGO_ID
 from v2.reporting import reporting_v2_logger
 from v2.reporting.constants import OUTPUT_HEADER, REJECT_HEADER, MEDICAL_RECORD_ID
 from v2.reporting.models import (
@@ -1239,12 +1240,16 @@ def upload_report_file(path: str, bytes_to_write: any):
     return True
 
 
-def validate_medical_record_report(medical_record_id: str) -> list:
+def validate_medical_record_report(medical_record_id: str, user_id: str) -> list:
     """
     Validate Medical Record on Reject Report.
 
     upsert Medical Record Status to Rejected.
     update Validated on report to True.
+
+    Args:
+        medical_record_id: MedicalRecord id
+        user_id: User id
 
     Returns:
         RejectReport
@@ -1252,9 +1257,16 @@ def validate_medical_record_report(medical_record_id: str) -> list:
     from workflow.models import workflow_id_from_workflow_collection
     from v2.medical_record.service import get_medical_record_by_id
     from v2.medical_record_status.service import update_medical_record_status_by_id
+    from v2.attestation.service import create_validate_reject_report_attestation
+    from authentication.models import get_user_v2
 
     reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
     medical_record = get_medical_record_by_id(medical_record_id)
+
+    # validate user_id
+    user = get_user_v2(user_id)
+    if user is None:
+        raise EntityNotFound(f'User id:{user_id} does not exist.')
 
     # update status to rejected if not already
     if str(medical_record.state_id) != reject_id:
@@ -1264,9 +1276,14 @@ def validate_medical_record_report(medical_record_id: str) -> list:
             reason="Reject Validation"
         )
 
+    # create validation attestation
+    create_validate_reject_report_attestation(
+        medical_record_id,
+        user_id,
+    )
+
     # validate reject report
     report = get_reject_report_by_medical_record_id(medical_record_id)
     report.validated = True
     updated_report = update_reject_report(report)
     return [updated_report]
-

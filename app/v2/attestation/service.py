@@ -16,7 +16,7 @@ from v2.attestation.constants import (
     REJECT_VALIDATION_TYPE,
     REINSTATE_TYPE,
     ASSIGNED_TO_ID,
-    COMMENT,
+    COMMENT, SOFT_REJECT_TYPE,
 )
 from v2.attestation.models import (
     add_encounter_attestation,
@@ -520,11 +520,59 @@ def get_attestation_by_entity_id(
     Returns:
         Attestation
     """
-    attestation_raw = get_attestation_dao_by_meta_data(
-        entity_id,
-        attestation_type,
-        phase
-    )
+    attestation_raw = None
+
+    # Get all attestation of softReject Type
+    if attestation_type == SOFT_REJECT_TYPE:
+        fr_step_two = 'final-review'
+        # Get attestations for vr step one
+        vr_step_one_type = 'visit-recognition-validation-missing-encounter'
+        vr_step_one_attestation = get_attestation_dao_by_meta_data(
+            entity_id,
+            vr_step_one_type,
+            'step-1'
+        )
+
+        # Get attestations for vr step two
+        vr_step_two_type = 'visit-recognition-validation-missing-label'
+        vr_step_two_attestation = get_attestation_dao_by_meta_data(
+            entity_id,
+            vr_step_two_type,
+            'step-2'
+        )
+
+        # Get attestations for vr step one
+        fr_type = 'final-review'
+        fr_step_one_attestation = get_attestation_dao_by_meta_data(
+            entity_id,
+            fr_type,
+            'step-1'
+        )
+
+        # Get attestations for vr step two
+        fr_type = 'final-review'
+        fr_step_two_attestation = get_attestation_dao_by_meta_data(
+            entity_id,
+            fr_type,
+            'step-2'
+        )
+
+        # We only want the most recent attestation in the process.
+        if fr_step_two_attestation:
+            attestation_raw = fr_step_two_attestation
+        elif fr_step_one_attestation:
+            attestation_raw = fr_step_one_attestation
+        elif vr_step_two_attestation:
+            attestation_raw = vr_step_two_attestation
+        elif vr_step_one_attestation:
+            attestation_raw = vr_step_one_attestation
+    else:
+        attestation_raw = get_attestation_dao_by_meta_data(
+            entity_id,
+            attestation_type,
+            phase
+        )
+
     if not attestation_raw:
         raise EntityNotFound(
             f"Attestation with a "

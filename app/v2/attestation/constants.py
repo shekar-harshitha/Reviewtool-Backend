@@ -20,6 +20,7 @@ PHASE = "phase"
 TYPE = "type"
 COMMENT = "comment"
 REJECT_VALIDATION_TYPE = "Reject Validation"
+SOFT_REJECT_TYPE = "Soft Reject"
 REINSTATE_TYPE = "Reinstated Medical Record"
 IDS = [
     USER_ID,

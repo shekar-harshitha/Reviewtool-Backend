@@ -14,7 +14,13 @@ import constants as sut_const
 import v2.batch.constants as mut_const
 from v2.batch.models import (
     generate_batch,
+    BatchDAO,
+    add_batch,
 )
+from test.test_helper import (
+    random_data_gen as rgen,
+)
+from dataclasses import dataclass, asdict
 
 
 #service fakes
@@ -29,12 +35,72 @@ class TestBatchModels(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        """
+        Setting up the following:
+            - encounter model objects such as LabelDAO, PositionDAO ect.
+        """
         cls.log.info("setting up batch models tests")
+        cls.get_batch_args = lambda: {
+            'year':rgen(int),
+            'plan': rgen(str),
+            'provider':rgen(str),
+            'customer':rgen(str),
+            'priority':rgen(str),
+            'batch_name':rgen(str),
+            '_id':1,
+            'type':rgen(str),
+            'metadata':{},
+            'medical_records':[]
+        }
 
 
-    @unittest.skip("shell test")
-    def test_shell(self):
-        pass
+    @patch('v2.batch.models.BatchDAO')
+    def test_generate_batch(self, mock_BatchDAO):
+        # arrange
+        gen_args = lambda: {
+            'year':rgen(int),
+            'plan': rgen(str),
+            'provider':rgen(str),
+            'customer':rgen(str),
+            'priority':rgen(str),
+            'batch_name':rgen(str),
+            '_id':1,
+            'type':rgen(str),
+            'metadata':{},
+            'medical_records':[]
+        }
+        call_args = gen_args()
+        mock_args = gen_args()
+        mock_return_dao = BatchDAO(**mock_args)
+        mock_BatchDAO.return_value = mock_return_dao
+        # act
+        actual = generate_batch(**call_args)
+        # assert
+        mock_BatchDAO.assert_called_with(**call_args)
+        self.assertDictEqual(asdict(mock_return_dao),asdict(actual))
+
+
+    @patch('v2.batch.models.generate_batch')
+    def test_add_batch(self, mock_generate_batch):
+        # arrange
+        gen_args = lambda: {
+            'year': rgen(int),
+            'plan': rgen(str),
+            'provider': rgen(str),
+            'customer': rgen(str),
+            'priority': rgen(str),
+            'batch_name': rgen(str),
+            'type': rgen(str),
+        }
+        call_args = gen_args()
+        mock_batch = BatchDAO(**gen_args())
+        mock_generate_batch.return_value = mock_batch
+        # act
+        result = add_batch(**call_args)
+        # assert
+        db_item = mongodb_client[mut_const.BATCHES_COLLECTION].find_one({'batch_name':mock_batch.batch_name})
+        self.assertEqual(str(db_item['_id']),result)
+
 
 
     @classmethod

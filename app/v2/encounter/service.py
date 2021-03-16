@@ -37,6 +37,7 @@ from v2.encounter.models import (
     get_encounter_daos_by_medical_record_id,
     update_encounter_dao
 )
+from v2 import passthrough
 
 
 @dataclass
@@ -247,6 +248,7 @@ def generate_encounter(
     )
 
 
+
 def create_encounter(
     medical_record_id: str,
     confidence_score: float,
@@ -273,6 +275,10 @@ def create_encounter(
     from workflow.models import workflow_id_from_workflow_collection
     from v2.encounter_status.service import add_or_update_encounter_status
     from v2.reporting.service import create_vr_report_entry
+    ( workflow_id_from_workflow_collection,
+        add_or_update_encounter_status,
+        create_vr_report_entry
+    ) = passthrough(workflow_id_from_workflow_collection,add_or_update_encounter_status,create_vr_report_entry)
 
     medical_record = get_medical_record_by_id(medical_record_id)
 
@@ -395,6 +401,8 @@ def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> Li
     """
     from v2.ocr.service import get_ocr_page_number
     from v2.icd_model_mapping.service import get_icd_meta_data_by_id
+    (get_ocr_page_number,
+     get_icd_meta_data_by_id) = passthrough(get_ocr_page_number, get_icd_meta_data_by_id)
 
     icd_service_data = []
     icd_labels = encounter.get_valid_labels(is_icd_labels=True)
@@ -436,6 +444,7 @@ def get_label_data(encounter: Encounter, label_name: str, is_icd_code: bool = Fa
         dict data for label
     """
     from v2.ocr.service import get_ocr_page_number
+    (get_ocr_page_number) = passthrough(get_ocr_page_number)
 
     label_id = get_id_for_label_name(label_name)
     label_data = {

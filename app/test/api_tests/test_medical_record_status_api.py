@@ -40,7 +40,7 @@ class TestMedicalRecordStatusApi(unittest.TestCase):
         ('VR Validation Complete',True),
     ])
     def test_update_medical_record_status(self, workflow_status, assignee_removed):
-        entity_id = self.mock_data.inserted_mr_ids[0]
+        entity_id = self.mock_data.mr_ids[0]
         workflow_id = self.mongodb_client['workflows'].find_one({'label':workflow_status})['_id']
         user_id = self.mock_data.qa_admin_user['_id']
         update = {'entityId':str(entity_id),'userId':str(user_id),'reason':'no reason...just test'}

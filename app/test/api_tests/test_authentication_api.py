@@ -121,7 +121,6 @@ class TestAuthenticationApi(unittest.TestCase):
         resp = requests.post(url=tc.HOST_SERVER + path, json=data)
         self.mock_data = resetMockData(self.mongodb_client)
         self.assertEqual(resp.status_code,200)
-        # TODO need to setup email account verification
 
 
     def test_can_create_valid_token(self):

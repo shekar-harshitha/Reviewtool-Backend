@@ -22,6 +22,7 @@ from v2.errors import EntityNotFound
 from v2.medical_record.service import validate_list_of_medical_record_id, generate_medical_record, \
     get_medical_records_by_batch_id_with_status, get_medical_record_by_id
 from v2.models import MONGO_ID
+from v2 import passthrough
 
 
 @dataclass
@@ -359,6 +360,13 @@ def update_batch_status_for_completed_medical_records():
     from v2.batch.models import (
         get_batches_for_newly_completed_medical_records
     )
+    (workflow_id_from_workflow_collection,
+     add_or_update_batch_status,
+     get_batches_for_newly_completed_medical_records) \
+        = passthrough\
+    (workflow_id_from_workflow_collection,
+     add_or_update_batch_status,
+     get_batches_for_newly_completed_medical_records)
     complete_workflow_status_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
     rejected_workflow_status_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
     # get Batches IDs with newly completed Medical Records
@@ -373,6 +381,7 @@ def update_batch_status_for_completed_medical_records():
 def schedule_job_to_update_batch_status_for_completed_medical_records():
     '''Scheduler job to update batch status for completed medical records'''
     from apscheduler.schedulers.background import BackgroundScheduler
+    (BackgroundScheduler) = passthrough(BackgroundScheduler)
     sched = BackgroundScheduler()
     sched.add_job(update_batch_status_for_completed_medical_records, 'interval', minutes=60) 
     sched.start()
@@ -395,6 +404,9 @@ def get_batches_for_report(report_type: str) -> List[dict]:
         dict
     """
     from workflow.models import workflow_id_from_workflow_collection
+    (workflow_id_from_workflow_collection) \
+        = passthrough \
+    (workflow_id_from_workflow_collection)
 
     complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
     in_progress = str(workflow_id_from_workflow_collection("In Progress")["_id"])

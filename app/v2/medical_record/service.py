@@ -23,7 +23,10 @@ from v2.medical_record.models import (
     get_medical_records_all_medical_record_assigned_to_user_daos
 )
 from v2.medical_record_status.service import (
-    create_medical_record_status, StateHistory, update_medical_record_status_by_id,
+    create_medical_record_status,
+    StateHistory,
+    update_medical_record_status_by_id,
+    get_medical_record_state_history_by_medical_record_id,
 )
 from v2.models import MONGO_ID
 from v2.ocr.service import validate_list_of_record_content_id
@@ -554,8 +557,9 @@ def reinstate_medical_record(
     status = None
 
     if soft_reject:
-        # TODO: 26228
-        pass
+        # Reinstate soft reject to previous state
+        state_history = get_medical_record_state_history_by_medical_record_id(medical_record_id)
+        status = state_history.state_history[1].state
     else:
         delete_reject_report_entry(medical_record_id)
         status = str(workflow_id_from_workflow_collection("Waiting for VR Validation")["_id"])
@@ -570,4 +574,6 @@ def reinstate_medical_record(
 
     updated_status = update_medical_record_status_by_id(status, medical_record._id, assigned_to_id)
     medical_record = get_medical_record_by_id(medical_record_id)
+    medical_record.comment = comment
+    update_medical_record(medical_record)
     return asdict(medical_record)

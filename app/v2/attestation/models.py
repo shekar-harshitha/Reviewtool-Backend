@@ -11,7 +11,7 @@ from bson.objectid import ObjectId
 
 from manage import microservice_db as db
 from v2.attestation import attestation_v2_logger
-from v2.attestation.constants import ATTESTATION_COLLECTION, USER_ID, ENTITY_ID, PHASE, TYPE
+from v2.attestation.constants import ATTESTATION_COLLECTION, USER_ID, ENTITY_ID, PHASE, TYPE, IDS
 from v2.label.models import LabelDAO, generate_label
 from v2.models import DAOAbstract, MONGO_ID
 
@@ -371,3 +371,25 @@ def get_attestation_dao_by_meta_data(
         return None
     except Exception as error:
         attestation_v2_logger.exception(error)
+
+
+def create_attestation_dao(**kwargs) -> str:
+    """
+    Create an Attestation document in the 'attestation' collection.
+
+    Args:
+        **kwargs: Attestation meta data
+
+    Returns:
+        Attestation Id
+    """
+    mongo_data = {**kwargs}
+
+    # convert ids to ObjectIds
+    for _id in IDS:
+        if _id in mongo_data:
+            mongo_data[_id] = ObjectId(mongo_data[_id])
+
+    attestation_id = db[ATTESTATION_COLLECTION].insert_one(mongo_data).inserted_id
+
+    return str(attestation_id)

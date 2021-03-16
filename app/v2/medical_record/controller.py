@@ -231,7 +231,12 @@ def reinstate_medical_record_request(medical_record_id: str) -> Response:
     """
     request_schema = APIReinstateMedicalRecordRequestSchema()
     response_schema = APIReinstateMedicalRecordResponseSchema()
-    validated_request = request_schema.load(request.json)
+    user_id = get_jwt_identity()
+    request_to_validate = {
+        **request.json,
+        'userId': user_id
+    }
+    validated_request = request_schema.load(request_to_validate)
     response = reinstate_medical_record(medical_record_id, **validated_request)
     response_envelope = {"medical_record": response}
     validated_response = response_schema.dump(response_envelope)

@@ -317,3 +317,20 @@ def get_current_medical_record_status_by_medical_record_id(
 
     return medical_records_current_state_history
 
+
+def get_medical_record_state_history_by_medical_record_id(
+        medical_record_id: str,
+) -> MedicalRecordStatus:
+    """
+    Get MedicalRecords state history.
+    Args:
+        medical_record_id: MedicalRecord id
+
+    Returns:
+        MedicalRecordStatus
+    """
+    raw_medical_record_status_list = get_medical_record_status_doa_by_medical_record_id(
+        medical_record_id
+    )
+
+    return generate_medical_record_status(**raw_medical_record_status_list)

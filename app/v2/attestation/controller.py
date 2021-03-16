@@ -97,7 +97,7 @@ def get_attestation_by_id_request(attestation_id) -> Response:
 @jwt_required
 def get_attestation_by_entity_id_request(entity_id) -> Response:
     """
-    Get an Attestation by id.
+    Get an Attestation by its entity id.
     ---
     get:
         tags:

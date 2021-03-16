@@ -4,7 +4,7 @@
 This module handles the api layer for all batch CRUD methods.
 """
 from flask import Blueprint, Response, make_response, request
-from flask_jwt_extended import jwt_required
+from flask_jwt_extended import jwt_required, get_jwt_identity
 
 import constants as const
 from manage import admin_required
@@ -439,8 +439,9 @@ def validate_medical_record_for_report(medical_record_id) -> Response:
         security:
             - bearerAuth: []
     """
+    user_id = get_jwt_identity()
     response_schema = APIGetRejectReportEntryResponse()
-    response_list = validate_medical_record_report(medical_record_id)
+    response_list = validate_medical_record_report(medical_record_id, user_id)
     response_envelope = {REPORT: response_list}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

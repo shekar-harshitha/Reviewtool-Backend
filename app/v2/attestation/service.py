@@ -3,13 +3,21 @@
 
 This module contains the business logic for Attestation
 """
-from constants import PAGE_NUMBER
 from v2.attestation import attestation_v2_logger
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from typing import List
 
 from authentication.models import is_valid_user_id
+from v2.attestation.constants import (
+    ENTITY_ID,
+    USER_ID,
+    TYPE,
+    REJECT_VALIDATION_TYPE,
+    REINSTATE_TYPE,
+    ASSIGNED_TO_ID,
+    COMMENT, SOFT_REJECT_TYPE,
+)
 from v2.attestation.models import (
     add_encounter_attestation,
     get_attestation_dao_by_id,
@@ -17,7 +25,7 @@ from v2.attestation.models import (
     add_missing_entity_attestation,
     add_medical_record_attestation,
     add_delete_icd_label_attestation,
-    add_update_icd_label_attestation, add_add_icd_label_attestation,
+    add_update_icd_label_attestation, add_add_icd_label_attestation, create_attestation_dao,
 )
 from v2.encounter_status.service import add_or_update_encounter_status
 from v2.errors import EntityNotFound
@@ -39,6 +47,7 @@ class Attestation:
     comment: str
     type: str
     reason: str
+    assigned_to: str = field(default=None)
 
 
 def generate_attestation(
@@ -51,6 +60,7 @@ def generate_attestation(
     type: str,
     comment: str = '',
     reason: str = '',
+    **kwargs
 ) -> Attestation:
     """Generate Attestation"""
     return Attestation(
@@ -62,7 +72,8 @@ def generate_attestation(
         encounter_ids=[str(encounter_id) for encounter_id in encounter_ids],
         comment=comment,
         reason=reason,
-        _id=_id
+        _id=_id,
+        **kwargs
     )
 
 
@@ -509,11 +520,59 @@ def get_attestation_by_entity_id(
     Returns:
         Attestation
     """
-    attestation_raw = get_attestation_dao_by_meta_data(
-        entity_id,
-        attestation_type,
-        phase
-    )
+    attestation_raw = None
+
+    # Get all attestation of softReject Type
+    if attestation_type == SOFT_REJECT_TYPE:
+        fr_step_two = 'final-review'
+        # Get attestations for vr step one
+        vr_step_one_type = 'visit-recognition-validation-missing-encounter'
+        vr_step_one_attestation = get_attestation_dao_by_meta_data(
+            entity_id,
+            vr_step_one_type,
+            'step-1'
+        )
+
+        # Get attestations for vr step two
+        vr_step_two_type = 'visit-recognition-validation-missing-label'
+        vr_step_two_attestation = get_attestation_dao_by_meta_data(
+            entity_id,
+            vr_step_two_type,
+            'step-2'
+        )
+
+        # Get attestations for vr step one
+        fr_type = 'final-review'
+        fr_step_one_attestation = get_attestation_dao_by_meta_data(
+            entity_id,
+            fr_type,
+            'step-1'
+        )
+
+        # Get attestations for vr step two
+        fr_type = 'final-review'
+        fr_step_two_attestation = get_attestation_dao_by_meta_data(
+            entity_id,
+            fr_type,
+            'step-2'
+        )
+
+        # We only want the most recent attestation in the process.
+        if fr_step_two_attestation:
+            attestation_raw = fr_step_two_attestation
+        elif fr_step_one_attestation:
+            attestation_raw = fr_step_one_attestation
+        elif vr_step_two_attestation:
+            attestation_raw = vr_step_two_attestation
+        elif vr_step_one_attestation:
+            attestation_raw = vr_step_one_attestation
+    else:
+        attestation_raw = get_attestation_dao_by_meta_data(
+            entity_id,
+            attestation_type,
+            phase
+        )
+
     if not attestation_raw:
         raise EntityNotFound(
             f"Attestation with a "
@@ -662,3 +721,56 @@ def add_icd_label_attestation(
         attestation = get_attestation_by_id(attestation_id, return_raw=return_raw)
 
         return attestation
+
+
+def create_validate_reject_report_attestation(medical_record_id: str, user_id: str) -> str:
+    """
+    Create a Reject Attestation for the user validating the Reject Report.
+
+    Args:
+        medical_record_id: MedicalRecord id for validated report.
+        user_id: User Id for user making the attestation.
+
+    Returns:
+        Attestation id
+    """
+    attestation = {
+        ENTITY_ID: medical_record_id,
+        USER_ID: user_id,
+        TYPE: REJECT_VALIDATION_TYPE,
+    }
+
+    attestation_id = create_attestation_dao(**attestation)
+
+    return attestation_id
+
+
+def create_reinstate_medical_record_attestation(
+        medical_record_id: str,
+        user_id: str,
+        comment: str,
+        assigned_to_id: str = None
+) -> str:
+    """
+    Create a Reinstate Medical Record Attestation.
+
+    Args:
+        medical_record_id: MedicalRecord id for validated report.
+        user_id: User Id for user making the attestation.
+        comment: user entered comment.
+        assigned_to_id: User id MedicalRecord is being assigned to.
+
+    Returns:
+        Attestation id
+    """
+    attestation = {
+        ENTITY_ID: medical_record_id,
+        USER_ID: user_id,
+        ASSIGNED_TO_ID: assigned_to_id,
+        TYPE: REINSTATE_TYPE,
+        COMMENT: comment
+    }
+
+    attestation_id = create_attestation_dao(**attestation)
+
+    return attestation_id

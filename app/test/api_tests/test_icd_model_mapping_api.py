@@ -42,7 +42,6 @@ class TestICDModelMappingApi(unittest.TestCase):
             self.assertIsNotNone(resp.json()['Id'])
         else:
             self.assertNotEqual(200,resp.status_code)
-        print(resp.json())
 
 
     @classmethod

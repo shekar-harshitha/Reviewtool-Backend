@@ -9,7 +9,10 @@ import authentication.constants as auth_const
 import jwt
 from config import Config
 sut_config = Config()
-import os, sys
+from functools import lru_cache
+import random
+import string
+
 
 
 def get_mongodb_client():
@@ -18,6 +21,7 @@ def get_mongodb_client():
     return mongodb_client
 
 
+@lru_cache
 def get_encrypted_password(password):
     return bcrypt.generate_password_hash(password).decode(auth_const.UTF_8)
 
@@ -66,3 +70,40 @@ def request_cmd(method, **kwargs):
         return requests.delete(**kwargs)
     else:
         return None
+
+
+def return_mock_args(*args):
+    """
+    Test helper method used with mock object side_effect to
+    return the args passed to the mocked object
+    """
+    if len(args) == 0:
+        return None
+    elif len(args) == 1:
+        return args[0]
+    else:
+        return args
+
+
+def random_data_gen(data_type, **kwargs):
+    """
+    Tests helper method which allows us to pass a datatype and
+    will return a random arbitrary value of that datatype which will be used for testing
+    """
+    if data_type == int:
+        return random.randint(1,100)
+    elif data_type == float:
+        return random.random()
+    elif data_type == str:
+        length = 10
+        return ''.join(random.choice(string.ascii_uppercase) for _ in range(length))
+    elif data_type == list:
+        length = 10
+        return [random.randint(1,10) for i in range(length)]
+    elif data_type == dict:
+        length = 10
+        return {random.choice(string.ascii_uppercase):random.choice(string.ascii_lowercase) for _ in range(length)}
+
+
+
+

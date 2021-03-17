@@ -46,7 +46,7 @@ class TestLabelApi(unittest.TestCase):
 
 
     def test_get_label(self):
-        label_id = self.mock_data.inserted_label_ids[0]
+        label_id = self.mock_data.label_ids[0]
         label = self.mongodb_client[self.label_collection].find_one({'_id':label_id})
         path = test_const.LABELS_PATHS['get_label'].replace('<label_id>',str(label_id))
         resp = requests.get(url=test_const.HOST_SERVER+path,headers=self.user_auth)

@@ -35,7 +35,7 @@ class TestBatchStatusApi(unittest.TestCase):
     def test_get_batch_status(self):
         # returns batch with latest state history
         # we expect latest state history to be last item in list
-        batch_id = self.mock_data.inserted_batch_id
+        batch_id = self.mock_data.batch_id
         path = test_const.BATCH_STATUS_PATHS['get_batch_status'].replace('<batch_id>',str(batch_id))
         resp = requests.get(url=test_const.HOST_SERVER+path,headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
@@ -46,7 +46,7 @@ class TestBatchStatusApi(unittest.TestCase):
 
 
     def test_update_batch_status(self):
-        entity_id = self.mock_data.inserted_batch_id
+        entity_id = self.mock_data.batch_id
         workflow_id = self.mongodb_client['workflows'].find_one({'label':'Rejected'})['_id']
         update = {'entityId':str(entity_id),'workflowId':str(workflow_id)}
         path = test_const.BATCH_STATUS_PATHS['update_batch_status']

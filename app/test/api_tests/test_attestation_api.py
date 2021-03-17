@@ -43,8 +43,8 @@ class TestAttestationApi(unittest.TestCase):
         Assert:
             checking some fields to feel we have gotten the right attestation from endpoint
         """
-        attestation_id = self.mock_data.inserted_attestation_ids[0]
-        attestation = self.mock_data.inserted_attestations[0]
+        attestation_id = self.mock_data.attestation_ids[0]
+        attestation = self.mock_data.attestations[0]
         path = test_const.ATTESTATION_PATHS['get_attestation'].replace('<attestation_id>',str(attestation_id))
         resp = requests.get(url=test_const.HOST_SERVER+path,headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
@@ -66,7 +66,7 @@ class TestAttestationApi(unittest.TestCase):
             'attestationType':'final-review',
             'phase':'step-2'
         }
-        entity_id = self.mock_data.inserted_attestation_mr_id
+        entity_id = self.mock_data.attestation_mr_id
         attestation_fltr = {
             'entity_id':entity_id,
             'type':req_params['attestationType'],
@@ -101,9 +101,9 @@ class TestAttestationApi(unittest.TestCase):
 
         """
         if entity_type == 'medical_record':
-            entity_id = str(self.mock_data.inserted_encounter_mr_id)
+            entity_id = str(self.mock_data.encounter_mr_id)
         else:
-            entity_id = str(self.mock_data.inserted_encounter_ids[0])
+            entity_id = str(self.mock_data.encounter_ids[0])
         user_id = str(self.mock_data.qa_admin_user['_id'])
         new_attestation = {
             'userId': user_id,
@@ -134,9 +134,9 @@ class TestAttestationApi(unittest.TestCase):
     def test_post_attestation_escalation(self, attestation_type, entity_type):
         self.mock_data = resetMockData(self.mongodb_client)
         if entity_type == 'medical_record':
-            entity_id = str(self.mock_data.inserted_encounter_mr_id)
+            entity_id = str(self.mock_data.encounter_mr_id)
         else:
-            entity_id = str(self.mock_data.inserted_encounter_ids[0])
+            entity_id = str(self.mock_data.encounter_ids[0])
         user_id = str(self.mock_data.qa_admin_user['_id'])
         phase = 'step-test'
         new_attestation = {

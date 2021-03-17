@@ -41,8 +41,8 @@ class TestBatchApi(unittest.TestCase):
 
 
     def test_get_batch_by_id(self):
-        expected_batch = self.mock_data.inserted_batch
-        get_batch_path = test_const.BATCH_PATHS['get_batch'].replace('<batch_id>', str(self.mock_data.inserted_batch_id))
+        expected_batch = self.mock_data.batch
+        get_batch_path = test_const.BATCH_PATHS['get_batch'].replace('<batch_id>', str(self.mock_data.batch_id))
         resp = requests.get(url=test_const.HOST_SERVER + get_batch_path, headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
         # assert that we are getting all batches from mongodb
@@ -54,7 +54,7 @@ class TestBatchApi(unittest.TestCase):
         self.assertEqual(resp_batch['year'], expected_batch['year'])
         actual_mr_ids = resp_batch['medicalRecords']
         actual_mr_ids.sort()
-        expected_mr_ids = [str(id) for id in self.mock_data.inserted_mr_ids]
+        expected_mr_ids = [str(id) for id in self.mock_data.mr_ids]
         expected_mr_ids.sort()
         self.assertListEqual(actual_mr_ids,expected_mr_ids)
 
@@ -72,10 +72,10 @@ class TestBatchApi(unittest.TestCase):
 
     def test_batch_update_happy(self):
         update = {"priority":"Very High","metadata":{"totalPdf":2,"totalPage":3}}
-        batch_update_path = test_const.BATCH_PATHS['update_batch'].replace('<batch_id>', str(self.mock_data.inserted_batch_id))
+        batch_update_path = test_const.BATCH_PATHS['update_batch'].replace('<batch_id>', str(self.mock_data.batch_id))
         resp = requests.put(url=test_const.HOST_SERVER + batch_update_path,json=update, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
-        updated_batch = self.mongodb_client[self.batch_collection].find_one({'_id':self.mock_data.inserted_batch_id})
+        updated_batch = self.mongodb_client[self.batch_collection].find_one({'_id':self.mock_data.batch_id})
         self.assertEqual(updated_batch['priority'],update['priority'])
         self.assertEqual(updated_batch['metadata']['total_page'],update['metadata']['totalPage'])
         self.assertEqual(updated_batch['metadata']['total_pdf'],update['metadata']['totalPdf'])
@@ -83,18 +83,18 @@ class TestBatchApi(unittest.TestCase):
 
     def test_batch_update_invalid_update(self):
         update = {"plan":"Government"}
-        batch_update_path = test_const.BATCH_PATHS['update_batch'].replace('<batch_id>', str(self.mock_data.inserted_batch_id))
+        batch_update_path = test_const.BATCH_PATHS['update_batch'].replace('<batch_id>', str(self.mock_data.batch_id))
         resp = requests.put(url=test_const.HOST_SERVER + batch_update_path,json=update, headers=self.user_auth)
         self.assertEqual(400,resp.status_code)
 
 
     def test_get_medical_records_by_batch_id(self):
-        path = test_const.BATCH_PATHS['get_batch_medical_records'].replace('<batch_id>', str(self.mock_data.inserted_batch_id))
+        path = test_const.BATCH_PATHS['get_batch_medical_records'].replace('<batch_id>', str(self.mock_data.batch_id))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
         actual_mr_ids = [mr['Id'] for mr in resp.json()['medicalRecords']]
         actual_mr_ids.sort()
-        expected_mr_ids = [str(id) for id in self.mock_data.inserted_mr_ids]
+        expected_mr_ids = [str(id) for id in self.mock_data.mr_ids]
         expected_mr_ids.sort()
         self.assertListEqual(actual_mr_ids,expected_mr_ids)
 
@@ -110,7 +110,7 @@ class TestBatchApi(unittest.TestCase):
 
 
     def test_generate_batch_report(self):
-        path = test_const.BATCH_PATHS['generate_batch_report'].replace('<batch_id>', str(self.mock_data.inserted_batch_id))
+        path = test_const.BATCH_PATHS['generate_batch_report'].replace('<batch_id>', str(self.mock_data.batch_id))
         resp = requests.post(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
         expected_header = ["File Name", "Page Count","Patient Name", "PtN Page", "Patient DOB", "PD Page", "Provider Name",

@@ -29,7 +29,7 @@ class TestEncounterStatusApi(unittest.TestCase):
 
 
     def test_get_encounter_status(self):
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.encounter_ids[0]
         path = test_const.ENCOUNTER_STATUS_PATHS['get_encounter_status'].replace('<encounter_id>', str(encounter_id))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
@@ -44,7 +44,7 @@ class TestEncounterStatusApi(unittest.TestCase):
         ('Complete'),
     ])
     def test_update_encounter_status(self,label):
-        entity_id = self.mock_data.inserted_encounter_ids[0]
+        entity_id = self.mock_data.encounter_ids[0]
         workflow_id = self.mongodb_client['workflows'].find_one({'label':label})['_id']
         update = {'entityId':str(entity_id),'workflowId':str(workflow_id)}
         path = test_const.ENCOUNTER_STATUS_PATHS['update_encounter_status']

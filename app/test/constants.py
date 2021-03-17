@@ -4,8 +4,11 @@ API_TESTS_REPORT_NAME = "api_tests_report"
 API_TESTS_REPORT_TITLE = 'API Tests Report'
 UNIT_TESTS_DIR = "test/unit_tests"
 API_TESTS_DIR = "test/api_tests"
+UNIT_TESTS_DIR = "test/unit_tests"
+API_TESTS_DIR = "test/api_tests"
 MODULES_TO_TEST = [
     'authentication/',
+    'dapr/',
     'login_configurations/',
     'v2/attestation/',
     'v2/batch/',

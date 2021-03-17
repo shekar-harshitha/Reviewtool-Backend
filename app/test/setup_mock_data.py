@@ -8,71 +8,84 @@ class MockMetaData:
     qa_admin_user = None
     qa_coder_user = None
     # batch
-    inserted_batch_id = None
-    inserted_batch = None
+    batch_id = None
+    batch = None
     # batch status
-    inserted_batch_status_id = None
-    inserted_batch_status = None
-    inserted_batch_status_labels = None
+    batch_status_id = None
+    batch_status = None
+    batch_status_labels = None
     # medical records
-    inserted_mr_ids = None
-    inserted_mrs = None
+    mr_ids = None
+    mrs = None
     # medical records status
-    inserted_mr_status_id = None
-    inserted_mr_status = None
-    inserted_mr_status_labels = None
+    mr_status_id = None
+    mr_status = None
+    mr_status_labels = None
     # ocrs
-    inserted_ocr_ids = None
-    inserted_ocrs = None
-    inserted_ocrs_mr_id = None
+    ocr_ids = None
+    ocrs = None
+    ocrs_mr_id = None
     # labels
-    inserted_label_ids = None
-    inserted_labels = None
+    label_ids = None
+    labels = None
     # encounters
-    inserted_encounter_ids = None
-    inserted_encounters = None
-    inserted_encounter_mr_id = None
-    inserted_encounter_start_page_label_id = None
-    inserted_encounter_start_page_locations_ids = None
-    inserted_encounter_end_page_label_id = None
-    inserted_encounter_end_page_locations_ids = None
-    inserted_encounter_icd_desc = None
+    encounter_ids = None
+    encounters = None
+    encounter_mr_id = None
+    encounter_start_page_label_id = None
+    encounter_start_page_locations_ids = None
+    encounter_end_page_label_id = None
+    encounter_end_page_locations_ids = None
+    encounter_icd_desc = None
     # medical records status
-    inserted_encounter_status_id = None
-    inserted_encounter_status = None
-    inserted_encounter_status_labels = None
+    encounter_status_id = None
+    encounter_status = None
+    encounter_status_labels = None
     # attestations
-    inserted_attestation_ids = None
-    inserted_attestations = None
-    inserted_attestation_user_id = None
-    inserted_attestation_mr_id = None
-    inserted_attestation_encounter_ids = None
-    inserted_attestation_label_id = None
-    inserted_attestation_page_id = None
+    attestation_ids = None
+    attestations = None
+    attestation_user_id = None
+    attestation_mr_id = None
+    attestation_encounter_ids = None
+    attestation_label_id = None
+    attestation_page_id = None
     # reporting
-    inserted_vr_report_id = None
-    inserted_vr_report = None
-    inserted_reject_report_id = None
-    inserted_reject_report = None
-    inserted_icd_report_id = None
-    inserted_icd_report = None
+    vr_report_id = None
+    vr_report = None
+    reject_report_id = None
+    reject_report = None
+    icd_report_id = None
+    icd_report = None
 
 
-def setupMockData(mongodb_client):
+def setupMockData(mongodb_client, using_fake=False):
     """
     Inserts all iQuartic Data needed for test
-
     Args:
         param1: this is the mongodb client to interact with DB
-
+        param2: this is to specify if we are setting up with mongomock,
+            a fake mongodb database for testing
     Returns:
         MockMetaData object for accessing stored mock data
-
     Notes:
         - creates two users one admin and one coder
         - creates only one batch with a batch status of new and ocr in progress
         - creates two medical records attached to that batch status with only the first MR having MR status
     """
+    if using_fake:
+        # if using fake need to add additional static data
+        # insert workflow static data
+        static_labels = [{'label':'New'},{'label':'OCR in Progress'}]
+        mongodb_client[tc.COLLECTIONS['workflows']].insert_many(static_labels)
+        # insert icd static data
+        static_icd = [{'description':'Salmonella sepsis','icd_code':'A021','cc':2,'year':'2016'}]
+        mongodb_client['commercialModelMapping'].insert_many(static_icd)
+        # insert static label data
+        static_labels = [
+            {"label": "Encounter_Start","description": "Where the date of service/visit begins."},
+            {"label": "Encounter_End","description": "Where the date of service/visit ends."}
+        ]
+        mongodb_client[tc.COLLECTIONS['labels']].insert_many(static_labels)
     mock_meta_data = MockMetaData()
     # insert user data
     # inserting admin user
@@ -92,44 +105,44 @@ def setupMockData(mongodb_client):
     ########################### insert batch data ######################
     batch_doc = mock_data['sample_batch']
     inserted_batch_id = mongodb_client[tc.COLLECTIONS['batches']].insert_one(batch_doc).inserted_id
-    mock_meta_data.inserted_batch_id = inserted_batch_id
-    mock_meta_data.inserted_batch = batch_doc
+    mock_meta_data.batch_id = inserted_batch_id
+    mock_meta_data.batch = batch_doc
     ################## insert single batch status doc related to above batch ###############
     batch_status_doc = mock_data['sample_batch_status']
-    batch_status_doc['batch_id'] = mock_meta_data.inserted_batch_id
+    batch_status_doc['batch_id'] = mock_meta_data.batch_id
     iter = 0
     batch_status_labels = ['New','OCR in Progress']
     for label, state_hist in zip(batch_status_labels,batch_status_doc['state_history']):
         state_hist['state'] = mongodb_client['workflows'].find_one({'label':label})['_id']
         state_hist['time_stamp'] = datetime.now() + timedelta(seconds=iter)
         iter+=1
-    mock_meta_data.inserted_batch_status_id = mongodb_client[tc.COLLECTIONS['batch_status']]\
+    mock_meta_data.batch_status_id = mongodb_client[tc.COLLECTIONS['batch_status']]\
         .insert_one(batch_status_doc).inserted_id
-    mock_meta_data.inserted_batch_status = batch_status_doc
-    mock_meta_data.inserted_batch_status_labels = batch_status_labels
+    mock_meta_data.batch_status = batch_status_doc
+    mock_meta_data.batch_status_labels = batch_status_labels
     ################ insert (2) medical records both related to above batch ###################
     inserted_mr_ids = []
     inserted_mrs = []
     for mr_record in mock_data['sample_medical_records']:
-        mr_record['batch_id'] = mock_meta_data.inserted_batch_id
+        mr_record['batch_id'] = mock_meta_data.batch_id
         inserted_mr_ids.append(mongodb_client[tc.COLLECTIONS['medical_records']].insert_one(mr_record).inserted_id)
         inserted_mrs.append(mr_record)
     mongodb_client[tc.COLLECTIONS['batches']].update_one({'_id': inserted_batch_id}, {"$set": {'medical_records': inserted_mr_ids}})
-    mock_meta_data.inserted_mr_ids = inserted_mr_ids
-    mock_meta_data.inserted_mrs = inserted_mrs
+    mock_meta_data.mr_ids = inserted_mr_ids
+    mock_meta_data.mrs = inserted_mrs
     ################## insert medical record status data into first medical record inserted ###############
     mr_status_doc = mock_data['sample_medical_record_status']
-    mr_status_doc['medical_record_id'] = mock_meta_data.inserted_mr_ids[0]
+    mr_status_doc['medical_record_id'] = mock_meta_data.mr_ids[0]
     mr_status_labels = ['New', 'OCR in Progress']
     iter = 0
     for label, state_hist in zip(mr_status_labels, mr_status_doc['state_history']):
         state_hist['state'] = mongodb_client['workflows'].find_one({'label': label})['_id']
         state_hist['time_stamp'] = datetime.now() + timedelta(seconds=iter)
         iter += 1
-    mock_meta_data.inserted_mr_status_id = \
+    mock_meta_data.mr_status_id = \
         mongodb_client[tc.COLLECTIONS['medical_record_status']].insert_one(mr_status_doc).inserted_id
-    mock_meta_data.inserted_mr_status = mr_status_doc
-    mock_meta_data.inserted_mr_status_labels = mr_status_labels
+    mock_meta_data.mr_status = mr_status_doc
+    mock_meta_data.mr_status_labels = mr_status_labels
     ############################# insert ocr ########################
     inserted_ocr_ids = []
     inserted_ocrs = []
@@ -140,26 +153,26 @@ def setupMockData(mongodb_client):
         inserted_ocrs.append(ocr_doc)
     mongodb_client[tc.COLLECTIONS['medical_records']]\
         .update_one({'_id': ocrs_mr_id}, {"$set": {'record_content': inserted_ocr_ids}})
-    mock_meta_data.inserted_ocr_ids = inserted_ocr_ids
-    mock_meta_data.inserted_ocrs = inserted_ocrs
-    mock_meta_data.inserted_ocrs_mr_id = ocrs_mr_id
+    mock_meta_data.ocr_ids = inserted_ocr_ids
+    mock_meta_data.ocrs = inserted_ocrs
+    mock_meta_data.ocrs_mr_id = ocrs_mr_id
     ############################### insert labels ###########################
     inserted_label_ids = []
     inserted_labels = []
     for label_doc in mock_data['sample_labels']:
         inserted_label_ids.append(mongodb_client[tc.COLLECTIONS['labels']].insert_one(label_doc).inserted_id)
         inserted_labels.append(label_doc)
-    mock_meta_data.inserted_label_ids = inserted_label_ids
-    mock_meta_data.inserted_labels = inserted_label_ids
+    mock_meta_data.label_ids = inserted_label_ids
+    mock_meta_data.labels = inserted_label_ids
     ################################ insert encounters ##############################
     inserted_encounter_ids = []
     inserted_encounters = []
     encounter_mr_id = inserted_mr_ids[0]
     # inserting encounter start and end page labels and locations of labels
-    mock_meta_data.inserted_encounter_start_page_label_id = encounter_start_page_label_id = inserted_label_ids[0]
-    mock_meta_data.inserted_encounter_start_page_locations_ids = encounter_start_page_locations_ids = [inserted_ocr_ids[0]]
-    mock_meta_data.inserted_encounter_end_page_label_id = encounter_end_page_label_id = inserted_label_ids[-1]
-    mock_meta_data.inserted_encounter_end_page_locations_ids = encounter_end_page_locations_ids = [inserted_ocr_ids[-1]]
+    mock_meta_data.encounter_start_page_label_id = encounter_start_page_label_id = inserted_label_ids[0]
+    mock_meta_data.encounter_start_page_locations_ids = encounter_start_page_locations_ids = [inserted_ocr_ids[0]]
+    mock_meta_data.encounter_end_page_label_id = encounter_end_page_label_id = inserted_label_ids[-1]
+    mock_meta_data.encounter_end_page_locations_ids = encounter_end_page_locations_ids = [inserted_ocr_ids[-1]]
     # using Salmonela sepsis ICD
     sample_icd_desc = 'Salmonella sepsis'
     icd_id_salmonella_sepsis = mongodb_client['commercialModelMapping']\
@@ -180,67 +193,67 @@ def setupMockData(mongodb_client):
         # creating encounter in DB
         inserted_encounter_ids.append(mongodb_client[tc.COLLECTIONS['encounters']].insert_one(encounter_doc).inserted_id)
         inserted_encounters.append(encounter_doc)
-    mock_meta_data.inserted_encounter_ids = inserted_encounter_ids
-    mock_meta_data.inserted_encounters = inserted_encounters
-    mock_meta_data.inserted_encounter_mr_id = encounter_mr_id
-    mock_meta_data.inserted_encounter_icd_desc = sample_icd_desc
+    mock_meta_data.encounter_ids = inserted_encounter_ids
+    mock_meta_data.encounters = inserted_encounters
+    mock_meta_data.encounter_mr_id = encounter_mr_id
+    mock_meta_data.encounter_icd_desc = sample_icd_desc
     # add start and end to encounter
-    for encounter_doc in mock_meta_data.inserted_encounters:
+    for encounter_doc in mock_meta_data.encounters:
         add_start_end_to_encounter(mongodb_client, mock_meta_data, encounter_doc)
     ######################### insert encounter status data ##########################
     encounter_status_doc = mock_data['sample_encounter_status']
-    encounter_status_doc['encounter_id'] = mock_meta_data.inserted_encounter_ids[0]
+    encounter_status_doc['encounter_id'] = mock_meta_data.encounter_ids[0]
     encounter_status_labels = ['New', 'OCR in Progress']
     iter = 0
     for label, state_hist in zip(encounter_status_labels, encounter_status_doc['state_history']):
         state_hist['state'] = mongodb_client['workflows'].find_one({'label': label})['_id']
         state_hist['time_stamp'] = datetime.now() + timedelta(seconds=iter)
         iter += 1
-    mock_meta_data.inserted_encounter_status_id = mongodb_client[tc.COLLECTIONS['encounter_status']]\
+    mock_meta_data.encounter_status_id = mongodb_client[tc.COLLECTIONS['encounter_status']]\
         .insert_one(encounter_status_doc).inserted_id
-    mock_meta_data.inserted_encounter_status = encounter_status_doc
-    mock_meta_data.inserted_encounter_status_labels = encounter_status_labels
+    mock_meta_data.encounter_status = encounter_status_doc
+    mock_meta_data.encounter_status_labels = encounter_status_labels
     ########################### inserting mock attestations ###########################
     inserted_attestation_ids = []
     inserted_attestations = []
-    mock_meta_data.inserted_attestation_mr_id = mock_meta_data.inserted_mr_ids[0]
-    mock_meta_data.inserted_attestation_user_id = mock_meta_data.qa_admin_user['_id']
-    mock_meta_data.inserted_attestation_label_id = mock_meta_data.inserted_label_ids[0]
-    mock_meta_data.inserted_attestation_page_id = mock_meta_data.inserted_ocr_ids[0]
+    mock_meta_data.attestation_mr_id = mock_meta_data.mr_ids[0]
+    mock_meta_data.attestation_user_id = mock_meta_data.qa_admin_user['_id']
+    mock_meta_data.attestation_label_id = mock_meta_data.label_ids[0]
+    mock_meta_data.attestation_page_id = mock_meta_data.ocr_ids[0]
     for attestation_doc in mock_data['sample_attestations']:
-        attestation_doc['user_id'] = mock_meta_data.inserted_attestation_user_id
-        attestation_doc['entity_id'] = mock_meta_data.inserted_attestation_mr_id
-        attestation_doc['labels'][0]['label_id'] = mock_meta_data.inserted_attestation_label_id
-        attestation_doc['labels'][0]['locations'][0]['page_id'] = mock_meta_data.inserted_attestation_page_id
+        attestation_doc['user_id'] = mock_meta_data.attestation_user_id
+        attestation_doc['entity_id'] = mock_meta_data.attestation_mr_id
+        attestation_doc['labels'][0]['label_id'] = mock_meta_data.attestation_label_id
+        attestation_doc['labels'][0]['locations'][0]['page_id'] = mock_meta_data.attestation_page_id
         inserted_attestation_ids.append(mongodb_client[tc.COLLECTIONS['attestations']].insert_one(attestation_doc).inserted_id)
         inserted_attestations.append(attestation_doc)
-    mock_meta_data.inserted_attestation_ids = inserted_attestation_ids
-    mock_meta_data.inserted_attestations = inserted_attestations
+    mock_meta_data.attestation_ids = inserted_attestation_ids
+    mock_meta_data.attestations = inserted_attestations
     ############################ inserting mock VR reporting ########################
     vr_report_doc = mock_data['sample_vr_report']
-    vr_report_doc['batch_id'] = mock_meta_data.inserted_batch_id
-    vr_report_doc['medical_record_id'] = mock_meta_data.inserted_mr_ids[0]
+    vr_report_doc['batch_id'] = mock_meta_data.batch_id
+    vr_report_doc['medical_record_id'] = mock_meta_data.mr_ids[0]
     vr_report_doc['file_name'] = inserted_mrs[0]['medical_record_name']
-    vr_report_doc['encounter_id'] = mock_meta_data.inserted_encounter_ids[0]
-    mock_meta_data.inserted_vr_report_id = mongodb_client[tc.COLLECTIONS['reporting_vr']] \
+    vr_report_doc['encounter_id'] = mock_meta_data.encounter_ids[0]
+    mock_meta_data.vr_report_id = mongodb_client[tc.COLLECTIONS['reporting_vr']] \
         .insert_one(vr_report_doc).inserted_id
-    mock_meta_data.inserted_vr_report = vr_report_doc
+    mock_meta_data.vr_report = vr_report_doc
     ########################### inserting mock ICD reporting #######################
     icd_report_doc = mock_data['sample_icd_report']
-    icd_report_doc['batch_id'] = mock_meta_data.inserted_batch_id
-    icd_report_doc['medical_record_id'] = mock_meta_data.inserted_mr_ids[0]
-    icd_report_doc['encounter_id'] = mock_meta_data.inserted_encounter_ids[0]
-    mock_meta_data.inserted_icd_report_id = mongodb_client[tc.COLLECTIONS['reporting_icd']] \
+    icd_report_doc['batch_id'] = mock_meta_data.batch_id
+    icd_report_doc['medical_record_id'] = mock_meta_data.mr_ids[0]
+    icd_report_doc['encounter_id'] = mock_meta_data.encounter_ids[0]
+    mock_meta_data.icd_report_id = mongodb_client[tc.COLLECTIONS['reporting_icd']] \
         .insert_one(icd_report_doc).inserted_id
-    mock_meta_data.inserted_icd_report = icd_report_doc
+    mock_meta_data.icd_report = icd_report_doc
     ######################## inserting mock reject reporting #####################
     reject_report_doc = mock_data['sample_reject_report']
-    reject_report_doc['batch_id'] = mock_meta_data.inserted_batch_id
-    reject_report_doc['medical_record_id'] = mock_meta_data.inserted_mr_ids[0]
+    reject_report_doc['batch_id'] = mock_meta_data.batch_id
+    reject_report_doc['medical_record_id'] = mock_meta_data.mr_ids[0]
     reject_report_doc['file_name'] = inserted_mrs[0]['medical_record_name']
-    mock_meta_data.inserted_reject_report_id = mongodb_client[tc.COLLECTIONS['reporting_reject']] \
+    mock_meta_data.reject_report_id = mongodb_client[tc.COLLECTIONS['reporting_reject']] \
         .insert_one(reject_report_doc).inserted_id
-    mock_meta_data.inserted_reject_report = reject_report_doc
+    mock_meta_data.reject_report = reject_report_doc
     # return insertion data
     return mock_meta_data
 
@@ -288,13 +301,13 @@ def resetMockData(mongodb_client):
 
 def add_start_end_to_encounter(mongodb_client, mock_data, encounter):
     encounter_id = encounter['_id']
-    encounter = mock_data.inserted_encounters[0]
+    encounter = mock_data.encounters[0]
     encouter_start_label_id = \
     mongodb_client[tc.COLLECTIONS['labels']].find_one({'label': 'Encounter_Start'})['_id']
     vr_start_encounter = {
         'label_id': encouter_start_label_id,
         'locations': [
-            {'page_id': mock_data.inserted_ocr_ids[0],
+            {'page_id': mock_data.ocr_ids[0],
              'start_idx': '3',
              'end_idx': '4',
              'value': '',
@@ -304,7 +317,7 @@ def add_start_end_to_encounter(mongodb_client, mock_data, encounter):
     vr_end_encounter = {
         'label_id': encouter_end_label_id,
         'locations': [
-            {'page_id': mock_data.inserted_ocr_ids[0],
+            {'page_id': mock_data.ocr_ids[0],
              'start_idx': '9',
              'end_idx': '10',
              'value': '',

@@ -38,7 +38,7 @@ class TestEncounterApi(unittest.TestCase):
 
 
     def test_get_encounter(self):
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.encounter_ids[0]
         expected_encounter = self.mongodb_client[self.encounter_collection].find_one({'_id':encounter_id})
         path = test_const.ENCOUNTER_PATHS['get_encounter'].replace('<encounter_id>',str(encounter_id))
         resp = requests.get(url=test_const.HOST_SERVER+path,headers=self.user_auth)
@@ -49,11 +49,11 @@ class TestEncounterApi(unittest.TestCase):
         self.assertEqual(actual_encounter['confidenceScore'],expected_encounter['confidence_score'])
         self.assertEqual(actual_encounter['isValid'],expected_encounter['is_valid'])
         self.assertEqual(actual_encounter['medicalRecordId'],str(expected_encounter['medical_record_id']))
-        self.assertEqual(actual_encounter['vrDetails']['medicalRecordId'], str(self.mock_data.inserted_encounter_mr_id))
+        self.assertEqual(actual_encounter['vrDetails']['medicalRecordId'], str(self.mock_data.encounter_mr_id))
 
 
     def test_get_encounters_by_medical_id(self):
-        medical_record_id = self.mock_data.inserted_encounter_mr_id
+        medical_record_id = self.mock_data.encounter_mr_id
         expected_encounters = self.mongodb_client[self.encounter_collection].find({'medical_record_id':medical_record_id})
         path = test_const.ENCOUNTER_PATHS['get_encounters_by_medical_record'].replace('<medical_record_id>', str(medical_record_id))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
@@ -68,15 +68,15 @@ class TestEncounterApi(unittest.TestCase):
 
     def test_create_encounter_happy(self):
         encounter_insert = test_data.sample_encounter_insert
-        encounter_insert['medicalRecordId'] = str(self.mock_data.inserted_encounter_mr_id)
+        encounter_insert['medicalRecordId'] = str(self.mock_data.encounter_mr_id)
         # encounter start
         encounter_insert['vrRecognitionLabels'][0]['labelId'] = \
             str(self.mongodb_client['labels'].find_one({'label': 'Encounter_Start'})['_id'])
-        encounter_insert['vrRecognitionLabels'][0]['locations'][0]['pageId'] = str(self.mock_data.inserted_ocr_ids[0])
+        encounter_insert['vrRecognitionLabels'][0]['locations'][0]['pageId'] = str(self.mock_data.ocr_ids[0])
         # encounter end
         encounter_insert['vrRecognitionLabels'][1]['labelId'] = \
             str(self.mongodb_client['labels'].find_one({'label':'Encounter_End'})['_id'])
-        encounter_insert['vrRecognitionLabels'][1]['locations'][0]['pageId'] = str(self.mock_data.inserted_ocr_ids[1])
+        encounter_insert['vrRecognitionLabels'][1]['locations'][0]['pageId'] = str(self.mock_data.ocr_ids[1])
         path = test_const.ENCOUNTER_PATHS['create_encounter']
         resp = requests.post(url=test_const.HOST_SERVER + path, json=encounter_insert, headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
@@ -85,7 +85,7 @@ class TestEncounterApi(unittest.TestCase):
     def test_is_encounter_valid_update(self):
         # NOTE: seems to work for vr_labels but not icd_labels
         expected_is_valid_value = 'no'
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.encounter_ids[0]
         initial_encounter = self.mongodb_client['encounters'].find_one({'_id': encounter_id})
         encounter_vr_label_id = str(initial_encounter['vr_recognition_labels'][0]['label_id'])
         path = test_const.ENCOUNTER_PATHS['is_encounter_valid'].replace('<encounter_id>',str(encounter_id))
@@ -107,8 +107,8 @@ class TestEncounterApi(unittest.TestCase):
         else:
             label_id = str(self.mongodb_client['labels'].find_one({'label':'Patient_Name_Identifier'})['_id'])
         labels['labels'][0]['labelId'] = label_id
-        labels['labels'][0]['locations'][0]['pageId'] = str(self.mock_data.inserted_encounter_end_page_locations_ids[0])
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        labels['labels'][0]['locations'][0]['pageId'] = str(self.mock_data.encounter_end_page_locations_ids[0])
+        encounter_id = self.mock_data.encounter_ids[0]
         path = test_const.ENCOUNTER_PATHS['put_labels_on_encounter'].replace('<encounter_id>', str(encounter_id))
         resp = requests.put(url=test_const.HOST_SERVER + path,json=labels,headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
@@ -116,7 +116,7 @@ class TestEncounterApi(unittest.TestCase):
         # validate new label
         self.assertEqual(str(encounter_value[encounter_attr][-1]['label_id']),str(label_id))
         self.assertEqual(str(encounter_value[encounter_attr][-1]['locations'][0]['page_id']),
-                         str(self.mock_data.inserted_encounter_end_page_locations_ids[0]))
+                         str(self.mock_data.encounter_end_page_locations_ids[0]))
 
 
     def test_can_delete_icd_label_on_encounter(self):
@@ -127,7 +127,7 @@ class TestEncounterApi(unittest.TestCase):
             'reason':'no reason just test',
             'comment':'no comment just test'
         }
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.encounter_ids[0]
         encounter = self.mongodb_client['encounters'].find_one({'_id':encounter_id})
         label_id = encounter['icd_recognition_labels'][0]['label_id']
         path = test_const.ENCOUNTER_PATHS['delete_icd_label_on_encounter']\
@@ -141,7 +141,7 @@ class TestEncounterApi(unittest.TestCase):
 
     def test_can_delete_location_label_on_encounter(self):
         self.mock_data = resetMockData(self.mongodb_client)
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.encounter_ids[0]
         encounter = self.mongodb_client['encounters'].find_one({'_id':encounter_id})
         locationr = encounter['icd_recognition_labels'][0]['locations'][0]
         location = {
@@ -164,7 +164,7 @@ class TestEncounterApi(unittest.TestCase):
 
     def test_update_icd_label_on_encounter(self):
         self.mock_data = resetMockData(self.mongodb_client)
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.encounter_ids[0]
         encounter = self.mongodb_client['encounters'].find_one({'_id': encounter_id})
         icd_label = encounter['icd_recognition_labels'][0]
         new_label = test_data.sample_encounter_label_insert
@@ -190,7 +190,7 @@ class TestEncounterApi(unittest.TestCase):
 
     def test_post_icd_label_on_encounter(self):
         self.mock_data = resetMockData(self.mongodb_client)
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.encounter_ids[0]
         encounter = self.mongodb_client['encounters'].find_one({'_id': encounter_id})
         icd_label = encounter['icd_recognition_labels'][0]
         new_label = test_data.sample_encounter_label_insert
@@ -212,7 +212,7 @@ class TestEncounterApi(unittest.TestCase):
 
     def test_get_icd_label_on_encounter(self):
         self.mock_data = resetMockData(self.mongodb_client)
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.encounter_ids[0]
         encounter = self.mongodb_client['encounters'].find_one({'_id': encounter_id})
         vr_label = encounter['vr_recognition_labels'][0]
         label_id = vr_label['label_id']

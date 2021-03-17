@@ -36,7 +36,7 @@ class TestOCRApi(unittest.TestCase):
 
 
     def test_get_ocrs(self):
-        expected_ocr = self.mongodb_client[self.ocr_collection].find_one({'_id':self.mock_data.inserted_ocr_ids[0]})
+        expected_ocr = self.mongodb_client[self.ocr_collection].find_one({'_id':self.mock_data.ocr_ids[0]})
         path = test_const.OCR_PATHS['get_ocr'].replace('<ocr_page_id>',str(expected_ocr['_id']))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
@@ -47,8 +47,8 @@ class TestOCRApi(unittest.TestCase):
 
 
     def test_get_ocrs_by_medical_record_id(self):
-        expected_ocrs = self.mongodb_client[self.ocr_collection].find({'medical_record_id': self.mock_data.inserted_ocrs_mr_id})
-        path = test_const.OCR_PATHS['get_ocr_by_medical_record_id'].replace('<medical_record_id>', str(self.mock_data.inserted_ocrs_mr_id))
+        expected_ocrs = self.mongodb_client[self.ocr_collection].find({'medical_record_id': self.mock_data.ocrs_mr_id})
+        path = test_const.OCR_PATHS['get_ocr_by_medical_record_id'].replace('<medical_record_id>', str(self.mock_data.ocrs_mr_id))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
         actual_ocrs = resp.json()['pages']
@@ -62,7 +62,7 @@ class TestOCRApi(unittest.TestCase):
 
     def test_create_ocr_happy(self):
         created_ocr = test_data.sample_ocr_insert
-        created_ocr['medicalRecordId'] = str(self.mock_data.inserted_ocrs_mr_id)
+        created_ocr['medicalRecordId'] = str(self.mock_data.ocrs_mr_id)
         path = test_const.OCR_PATHS['create_ocr']
         resp = requests.post(url=test_const.HOST_SERVER + path, json=created_ocr, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
@@ -73,7 +73,7 @@ class TestOCRApi(unittest.TestCase):
 
     def test_create_ocr_invalid_request_parameters(self):
         created_ocr = test_data.sample_ocr_insert
-        created_ocr['invalid_param'] = 'tests'
+        created_ocr['invalid_param'] = 'test'
         path = test_const.OCR_PATHS['create_ocr']
         resp = requests.post(url=test_const.HOST_SERVER + path, json=created_ocr, headers=self.user_auth)
         self.assertEqual(400,resp.status_code)
@@ -82,7 +82,7 @@ class TestOCRApi(unittest.TestCase):
     def test_get_ocrs_by_encounter_id(self):
         # note need to have ocr's for each consecutive page from start page to end page
         # with encounter's medical record id in order to not fail endpoint
-        encounter_id = self.mock_data.inserted_encounter_ids[0]
+        encounter_id = self.mock_data.encounter_ids[0]
         encounter = self.mongodb_client[self.encounter_collection].find_one({'_id': encounter_id})
         # hard coded at this time to pages between 1 and 5
         expected_ocrs = self.mongodb_client[self.ocr_collection].find({"$and": [
@@ -98,7 +98,7 @@ class TestOCRApi(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.log.info("Tearing down OCR API tests")
+        cls.log.info("Tearing down OCR API test")
         tearDownMockData(cls.mongodb_client)
 
 

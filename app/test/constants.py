@@ -4,8 +4,7 @@ API_TESTS_REPORT_NAME = "api_tests_report"
 API_TESTS_REPORT_TITLE = 'API Tests Report'
 UNIT_TESTS_DIR = "test/unit_tests"
 API_TESTS_DIR = "test/api_tests"
-UNIT_TESTS_DIR = "test/unit_tests"
-API_TESTS_DIR = "test/api_tests"
+
 MODULES_TO_TEST = [
     'authentication/',
     'dapr/',
@@ -51,6 +50,7 @@ COLLECTIONS = {
     'reporting_vr':'reportingVr',
     'reporting_reject':'reportingReject',
     'workflows':'workflows',
+    'label_position':'label_position'
 }
 
 

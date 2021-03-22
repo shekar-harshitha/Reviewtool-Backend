@@ -190,7 +190,7 @@ class TestReportingApi(unittest.TestCase):
         self.mock_data = resetMockData(self.mongodb_client)
 
         # stage reject report
-        staged_soft_rejected_medical_record = self.mock_data.inserted_mrs[0]
+        staged_soft_rejected_medical_record = self.mock_data.mrs[0]
         medical_record_id = staged_soft_rejected_medical_record['_id']
 
         # get api path to test

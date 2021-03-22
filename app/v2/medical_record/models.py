@@ -66,6 +66,7 @@ def generate_medical_record_dao(
         record_content: list of id's for ocr pages
         comment: comment on MedicalRecord
         priority: priority enum
+        confidence_score: service level confidence.
         reject: is Medical Record Rejected,
         error: dict containing reason for reject,
         state_id: the state id
@@ -76,6 +77,12 @@ def generate_medical_record_dao(
     """
     if not record_content:
         record_content = []
+
+    if state_id:
+        state_id = ObjectId(state_id)
+
+    if assigned_id:
+        assigned_id = ObjectId(assigned_id)
 
     return MedicalRecord(
         _id=_id,

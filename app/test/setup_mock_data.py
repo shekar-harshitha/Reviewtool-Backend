@@ -37,6 +37,9 @@ class MockMetaData:
     encounter_end_page_label_id = None
     encounter_end_page_locations_ids = None
     encounter_icd_desc = None
+    # label position
+    label_positions = None
+    label_position_ids = None
     # medical records status
     encounter_status_id = None
     encounter_status = None
@@ -56,6 +59,8 @@ class MockMetaData:
     reject_report = None
     icd_report_id = None
     icd_report = None
+    # static label IDs
+    salmonela_icd_label_id = None
 
 
 def setupMockData(mongodb_client, using_fake=False):
@@ -200,6 +205,32 @@ def setupMockData(mongodb_client, using_fake=False):
     # add start and end to encounter
     for encounter_doc in mock_meta_data.encounters:
         add_start_end_to_encounter(mongodb_client, mock_meta_data, encounter_doc)
+    ######################### insert label position #######################
+    inserted_label_positions_ids = []
+    inserted_label_positions = []
+    icd_id_salmonella_sepsis = mongodb_client['commercialModelMapping'] \
+        .find_one({'description': 'Salmonella sepsis'})['_id']
+    mock_meta_data.salmonela_icd_label_id = icd_id_salmonella_sepsis
+    for lp_doc in mock_data['sample_label_positions']:
+        lp_doc['encounter_id'] = mock_meta_data.encounter_ids[0]
+        lp_label_id_tag = lp_doc['label_id']
+        if lp_label_id_tag == '{LABEL_ID}':
+            lp_doc['label_id'] = mock_meta_data.label_ids[0]
+        elif lp_label_id_tag == '{ICD_ID}':
+            lp_doc['label_id'] = mock_meta_data.salmonela_icd_label_id
+        elif lp_label_id_tag == '{START_PAGE_LABEL_ID}':
+            lp_doc['label_id'] = mock_meta_data.encounter_start_page_label_id
+        elif lp_label_id_tag == '{END_PAGE_LABEL_ID}':
+            lp_doc['label_id'] = mock_meta_data.encounter_end_page_label_id
+        lp_doc['locations'][0]['page_id'] = mock_meta_data.encounter_start_page_label_id
+        lp_doc['locations'][0]['time_stamp'] = datetime.strptime('20210314','%Y%m%d')
+        lp_doc['time_stamp'] = datetime.strptime('20210312','%Y%m%d')
+         # creating encounter in DB
+        inserted_label_positions_ids.append(
+            mongodb_client[tc.COLLECTIONS['label_position']].insert_one(lp_doc).inserted_id)
+        inserted_label_positions.append(lp_doc)
+    mock_meta_data.label_position_ids = inserted_label_positions_ids
+    mock_meta_data.label_positions = inserted_label_positions
     ######################### insert encounter status data ##########################
     encounter_status_doc = mock_data['sample_encounter_status']
     encounter_status_doc['encounter_id'] = mock_meta_data.encounter_ids[0]

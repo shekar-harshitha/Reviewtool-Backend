@@ -7,6 +7,8 @@ TODO: 23209 clean up exception handling
 """
 from dataclasses import dataclass, asdict
 
+from bson import ObjectId
+
 MONGO_ID = "_id"
 
 
@@ -16,7 +18,7 @@ class DAOAbstract:
 
     def as_dao_dic(self):
         """Generate a dict with _id removed if its set to -1 to store into the database"""
-        encounter = asdict(self)
-        if str(encounter[MONGO_ID]) == "-1":
-            del encounter[MONGO_ID]
-        return encounter
+        model = asdict(self)
+        if str(model[MONGO_ID]) == "-1" or model[MONGO_ID] is None:
+            del model[MONGO_ID]
+        return model

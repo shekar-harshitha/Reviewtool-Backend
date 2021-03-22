@@ -140,12 +140,14 @@ def update_encounter_status_by_medical_record_id(
 def add_or_update_encounter_status(
     workflow_id: str,
     entity_id: str,
+    service: str = None,
 ) -> dict:
     """Add or Update Encounter status
 
     Args:
         workflow_id: workflow status id
         entity_id: Encounter id
+        service: vr if medical record is in vr else fr
 
     Returns:
         EncounterStatus
@@ -196,7 +198,7 @@ def add_or_update_encounter_status(
     }
     if valid_work_flow_id == deleted_id:
         delete_encounter_report_entry(encounter._id)
-    elif valid_work_flow_id in label_by_id:
+    elif valid_work_flow_id in label_by_id and service != "vr":
         vr_output_id, icd_output_ids = update_report_status_for_encounter(
             encounter._id,
             label_by_id[valid_work_flow_id]

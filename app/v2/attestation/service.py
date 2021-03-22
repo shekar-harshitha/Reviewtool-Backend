@@ -185,6 +185,7 @@ def create_visit_recognition_validation_attestation(
         get_encounters_by_medical_record_id,
         get_encounter_by_id
     )
+    from workflow.models import workflow_id_from_workflow_collection
 
     attestations_ids = []
     if phase == 'step-1':
@@ -215,7 +216,7 @@ def create_visit_recognition_validation_attestation(
         # - Validate entity_id belongs to Encounter record
         encounter = get_encounter_by_id(entity_id)
 
-        # - Create a `step-3` Attestation for the Encounter, attestation must include.
+        # - Create a `step-2` Attestation for the Encounter, attestation must include.
         #     all VR Labels
         encounters_labels = encounter.get_labels(is_icd_labels=False)
         encounters_labels_raw = [asdict(label) for label in encounters_labels]
@@ -229,6 +230,14 @@ def create_visit_recognition_validation_attestation(
         if attestations_id:
             attestation = get_attestation_by_id(attestations_id)
             attestations_ids.append(str(attestation._id))
+
+            # Update encounter status to complete
+            new_workflow_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+            add_or_update_encounter_status(
+                new_workflow_id,
+                encounter._id,
+                'vr'
+            )
 
     elif phase == 'step-3':
         # - Validate entity_id belongs to Medical record
@@ -300,12 +309,12 @@ def create_final_review_attestation(
             attestation = get_attestation_by_id(attestations_id)
             attestations_ids.append(str(attestation._id))
 
-        # Update encounter status to complete
-        new_workflow_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
-        add_or_update_encounter_status(
-            new_workflow_id,
-            encounter._id,
-        )
+            # Update encounter status to complete
+            new_workflow_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+            add_or_update_encounter_status(
+                new_workflow_id,
+                encounter._id,
+            )
     elif phase == 'step-2':
         # - Validate entity_id belongs to Medical record
         from v2.medical_record.service import get_medical_record_by_id

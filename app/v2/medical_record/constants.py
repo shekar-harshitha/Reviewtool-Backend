@@ -14,9 +14,11 @@ MEDICAL_RECORDS = "medical_records"
 
 # model layer constants
 MEDICAL_RECORD_COLLECTION = "patients"
+BATCH_ID = "batch_id"
+STATE_ID = "state_id"
+ASSIGNED_ID = "assigned_id"
 RECORD_CONTENT = "recordContent"
 RECORD_CONTENT_PAGE_ID_KEY = "recordContent.pageId"
 RECORD_CONTENT_PAGE = "recordContent.page"
 PAGE_ID = "pageId"
 PAGE = "page"
-BATCH_ID = "batch_id"

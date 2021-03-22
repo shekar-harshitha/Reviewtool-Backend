@@ -122,18 +122,6 @@ sample_encounter_labels_inserts = [
 ]
 
 
-icd_get_queries = [
-    (False, {}),
-    (False, {'year':'2016'}),
-    (True, {'year':'2016','icdCode':'A0101'}),
-    (True, {'year':'2016','description':'Typhoid fever with heart involvement'}),
-    (True, {'year': '2016', 'Id': '60283a0f279d726ca26b5411'}),
-    (True, {'year':'2016','icdCode':'A0104','description':'Typhoid arthritis'}),
-    (True, {'year':'2016','icdCode':'A0104','description':'Typhoid arthritis','Id':'60283a0f279d726ca26b5411'}),
-    (False, {'year':'2017','description':'Not Typhoid'}),
-]
-
-
 secure_enpoints = [
     ("/auth/get-users",'get', 'coder', False),
     ("/auth/get-users",'get', 'admin', True),

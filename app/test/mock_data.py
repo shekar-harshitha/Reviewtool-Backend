@@ -278,6 +278,79 @@ mock_data = {
         }
     ],
 
+    # sample label positions
+    'sample_label_positions': [
+        {
+            'encounter_id': '{ENCOUNTER_ID}',
+            'label_id': '{LABEL_ID}',
+            'service': 'vr',
+            'locations': [
+                {
+                    'page_id': '{PAGE_ID}',
+                    'start_idx': '3',
+                    'end_idx': '4',
+                    'value': '',
+                    'deleted': False
+                }
+            ],
+            'is_valid': 'no',
+            'deleted': True,
+            'boundary':None,
+            'time_stamp': '{TIME_STAMP}'
+        },
+        {
+            'encounter_id': '{ENCOUNTER_ID}',
+            'label_id': '{ICD_ID}',
+            'service': 'icd',
+            'locations': [
+                {
+                    'page_id': '{PAGE_ID}',
+                    'start_idx': '3',
+                    'end_idx': '4',
+                    'value': '',
+                    'deleted': False
+                }
+            ],
+            'is_valid': 'yes',
+            'deleted': False,
+            'boundary':None,
+            'time_stamp': '{TIME_STAMP}'
+        },
+        {
+            'encounter_id': '{ENCOUNTER_ID}',
+            'label_id': '{START_PAGE_LABEL_ID}',
+            'service': 'vr',
+            'locations': [
+                {
+                    'page_id': '{PAGE_ID}',
+                    'start_idx': 1,
+                    'end_idx': 2
+                }
+            ],
+            'deleted': False,
+            'is_valid': None,
+            'boundary':'start_page',
+            'time_stamp': '{TIME_STAMP}'
+        },
+        {
+            'encounter_id': '{ENCOUNTER_ID}',
+            'label_id': '{END_PAGE_LABEL_ID}',
+            'service': 'vr',
+            'locations': [
+                {
+                    'page_id': '{PAGE_ID}',
+                    'start_idx': 1,
+                    'end_idx': 2
+                }
+            ],
+            'deleted': False,
+            'is_valid': None,
+            'boundary':'end_page',
+            'time_stamp':'{TIME_STAMP}'
+        }
+
+    ],
+
     # sample encounter status connected to above (first) encounter and a chosen workflow
     # and a current timestamp
     'sample_encounter_status': {

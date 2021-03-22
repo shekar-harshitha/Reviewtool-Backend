@@ -104,7 +104,7 @@ pipeline {
                         sh '''DOCKER_IMAGE_ID=$(docker images --filter=reference=$AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG --format "{{.ID}}")\
                             && docker run -d \
                             --name workflow_microservice_tests \
-                            -v ${WORKSPACE}/output/:/usr/src/app/tests/output/ \
+                            -v ${WORKSPACE}/output/:/usr/src/app/test/output/ \
                             -e MICROSERVICE_HOSTNAME_MONGODB="$MICROSERVICE_HOSTNAME_MONGODB_TEST" \
                             ${DOCKER_IMAGE_ID}'''
                         sh 'docker exec workflow_microservice_tests pip3 install -r requirements_test.txt'
@@ -139,7 +139,7 @@ pipeline {
                             -Dsonar.host.url=https://sonarcloud.io \
                             -Dsonar.login=8f7ae3861f3b2d17c4ad11dbf1a86149280d354b \
                             -Dsonar.organization=newwaveio \
-                            -Dsonar.projectName=workflow \
+                            -Dsonar.projectName=iq-workflow \
                             -Dsonar.projectVersion=${env.BUILD_NUMBER} \
                             -Dsonar.projectKey=iq-workflow \
                             -Dsonar.python.coverage.reportPaths=app/coverage_report.xml \

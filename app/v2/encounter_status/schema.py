@@ -25,6 +25,7 @@ class APIUpdateEncounterStatusRequestSchema(CamelCaseSchema):
     """Add or Update Encounter Request Schema"""
     workflow_id = fields.Str(required=True, validate=must_not_be_blank)
     entity_id = fields.Str(required=True, validate=must_not_be_blank)
+    service = fields.Str(required=True, validate=must_not_be_blank)
 
 
 class APIUpdateEncounterStatusResponseSchema(CamelCaseSchema):

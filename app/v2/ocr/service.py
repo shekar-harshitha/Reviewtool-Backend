@@ -117,9 +117,11 @@ def get_ocr_pages_for_encounter_id(encounter_id: str):
 
     """
     from v2.encounter.service import get_encounter_by_id
+    from v2.label_position.service import get_positions_page_id
+
     encounter = get_encounter_by_id(encounter_id)
     medical_record_id = encounter.medical_record_id
-    start_page, end_page = encounter.get_position_page_id
+    start_page, end_page = get_positions_page_id(encounter_id)
     ocr_pages = get_ocr_pages(start_page, end_page, medical_record_id)
 
     return [asdict(ocr_page) for ocr_page in ocr_pages]

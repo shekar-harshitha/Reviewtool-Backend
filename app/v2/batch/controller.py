@@ -3,6 +3,8 @@
 
 This module handles the api layer for all batch CRUD methods.
 """
+from dataclasses import asdict
+
 from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required
 
@@ -17,6 +19,7 @@ from v2.batch.service import (
     create_batch, get_all_batches, get_batch_by_id, update_batch_by_batch_id,
     get_medical_records, get_batches_by_workflow_status_id, get_batches_for_report
 )
+from v2.label_position.service import get_label_positions_by_medical_record_id
 from v2.medical_record.constants import MEDICAL_RECORDS
 from v2.medical_record.schema import APIListOfMedicalRecordResponseSchema
 
@@ -326,6 +329,10 @@ def generate_report_by_batch_id(batch_id) -> Response:
         medical_record_id = medical_record['Id']
         response_schema = ListOfEncounters()
         encounters = get_encounters_by_medical_record_id(medical_record_id, return_raw=True)
+        label_positions = [asdict(lp) for lp in
+           get_label_positions_by_medical_record_id(medical_record_id=medical_record_id, service='vr')]
+        vr_label_positions = [lp for lp in label_positions if lp['service'] == 'vr']
+        icd_label_positions = [lp for lp in label_positions if lp['service'] == 'icd']
         response_envelope = {ENCOUNTERS: encounters}
         encounters_validated_response = response_schema.dump(response_envelope)
 
@@ -350,7 +357,7 @@ def generate_report_by_batch_id(batch_id) -> Response:
             dos = ""
             dos_page = None
 
-            for vr_label in (vr_label for vr_label in encounter['vrRecognitionLabels'] if vr_label['labelId'] in vr_labels_dict): 
+            for vr_label in (vr_label for vr_label in vr_label_positions if vr_label['label_id'] in vr_labels_dict):
                 diff_from_start_time_VR_Labels = (datetime.datetime.now() - start_time).seconds
                 print(f"Get Encounter VR Meta Data for Encounter ID: {encounter['Id']}"
                       f"for Medical Record with ID: {medical_record['Id']}"
@@ -400,17 +407,17 @@ def generate_report_by_batch_id(batch_id) -> Response:
             batch_mr_encounter_items_list.append(provider_signature_page)
             batch_mr_encounter_items_list.append(dos)
             batch_mr_encounter_items_list.append(dos_page)
-            if len(encounter['icdRecognitionLabels']) > 0:
+            if len(icd_label_positions) > 0:
 
-                for icd_label in encounter['icdRecognitionLabels']:
+                for icd_label in icd_label_positions:
                     diff_from_start_time_ICD_Labels = (datetime.datetime.now() - start_time).seconds
                     print(f"Get Encounter VR Meta Data for Encounter ID: {encounter['Id']}"
                           f"for Medical Record with ID: {medical_record['Id']}"
                           f"diff from start time: {diff_from_start_time_ICD_Labels}")
                     try:
                         # get icd label by id
-                        icd_label_meta_data = get_icd_meta_data_by_id(str(icd_label['labelId']), True)
-                        ocr_page = get_ocr_page_by_id(icd_label['locations'][0]['pageId'], True)
+                        icd_label_meta_data = get_icd_meta_data_by_id(str(icd_label['label_id']), True)
+                        ocr_page = get_ocr_page_by_id(icd_label['locations'][0]['page_id'], True)
                         batch_mr_encounter_icd_items_list = batch_mr_encounter_items_list.copy()
                         batch_mr_encounter_icd_items_list.append("Y")
                         batch_mr_encounter_icd_items_list.append(icd_label_meta_data['icd_code'])

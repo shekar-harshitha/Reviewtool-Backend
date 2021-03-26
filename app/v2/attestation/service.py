@@ -22,7 +22,7 @@ from v2.attestation.models import (
     add_encounter_attestation,
     get_attestation_dao_by_id,
     get_attestation_dao_by_meta_data,
-    add_missing_entity_attestation,
+    add_soft_reject_attestation,
     add_medical_record_attestation,
     add_delete_icd_label_attestation,
     add_update_icd_label_attestation, add_add_icd_label_attestation, create_attestation_dao,
@@ -186,6 +186,9 @@ def create_visit_recognition_validation_attestation(
         get_encounter_by_id
     )
     from workflow.models import workflow_id_from_workflow_collection
+    from v2.label_position.service import (
+        get_label_position, map_label_position_to_label, get_label_positions
+    )
 
     attestations_ids = []
     if phase == 'step-1':
@@ -201,8 +204,10 @@ def create_visit_recognition_validation_attestation(
         # - Create a `step-1` Attestation for every Encounter, attestation must include.
         #     Encounter_Start and Encounter_End
         for encounter in encounters_for_medical_record:
-            encounter_start_label = encounter.get_label(encounter_start_id, False)
-            encounter_end_label = encounter.get_label(encounter_end_id, False)
+            encounter_start_lp = get_label_position(encounter_id=encounter._id, label_name="Encounter_Start", include_label_name=True)
+            encounter_end_lp = get_label_position(encounter_id=encounter._id, label_name="Encounter_End", include_label_name=True)
+            encounter_start_label = map_label_position_to_label(encounter_start_lp)
+            encounter_end_label = map_label_position_to_label(encounter_end_lp)
             encounters_labels_raw = [asdict(encounter_start_label), asdict(encounter_end_label)]
             attestation_id = add_encounter_attestation(
                 attestation_type='visit-recognition-validation', user_id=user_id,
@@ -218,13 +223,20 @@ def create_visit_recognition_validation_attestation(
 
         # - Create a `step-2` Attestation for the Encounter, attestation must include.
         #     all VR Labels
-        encounters_labels = encounter.get_labels(is_icd_labels=False)
-        encounters_labels_raw = [asdict(label) for label in encounters_labels]
+
+        valid_vr_labels = get_label_positions(
+            encounter_id=encounter._id,
+            service='vr',
+            is_valid='yes'
+        )
+        encounters_labels = [asdict(map_label_position_to_label(lp)) for lp in valid_vr_labels]
 
         attestations_id = add_encounter_attestation(
             attestation_type='visit-recognition-validation',
-            user_id=user_id, entity_id=encounter._id,
-            phase=phase, labels=encounters_labels_raw
+            user_id=user_id,
+            entity_id=encounter._id,
+            phase=phase,
+            labels=encounters_labels
         )
 
         if attestations_id:
@@ -286,22 +298,28 @@ def create_final_review_attestation(
         get_encounters_by_medical_record_id,
         get_encounter_by_id
     )
+    from v2.label_position.service import map_label_position_to_label
+    from v2.label_position.service import get_label_positions
 
     attestations_ids = []
     if phase == 'step-1':
-        # - Validate entity_id belongs to an EncounterMedical record
+        # - Validate entity_id belongs to an Encounter
         encounter = get_encounter_by_id(entity_id)
 
         # - Create a `step-1` Attestation for the Encounter, attestation must include.
         #     all valid ICD Labels
-        encounters_labels = encounter.get_valid_labels(is_icd_labels=True)
 
-        encounters_labels_raw = [asdict(label) for label in encounters_labels]
+        valid_icd_labels = get_label_positions(
+            encounter_id=encounter._id,
+            service='icd',
+            is_valid='yes'
+        )
+        encounters_labels = [asdict(map_label_position_to_label(lp)) for lp in valid_icd_labels]
 
         attestations_id = add_encounter_attestation(
             attestation_type='final-review',
             user_id=user_id, entity_id=encounter._id,
-            phase=phase, labels=encounters_labels_raw
+            phase=phase, labels=encounters_labels
         )
 
         if attestations_id:
@@ -361,155 +379,60 @@ def get_attestation_by_id(_id: str, return_raw: bool = False) -> Attestation or 
     return attestation
 
 
-def create_missing_entity_attestation(
+def create_soft_reject_attestation(
     user_id: str,
     entity_id: str,
-    attestation_type: str,
     phase: str,
     comment: str,
     reason: str = None,
 ) -> str:
-    """Create an Attestation for the given entity, attestation type, phase, comment and user"""
+    """Creates a soft reject attestation
+
+    Args:
+        user_id: user_id
+        entity_id: Medical Record ID
+        phase: phase
+        comment: comment
+        reason: reason
+
+    Returns:
+        attestation_id as string
+    """
     from v2.medical_record_status.service import update_medical_record_status_by_id
     from workflow.models import workflow_id_from_workflow_collection
-    valid_user_id = (
-        user_id
-        if is_valid_user_id(user_id, raise_exception=True)
-        else None
-    )
-
-    attestation_id = None
     medical_record_id = entity_id
-    if attestation_type == 'visit-recognition-validation-missing-encounter':
-        attestation_id = missing_encounter(
-            valid_user_id,
-            entity_id,
-            phase,
-            comment
-        )
-    elif attestation_type == 'visit-recognition-validation-missing-label':
-        from v2.encounter.service import get_encounter_by_id
-        encounter = get_encounter_by_id(entity_id)
-        medical_record_id = encounter.medical_record_id
-        attestation_id = missing_label(
-            valid_user_id,
-            entity_id,
-            phase,
-            comment
-        )
-    elif attestation_type == 'final-review':
-        attestation_id = final_review_escalation(
-            valid_user_id,
-            entity_id,
-            phase,
-            comment,
-            reason
-        )
 
-    workflow_id = workflow_id_from_workflow_collection("Soft Reject")["_id"]
+    # validate user_id
+    is_valid_user_id(user_id, raise_exception=True)
+
+    # get workflow
+    attestation_type = workflow_label = "Soft Reject"
+    workflow_id = str(workflow_id_from_workflow_collection(workflow_label)['_id'])
+
+    # update medical_record status
     update_medical_record_status_by_id(
-        workflow_id,
-        medical_record_id,
-        valid_user_id
+        work_flow_id=workflow_id,
+        entity_id=medical_record_id,
+        user_id=user_id
     )
 
-    # update medical record state id
+    # update comment for medical record
     update_medical_record_by_id(
         medical_record_id=medical_record_id,
-        state_id=workflow_id,
-    )  
-
-    return attestation_id
-
-
-def missing_encounter(
-    valid_user_id: str,
-    medical_record_id: str,
-    phase: str,
-    comment: str
-) -> str:
-    """Create an Attestation for the given entity, phase, comment and user"""
-    from v2.medical_record.models import is_valid_medical_record_id
-
-    valid_medical_record_id = (
-        medical_record_id
-        if is_valid_medical_record_id(medical_record_id, raise_exception=True)
-        else None
-    )
-
-    attestation_id = add_missing_entity_attestation(
-        attestation_type='visit-recognition-validation-missing-encounter',
-        user_id=valid_user_id,
-        entity_id=valid_medical_record_id,
-        phase=phase,
         comment=comment
     )
 
-    if attestation_id:
-        attestation = get_attestation_by_id(attestation_id)
-        return attestation._id
-
-
-def missing_label(
-    valid_user_id: str,
-    encounter_id: str,
-    phase: str,
-    comment: str
-) -> str:
-    """Create an Attestation for the given entity, phase, comment and user"""
-    from v2.encounter.service import get_encounter_by_id
-    from workflow.models import workflow_id_from_workflow_collection
-    from v2.encounter_status.service import add_or_update_encounter_status
-
-    encounter = get_encounter_by_id(encounter_id)
-    valid_encounter_id = encounter._id
-
-    attestation_id = add_missing_entity_attestation(
-        attestation_type='visit-recognition-validation-missing-label',
-        user_id=valid_user_id,
-        entity_id=valid_encounter_id,
-        phase=phase,
-        comment=comment
-    )
-
-    if attestation_id:
-        attestation = get_attestation_by_id(attestation_id)
-        workflow_id = workflow_id_from_workflow_collection("Soft Reject")["_id"]
-        add_or_update_encounter_status(
-            workflow_id,
-            valid_encounter_id
-        )
-        return attestation._id
-
-
-def final_review_escalation(
-    valid_user_id: str,
-    entity_id: str,
-    phase: str,
-    comment: str,
-    reason: str,
-) -> Attestation or dict:
-    """Create Final Review Escalation"""
-    from v2.medical_record.models import is_valid_medical_record_id
-
-    valid_medical_record_id = (
-        entity_id
-        if is_valid_medical_record_id(entity_id, raise_exception=True)
-        else None
-    )
-
-    attestation_id = add_missing_entity_attestation(
-        attestation_type='visit-recognition-validation-missing-label',
-        user_id=valid_user_id,
-        entity_id=valid_medical_record_id,
+    # call create attestation dao
+    attestation_id = add_soft_reject_attestation(
+        attestation_type=attestation_type,
+        user_id=user_id,
+        entity_id=medical_record_id,
         phase=phase,
         comment=comment,
-        reason=reason,
+        reason=reason
     )
 
-    if attestation_id:
-        attestation = get_attestation_by_id(attestation_id)
-        return attestation._id
+    return attestation_id
 
 
 def get_attestation_by_entity_id(
@@ -603,6 +526,7 @@ def delete_icd_label_attestation(
     label: Label,
     reason: str,
     comment: str,
+    attestation_type: str = None,
     return_raw: bool = False,
 ) -> Attestation or dict:
     """Create Deleted ICD Label Attestation
@@ -613,6 +537,7 @@ def delete_icd_label_attestation(
         reason: user select enum of reasons
         comment: user entered comment
         label: Label user is attesting to deleting
+        attestation_type: attestation type to save on dao
         return_raw: should return raw dict
 
     Returns:
@@ -638,6 +563,7 @@ def delete_icd_label_attestation(
         labels=[asdict(label)],
         comment=comment,
         reason=reason,
+        attestation_type=attestation_type
     )
 
     if attestation_id:

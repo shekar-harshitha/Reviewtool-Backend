@@ -1,4 +1,7 @@
 import unittest
+
+from bson import ObjectId
+
 from logger import BaseLogger
 import requests
 import test.constants as test_const
@@ -83,40 +86,45 @@ class TestEncounterApi(unittest.TestCase):
 
 
     def test_is_encounter_valid_update(self):
+        self.mock_data = resetMockData(self.mongodb_client)
         # NOTE: seems to work for vr_labels but not icd_labels
         expected_is_valid_value = 'no'
+        label_id = str(self.mock_data.label_positions[0]['label_id'])
         encounter_id = self.mock_data.encounter_ids[0]
-        initial_encounter = self.mongodb_client['encounters'].find_one({'_id': encounter_id})
-        encounter_vr_label_id = str(initial_encounter['vr_recognition_labels'][0]['label_id'])
         path = test_const.ENCOUNTER_PATHS['is_encounter_valid'].replace('<encounter_id>',str(encounter_id))
         resp = requests.put(url=test_const.HOST_SERVER+path,
-            json={'isValid':expected_is_valid_value,'labelId':encounter_vr_label_id},
+            json={'isValid':expected_is_valid_value,'labelId':label_id},
             headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
-        updated_encounter = self.mongodb_client['encounters'].find_one({'_id':encounter_id})
-        self.assertEqual(expected_is_valid_value,updated_encounter['vr_recognition_labels'][0]['is_valid'])
+        updated_lp = self.mongodb_client['label_position'].find_one({'_id':self.mock_data.label_position_ids[0]})
+        self.assertEqual(expected_is_valid_value,updated_lp['is_valid'])
 
 
     @parameterized.expand(test_data.sample_encounter_labels_inserts)
     def test_add_vr_label_to_encounter(self, service, labels):
+        # Arrange:
         labels = {'service':service,'labels':labels}
         icd_insert = (labels['service'] == 'ICD')
-        encounter_attr = 'icd_recognition_labels' if icd_insert else 'vr_recognition_labels'
         if icd_insert:
             label_id = str(self.mongodb_client['commercialModelMapping'].find_one({'description':'Salmonella meningitis'})['_id'])
         else:
             label_id = str(self.mongodb_client['labels'].find_one({'label':'Patient_Name_Identifier'})['_id'])
         labels['labels'][0]['labelId'] = label_id
-        labels['labels'][0]['locations'][0]['pageId'] = str(self.mock_data.encounter_end_page_locations_ids[0])
+        labels['labels'][0]['locations'][0]['pageId'] = str(self.mock_data.ocr_ids[-1])
         encounter_id = self.mock_data.encounter_ids[0]
         path = test_const.ENCOUNTER_PATHS['put_labels_on_encounter'].replace('<encounter_id>', str(encounter_id))
+        # Act:
         resp = requests.put(url=test_const.HOST_SERVER + path,json=labels,headers=self.user_auth)
+        # Assert:
         self.assertEqual(200,resp.status_code)
-        encounter_value = self.mongodb_client[self.encounter_collection].find_one({'_id':encounter_id})
-        # validate new label
-        self.assertEqual(str(encounter_value[encounter_attr][-1]['label_id']),str(label_id))
-        self.assertEqual(str(encounter_value[encounter_attr][-1]['locations'][0]['page_id']),
-                         str(self.mock_data.encounter_end_page_locations_ids[0]))
+        label_updated = self.mongodb_client['label_position'].find_one(
+            {'encounter_id': encounter_id,'label_id': ObjectId(label_id)}
+        )
+        self.assertEqual(str(label_updated['label_id']),str(label_id))
+        self.assertEqual(
+            str(label_updated['locations'][0]['page_id']),
+            labels['labels'][0]['locations'][0]['pageId']
+        )
 
 
     def test_can_delete_icd_label_on_encounter(self):
@@ -128,22 +136,23 @@ class TestEncounterApi(unittest.TestCase):
             'comment':'no comment just test'
         }
         encounter_id = self.mock_data.encounter_ids[0]
-        encounter = self.mongodb_client['encounters'].find_one({'_id':encounter_id})
-        label_id = encounter['icd_recognition_labels'][0]['label_id']
+        label_id = self.mock_data.salmonela_icd_label_id
         path = test_const.ENCOUNTER_PATHS['delete_icd_label_on_encounter']\
             .replace('<encounter_id>', str(encounter_id))\
             .replace('<label_id>', str(label_id))
         resp = requests.delete(url=test_const.HOST_SERVER + path, json=req_body, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
-        deleted_encounter = self.mongodb_client['encounters'].find_one({'_id':encounter_id})
-        self.assertTrue(deleted_encounter['icd_recognition_labels'][0]['deleted'])
+        deleted_label = self.mongodb_client['label_position'].find_one(
+            {'encounter_id':encounter_id, 'label_id': label_id}
+        )
+        self.assertTrue(deleted_label['deleted'])
 
 
     def test_can_delete_location_label_on_encounter(self):
         self.mock_data = resetMockData(self.mongodb_client)
         encounter_id = self.mock_data.encounter_ids[0]
-        encounter = self.mongodb_client['encounters'].find_one({'_id':encounter_id})
-        locationr = encounter['icd_recognition_labels'][0]['locations'][0]
+        label_position = self.mock_data.label_positions[2]
+        locationr = label_position['locations'][0]
         location = {
             'pageId':str(locationr['page_id']),
             'startIdx':locationr['start_idx'],
@@ -152,37 +161,42 @@ class TestEncounterApi(unittest.TestCase):
             'deleted':locationr['deleted']
         }
         req_body = {'location':location}
-        label_id = encounter['icd_recognition_labels'][0]['label_id']
+        label_id = label_position['label_id']
         path = test_const.ENCOUNTER_PATHS['delete_icd_label_on_encounter']\
             .replace('<encounter_id>', str(encounter_id))\
             .replace('<label_id>', str(label_id))
         resp = requests.delete(url=test_const.HOST_SERVER + path, json=req_body, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
-        deleted_encounter = self.mongodb_client['encounters'].find_one({'_id':encounter_id})
-        self.assertTrue(deleted_encounter['icd_recognition_labels'][0]['locations'][0]['deleted'])
+        deleted_label_location = self.mongodb_client['label_position'].find_one(
+            {'encounter_id': encounter_id, 'label_id': label_id}
+        )['locations'][0]
+        self.assertTrue(deleted_label_location['deleted'])
 
 
     def test_update_icd_label_on_encounter(self):
+        # Arrange:
         self.mock_data = resetMockData(self.mongodb_client)
         encounter_id = self.mock_data.encounter_ids[0]
-        encounter = self.mongodb_client['encounters'].find_one({'_id': encounter_id})
-        icd_label = encounter['icd_recognition_labels'][0]
+        icd_label_id = self.mock_data.salmonela_icd_label_id
         new_label = test_data.sample_encounter_label_insert
-        new_label['labelId'] = str(icd_label['label_id'])
-        new_label['locations'][0]['pageId'] = str(icd_label['locations'][0]['page_id'])
+        new_label['labelId'] = str(icd_label_id)
+        new_label['locations'][0]['pageId'] = str(self.mock_data.ocr_ids[0])
         user_id = self.mock_data.qa_admin_user['_id']
         req_body = {'userId':str(user_id),'label': new_label}
-        label_id = icd_label['label_id']
         path = test_const.ENCOUNTER_PATHS['put_icd_label_on_encounter'] \
             .replace('<encounter_id>', str(encounter_id)) \
-            .replace('<label_id>', str(label_id))
+            .replace('<label_id>', str(icd_label_id))
+        # Act:
         resp = requests.put(url=test_const.HOST_SERVER + path, json=req_body, headers=self.user_auth)
+        # Assert:
         self.assertEqual(200, resp.status_code)
-        updated_encounter = self.mongodb_client['encounters'].find_one({'_id':encounter_id})
+        updated_label = self.mongodb_client['label_position'].find_one(
+            {'encounter_id':encounter_id, 'label_id': icd_label_id}
+        )
         # assert there is a new icd label with this new label id
-        self.assertEqual(str(updated_encounter['icd_recognition_labels'][-1]['label_id']),new_label['labelId'])
+        self.assertEqual(str(updated_label['label_id']),new_label['labelId'])
         # assert the previous icd with this recognition label is marked as deleted
-        self.assertTrue(updated_encounter['icd_recognition_labels'][0]['deleted'])
+        self.assertTrue(updated_label['deleted'])
         # assert there is a new attestation with this label id
         self.assertGreaterEqual(1,self.mongodb_client['attestations'].count(
             {'user_id':user_id, 'entity_id':encounter_id,'labels.label_id':new_label['labelId']}))
@@ -191,20 +205,21 @@ class TestEncounterApi(unittest.TestCase):
     def test_post_icd_label_on_encounter(self):
         self.mock_data = resetMockData(self.mongodb_client)
         encounter_id = self.mock_data.encounter_ids[0]
-        encounter = self.mongodb_client['encounters'].find_one({'_id': encounter_id})
-        icd_label = encounter['icd_recognition_labels'][0]
+        icd_label_id = self.mongodb_client['commercialModelMapping'].find_one({})['_id']
         new_label = test_data.sample_encounter_label_insert
-        new_label['labelId'] = str(icd_label['label_id'])
-        new_label['locations'][0]['pageId'] = str(icd_label['locations'][0]['page_id'])
+        new_label['labelId'] = str(icd_label_id)
+        new_label['locations'][0]['pageId'] = str(self.mock_data.ocr_ids[0])
         user_id = self.mock_data.qa_admin_user['_id']
         req_body = {'userId':str(user_id),'label': new_label}
         path = test_const.ENCOUNTER_PATHS['post_icd_label_on_encounter'] \
             .replace('<encounter_id>', str(encounter_id))
         resp = requests.post(url=test_const.HOST_SERVER + path, json=req_body, headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
-        updated_encounter = self.mongodb_client['encounters'].find_one({'_id':encounter_id})
+        updated_encounter = self.mongodb_client['label_position'].find_one(
+            {'encounter_id':encounter_id, 'label_id': icd_label_id}
+        )
         # assert there is a new icd label with this new label id
-        self.assertEqual(str(updated_encounter['icd_recognition_labels'][-1]['label_id']),new_label['labelId'])
+        self.assertEqual(str(updated_encounter['label_id']),new_label['labelId'])
         # assert there is a new attestation with this label id
         self.assertGreaterEqual(1,self.mongodb_client['attestations'].count(
             {'user_id':user_id, 'entity_id':encounter_id,'labels.label_id':new_label['labelId']}))
@@ -214,16 +229,17 @@ class TestEncounterApi(unittest.TestCase):
         self.mock_data = resetMockData(self.mongodb_client)
         encounter_id = self.mock_data.encounter_ids[0]
         encounter = self.mongodb_client['encounters'].find_one({'_id': encounter_id})
-        vr_label = encounter['vr_recognition_labels'][0]
-        label_id = vr_label['label_id']
+        label_position_id = self.mock_data.label_position_ids[0]
+        label_position = self.mongodb_client['label_position'].find_one({'_id': label_position_id})
+        label_id = label_position['label_id']
         path = test_const.ENCOUNTER_PATHS['get_label_on_encounter'] \
             .replace('<encounter_id>', str(encounter_id)) \
             .replace('<label_id>', str(label_id))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         resp_label = resp.json()['label']
         self.assertEqual(200, resp.status_code)
-        self.assertEqual(str(vr_label['label_id']),resp_label['labelId'])
-        self.assertEqual(str(vr_label['locations'][0]['page_id']),resp_label['locations'][0]['pageId'])
+        self.assertEqual(str(label_position['label_id']),resp_label['labelId'])
+        self.assertEqual(str(label_position['locations'][0]['page_id']),resp_label['locations'][0]['pageId'])
 
 
     @classmethod

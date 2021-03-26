@@ -222,7 +222,17 @@ def create_encounter_patient_report_entry(
         ReportEntry
     """
     from v2.medical_record.service import get_medical_record_by_id
-    from v2.encounter.service import get_encounter_by_id
+    from v2.encounter.service import get_encounter_by_id, get_vr_meta_data
+    from v2.ocr.service import get_ocr_page_by_id
+
+    vr_page_keys = [
+        "patient_name_page",
+        "patient_date_of_birth_page",
+        "patient_provider_name_page",
+        "patient_provider_credential_page",
+        "patient_provider_signature_page",
+        "patient_dos_page",
+    ]
 
     encounter = get_encounter_by_id(encounter_id)
     medical_record = get_medical_record_by_id(encounter.medical_record_id)
@@ -232,14 +242,22 @@ def create_encounter_patient_report_entry(
         encounter._id,
         raise_exception=False
     )
+    vr_meta_data = get_vr_meta_data(encounter, medical_record)
     if report_row:
-        raise Exception(
-            f"VR Report Entry already exist for Encounter {encounter_id}"
-        )
+        # update page_ids to page numbers
+        raw_report = asdict(report_row)
+        for vr_key in vr_page_keys:
+            if vr_key in vr_meta_data and vr_meta_data[vr_key]:
+                # get page number and increase it by one since its 0 indexed
+                vr_meta_data[vr_key] = int(vr_meta_data[vr_key]) + 1
+
+        vr_report = {
+            **raw_report,
+            **vr_meta_data,
+        }
+        created_report_id = update_vr_report_entry_dao(vr_report)
+        created_report = get_vr_report_entry_by_id(created_report_id)
     else:
-        # create an entry
-        from v2.encounter.service import get_vr_meta_data
-        vr_meta_data = get_vr_meta_data(encounter, medical_record)
         created_report = create_vr_report_entry(encounter_id, "In Progress", **vr_meta_data)
 
     return asdict(created_report)
@@ -457,7 +475,6 @@ def create_vr_report_entry(
     Returns:
         ReportEntry
     """
-    from v2.ocr.service import get_ocr_page_by_id
 
     vr_page_keys = [
         "patient_name_page",
@@ -472,7 +489,7 @@ def create_vr_report_entry(
     for vr_key in vr_page_keys:
         if vr_key in kwargs and kwargs[vr_key]:
             # get page number and increase it by one since its 0 indexed
-            kwargs[vr_key] = get_ocr_page_by_id(kwargs[vr_key]).page_number + 1
+            kwargs[vr_key] = int(kwargs[vr_key]) + 1
 
     raw_report_encounter_id = save_vr_report_entry_dao(
         encounter_id,

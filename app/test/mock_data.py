@@ -142,145 +142,25 @@ mock_data = {
     ],
 
     # sample encounters related to above (first) medical record
-    # and populated in 'positions' with the above OCR labels and label IDs
-    # and populated with 'vr_recognition_labels' and 'icd_recognition_labels' with
-    # label label ids and icd mapping label ids respectively and OCRs for both
     'sample_encounters': [
         {
             'medical_record_id': '{MEDICAL_RECORD_ID}',
-            'positions': {
-                'start_page': {
-                    'label_id': '{LABEL_ID}',
-                    'locations': [
-                        {
-                            'page_id': '{PAGE_ID}',
-                            'start_idx': 1,
-                            'end_idx': 2
-                        }
-                    ],
-                    'deleted': False,
-                    'is_valid': None
-                },
-                'end_page': {
-                    'label_id': '{LABEL_ID}',
-                    'locations': [
-                        {
-                            'page_id': '{PAGE_ID}',
-                            'start_idx': 1,
-                            'end_idx': 2
-                        }
-                    ],
-                    'deleted': False,
-                    'is_valid': None
-                }
-            },
             'is_valid': 'yes',
-            'vr_recognition_labels': [
-                {
-                    'label_id': '{LABEL_ID}',
-                    'locations': [
-                        {
-                            'page_id': '{PAGE_ID}',
-                            'start_idx': '3',
-                            'end_idx': '4',
-                            'value': '',
-                            'deleted': False
-                        }
-                    ],
-                    'is_valid': 'yes',
-                    'deleted': False
-                }
-            ],
-            'vr_attestations': [],
-            'icd_recognition_labels': [
-                {
-                    'label_id': '{ICD_ID}',
-                    'locations': [
-                        {
-                            'page_id': '{PAGE_ID}',
-                            'start_idx': '3',
-                            'end_idx': '4',
-                            'value': '',
-                            'deleted': False
-                        }
-                    ],
-                    'is_valid': 'yes',
-                    'deleted': False
-                }
-            ],
-            'icd_attestations': [],
             'confidence_score': 0.123 # used as removal tag
         },
         {
             'medical_record_id': '{MEDICAL_RECORD_ID}',
-            'positions': {
-                'start_page': {
-                    'label_id': '{LABEL_ID}',
-                    'locations': [
-                        {
-                            'page_id': '{PAGE_ID}',
-                            'start_idx': 1,
-                            'end_idx': 2
-                        }
-                    ],
-                    'deleted': False,
-                    'is_valid': None
-                },
-                'end_page': {
-                    'label_id': '{LABEL_ID}',
-                    'locations': [
-                        {
-                            'page_id': '{PAGE_ID}',
-                            'start_idx': 1,
-                            'end_idx': 2
-                        }
-                    ],
-                    'deleted': False,
-                    'is_valid': None
-                }
-            },
             'is_valid': 'yes',
-            'vr_recognition_labels': [
-                {
-                    'label_id': '{LABEL_ID}',
-                    'locations': [
-                        {
-                            'page_id': '{PAGE_ID}',
-                            'start_idx': '3',
-                            'end_idx': '4',
-                            'value': '',
-                            'deleted': False
-                        }
-                    ],
-                    'is_valid': 'yes',
-                    'deleted': False
-                }
-            ],
-            'vr_attestations': [],
-            'icd_recognition_labels': [
-                {
-                    'label_id': '{ICD_ID}',
-                    'locations': [
-                        {
-                            'page_id': '{PAGE_ID}',
-                            'start_idx': '3',
-                            'end_idx': '4',
-                            'value': '',
-                            'deleted': False
-                        }
-                    ],
-                    'is_valid': 'yes',
-                    'deleted': False
-                }
-            ],
-            'icd_attestations': [],
             'confidence_score': 0.123 # used as removal tag
         }
     ],
 
     # sample label positions
+    # and populated in 'PAGE_ID' with the above OCR labels and LABEL_ID
+    # and populated with labels ids and 'ICD_ID' populated with comercialModelMapping id
     'sample_label_positions': [
         {
+            'medical_record_id': '{MEDICAL_RECORD_ID}',
             'encounter_id': '{ENCOUNTER_ID}',
             'label_id': '{LABEL_ID}',
             'service': 'vr',
@@ -289,16 +169,41 @@ mock_data = {
                     'page_id': '{PAGE_ID}',
                     'start_idx': '3',
                     'end_idx': '4',
-                    'value': '',
+                    'value': 'v1',
+                    'deleted': True
+                },{
+                    'page_id': '{PAGE_ID}',
+                    'start_idx': '3',
+                    'end_idx': '4',
+                    'value': 'v1',
+                    'deleted': True
+                },{
+                    'page_id': '{PAGE_ID}',
+                    'start_idx': '3',
+                    'end_idx': '4',
+                    'value': 'mick',
                     'deleted': False
-                }
+                },{
+                    'page_id': '{PAGE_ID}',
+                    'start_idx': '3',
+                    'end_idx': '4',
+                    'value': 'v1',
+                    'deleted': False
+                },{
+                    'page_id': '{PAGE_ID}',
+                    'start_idx': '3',
+                    'end_idx': '4',
+                    'value': 'v1',
+                    'deleted': False
+                },
             ],
-            'is_valid': 'no',
-            'deleted': True,
+            'is_valid': 'yes',
+            'deleted': False,
             'boundary':None,
             'time_stamp': '{TIME_STAMP}'
         },
         {
+            'medical_record_id': '{MEDICAL_RECORD_ID}',
             'encounter_id': '{ENCOUNTER_ID}',
             'label_id': '{ICD_ID}',
             'service': 'icd',
@@ -307,7 +212,7 @@ mock_data = {
                     'page_id': '{PAGE_ID}',
                     'start_idx': '3',
                     'end_idx': '4',
-                    'value': '',
+                    'value': 'v2',
                     'deleted': False
                 }
             ],
@@ -317,6 +222,7 @@ mock_data = {
             'time_stamp': '{TIME_STAMP}'
         },
         {
+            'medical_record_id': '{MEDICAL_RECORD_ID}',
             'encounter_id': '{ENCOUNTER_ID}',
             'label_id': '{START_PAGE_LABEL_ID}',
             'service': 'vr',
@@ -324,15 +230,18 @@ mock_data = {
                 {
                     'page_id': '{PAGE_ID}',
                     'start_idx': 1,
-                    'end_idx': 2
+                    'end_idx': 2,
+                    'deleted': False,
+                    'value':'v3'
                 }
             ],
             'deleted': False,
-            'is_valid': None,
+            'is_valid': 'yes',
             'boundary':'start_page',
             'time_stamp': '{TIME_STAMP}'
         },
         {
+            'medical_record_id': '{MEDICAL_RECORD_ID}',
             'encounter_id': '{ENCOUNTER_ID}',
             'label_id': '{END_PAGE_LABEL_ID}',
             'service': 'vr',
@@ -340,11 +249,13 @@ mock_data = {
                 {
                     'page_id': '{PAGE_ID}',
                     'start_idx': 1,
-                    'end_idx': 2
+                    'end_idx': 2,
+                    'deleted': False,
+                    'value':'v4'
                 }
             ],
             'deleted': False,
-            'is_valid': None,
+            'is_valid': 'yes',
             'boundary':'end_page',
             'time_stamp':'{TIME_STAMP}'
         }

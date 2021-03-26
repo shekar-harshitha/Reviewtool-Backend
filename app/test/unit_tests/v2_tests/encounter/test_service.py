@@ -29,16 +29,13 @@ import json
 from v2.encounter.service import (
     generate_encounter,
     Encounter,
-    Position,
-    Attestation,
     Label,
     create_encounter,
     string_to_date_parser,
     remove_non_alphabetic_chars_from_string,
     get_vr_meta_data,
     get_icd_meta_data,
-    get_label_data,
-    get_encounter_by_id,
+    get_encounter_by_id, get_label_position_data,
 )
 from v2.label.service import (
     LabelLocation,
@@ -57,7 +54,7 @@ mongodb_client = mongomock.MongoClient().db
 
 
 @patch('v2.encounter.models.db',mongodb_client)
-class TestAuthenticationApi(unittest.TestCase):
+class TestEncounterService(unittest.TestCase):
 
     log = BaseLogger("Authentication Models Tests")
     users_collection = tc.COLLECTIONS['users']
@@ -94,30 +91,10 @@ class TestAuthenticationApi(unittest.TestCase):
             is_valid='yes',
             deleted=False,
         )
-        cls.mock_position = Position(
-            start_page=cls.mock_label,
-            end_page=cls.mock_label
-        )
-        cls.mock_attestation = Attestation(
-            _id=str(cls.mock_data.encounter_ids[0]),
-            labels=[],
-            encounter_ids=[],
-            user_id=cls.mock_data.qa_admin_user['_id'],
-            phase='testing',
-            entity_id=cls.mock_data.mr_ids[0],
-            comment='nothing to say',
-            type='unit',
-            reason='NA'
-        )
         cls.mock_encounter = Encounter(
             _id=str(cls.mock_data.encounter_ids[0]),
             medical_record_id=cls.mock_data.mr_ids[0],
-            positions=cls.mock_position,
             is_valid='yes',
-            vr_recognition_labels=[cls.mock_label],
-            vr_attestations=[cls.mock_attestation],
-            icd_recognition_labels=[cls.mock_label],
-            icd_attestations=[cls.mock_attestation],
             confidence_score=1.0,
         )
         cls.mock_medical_record = MedicalRecord(
@@ -128,55 +105,24 @@ class TestAuthenticationApi(unittest.TestCase):
         )
 
 
-    @patch('v2.encounter.service.generate_attestation')
-    @patch('v2.encounter.service.generate_label')
-    def test_generate_encounter(self,mock_generate_label,mock_generate_attestation):
+    def test_generate_encounter(self):
         # arrange
-        mock_generate_label.return_value = self.mock_label
-        mock_generate_attestation.return_value = self.mock_attestation
-        subtest_args = [
-            # vr_recognition_labels,vr_attestations,icd_recognition_labels,icd_attestations
-            (None, None, None, None),
-            ([{}], [{}], [{}], [{}],)
-        ]
-        for vr_recognition_labels,vr_attestations,icd_recognition_labels,icd_attestations in subtest_args:
-            with self.subTest(
-                    vr_recognition_labels=vr_recognition_labels,
-                    vr_attestations=vr_attestations,
-                    icd_recognition_labels=icd_recognition_labels,
-                    icd_attestations=icd_attestations):
-                expected_encounter = Encounter(
-                    medical_record_id='',
-                    positions=asdict(self.mock_position),
-                    is_valid='yes',
-                    _id='',
-                    vr_recognition_labels=[] if vr_recognition_labels is None else [self.mock_label],
-                    vr_attestations=[] if vr_attestations is None else [self.mock_attestation],
-                    icd_recognition_labels=[] if icd_recognition_labels is None else [self.mock_label],
-                    icd_attestations=[] if icd_attestations is None else [self.mock_attestation],
-                    confidence_score=0.,
-                )
-                # act
-                actual_encounter = generate_encounter(
-                    medical_record_id='',
-                    positions=asdict(self.mock_position),
-                    is_valid='yes',
-                    _id='',
-                    vr_attestations=vr_recognition_labels,
-                    vr_recognition_labels=vr_attestations,
-                    icd_recognition_labels=icd_recognition_labels,
-                    icd_attestations=icd_attestations
-                )
-                # assert
-                self.assertEqual(mock_generate_label.call_count,
-                                 (0 if vr_recognition_labels is None else len(vr_recognition_labels)) +
-                                 (0 if icd_recognition_labels is None else len(icd_recognition_labels)))
-                self.assertEqual(mock_generate_attestation.call_count,
-                                 (0 if vr_attestations is None else len(vr_attestations)) +
-                                 (0 if icd_attestations is None else len(icd_attestations)))
-                actual = asdict(actual_encounter)
-                expected = asdict(expected_encounter)
-                self.assertDictEqual(actual,expected)
+        expected_encounter = Encounter(
+            medical_record_id='',
+            is_valid='yes',
+            _id='',
+            confidence_score=0.,
+        )
+        # act
+        actual_encounter = generate_encounter(
+            medical_record_id='',
+            is_valid='yes',
+            _id='',
+        )
+        # assert
+        actual = asdict(actual_encounter)
+        expected = asdict(expected_encounter)
+        self.assertDictEqual(actual,expected)
 
 
     @patch('v2.encounter.service.get_medical_record_by_id')
@@ -196,7 +142,8 @@ class TestAuthenticationApi(unittest.TestCase):
             'import_returns': {
                 'mock_workflow_id_from_workflow_collection': MagicMock(),
                 'mock_add_or_update_encounter_status': MagicMock(),
-                'mock_create_vr_report_entry': MagicMock()
+                'mock_create_vr_report_entry': MagicMock(),
+                'mock_save_create_encounter_label_locations': MagicMock(),
             },
             'mock_get_medical_record_by_id': self.mock_medical_record,
             'mock_validate_encounter_label': ([self.mock_label], self.mock_label, self.mock_label),
@@ -206,12 +153,13 @@ class TestAuthenticationApi(unittest.TestCase):
         call_args = {
             'medical_record_id':self.mock_data.mr_ids[0],
             'confidence_score':.123,
-            'vr_recognition_labels':[]
+            'label_positions':[]
         }
         mock_passthrough.return_value = (
             stub_returns['import_returns']['mock_workflow_id_from_workflow_collection'],
             stub_returns['import_returns']['mock_add_or_update_encounter_status'],
             stub_returns['import_returns']['mock_create_vr_report_entry'],
+            stub_returns['import_returns']['mock_save_create_encounter_label_locations'],
         )
         mock_get_medical_record_by_id.return_value = stub_returns['mock_get_medical_record_by_id']
         mock_validate_encounter_label.return_value = stub_returns['mock_validate_encounter_label']
@@ -222,7 +170,7 @@ class TestAuthenticationApi(unittest.TestCase):
         # assert
         self.assertDictEqual(encounter_resp,asdict(self.mock_encounter))
         mock_validate_encounter_label.assert_called_with(
-            call_args['vr_recognition_labels'],
+            call_args['label_positions'],
             call_args['medical_record_id'],
             False,
             True
@@ -230,17 +178,21 @@ class TestAuthenticationApi(unittest.TestCase):
         mock_add_encounter.assert_called_with(
             stub_returns['mock_get_medical_record_by_id']._id,
             call_args['confidence_score'],
-            asdict(stub_returns['mock_validate_encounter_label'][1]),
-            asdict(stub_returns['mock_validate_encounter_label'][2]),
-            [asdict(label) for label in stub_returns['mock_validate_encounter_label'][0]]
+        )
+        stub_returns['import_returns']['mock_save_create_encounter_label_locations'].assert_called_with(
+            stub_returns['mock_get_medical_record_by_id']._id,
+            stub_returns['mock_add_encounter'],
+            stub_returns['mock_validate_encounter_label'][1],
+            stub_returns['mock_validate_encounter_label'][2],
+            [label for label in stub_returns['mock_validate_encounter_label'][0]]
         )
 
 
     @patch('v2.encounter.service.remove_non_alphabetic_chars_from_string')
     @patch('v2.encounter.service.string_to_date_parser')
-    @patch('v2.encounter.service.get_label_data')
+    @patch('v2.encounter.service.get_label_position_data')
     def test_get_vr_meta_data(self,
-        mock_get_label_data,
+        mock_get_label_position_data,
         mock_string_to_date_parser,
         mock_remove_non_alphabetic_chars_from_string
     ):
@@ -265,7 +217,7 @@ class TestAuthenticationApi(unittest.TestCase):
             'mock_string_to_date_parser': return_mock_args,
             'mock_remove_non_alphabetic_chars_from_string': return_mock_args,
         }
-        mock_get_label_data.side_effect = stub_returns['mock_get_label_data']
+        mock_get_label_position_data.side_effect = stub_returns['mock_get_label_data']
         mock_string_to_date_parser.side_effect = stub_returns['mock_string_to_date_parser']
         mock_remove_non_alphabetic_chars_from_string.side_effect = stub_returns['mock_remove_non_alphabetic_chars_from_string']
         # act
@@ -326,32 +278,34 @@ class TestAuthenticationApi(unittest.TestCase):
 
     @patch('v2.encounter.service.passthrough')
     @patch('v2.encounter.service.get_id_for_label_name')
-    def test_get_label_data(self,mock_get_id_for_label_name,mock_passthrough):
+    @patch('v2.encounter.service.get_label_position')
+    def test_get_label_position_data(self, mock_get_label_position, mock_get_id_for_label_name, mock_passthrough):
         # arrange
-        mock_encounter = MagicMock(Encounter)
         call_args = {
-            'encounter': mock_encounter,
+            'encounter_id': str(self.mock_data.encounter_ids[0]),
             'label_name': 'mock label name',
-            'is_icd_code': True
         }
         mock_get_ocr_page_number = MagicMock()
         mock_passthrough.return_value = (mock_get_ocr_page_number)
         stub_returns = {
-            'mock_encounter.get_label': self.mock_label,
             'mock_get_ocr_page_number': 5,
             'mock_get_id_for_label_name': 'mock id',
         }
-        call_args['encounter'].get_label.return_value = stub_returns['mock_encounter.get_label']
         mock_get_ocr_page_number.return_value = stub_returns['mock_get_ocr_page_number']
         mock_get_id_for_label_name.return_value = stub_returns['mock_get_id_for_label_name']
+        mock_get_label_position.return_value = self.mock_label
         # act
-        label_data_resp = get_label_data(**call_args)
+        label_data_resp = get_label_position_data(**call_args)
         # assert
-        call_args['encounter'].get_label.assert_called_with(stub_returns['mock_get_id_for_label_name'],call_args['is_icd_code'])
+        mock_get_label_position.assert_called_with(
+            encounter_id=call_args['encounter_id'],
+            label_id=stub_returns['mock_get_id_for_label_name'],
+            deleted=False
+        )
         mock_get_id_for_label_name.assert_called_with(call_args['label_name'])
-        self.assertEqual(stub_returns['mock_encounter.get_label'].is_valid,label_data_resp['is_valid'])
-        self.assertEqual(stub_returns['mock_encounter.get_label'].deleted,label_data_resp['deleted'])
-        self.assertEqual(stub_returns['mock_encounter.get_label'].locations[0].value,label_data_resp['value'])
+        self.assertEqual(self.mock_label.is_valid,label_data_resp['is_valid'])
+        self.assertEqual(self.mock_label.deleted,label_data_resp['deleted'])
+        self.assertEqual(self.mock_label.locations[0].value,label_data_resp['value'])
 
 
     @patch('v2.encounter.service.get_encounter_dao_by_id')

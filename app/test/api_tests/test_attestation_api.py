@@ -124,25 +124,14 @@ class TestAttestationApi(unittest.TestCase):
         self.assertIsNotNone(attestation)
 
 
-    @parameterized.expand(
-        [
-            ('visit-recognition-validation-missing-encounter','medical_record'),
-            ('visit-recognition-validation-missing-label','encounter'),
-            ('final-review','medical_record'),
-        ]
-    )
-    def test_post_attestation_escalation(self, attestation_type, entity_type):
+    def test_post_attestation_escalation(self,):
         self.mock_data = resetMockData(self.mongodb_client)
-        if entity_type == 'medical_record':
-            entity_id = str(self.mock_data.encounter_mr_id)
-        else:
-            entity_id = str(self.mock_data.encounter_ids[0])
+        entity_id = str(self.mock_data.encounter_mr_id)
         user_id = str(self.mock_data.qa_admin_user['_id'])
         phase = 'step-test'
         new_attestation = {
             'userId': user_id,
             'entityId': entity_id,
-            'attestationType': attestation_type,
             'phase': phase,
             'comment':'just for test',
             'reason':'mocking'
@@ -153,10 +142,8 @@ class TestAttestationApi(unittest.TestCase):
         attestation = self.mongodb_client[self.attestation_collection].find_one(
             {'user_id': ObjectId(user_id),
              'entity_id': ObjectId(entity_id),
-             'type': 'visit-recognition-validation-missing-label' if attestation_type == 'final-review' else attestation_type,
              'phase': phase})
         self.assertIsNotNone(attestation)
-
 
 
     @classmethod

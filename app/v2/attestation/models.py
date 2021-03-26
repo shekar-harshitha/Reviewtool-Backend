@@ -152,7 +152,7 @@ def add_medical_record_attestation(
         raise Exception(error)
 
 
-def add_missing_entity_attestation(
+def add_soft_reject_attestation(
     attestation_type: str,
     user_id: str,
     entity_id: str,
@@ -160,7 +160,15 @@ def add_missing_entity_attestation(
     comment: str,
     reason: str = None,
 ) -> str:
-    """Create an attestation for a missing entity
+    """Add Attestation for a medical Record to the attestation collection
+
+    Args:
+        attestation_type: attestation_type
+        user_id: user_id
+        entity_id: Medical Record ID
+        phase: phase
+        comment: comment
+        reason: reason
 
     Returns:
         objectId as string (hexadecimal)

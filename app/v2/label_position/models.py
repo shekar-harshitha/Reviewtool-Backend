@@ -5,15 +5,123 @@ This module performs data CRUD base operations for the label_position collection
 from dataclasses import dataclass, field, asdict
 from typing import List
 from datetime import datetime
-
 from bson.json_util import dumps
 from bson.objectid import ObjectId
 import constants as wfms_const
 from manage import microservice_db as db
-from v2.models import DAOAbstract, MONGO_ID
+from v2.models import DAOAbstract, MONGO_ID, list_to_dict
 from v2.label_position import constants as lp_const
 from v2.label_position import label_position_v2_logger
 
+
+# Pieces of Pipeline
+pipe_get_label_name = lambda: [
+    # lookup labels collection for vr service label names
+    {'$lookup':
+        {
+            'from': 'labels',
+            'localField': lp_const.LABEL_ID,
+            'foreignField': MONGO_ID,
+            'as': 'label_doc'
+        }
+    },
+    # lookup icd labels collection for icd service label names
+    {'$lookup':
+        {
+            'from': 'commercialModelMapping',
+            'localField': lp_const.LABEL_ID,
+            'foreignField': MONGO_ID,
+            'as': 'icd_label_doc'
+        }
+    },
+    # retain all label_position fields and derive label_name field
+    {'$project': {
+        '_id': 1,
+        'label_id': 1,
+        'label_name': {
+            '$switch': {
+                'branches': [
+                    {
+                        'case': {'$and': [{'$eq': ['$service','vr']}, {'$ne': ['$label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$label_doc.label', 0]}
+                    },
+                    {
+                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$icd_label_doc.icd_code', 0]}
+                    },
+                ],
+                'default': ""
+            },
+        },
+        'medical_record_id': 1,
+        'encounter_id': 1,
+        'service': 1,
+        'locations': 1,
+        'deleted': 1,
+        'is_valid': 1,
+        'boundary': 1,
+        'time_stamp': 1,
+    }}
+]
+
+pipe_get_annotations_from_label_positions = lambda: [
+    # looping through label locations and taking values from the first one
+    {'$unwind': '$locations'},
+    {'$match': {'locations.deleted': False}},
+    # taking first non-deleted location by label_positions ID
+    {'$group': {
+        '_id': '$_id',
+        "location": {'$first': '$locations'},
+        "tag": {'$first': '$label_name'},
+        "service": {'$first': '$service'}
+    }},
+    # flattening and adding color
+    {'$project': {
+        'page_id': {'$toString': '$location.page_id'},
+        'start_idx': '$location.start_idx',
+        'end_idx': '$location.end_idx',
+        'deleted': '$location.deleted',
+        'value': '$location.value',
+        'time_stamp': '$location.time_stamp',
+        'tag': '$tag',
+        'color': {
+            '$switch': {
+                'branches': [
+                    {'case': {'$eq': ['$tag', 'Encounter_Start']}, 'then': "yellow"},
+                    {'case': {'$eq': ['$tag', 'Encounter_End']}, 'then': "yellow"},
+                    {'case': {'$eq': ['$tag', 'DOS_Identifier']}, 'then': "yellow"},
+                    {'case': {'$eq': ['$tag', 'DOS']}, 'then': "yellow"},
+                    {'case': {'$eq': ['$tag', 'Patient_Name']}, 'then': "#3579F3"},
+                    {'case': {'$eq': ['$tag', 'Patient_DOB_Identifier']}, 'then': "#3579F3"},
+                    {'case': {'$eq': ['$tag', 'Patient_DOB']}, 'then': "#3579F3"},
+                    {'case': {'$eq': ['$tag', 'Provider_Name']}, 'then': "orange"},
+                    {'case': {'$eq': ['$tag', 'Provider_Credential']}, 'then': "orange"},
+                    {'case': {'$eq': ['$tag', 'Provider_Name_Identifier']}, 'then': "orange"},
+                    {'case': {'$eq': ['$service', 'icd']}, 'then': "#7A528D"},
+                ],
+                'default': ""
+            },
+        }
+    }},
+    # mapping key of page_id to value list of label locations for that page ID
+    {'$group': {
+        '_id': '$page_id',
+        'v': {'$push': {
+            'key': {'$toString': '$_id'},
+            'page_id': '$page_id',
+            'start': '$start_idx',
+            'end': '$end_idx',
+            'value': '$value',
+            'time_stamp': '$time_stamp',
+            'tag': '$tag',
+            'color': '$color',
+        }}
+    }},
+    {'$project': {
+        'k': '$_id',
+        'v': '$v',
+    }}
+]
 
 
 @dataclass
@@ -30,8 +138,9 @@ class LabelPositionLocationDAO(DAOAbstract):
 @dataclass
 class LabelPositionDAO(DAOAbstract):
     """LabelPositionDAO Object"""
-    label_id: ObjectId
+    medical_record_id: ObjectId
     encounter_id: ObjectId
+    label_id: ObjectId
     service: str
     locations: List[LabelPositionLocationDAO] = field(default_factory=[])
     deleted: bool = field(default=False)
@@ -42,20 +151,22 @@ class LabelPositionDAO(DAOAbstract):
 
 
 def generate_label_position_dao(
-    encounter_id: str or ObjectId,
-    label_id: str or ObjectId,
-    service: str,
-    locations: List[dict] = None,
-    deleted: bool = False,
-    is_valid: str = None,
-    boundary: str = None,
-    time_stamp: datetime = datetime.utcnow(),
-    _id: str or ObjectId = None,
+        medical_record_id: str or ObjectId,
+        encounter_id: str or ObjectId,
+        label_id: str or ObjectId,
+        service: str,
+        locations: List[dict] = None,
+        deleted: bool = False,
+        is_valid: str = None,
+        boundary: str = None,
+        time_stamp: datetime = datetime.utcnow(),
+        _id: str or ObjectId = None,
 ) -> LabelPositionDAO:
     """Generate an instance of a LabelPosition data class"""
     if not locations:
         locations = []
     return LabelPositionDAO(
+        medical_record_id=ObjectId(medical_record_id),
         encounter_id=ObjectId(encounter_id),
         label_id=ObjectId(label_id),
         service=service,
@@ -69,10 +180,10 @@ def generate_label_position_dao(
 
 
 def generate_label_position_location_dao(
-    page_id: str or ObjectId,
-    start_idx: int,
-    end_idx: int,
-    **kwargs
+        page_id: str or ObjectId,
+        start_idx: int,
+        end_idx: int,
+        **kwargs
 ) -> LabelPositionLocationDAO:
     """Generate an instance of a LabelPositionLocation data class"""
     return LabelPositionLocationDAO(
@@ -84,12 +195,15 @@ def generate_label_position_location_dao(
 
 
 def get_label_positions_dao(
-    encounter_id: str,
-    label_id: str or ObjectId = None,
-    service: str = None,
-    is_valid: str = None,
-    deleted: bool = None,
-    boundary: bool = None
+        encounter_id: str,
+        label_id: str or ObjectId = None,
+        service: str = None,
+        is_valid: str = None,
+        deleted: bool = None,
+        boundary: bool = None,
+        exclude_boundary: bool = None,
+        include_label_name: bool = False,
+        label_name: str = None
 ) -> List[dict]:
     """
     Get label_positions from the Encounter collection by id.
@@ -100,6 +214,10 @@ def get_label_positions_dao(
         boundary: if true only grabbing boundary positions
         label_id: if true filtering on label_id
         deleted: if true filtering on deleted
+        boundary: if true filtering on boundaries
+        exclude_boundary: if true filter out boundaries
+        include_label_name: bool (default False) (whether to include mapped label name)
+        label_name: if true filtering on label_id (Note: only valid search if include_label_name set to True)
     Returns:
         List[dict]
     """
@@ -112,27 +230,37 @@ def get_label_positions_dao(
         if service:
             db_filter[lp_const.SERVICE] = service
         if is_valid:
-            db_filter[lp_const.IS_VALID] = is_valid
+            if is_valid == lp_const.INVALID:
+                db_filter[lp_const.IS_VALID] = {"$eq": lp_const.INVALID}
+            else:
+                db_filter[lp_const.IS_VALID] = {"$ne": lp_const.INVALID}
         if deleted:
             db_filter[lp_const.DELETED] = deleted
         if boundary:
-            db_filter[lp_const.BOUNDARY] = {'$in':[lp_const.BOUNDARY_START,lp_const.BOUNDARY_END]}
-        # db query
-        label_positions_raw = db[lp_const.LABEL_POSITIONS_COLLECTION].find(db_filter)
-        # map to dict object
-        return [asdict(generate_label_position_dao(**label_position_raw)) for label_position_raw in label_positions_raw]
+            db_filter[lp_const.BOUNDARY] = {'$in': [lp_const.BOUNDARY_START, lp_const.BOUNDARY_END]}
+        if exclude_boundary:
+            db_filter[lp_const.BOUNDARY] = {'$nin': [lp_const.BOUNDARY_START, lp_const.BOUNDARY_END]}
+        # db pipeline
+        pipeline = [{'$match': db_filter}]
+        if include_label_name:
+            pipeline.extend(pipe_get_label_name())
+        if label_name:
+            pipeline.append({'$match': {lp_const.LABEL_NAME: label_name}})
+        label_positions_raw = db[lp_const.LABEL_POSITION_COLLECTION].aggregate(pipeline)
+        return [dict(label_position_raw) for label_position_raw in label_positions_raw]
     except Exception as error:
         label_position_v2_logger.exception(error)
         raise Exception(error)
 
 
 def get_label_positions_by_medical_record_id_dao(
-    medical_record_id: str,
-    label_id: str = None,
-    service: str = None,
-    is_valid: str = None,
-    deleted: bool = None,
-    boundary: bool = None
+        medical_record_id: str,
+        label_id: str = None,
+        service: str = None,
+        is_valid: str = None,
+        deleted: bool = None,
+        boundary: bool = None,
+        include_label_name: bool = False
 ) -> List[dict]:
     """
     Gets labels pertaining to medical record ID with additional optional filters
@@ -143,50 +271,130 @@ def get_label_positions_by_medical_record_id_dao(
         boundary: if true only grabbing boundary positions
         label_id: if true filtering on label_id
         deleted: if true filtering on deleted
+        boundary: if true filtering on boundaries
+        include_label_name: bool (default False) (whether to include mapped label name)
     Returns:
         List[dict]
     """
     try:
-        # initial required filter encounter_id
-        mr_filter = {lp_const.MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
-        # adding additional optional filters if specified
-        lp_filter = {}
+        # initial required filter medical_record_id
+        db_filter = {lp_const.MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
         if label_id:
-            lp_filter[lp_const.LABEL_ID] = ObjectId(label_id)
+            db_filter[lp_const.LABEL_ID] = ObjectId(label_id)
         if service:
-            lp_filter[lp_const.SERVICE] = service
+            db_filter[lp_const.SERVICE] = service
         if is_valid:
-            lp_filter[lp_const.IS_VALID] = is_valid
+            if is_valid == lp_const.INVALID:
+                db_filter[lp_const.IS_VALID] = {"$eq": lp_const.INVALID}
+            else:
+                db_filter[lp_const.IS_VALID] = {"$ne": lp_const.INVALID}
         if deleted:
-            lp_filter[lp_const.DELETED] = deleted
+            db_filter[lp_const.DELETED] = deleted
         if boundary:
-            lp_filter[lp_const.BOUNDARY] = {'$in':[lp_const.BOUNDARY_START,lp_const.BOUNDARY_END]}
-        # get encounter_ids for medical record
-        encounter_ids_for_mr = db[lp_const.ENCOUNTER_COLLECTION].find(mr_filter).distinct(wfms_const.MONGO_ID)
-        # use encounter_ids_for_mr to get associated labels
-        lp_filter[lp_const.ENCOUNTER_ID] = {'$in':encounter_ids_for_mr}
-        label_positions_raw = db[lp_const.LABEL_POSITIONS_COLLECTION].find(lp_filter)
-        # map to dict object
-        return [asdict(generate_label_position_dao(**label_position_raw)) for label_position_raw in label_positions_raw]
+            db_filter[lp_const.BOUNDARY] = {'$in': [lp_const.BOUNDARY_START, lp_const.BOUNDARY_END]}
+        # db pipeline
+        pipeline = [{'$match': db_filter}]
+        if include_label_name:
+            pipeline.extend(pipe_get_label_name())
+        label_positions_raw = db[lp_const.LABEL_POSITION_COLLECTION].aggregate(pipeline)
+        return [dict(label_position_raw) for label_position_raw in label_positions_raw]
+    except Exception as error:
+        label_position_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_annotations_by_encounter_id_dao(
+        encounter_id: str,
+        service: str = None,
+) -> dict:
+    """
+    Get annotations from the Encounter collection by id.
+    Note annotation is unwrapping of all valid label locations and takes
+    the first non-deleted label location
+    Args:
+        encounter_id: Encounter id
+        service: to filter on service (either 'icd' or 'vr')
+    Returns:
+        dict
+    """
+    try:
+        # initial required filter encounter_id
+        db_filter = {
+            lp_const.ENCOUNTER_ID: ObjectId(encounter_id),
+            lp_const.IS_VALID: {
+                "$ne": lp_const.INVALID,
+            }
+        }
+        if service is not None:
+            db_filter[lp_const.SERVICE] = service
+        # db pipeline
+        pipeline = [{'$match': db_filter}]
+        pipeline.extend(pipe_get_label_name())
+        pipeline.extend(pipe_get_annotations_from_label_positions())
+        label_positions_raw = db[lp_const.LABEL_POSITION_COLLECTION].aggregate(pipeline)
+        return list_to_dict(label_positions_raw)
+    except Exception as error:
+        label_position_v2_logger.exception(error)
+        raise Exception(error)
+
+
+def get_annotations_by_medical_record_id_dao(
+        medical_record_id: str,
+        service: str = None,
+        boundaries_only: bool = False
+) -> dict:
+    """
+    Get annotations for the medical record id.
+    Note annotation is unwrapping of all valid label locations and takes
+    the first non-deleted label location
+    Args:
+        medical_record_id: MR id
+        service: to filter on service (either 'icd' or 'vr')
+        boundaries_only: whether to only include boundary label positions
+    Returns:
+        dict
+    """
+    try:
+        # initial required filter medical_record_id
+        db_filter = {
+            lp_const.MEDICAL_RECORD_ID: ObjectId(medical_record_id),
+            lp_const.IS_VALID: {
+                "$ne": lp_const.INVALID,
+            }
+        }
+        # optional filters of service and boundary
+        if service is not None:
+            db_filter[lp_const.SERVICE] = service
+        if boundaries_only:
+            db_filter[lp_const.BOUNDARY] = {'$in': [lp_const.BOUNDARY_START, lp_const.BOUNDARY_END]}
+        pipeline = [{'$match': db_filter}]
+        # get label names
+        pipeline.extend(pipe_get_label_name())
+        # map to annotations
+        pipeline.extend(pipe_get_annotations_from_label_positions())
+        label_positions_raw = db[lp_const.LABEL_POSITION_COLLECTION].aggregate(pipeline)
+        return list_to_dict(label_positions_raw)
     except Exception as error:
         label_position_v2_logger.exception(error)
         raise Exception(error)
 
 
 def add_label_position_dao(
-    encounter_id: str,
-    label_id: str,
-    service: str,
-    locations: List[dict] = None,
-    is_valid: str = None,
-    deleted: bool = None,
-    boundary: str = None,
-    time_stamp: datetime = datetime.utcnow(),
-    _id: str or ObjectId = None
+        medical_record_id: str,
+        encounter_id: str,
+        label_id: str,
+        service: str,
+        locations: List[dict] = None,
+        is_valid: str = None,
+        deleted: bool = None,
+        boundary: str = None,
+        time_stamp: datetime = datetime.utcnow(),
+        _id: str or ObjectId = None
 ) -> str:
     """
     Add LabelPosition to the label_position collection
     Args:
+        medical_record_id: Medical Record id
         encounter_id: Encounter id
         label_id: MedicalRecord id
         service: service type (either 'vr' or 'icd'
@@ -201,6 +409,7 @@ def add_label_position_dao(
     """
     try:
         label_position_raw = generate_label_position_dao(
+            medical_record_id=medical_record_id,
             encounter_id=encounter_id,
             label_id=label_id,
             service=service,
@@ -210,7 +419,7 @@ def add_label_position_dao(
             boundary=boundary,
             time_stamp=time_stamp
         ).as_dao_dic()
-        label_position_entry = db[lp_const.LABEL_POSITIONS_COLLECTION].insert_one(label_position_raw)
+        label_position_entry = db[lp_const.LABEL_POSITION_COLLECTION].insert_one(label_position_raw)
         return str(label_position_entry.inserted_id)
     except Exception as error:
         label_position_v2_logger.exception(error)
@@ -218,7 +427,7 @@ def add_label_position_dao(
 
 
 def update_label_position_dao(
-    label_position: dict
+        label_position: dict
 ) -> str or None:
     """
     Update LabelPosition document in the label_position collection
@@ -230,14 +439,14 @@ def update_label_position_dao(
     try:
         label_position_dao = generate_label_position_dao(**label_position)
         db_filter = {MONGO_ID: label_position_dao.__getattribute__(MONGO_ID)}
-        raw_label_position = db[lp_const.LABEL_POSITIONS_COLLECTION]\
+        raw_label_position = db[lp_const.LABEL_POSITION_COLLECTION] \
             .update_one(
-                db_filter,
-                {
-                    "$set": label_position_dao.as_dao_dic()
-                },
-                upsert=True,
-            )
+            db_filter,
+            {
+                "$set": label_position_dao.as_dao_dic()
+            },
+            upsert=True,
+        )
         if raw_label_position.matched_count > 0:
             return str(label_position_dao._id)
         return None

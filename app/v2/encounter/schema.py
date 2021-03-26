@@ -16,6 +16,7 @@ class LabelLocation(CamelCaseSchema):
     end_idx = fields.Int(required=True)
     value = fields.Str(required=False, allow_none=True)
     deleted = fields.Boolean(default=False)
+    color = fields.Str(deleted=None)
 
 
 class Label(CamelCaseSchema):
@@ -24,6 +25,12 @@ class Label(CamelCaseSchema):
     locations = fields.List(fields.Nested(LabelLocation), required=True)
     is_valid = fields.Str(default=None)
     deleted = fields.Boolean(default=False)
+
+
+class CreateLabelRequest(Label):
+    """Encounter Label Schema"""
+    label_id = fields.Str()
+    label_name = fields.Str()
 
 
 class Attestation(CamelCaseSchema):
@@ -69,12 +76,7 @@ class Encounter(CamelCaseSchema):
     """Encounter Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
-    positions = fields.Nested(Position, required=True)
     is_valid = fields.Str(default=None)
-    vr_recognition_labels = fields.List(fields.Nested(Label))
-    vr_attestations = fields.List(fields.Nested(Attestation))
-    icd_recognition_labels = fields.List(fields.Nested(Label))
-    icd_attestations = fields.List(fields.Nested(Attestation))
     state_id = fields.Str(required=False)
     vr_details = fields.Nested(VRDetails, required=False)
     vr_report = fields.Nested(VRDetails, required=False)
@@ -102,7 +104,7 @@ class APIAddEncounterRequestSchema(CamelCaseSchema):
     """Schema used to validate a create encounter request"""
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
     confidence_score = fields.Float(required=False)
-    vr_recognition_labels = fields.List(fields.Nested(Label), required=True)
+    vr_recognition_labels = fields.List(fields.Nested(CreateLabelRequest), required=True)
 
 
 class APIIsEncounterValidRequestSchema(CamelCaseSchema):
@@ -112,7 +114,7 @@ class APIIsEncounterValidRequestSchema(CamelCaseSchema):
 
 class APIIsEncounterLabelValidRequestSchema(CamelCaseSchema):
     """Schema used to validate an encounter label valid request"""
-    label_id = fields.Str()
+    label_id = fields.Str(allow_none=True)
     is_valid = fields.Str()
 
 
@@ -132,7 +134,7 @@ class APIUpdateEncounterResponseSchema(CamelCaseSchema):
 class APIUpdateEncounterLabelRequestSchema(CamelCaseSchema):
     """Update Encounter Label Request Schema"""
     service = fields.Str(required=True)
-    labels = fields.List(fields.Nested(Label))
+    labels = fields.List(fields.Nested(CreateLabelRequest))
 
 
 class APIUpdateEncounterLabelResponseSchema(CamelCaseSchema):

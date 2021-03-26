@@ -34,18 +34,18 @@ class TestICDModelMappingApi(unittest.TestCase):
     @parameterized.expand([
         (False, {}),
         (False, {'year':'2016'}),
-        (True, {'year':'2016','icdCode':'A0101'}),
-        (True, {'year':'2016','description':'Typhoid fever with heart involvement'}),
+        (True, {'year':'2021','icdCode':'A0101'}),
+        (True, {'year':'2021','description':'Typhoid fever with heart involvement'}),
         # (True, {'year': '2016', 'Id': '60283a0f279d726ca26b5411'}), TODO: (ticket #26289) need to get actual ID
-        (True, {'year':'2016','icdCode':'A0104','description':'Typhoid arthritis'}),
+        (True, {'year':'2021','icdCode':'A0104','description':'Typhoid arthritis'}),
         # (True, {'year':'2016','icdCode':'A0104','description':'Typhoid arthritis','Id':'60283a0f279d726ca26b5411'}), TODO: (ticket #26289) need to get actual ID
         (False, {'year':'2017','description':'Not Typhoid'}),
     ])
-    def test_get_icd_model_mappings(self,ok_resp, query):
+    def test_get_icd_model_mappings(self, ok_resp, query):
         # assert expected status code...note: tied to data in dev database (need to update)
         # note api searches by id or year and icd code or year and description
         path = test_const.ICD_MODEL_MAPPING_PATHS['get_icd_model_mappings']
-        resp = requests.get(url=test_const.HOST_SERVER+path,data=query,headers=self.user_auth)
+        resp = requests.get(url=test_const.HOST_SERVER+path, data=query, headers=self.user_auth)
         if ok_resp:
             self.assertEqual(200,resp.status_code)
             self.assertIsNotNone(resp.json()['Id'])

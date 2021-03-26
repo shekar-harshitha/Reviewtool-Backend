@@ -155,8 +155,8 @@ def add_or_update_encounter_status(
     from workflow.models import validate_workflow_id
     from v2.encounter.service import get_encounter_by_id
     from workflow.models import workflow_id_from_workflow_collection
-    from v2.reporting.service import (
-        update_report_status_for_encounter, delete_encounter_report_entry)
+    from v2.reporting.service import delete_encounter_report_entry
+    from v2.reporting.service import create_encounter_patient_report_entry
 
     valid_work_flow_id = (
         str(workflow_id)
@@ -192,17 +192,10 @@ def add_or_update_encounter_status(
     deleted_id = str(workflow_id_from_workflow_collection("Deleted")["_id"])
     complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
 
-    label_by_id = {
-        in_progress_workflow_id: "In Progress",
-        complete_id: "Complete",
-    }
     if valid_work_flow_id == deleted_id:
         delete_encounter_report_entry(encounter._id)
-    elif valid_work_flow_id in label_by_id and service != "vr":
-        vr_output_id, icd_output_ids = update_report_status_for_encounter(
-            encounter._id,
-            label_by_id[valid_work_flow_id]
-        )
+    elif valid_work_flow_id in in_progress_workflow_id and service != "vr":
+        create_encounter_patient_report_entry(encounter._id)
 
     return asdict(encounter_status)
 

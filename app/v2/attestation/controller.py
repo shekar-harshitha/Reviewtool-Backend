@@ -21,7 +21,8 @@ from v2.attestation.schema import (
 from v2.attestation.service import (
     create_attestation,
     get_attestation_by_id,
-    create_missing_entity_attestation, get_attestation_by_entity_id
+    create_soft_reject_attestation,
+    get_attestation_by_entity_id
 )
 
 attestation = Blueprint(ATTESTATION_V2, __name__)
@@ -162,7 +163,7 @@ def post_escalation_attestation() -> Response:
     request_schema = APICreateMissingEntityAttestationRequest()
     response_schema = APIListOfAttestationIDsResponse()
     validated_request = request_schema.load(request.json)
-    response = create_missing_entity_attestation(**validated_request)
+    response = create_soft_reject_attestation(**validated_request)
     attestation_envelope = {ATTESTATION: [response]}
     validated_response = response_schema.dump(attestation_envelope)
     return make_response(validated_response, 200)

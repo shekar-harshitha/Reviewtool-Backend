@@ -11,7 +11,7 @@ from dapr.service import invoke_microservice_to_extract_icd_labels
 from manage import admin_required
 from v2.encounter.constants import ENCOUNTERS, ENCOUNTER_V2, LABEL
 from v2.encounter.schema import (
-    APIAddEncounterRequestSchema, APIIsEncounterLabelValidRequestSchema, 
+    APIAddEncounterRequestSchema, APIIsEncounterLabelValidRequestSchema,
     APIIsEncounterValidRequestSchema, ListOfEncounters, Encounter,
     APIUpdateEncounterResponseSchema, APIUpdateEncounterLabelRequestSchema,
     APIUpdateEncounterLabelResponseSchema, EncounterLocationResponse,
@@ -23,7 +23,7 @@ from v2.encounter.service import (
     create_encounter, get_encounters_by_medical_record_id, update_encounter_validation,
     get_encounter_by_id, update_encounter_labels, get_label_data_by_encounter_id,
     delete_icd_label_on_encounter, update_icd_label_on_encounter, add_icd_label_on_encounter,
-    delete_icd_label_location_on_encounter, get_position_by_encounter_id
+    delete_icd_label_location_on_encounter
 )
 from v2.ocr.constants import PAGES
 from v2.ocr.schema import ListOfOCRPageSchema
@@ -61,7 +61,14 @@ def add_encounter() -> Response:
     request_schema = APIAddEncounterRequestSchema()
     response_schema = Encounter()
     validated_request = request_schema.load(request.json)
-    response_dict = create_encounter(**validated_request)
+    medical_record_id = validated_request.get("medical_record_id")
+    confidence_score = validated_request.get("confidence_score")
+    label_positions = validated_request.get("vr_recognition_labels")
+    response_dict = create_encounter(
+        medical_record_id=medical_record_id,
+        confidence_score=confidence_score,
+        label_positions=label_positions
+    )
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
 
@@ -273,9 +280,15 @@ def delete_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     delete:
         tags:
             - Encounter-icd-v2
+        deprecated: true
         description: Delete icd label on Encounter.
         parameters:
             - name: encounter_id
+              in: path
+              required: true
+              schema:
+                type: string
+            - name: label_id
               in: path
               required: true
               schema:
@@ -324,6 +337,7 @@ def put_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     put:
         tags:
             - Encounter-icd-v2
+        deprecated: true
         description: Update icd label on Encounter.
         parameters:
             - name: encounter_id
@@ -364,6 +378,7 @@ def post_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     post:
         tags:
             - Encounter-icd-v2
+        deprecated: true
         description: create icd label on Encounter.
         parameters:
             - name: encounter_id

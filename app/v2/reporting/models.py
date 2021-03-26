@@ -430,7 +430,8 @@ def update_vr_report_entry_dao(
             db_filter,
             {
                 "$set": report_entry.as_dao_dic()
-            }
+            },
+
         )
         if raw_encounters.matched_count > 0:
             return str(raw_entry["_id"])

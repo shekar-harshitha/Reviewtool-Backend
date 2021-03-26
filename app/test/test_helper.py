@@ -1,4 +1,6 @@
 from datetime import timedelta
+
+from bson import ObjectId
 from flask_jwt_extended import create_access_token
 from pymongo import MongoClient
 import requests
@@ -8,6 +10,7 @@ from manage import bcrypt
 import authentication.constants as auth_const
 import jwt
 from config import Config
+from v2.label.service import Label, generate_label
 sut_config = Config()
 from functools import lru_cache
 import random
@@ -103,6 +106,13 @@ def random_data_gen(data_type, **kwargs):
     elif data_type == dict:
         length = 10
         return {random.choice(string.ascii_uppercase):random.choice(string.ascii_lowercase) for _ in range(length)}
+    elif data_type == Label:
+        return generate_label(
+            label_id=str(ObjectId()),
+            locations=[],
+            deleted=False if random.randint(1,2) == 1 else True,
+            is_valid='yes' if random.randint(1,2) == 1 else 'no'
+        )
 
 
 

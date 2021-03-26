@@ -20,6 +20,7 @@ from v2.batch_status.schema import (
 from v2.batch_status.service import (
     add_or_update_batch_status, get_batch_status_by_batch_id
 )
+from v2.label_position.service import get_labels_positions_boundary
 from v2.medical_record.schema import (
     APIAddMedicalRecordRequestSchema,
     APIUpdateMedicalRecordRequestSchema,
@@ -51,13 +52,8 @@ from v2.encounter.schema import (
 )
 from v2.encounter.service import (
     create_encounter,
-    get_encounters_by_medical_record_id,
-    update_encounter_validation,
-    get_encounter_by_id,
     update_encounter_labels,
-    get_position_by_encounter_id
 )
-
 from v2.medical_record_status.schema import APIUpdateMedicalRecordStatusRequestSchema, \
     APIUpdateMedicalRecordStatusResponseSchema
 from v2.medical_record_status.service import (
@@ -320,7 +316,11 @@ def dapr_create_encounter() -> Response:
     request_schema = APIAddEncounterRequestSchema()
     response_schema = Encounter()
     validated_request = request_schema.load(encounter)
-    response_dict = create_encounter(**validated_request)
+    response_dict = create_encounter(
+        medical_record_id=validated_request.get('medical_record_id'),
+        confidence_score=validated_request.get('confidence_score'),
+        label_positions=validated_request.get('vr_recognition_labels')
+    )
     validated_response = response_schema.dump(response_dict)
     if perform_icd_extraction:
         if last_encounter:
@@ -533,6 +533,6 @@ def dapr_get_encounter_boundaries_by_id_request(encounter_id: str):
     """
     print("Dapr request to get encounter boundaries by encounter id \"{}\"".format(encounter_id), flush=True)
     response_schema = Position()
-    position = get_position_by_encounter_id(encounter_id)
+    position = get_labels_positions_boundary(encounter_id, map_to_labels=True)
     validated_request = response_schema.dump(position)
     return make_response(validated_request, 200)

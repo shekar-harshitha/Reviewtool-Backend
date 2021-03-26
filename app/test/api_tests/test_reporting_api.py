@@ -90,14 +90,6 @@ class TestReportingApi(unittest.TestCase):
         self.assertEqual(str(db_report['batch_id']), str(self.mock_data.batch_id))
 
 
-    def test_create_encounter_vr_report_entry_fails_on_duplicate(self):
-        self.mock_data = resetMockData(self.mongodb_client)
-        encounter_id = self.mock_data.encounter_ids[0]
-        path = test_const.REPORTING_PATHS['create_encounter_vr_report'].replace('<encounter_id>',str(encounter_id))
-        resp = requests.post(url=test_const.HOST_SERVER+path,headers=self.user_auth)
-        self.assertEqual(500,resp.status_code)
-
-
     def test_save_encounter_vr_report_update_entry(self):
         self.mock_data = resetMockData(self.mongodb_client)
         encounter_id = self.mock_data.encounter_ids[0]
@@ -123,15 +115,17 @@ class TestReportingApi(unittest.TestCase):
 
     def test_create_encounter_icd_report_entry(self):
         self.mock_data = resetMockData(self.mongodb_client)
-        encounter_id = self.mock_data.encounter_ids[-1]
+        encounter_id = self.mock_data.encounter_ids[0]
         path = test_const.REPORTING_PATHS['create_encounter_icd_report'].replace('<encounter_id>',str(encounter_id))
         resp = requests.post(url=test_const.HOST_SERVER+path,headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
         # assert against saved encounter in database
-        db_reports = list(self.mongodb_client[test_const.COLLECTIONS['reporting_icd']].find({'encounter_id':encounter_id}))
-        encounter = self.mongodb_client[test_const.COLLECTIONS['encounters']].find_one({'_id':encounter_id})
+        db_reports = list(self.mongodb_client[test_const.COLLECTIONS['reporting_icd']].find(
+            {'encounter_id':encounter_id}))
+        icd_labels = list(self.mongodb_client[test_const.COLLECTIONS['label_position']].find(
+            {'encounter_id':encounter_id, 'service': 'icd'}))
         # assert report created for each encounter
-        self.assertEqual(len(encounter['icd_recognition_labels']), len(db_reports))
+        self.assertEqual(len(icd_labels), len(db_reports))
         first_report = db_reports[0]
         self.assertEqual(str(first_report['medical_record_id']), str(self.mock_data.encounter_mr_id))
         self.assertEqual(str(first_report['batch_id']), str(self.mock_data.batch_id))

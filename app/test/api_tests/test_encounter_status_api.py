@@ -43,15 +43,15 @@ class TestEncounterStatusApi(unittest.TestCase):
         ('Deleted'),
         ('Complete'),
     ])
-    def test_update_encounter_status(self,label):
+    def test_update_encounter_status(self, label):
         entity_id = self.mock_data.encounter_ids[0]
-        workflow_id = self.mongodb_client['workflows'].find_one({'label':label})['_id']
-        update = {'entityId':str(entity_id),'workflowId':str(workflow_id)}
+        workflow_id = self.mongodb_client['workflows'].find_one({'label': label})['_id']
+        update = {'entityId': str(entity_id), 'workflowId': str(workflow_id), 'service': 'vr'}
         path = test_const.ENCOUNTER_STATUS_PATHS['update_encounter_status']
-        resp = requests.put(url=test_const.HOST_SERVER+path,json=update,headers=self.user_auth)
-        self.assertEqual(200,resp.status_code)
-        encounter_status = self.mongodb_client[self.encounter_status_collection].find_one({'encounter_id':entity_id})
-        self.assertEqual(str(encounter_status['state_history'][-1]['state']),str(workflow_id))
+        resp = requests.put(url=test_const.HOST_SERVER+path, json=update, headers=self.user_auth)
+        self.assertEqual(200, resp.status_code)
+        encounter_status = self.mongodb_client[self.encounter_status_collection].find_one({'encounter_id': entity_id})
+        self.assertEqual(str(encounter_status['state_history'][-1]['state']), str(workflow_id))
 
 
     @classmethod

@@ -13,10 +13,7 @@ import mongomock
 from unittest.mock import patch, Mock, call
 
 from v2.encounter.models import (
-    generate_position,
-    PositionDAO,
     generate_encounter,
-    AttestationDAO,
     EncounterDAO,
     add_encounter,
     get_encounter_dao_by_id,
@@ -39,7 +36,7 @@ mongodb_client = mongomock.MongoClient().db
 
 
 @patch('v2.encounter.models.db',mongodb_client)
-class TestAuthenticationApi(unittest.TestCase):
+class TestEncounterModels(unittest.TestCase):
 
     log = BaseLogger("Authentication Models Tests")
     users_collection = tc.COLLECTIONS['users']
@@ -63,68 +60,19 @@ class TestAuthenticationApi(unittest.TestCase):
             deleted=False,
             is_valid=True
         )
-        cls.mock_position_dao = PositionDAO(
-            start_page=cls.mock_label_dao,
-            end_page=cls.mock_label_dao
-        )
-        cls.mock_attestation_dao = AttestationDAO(
-            user_id=cls.mock_data.qa_admin_user['_id'],
-            phase='testing',
-            entity_id=cls.mock_data.mr_ids[0],
-            type='unit',
-            encounter_ids=[],
-            comment='nothing to say',
-            reason='NA'
-        )
         cls.mock_encounter_dao = EncounterDAO(
             medical_record_id=cls.mock_data.mr_ids[0],
-            positions=cls.mock_position_dao,
             is_valid='yes',
-            vr_recognition_labels=[cls.mock_label_dao],
-            vr_attestations=[cls.mock_attestation_dao],
-            icd_recognition_labels=[cls.mock_label_dao],
-            icd_attestations=[cls.mock_attestation_dao],
             confidence_score=1.0
         )
         cls.mock_encounter_dao = EncounterDAO(
             medical_record_id=ObjectId(),
-            positions=cls.mock_position_dao,
             is_valid='yes',
-            vr_recognition_labels=[],
-            vr_attestations=[],
-            icd_recognition_labels=[],
-            icd_attestations=[],
             confidence_score=1.0
         )
 
 
-    @patch("v2.encounter.models.generate_label")
-    def test_generate_position(self, mock_generate_label):
-        """
-        testing we can generate a position successfully
-        """
-        expected_label = self.mock_label_dao
-        mock_generate_label.return_value = expected_label
-        start_page_arg = {'deleted':True,'is_valid':False}
-        end_page_arg = {'deleted':False,'is_valid':True}
-        position_resp = generate_position(start_page=start_page_arg,end_page=end_page_arg)
-        mock_generate_label.assert_has_calls([call(**start_page_arg),call(**end_page_arg)])
-        self.assertDictEqual(asdict(position_resp.start_page),asdict(expected_label))
-        self.assertDictEqual(asdict(position_resp.end_page),asdict(expected_label))
-
-
-    @parameterized.expand([
-        #vr_recognition_labels, vr_attestations, icd_recognition_labels, icd_attestations
-        (None,None,None,None),
-        ([{}],[{}],[{}],[{}],)
-    ])
-    @patch('v2.encounter.models.generate_attestation_dao')
-    @patch('v2.encounter.models.generate_label')
-    @patch('v2.encounter.models.generate_position')
-    def test_generate_encounter(self,
-        vr_recognition_labels,vr_attestations,icd_recognition_labels,icd_attestations,
-        mock_generate_position,mock_generate_label,mock_generate_attestation_dao
-    ):
+    def test_generate_encounter(self):
         """
         Arrange: setup all mocks and create expected encounter (as well as parameterizing test)
         Act: invoke generate_encounter
@@ -135,19 +83,11 @@ class TestAuthenticationApi(unittest.TestCase):
         positions = {'start':1,'end':2}
         confidence_score = 1.0
         is_valid = 'yes'
-        mock_generate_position.return_value = self.mock_position_dao
-        mock_generate_label.return_value = self.mock_label_dao
-        mock_generate_attestation_dao.return_value = self.mock_attestation_dao
         expected_encounter = EncounterDAO(
             medical_record_id=ObjectId(medical_record_id),
-            positions=self.mock_position_dao,
             is_valid=is_valid,
-            vr_recognition_labels=[] if vr_recognition_labels is None else [self.mock_label_dao],
-            vr_attestations=[] if vr_attestations is None else [self.mock_attestation_dao],
-            icd_recognition_labels=[] if icd_recognition_labels is None else [self.mock_label_dao],
-            icd_attestations=[] if icd_attestations is None else [self.mock_attestation_dao],
             confidence_score=confidence_score,
-            _id=1
+            _id=-1
         )
         # act
         encounter_resp = generate_encounter(
@@ -155,23 +95,11 @@ class TestAuthenticationApi(unittest.TestCase):
             positions=positions,
             confidence_score=confidence_score,
             is_valid=is_valid,
-            vr_recognition_labels=vr_recognition_labels,
-            vr_attestations=vr_attestations,
-            icd_recognition_labels=icd_recognition_labels,
-            icd_attestations=icd_attestations,
-            id=1
         )
         # assert
-        self.assertEqual(mock_generate_position.call_count,1)
-        self.assertEqual(mock_generate_label.call_count,
-            (0 if vr_recognition_labels is None else len(vr_recognition_labels)) +
-            (0 if icd_recognition_labels is None else len(icd_recognition_labels)))
-        self.assertEqual(mock_generate_attestation_dao.call_count,
-            (0 if vr_attestations is None else len(vr_attestations)) +
-            (0 if icd_attestations is None else len(icd_attestations)))
         expected_encounter = asdict(expected_encounter)
         actual_encounter = asdict(encounter_resp)
-        # self.assertDictEqual(expected_encounter,actual_encounter)
+        self.assertDictEqual(expected_encounter,actual_encounter)
 
 
     @patch('v2.encounter.models.generate_encounter')
@@ -185,28 +113,19 @@ class TestAuthenticationApi(unittest.TestCase):
         mock_generate_encounter.return_value = self.mock_encounter_dao
         medical_record_id = str(ObjectId())
         confidence_score = .123
-        encounter_start_page = encounter_end_page = {}
-        vr_recognition_labels = [{}]
         # act
         inserted_id = add_encounter(
             medical_record_id=medical_record_id,
             confidence_score=confidence_score,
-            encounter_start_page=encounter_start_page,
-            encounter_end_page=encounter_end_page,
-            vr_recognition_labels=vr_recognition_labels
         )
         # assert
         mock_generate_encounter.assert_called_with(
             medical_record_id,
-            {
-                mut_const.START_PAGE:encounter_start_page,
-                mut_const.END_PAGE:encounter_end_page
-            },
-            vr_recognition_labels,
             confidence_score
         )
         self.assertIsNotNone(
-            mongodb_client[sut_const.ENCOUNTER_COLLECTION].find_one({'_id':ObjectId(inserted_id)}))
+            mongodb_client[sut_const.ENCOUNTER_COLLECTION].find_one({'_id':ObjectId(inserted_id)})
+        )
 
 
     @patch('v2.encounter.models.generate_encounter')
@@ -220,16 +139,11 @@ class TestAuthenticationApi(unittest.TestCase):
         mock_generate_encounter.return_value = {}
         medical_record_id = str(ObjectId())
         confidence_score = .123
-        encounter_start_page = encounter_end_page = {}
-        vr_recognition_labels = [{}]
         # act & assert
         with self.assertRaises(Exception):
             add_encounter(
                 medical_record_id=medical_record_id,
                 confidence_score=confidence_score,
-                encounter_start_page=encounter_start_page,
-                encounter_end_page=encounter_end_page,
-                vr_recognition_labels=vr_recognition_labels
             )
 
 

@@ -171,3 +171,13 @@ REPORTING_PATHS = {
     'get_batches_for_report':'/v2/reporting/batches',
     'validate_medical_record_for_report': '/v2/reporting/validate-report/<medical_record_id>',
 }
+
+
+LABEL_POSITION_PATHS = {
+    'get_encounter_labels': '/label-position/encounter-labels/<encounter_id>',
+    'get_medical_record_labels': '/label-position/medical-record-labels/<medical_record_id>',
+    'get_encounter_annotations': '/label-position/encounter-annotations/<encounter_id>',
+    'get_medical_record_annotations': '/label-position/medical-record-annotations/<medical_record_id>',
+    'view_next_label_location': '/label-position/view-next-label-location/<encounter_id>/<label_id>',
+    'delete_all_label_locations': '/label-position/delete-all-label-locations/<encounter_id>/<label_id>',
+}

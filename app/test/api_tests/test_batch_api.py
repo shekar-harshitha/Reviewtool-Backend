@@ -120,7 +120,7 @@ class TestBatchApi(unittest.TestCase):
         report_header = report_response.splitlines()[0]
         self.assertEqual(report_header,','.join(expected_header))
         # assert at least one record
-        self.assertGreater(len(report_response.splitlines()),1)
+        self.assertEqual(len(report_response.splitlines()),3)
 
 
     @classmethod

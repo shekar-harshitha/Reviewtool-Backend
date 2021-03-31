@@ -350,7 +350,7 @@ def get_attestation_dao_by_id(_id: str) -> dict:
 def get_attestation_dao_by_meta_data(
     entity_id,
     attestation_type,
-    phase,
+    phase=None,
 ) -> str or None:
     """Get Attestation from Attestation collection by meta data
 
@@ -366,9 +366,10 @@ def get_attestation_dao_by_meta_data(
         entity_object_id = ObjectId(entity_id)
         db_filter = {
             ENTITY_ID: entity_object_id,
-            PHASE: phase,
             TYPE: attestation_type
         }
+        if phase:
+            db_filter[PHASE] = phase,
         raw_attestation = db[
             ATTESTATION_COLLECTION
         ].find_one(db_filter)

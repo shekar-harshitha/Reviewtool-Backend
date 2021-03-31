@@ -24,7 +24,7 @@ from v2.encounter_status.constants import (
 class EncounterStateHistoryDAO:
     """StateHistoryDAO Object"""
     state: ObjectId
-    time_stamp: datetime = field(default=datetime.now())
+    time_stamp: datetime = field(default=datetime.utcnow())
 
 
 @dataclass
@@ -50,7 +50,7 @@ def generate_encounter_state_history_dao(
         StateHistoryDAO
     """
     if time_stamp is None:
-        time_stamp = datetime.now()
+        time_stamp = datetime.utcnow()
 
     return EncounterStateHistoryDAO(
         state=ObjectId(state),

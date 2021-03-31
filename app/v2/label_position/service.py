@@ -39,6 +39,8 @@ class LabelPosition:
     boundary: str = field(default=None)
     time_stamp: datetime = field(default=datetime.utcnow())
     _id: str = field(default=None)
+    description: str = field(default=None)
+    cc: str = field(default=None)
 
 
 @dataclass
@@ -66,6 +68,8 @@ def generate_label_position(
     time_stamp: datetime = datetime.utcnow(),
     _id: str = None,
     label_name: str = None,
+    description: str = None,
+    cc: str = None,
 ) -> LabelPosition or LabelPositionWithName:
     """Generates LabelPositions and nested Locations"""
     if not locations:
@@ -80,6 +84,8 @@ def generate_label_position(
         'deleted': deleted,
         'boundary': boundary,
         'time_stamp': time_stamp,
+        'description': description,
+        'cc': cc,
         '_id': str(_id)
     }
     if label_name is None:

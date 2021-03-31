@@ -53,6 +53,32 @@ pipe_get_label_name = lambda: [
                 'default': ""
             },
         },
+        'description': {
+            '$switch': {
+                'branches': [
+                    {
+                        'case': {'$and': [{'$eq': ['$service', 'vr']}, {'$ne': ['$label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$label_doc.description', 0]}
+                    },
+                    {
+                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$icd_label_doc.description', 0]}
+                    },
+                ],
+                'default': ""
+            },
+        },
+        'cc': {
+            '$switch': {
+                'branches': [
+                    {
+                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$icd_label_doc.cc', 0]}
+                    },
+                ],
+                'default': ""
+            },
+        },
         'medical_record_id': 1,
         'encounter_id': 1,
         'service': 1,
@@ -161,6 +187,7 @@ def generate_label_position_dao(
         boundary: str = None,
         time_stamp: datetime = datetime.utcnow(),
         _id: str or ObjectId = None,
+        **kwargs
 ) -> LabelPositionDAO:
     """Generate an instance of a LabelPosition data class"""
     if not locations:
@@ -389,7 +416,8 @@ def add_label_position_dao(
         deleted: bool = None,
         boundary: str = None,
         time_stamp: datetime = datetime.utcnow(),
-        _id: str or ObjectId = None
+        _id: str or ObjectId = None,
+        **kwargs
 ) -> str:
     """
     Add LabelPosition to the label_position collection
@@ -404,6 +432,7 @@ def add_label_position_dao(
         boundary: str whether 'start' 'end' or neither
         time_stamp: time_stamp added
         _id: in case object ID is provided
+        **kwargs: values added to the entity on the service level. (Should be ignored on the model layer)
     Returns:
         objectId as string (hexadecimal)
     """

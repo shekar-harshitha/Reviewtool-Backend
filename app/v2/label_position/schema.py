@@ -27,6 +27,9 @@ class LabelPositionSchema(CamelCaseSchema):
     deleted = fields.Boolean(default=False)
     boundary = fields.Str(default=None)
     time_stamp = fields.DateTime(default=None)
+    description = fields.Str(default=None)
+    cc = fields.Str(default=None)
+
 
 class LabelPositionsResponse(CamelCaseSchema):
     label_positions = fields.List(fields.Nested(LabelPositionSchema, required=True))

@@ -22,7 +22,7 @@ T = TypeVar('T')
 class BatchStateHistory:
     """BatchStateHistory Object"""
     state: str
-    time_stamp: datetime = field(default=datetime.now())
+    time_stamp: datetime = field(default=datetime.utcnow())
 
 
 @dataclass
@@ -53,7 +53,7 @@ def generate_batch_state_history(
         BatchStateHistory
     """
     if time_stamp is None:
-        time_stamp = datetime.now()
+        time_stamp = datetime.utcnow()
 
     return BatchStateHistory(
         state=str(state),

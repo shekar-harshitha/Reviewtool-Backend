@@ -24,7 +24,7 @@ from v2.batch_status.constants import (
 class BatchStateHistoryDAO:
     """BatchStateHistoryDAO Object"""
     state: ObjectId
-    time_stamp: datetime = field(default=datetime.now())
+    time_stamp: datetime = field(default=datetime.utcnow())
 
 
 @dataclass
@@ -50,7 +50,7 @@ def generate_batch_state_history_dao(
         BatchStateHistoryDAO
     """
     if time_stamp is None:
-        time_stamp = datetime.now()
+        time_stamp = datetime.utcnow()
 
     return BatchStateHistoryDAO(
         state=ObjectId(state),

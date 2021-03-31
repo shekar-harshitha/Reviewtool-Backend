@@ -25,7 +25,7 @@ class StateHistoryDAO:
     """StateHistoryDAO Object"""
     state: ObjectId
     assignee: ObjectId = field(default=None)
-    time_stamp: datetime = field(default=datetime.now())
+    time_stamp: datetime = field(default=datetime.utcnow())
 
 
 @dataclass
@@ -53,7 +53,7 @@ def generate_state_history_dao(
         StateHistoryDAO
     """
     if time_stamp is None:
-        time_stamp = datetime.now()
+        time_stamp = datetime.utcnow()
 
     return StateHistoryDAO(
         state=ObjectId(state),

@@ -22,7 +22,7 @@ T = TypeVar('T')
 class EncounterStateHistory:
     """StateHistoryDAO Object"""
     state: str
-    time_stamp: datetime = field(default=datetime.now())
+    time_stamp: datetime = field(default=datetime.utcnow())
 
 
 @dataclass
@@ -80,7 +80,7 @@ def generate_encounter_state_history(
         EncounterStateHistory
     """
     if time_stamp is None:
-        time_stamp = datetime.now()
+        time_stamp = datetime.utcnow()
 
     return EncounterStateHistory(
         state=str(state),

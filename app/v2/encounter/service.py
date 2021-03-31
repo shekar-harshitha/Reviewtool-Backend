@@ -489,7 +489,7 @@ def update_encounter_labels(
     encounter_id: str,
     service: str,
     labels: list,
-) -> List[str]:
+) -> str:
     """Update Labels for Encounter.
 
     Args:
@@ -566,7 +566,7 @@ def update_encounter_labels(
             upserted_labels.append(new_label)
 
     # return list of upserted label IDs for encounter
-    return [ul._id for ul in upserted_labels]
+    return encounter_id
 
 
 

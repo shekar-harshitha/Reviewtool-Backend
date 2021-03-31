@@ -142,8 +142,9 @@ def create_attestation(
     )
 
     status = None
+    encounters = None
     if attestation_type == 'visit-recognition-validation':
-        attestation_ids = create_visit_recognition_validation_attestation(
+        attestation_ids, encounters = create_visit_recognition_validation_attestation(
             valid_user_id, entity_id, phase)
         if phase == "step-3":
             status = "VR Validation Complete"
@@ -154,13 +155,19 @@ def create_attestation(
             status = "Complete"
 
     if status:
-        update_medical_record_status_by_workflow_status(status, entity_id, valid_user_id)
-
-    if status == "VR Validation Complete":
-        # Start ICD extraction on entity_id {Medical Record Id}
-        icd_extraction_invoked = start_icd_extraction(entity_id)
-        if icd_extraction_invoked == False:
-            update_medical_record_status_by_workflow_status("Complete", entity_id, valid_user_id)
+        if status == "VR Validation Complete":
+            # check valid encounters
+            valid_encounters = [encounter for encounter in encounters if encounter.is_valid != 'no']
+            # Start ICD extraction on entity_id {Medical Record Id} if no encounters complete MR
+            if valid_encounters:
+                icd_extraction_invoked = start_icd_extraction(entity_id, valid_encounters)
+                update_medical_record_status_by_workflow_status(status, entity_id,
+                                                                valid_user_id)
+            else:
+                update_medical_record_status_by_workflow_status("Complete", entity_id,
+                                                                valid_user_id)
+        else:
+            update_medical_record_status_by_workflow_status(status, entity_id, valid_user_id)
 
     return attestation_ids
 
@@ -169,7 +176,7 @@ def create_visit_recognition_validation_attestation(
     user_id: str,
     entity_id: str,
     phase: str,
-) -> (List[str], str):
+) -> (List[str], List[dict]):
     """Create Attestation for VR Validation
 
     Args:
@@ -191,6 +198,7 @@ def create_visit_recognition_validation_attestation(
     )
 
     attestations_ids = []
+    encounters_for_medical_record = []
     if phase == 'step-1':
         # - Validate entity_id belongs to Medical record
         # - Get all encounters for given Medical Record
@@ -204,8 +212,8 @@ def create_visit_recognition_validation_attestation(
         # - Create a `step-1` Attestation for every Encounter, attestation must include.
         #     Encounter_Start and Encounter_End
         for encounter in encounters_for_medical_record:
-            encounter_start_lp = get_label_position(encounter_id=encounter._id, label_name="Encounter_Start", include_label_name=True)
-            encounter_end_lp = get_label_position(encounter_id=encounter._id, label_name="Encounter_End", include_label_name=True)
+            encounter_start_lp = get_label_position(encounter_id=encounter._id, label_id=encounter_start_id)
+            encounter_end_lp = get_label_position(encounter_id=encounter._id, label_id=encounter_end_id)
             encounter_start_label = map_label_position_to_label(encounter_start_lp)
             encounter_end_label = map_label_position_to_label(encounter_end_lp)
             encounters_labels_raw = [asdict(encounter_start_label), asdict(encounter_end_label)]
@@ -273,8 +281,7 @@ def create_visit_recognition_validation_attestation(
             attestation = get_attestation_by_id(attestations_id)
             attestations_ids.append(str(attestation._id))
 
-
-    return attestations_ids
+    return attestations_ids, encounters_for_medical_record
 
 
 def create_final_review_attestation(
@@ -452,52 +459,12 @@ def get_attestation_by_entity_id(
     Returns:
         Attestation
     """
-    attestation_raw = None
-
     # Get all attestation of softReject Type
     if attestation_type == SOFT_REJECT_TYPE:
-        fr_step_two = 'final-review'
-        # Get attestations for vr step one
-        vr_step_one_type = 'visit-recognition-validation-missing-encounter'
-        vr_step_one_attestation = get_attestation_dao_by_meta_data(
+        attestation_raw = get_attestation_dao_by_meta_data(
             entity_id,
-            vr_step_one_type,
-            'step-1'
+            attestation_type,
         )
-
-        # Get attestations for vr step two
-        vr_step_two_type = 'visit-recognition-validation-missing-label'
-        vr_step_two_attestation = get_attestation_dao_by_meta_data(
-            entity_id,
-            vr_step_two_type,
-            'step-2'
-        )
-
-        # Get attestations for vr step one
-        fr_type = 'final-review'
-        fr_step_one_attestation = get_attestation_dao_by_meta_data(
-            entity_id,
-            fr_type,
-            'step-1'
-        )
-
-        # Get attestations for vr step two
-        fr_type = 'final-review'
-        fr_step_two_attestation = get_attestation_dao_by_meta_data(
-            entity_id,
-            fr_type,
-            'step-2'
-        )
-
-        # We only want the most recent attestation in the process.
-        if fr_step_two_attestation:
-            attestation_raw = fr_step_two_attestation
-        elif fr_step_one_attestation:
-            attestation_raw = fr_step_one_attestation
-        elif vr_step_two_attestation:
-            attestation_raw = vr_step_two_attestation
-        elif vr_step_one_attestation:
-            attestation_raw = vr_step_one_attestation
     else:
         attestation_raw = get_attestation_dao_by_meta_data(
             entity_id,

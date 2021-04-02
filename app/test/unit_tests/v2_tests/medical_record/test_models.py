@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime
 
 from bson import ObjectId
 
@@ -42,6 +43,7 @@ class TestMedicalRecordModels(unittest.TestCase):
         cls.mock_medical_record = MedicalRecord(
             _id=cls.mock_data.mr_ids[0],
             medical_record_name=rgen(str),
+            file_name=rgen(str),
             s3_url=rgen(str),
             batch_id=cls.mock_data.batch_id,
             record_content=[],
@@ -51,7 +53,8 @@ class TestMedicalRecordModels(unittest.TestCase):
             error={},
             confidence_score=.99,
             state_id=None,
-            assigned_id=None
+            assigned_id=None,
+            time_stamp=datetime.strptime('20210312','%Y%m%d')
         )
 
 
@@ -78,6 +81,7 @@ class TestMedicalRecordModels(unittest.TestCase):
     @patch('v2.medical_record.models.generate_medical_record_dao')
     def test_update_medical_record_dao(self,mock_generate_medical_record_dao):
         # arrange
+        self.maxDiff=None
         mock_medical_record = self.mock_medical_record
         mock_generate_medical_record_dao.return_value = mock_medical_record
         # act

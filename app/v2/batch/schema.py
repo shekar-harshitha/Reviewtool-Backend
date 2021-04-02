@@ -36,6 +36,7 @@ class Batch(CamelCaseSchema):
         required=True
     )
     metadata = fields.Nested(Metadata,required=False)
+    time_stamp = fields.DateTime(default=None)
     state_id = fields.Str(required=False)
 
 

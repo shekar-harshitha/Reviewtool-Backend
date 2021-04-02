@@ -43,7 +43,7 @@ class TestMedicalRecordApi(unittest.TestCase):
 
 
     def test_get_medical_record(self):
-        sample_mr = self.mongodb_client[self.mr_collection].find_one({'medical_record_name':{'$regex':'^QA__'}})
+        sample_mr = self.mongodb_client[self.mr_collection].find_one({'medical_record_name':{'$regex':'^iQuarticQuality'}})
         path = test_const.MEDICAL_RECORD_PATHS['get_medical_record'].replace('<medical_record_id>',str(sample_mr['_id']))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
@@ -72,7 +72,7 @@ class TestMedicalRecordApi(unittest.TestCase):
 
     def test_update_medical_record(self):
         update = {'comment':'testing medical record update'}
-        sample_mr = self.mongodb_client[self.mr_collection].find_one({'medical_record_name': {'$regex': '^QA__'}})
+        sample_mr = self.mongodb_client[self.mr_collection].find_one({'medical_record_name': {'$regex': '^iQuarticQuality'}})
         sample_mr_id = sample_mr['_id']
         path = test_const.MEDICAL_RECORD_PATHS['get_medical_record'].replace('<medical_record_id>',str(sample_mr_id))
         resp = requests.put(url=test_const.HOST_SERVER + path, json=update, headers=self.user_auth)

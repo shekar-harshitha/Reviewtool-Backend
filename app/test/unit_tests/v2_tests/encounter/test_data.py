@@ -83,3 +83,13 @@ test_strings = [
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
     )
 ]
+
+test_names = [
+    ("Roberts, Mike","Mike Roberts"),
+    ('Joshua Fermin','Joshua Fermin'),
+    ('Dr. Joshua Fermin','Joshua Fermin'),
+    ('Fermin, Joshua MD','Joshua Fermin'),
+    ('Mr Joshua Fermin','Joshua Fermin'),
+    ('Fermin, A, Joshua','Joshua A Fermin'),
+    ('Fermin, Joshua A','Joshua A Fermin'),
+]

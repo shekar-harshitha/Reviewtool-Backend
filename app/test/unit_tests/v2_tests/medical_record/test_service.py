@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import asdict
+from datetime import datetime
 
 from logger import BaseLogger
 import test.constants as tc
@@ -31,7 +32,8 @@ class TestMedicalRecordService(unittest.TestCase):
         cls.log.info("setting up medical record service tests")
         cls.gen_medical_record_args = lambda x: {
             '_id':-1,
-            'medical_record_name':rgen(str),
+            'file_name': rgen(str),
+            'medical_record_name':None,
             's3_url':rgen(str),
             'batch_id':rgen(str),
             'comment':rgen(str),
@@ -46,6 +48,7 @@ class TestMedicalRecordService(unittest.TestCase):
             'year':rgen(str),
             'plan':rgen(str),
             'type':rgen(str),
+            'time_stamp': datetime.strptime('20210312','%Y%m%d')
         }
 
 

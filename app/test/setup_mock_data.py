@@ -271,20 +271,22 @@ def setupMockData(mongodb_client, using_fake=False):
 
 
 def tearDownMockData(mongodb_client):
+    # removal regex
+    removal_tag = '^iQuarticQualityAssurance'
     # remove test data
     deleted_user_ids = [u['_id'] for u in
         mongodb_client[tc.COLLECTIONS['users']].find({'username':{'$in':['qa_coder','qa_admin']}})]
     mongodb_client[tc.COLLECTIONS['users']].delete_many({'username': {'$in': ['qa_coder', 'qa_admin']}})
     # remove batches with specific tag
     deleted_batches_ids = [b['_id'] for b in \
-        mongodb_client[tc.COLLECTIONS['batches']].find({'customer': {'$regex': '^TestingInc'}})]
-    mongodb_client[tc.COLLECTIONS['batches']].delete_many({'customer': {'$regex': '^TestingInc'}})
+        mongodb_client[tc.COLLECTIONS['batches']].find({'batch_name': {'$regex': removal_tag}})]
+    mongodb_client[tc.COLLECTIONS['batches']].delete_many({'batch_name': {'$regex': removal_tag}})
     # remove batch statuses where connected to removed batches
     mongodb_client[tc.COLLECTIONS['batch_status']].delete_many({'batch_id': {'$in': deleted_batches_ids}})
     # remove medical records with specific tag
     deleted_medical_record_ids = [mr['_id'] for mr in \
-        mongodb_client[tc.COLLECTIONS['medical_records']].find({'medical_record_name': {'$regex': '^QA__'}})]
-    mongodb_client[tc.COLLECTIONS['medical_records']].delete_many({'medical_record_name': {'$regex': '^QA__'}})
+        mongodb_client[tc.COLLECTIONS['medical_records']].find({'medical_record_name': {'$regex': removal_tag}})]
+    mongodb_client[tc.COLLECTIONS['medical_records']].delete_many({'medical_record_name': {'$regex': removal_tag}})
     # remove medical records statuses where connected to removed medical records
     mongodb_client[tc.COLLECTIONS['medical_record_status']]\
         .delete_many({'medical_record_id': {'$in': deleted_medical_record_ids}})

@@ -1,4 +1,6 @@
 import unittest
+from datetime import datetime
+
 from logger import BaseLogger
 import test.constants as tc
 from parameterized import parameterized
@@ -67,7 +69,8 @@ class TestBatchModels(unittest.TestCase):
             '_id':1,
             'type':rgen(str),
             'metadata':{},
-            'medical_records':[]
+            'medical_records':[],
+            'time_stamp': datetime.utcnow()
         }
         call_args = gen_args()
         mock_args = gen_args()

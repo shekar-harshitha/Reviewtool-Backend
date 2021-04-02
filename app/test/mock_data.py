@@ -1,6 +1,8 @@
 
 
 # all the setup mock data for test
+from datetime import datetime
+
 mock_data = {
 
     # a sample admin user
@@ -31,13 +33,14 @@ mock_data = {
     'sample_batch': {
         'plan': 'Commercial',
         'priority': 'Low',
-        'customer': 'TestingInc', # used as removal tag
+        'customer': 'iQuarticQualityAssurance', # used as removal tag
         'provider': 'Customer',
-        'batch_name': 'TestingInc__Commercial_Customer_2018',
+        'batch_name': 'iQuarticQualityAssurance_Commercial_Customer_2018_20210401_2121',
         'year': 2018,
         'type': '',
         'medical_records': [],
-        'metadata': None
+        'metadata': None,
+        'time_stamp': datetime.strptime('20210312','%Y%m%d')
     },
 
     # sample batch status attached to the above batch
@@ -58,7 +61,8 @@ mock_data = {
     # sample medical records attached to above batch
     'sample_medical_records': [
         {
-            'medical_record_name': 'QA__1_2018-01-10_Edited.pdf', # used as removal tag
+            'medical_record_name': 'iQuarticQualityAssurance_Commercial_Customer_2018_20210401_2121_Edited.pdf',
+            'file_name': 'Edited.pdf',
             's3_url': '',
             'batch_id': None,
             'record_content': [],
@@ -68,10 +72,12 @@ mock_data = {
             'error': None,
             'confidence_score': 0.975,
             'state_id': '60283a03e62e71c3799344c9',
-            'assigned_id': None
+            'assigned_id': None,
+            'time_stamp': datetime.strptime('20210312','%Y%m%d')
         },
         {
-            'medical_record_name': 'QA__2_2018-01-10_Edited.pdf', # used as removal tag
+            'medical_record_name': 'iQuarticQualityAssurance_Commercial_Customer_2018_20210401_2121_Edited2.pdf',
+            'file_name': 'Edited2.pdf',
             's3_url': '',
             'batch_id': None,
             'record_content': [],
@@ -81,7 +87,8 @@ mock_data = {
             'error': None,
             'confidence_score': 0.992,
             'state_id': '60283a03e62e71c3799344ab',
-            'assigned_id': None
+            'assigned_id': None,
+            'time_stamp': datetime.strptime('20210312','%Y%m%d')
         }
     ],
 

@@ -6,7 +6,7 @@ This module contains the business logic for Batches
 from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
-
+from datetime import datetime
 from v2.batch.models import (
     get_batch_dao_by_id,
     add_batch,
@@ -40,6 +40,7 @@ class Batch:
     type: str = field(default='')
     batch_name: str = field(default='client_plan_customer_model')
     metadata: dict = field(default_factory=dict)
+    time_stamp: datetime = field(default=datetime.utcnow())
     # populated from the Batch status collection
     state_id: str = field(default=-1)
 
@@ -81,12 +82,13 @@ def generate_batch(
     provider: str,
     customer: str,
     priority: str,
-    batch_name: str,
     _id: str,
+    batch_name: str = None,
     state_id: str = None,
     type: str = None,
     medical_records: list = None,
-    metadata: dict = None
+    metadata: dict = None,
+    time_stamp: datetime = datetime.utcnow()
 ):
     """Generate Batch
 
@@ -102,6 +104,7 @@ def generate_batch(
         medical_records: list of MedicalRecord ids
         state_id: current state for Batch
         metadata: pdf metadata
+        time_stamp: batch generated utc datetime
 
     Returns:
         Batch
@@ -116,6 +119,16 @@ def generate_batch(
         #     medical_records,
         #     0
         # )
+
+    if batch_name is None:
+        batch_name = generate_batch_name(
+            customer=customer,
+            plan=plan,
+            provider=provider,
+            year=year,
+            priority=priority,
+            time_stamp=time_stamp
+        )
 
     if state_id is None:
         state_id = get_current_status(_id)
@@ -133,8 +146,23 @@ def generate_batch(
         medical_records=medical_records,
         total_charts=total_charts,
         total_pages=total_pages,
-        metadata=metadata
+        metadata=metadata,
+        time_stamp=time_stamp
     )
+
+
+def generate_batch_name(
+        customer: str,
+        plan: str,
+        provider: str,
+        year: int,
+        priority: str,
+        time_stamp: datetime
+) -> str:
+    """derives batch name from other attributes"""
+    batch_datetime_str = time_stamp.strftime("%Y%m%d_%H%M")
+    batch_name = f"{customer}_{plan}_{provider}_{year}_{priority}_{batch_datetime_str}"
+    return batch_name
 
 
 def create_batch(
@@ -144,6 +172,7 @@ def create_batch(
     customer: str,
     type: str = None,
     priority: str = 'Low',
+    time_stamp: datetime = datetime.utcnow()
 ) -> dict:
     """Create a batch
 
@@ -156,13 +185,22 @@ def create_batch(
         customer: our customer
         type: defaults to none plan type HCC, HXCC
         priority: defaults to Low if not provided
+        time_stamp: UTC datetime of batch
 
     Returns:
         dict - representation of a Batch
     """
     from workflow.models import workflow_id_from_workflow_collection
     from v2.batch_status.service import add_or_update_batch_status
-    batch_name = f"{customer}_{plan}_{provider}_{year}"
+
+    batch_name = generate_batch_name(
+        customer=customer,
+        plan=plan,
+        provider=provider,
+        year=year,
+        priority=priority,
+        time_stamp=time_stamp
+    )
 
     batch_id = add_batch(
         year,
@@ -172,6 +210,7 @@ def create_batch(
         priority,
         type=type,
         batch_name=batch_name,
+        time_stamp=time_stamp
     )
 
     if batch_id:

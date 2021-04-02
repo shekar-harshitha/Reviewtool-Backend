@@ -13,6 +13,7 @@ from test.setup_mock_data import (
     setupMockData,
     tearDownMockData
 )
+from v2.batch.service import generate_batch_name
 
 
 class TestBatchApi(unittest.TestCase):
@@ -66,8 +67,15 @@ class TestBatchApi(unittest.TestCase):
         self.assertEqual(200,resp.status_code)
         added_batch = self.mongodb_client[self.batch_collection].find_one({'customer':inserted_batch['customer']})
         # test derived batch_name
-        derived_batch_name = f"{inserted_batch['customer']}_{inserted_batch['plan']}_{inserted_batch['provider']}_{str(inserted_batch['year'])}"
-        self.assertEqual(added_batch['batch_name'],derived_batch_name)
+        expected_batch_name = generate_batch_name(
+            customer=added_batch['customer'],
+            plan=added_batch['plan'],
+            provider=added_batch['provider'],
+            year=added_batch['year'],
+            priority=added_batch['priority'],
+            time_stamp=added_batch['time_stamp'],
+        )
+        self.assertEqual(expected_batch_name, added_batch['batch_name'])
 
 
     def test_batch_update_happy(self):

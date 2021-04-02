@@ -7,6 +7,8 @@ TODO: 23209 clean up exception handling
 """
 from collections import Generator
 from dataclasses import field, dataclass, asdict
+from datetime import datetime
+
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
 from marshmallow import ValidationError
@@ -27,9 +29,10 @@ from v2.models import MONGO_ID, DAOAbstract
 @dataclass
 class MedicalRecord(DAOAbstract):
     """MedicalRecord Object"""
-    medical_record_name: str
+    file_name: str
     s3_url: str
     batch_id: ObjectId or str
+    medical_record_name: str = field(default=None)
     _id: ObjectId or str = field(default=-1)
     record_content: list = field(default_factory=list)
     comment: str = field(default='')
@@ -39,12 +42,14 @@ class MedicalRecord(DAOAbstract):
     confidence_score: float = field(default=0)
     state_id: ObjectId or str = field(default = None)
     assigned_id: ObjectId or str = field(default = None)
+    time_stamp: datetime = field(default=datetime.utcnow())
 
 
 def generate_medical_record_dao(
-    medical_record_name: str,
+    file_name: str,
     s3_url: str,
     batch_id: str,
+    medical_record_name: str,
     record_content: list = None,
     _id: str = -1,
     comment: str = '',
@@ -54,12 +59,14 @@ def generate_medical_record_dao(
     confidence_score: float = 0,
     state_id: str = None,
     assigned_id: str = None,
+    time_stamp: datetime = datetime.utcnow(),
     **kwargs
 ) -> MedicalRecord:
     """Generate a Medical Record
 
     Args:
         _id: data base id for a MedicalRecord
+        file_name: name of medical record file
         medical_record_name: Human readable name
         s3_url: link to s3 url
         batch_id: database id for parent batch
@@ -71,6 +78,7 @@ def generate_medical_record_dao(
         error: dict containing reason for reject,
         state_id: the state id
         assigned_id: the assignee id
+        time_stamp: UTC datetime of medical record
 
     Returns:
         MedicalRecord
@@ -87,6 +95,7 @@ def generate_medical_record_dao(
     return MedicalRecord(
         _id=_id,
         medical_record_name=medical_record_name,
+        file_name=file_name,
         s3_url=s3_url,
         batch_id=ObjectId(batch_id),
         record_content=[ObjectId(ocr_page_id) for ocr_page_id in record_content],
@@ -96,30 +105,37 @@ def generate_medical_record_dao(
         error=error,
         confidence_score=confidence_score,
         state_id=state_id,
-        assigned_id=assigned_id
+        assigned_id=assigned_id,
+        time_stamp=time_stamp
     )
 
 
 def add_medical_record(
-    medical_record_name: str,
+    file_name: str,
     s3_url: str,
     batch_id: str,
+    medical_record_name: str,
+    time_stamp: datetime = datetime.utcnow()
 ) -> str:
     """Add MedicalRecord to the Patient collection
 
     Args:
-        medical_record_name: Human readable MedicalRecord identifier
+        file_name: name of medical record file
         s3_url: s3 url for PDF file
         batch_id: Batch Data base Id
+        medical_record_name: Human readable MedicalRecord identifier
+        time_stamp: UTC datetime of medical record
 
     Returns:
         MedicalRecord id
     """
     try:
         medical_record_dao = generate_medical_record_dao(
-            medical_record_name=medical_record_name,
+            file_name=file_name,
             s3_url=s3_url,
             batch_id=batch_id,
+            medical_record_name=medical_record_name,
+            time_stamp=time_stamp
         )
         raw_medical_record = medical_record_dao.as_dao_dic()
         medical_record_entry = db[MEDICAL_RECORD_COLLECTION].insert_one(raw_medical_record)

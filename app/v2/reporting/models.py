@@ -75,6 +75,7 @@ class RejectReportDAO(DAOAbstract):
     page_count: str
     reason: str
     validated: bool = field(default=False)
+    submitted: bool = field(default=None)
 
 
 def generate_vr_report_entry_dao(

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, asdict
 from typing import List
 import datetime
 import re
-
+from nameparser import HumanName
 from dateutil import parser
 from marshmallow import ValidationError
 
@@ -201,6 +201,40 @@ def remove_non_alphabetic_chars_from_string(string_to_parse: str) -> str:
     return regex.sub('', string_to_parse)
 
 
+def human_name_parser(string_to_parse: str) -> str:
+    """Parses a human name from a string"""
+    if len(string_to_parse) == 0:
+        return string_to_parse
+    # remove possible middle initials
+    string_to_parse = f" {string_to_parse} "
+    possible_middle_initials = re.findall(r"[ ,][A-Z]{1}[ ,]", string_to_parse)
+    # remove middle initials
+    for mi in possible_middle_initials:
+        if mi.count(',') > 1:
+            replace_val = ', '
+        else:
+            replace_val = ' '
+        string_to_parse = string_to_parse.replace(mi,replace_val)
+    # using name parser library
+    hn = HumanName(string_to_parse)
+    # if found middle initial above put back in
+    if len(possible_middle_initials) > 0:
+        hn.middle = re.compile("[^A-Z]").sub('', possible_middle_initials[0])
+    # create name string from library object
+    full_name = ''
+    if hn.first != '':
+        full_name += f"{hn.first} "
+    if hn.middle != '':
+        full_name += f"{hn.middle} "
+    if hn.last != '':
+        full_name += f"{hn.last} "
+    if len(full_name) > 1 and full_name[-1] == ' ':
+        full_name = full_name[0:-1]
+    # remove any non alphabetic chars
+    full_name = re.compile("[^a-zA-Z ]").sub('', full_name)
+    return full_name
+
+
 def string_to_date_parser(string: str) -> str:
     """Removes non alphabetic chars from a string"""
     formatted_string = string
@@ -248,20 +282,20 @@ def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dic
     vr_service_data = {
         "batch_id": medical_record.batch_id,
         "medical_record_id": medical_record._id,
-        "file_name": medical_record.medical_record_name,
+        "file_name": medical_record.file_name,
         "page_count": medical_record.total_pages,
-        "patient_name": remove_non_alphabetic_chars_from_string(patient_name_data[VALUE]),
+        "patient_name": human_name_parser(patient_name_data[VALUE]),
         "patient_name_page": patient_name_data[PAGE_NUMBER],
         "patient_date_of_birth": string_to_date_parser(patient_dob_data[VALUE]),
         "patient_date_of_birth_page": patient_dob_data[PAGE_NUMBER],
         "patient_provider_name":
-            remove_non_alphabetic_chars_from_string(patient_provider_name_data[VALUE]),
+            human_name_parser(patient_provider_name_data[VALUE]),
         "patient_provider_name_page": patient_provider_name_data[PAGE_NUMBER],
         "patient_provider_credential":
-            remove_non_alphabetic_chars_from_string(patient_provider_credential_data[VALUE]),
+            human_name_parser(patient_provider_credential_data[VALUE]),
         "patient_provider_credential_page": patient_provider_credential_data[PAGE_NUMBER],
         "patient_provider_signature":
-            remove_non_alphabetic_chars_from_string(patient_provider_signature_data[VALUE]),
+            human_name_parser(patient_provider_signature_data[VALUE]),
         "patient_provider_signature_page": patient_provider_signature_data[PAGE_NUMBER],
         "patient_dos": string_to_date_parser(patient_dos_data[VALUE]),
         "patient_dos_page": patient_dos_data[PAGE_NUMBER]
@@ -296,7 +330,7 @@ def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> Li
         # TODO select active or highest confidence locations
         current_location = icd_label.locations[0]
         # get ocr page number
-        ocr_page_number = get_ocr_page_number(current_location.page_id)
+        ocr_page_number = get_ocr_page_number(current_location.page_id)+1
         icd_label_meta_data = get_icd_meta_data_by_id(icd_label.label_id)
         icd_code = icd_label_meta_data.icd_code
         cc = icd_label_meta_data.cc
@@ -305,7 +339,7 @@ def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> Li
         data = {
             "batch_id": medical_record.batch_id,
             "medical_record_id": medical_record._id,
-            "file_name": medical_record.medical_record_name,
+            "file_name": medical_record.file_name,
             "icd_code": icd_code,
             "icd_code_page": ocr_page_number,
             "hhs_cc": cc,

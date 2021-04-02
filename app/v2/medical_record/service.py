@@ -3,6 +3,8 @@
 
 This module contains the business logic for MedicalRecords
 """
+from datetime import datetime
+
 from bson.objectid import ObjectId
 from dataclasses import dataclass, field, asdict
 from collections import Generator
@@ -36,9 +38,10 @@ from v2.ocr.service import validate_list_of_record_content_id
 class MedicalRecord:
     """MedicalRecord Object"""
     _id: str
-    medical_record_name: str
+    file_name: str
     s3_url: str
     batch_id: str
+    medical_record_name: str = field(default=None)
     comment: str = field(default='')
     record_content: list = field(default_factory=list)
     total_pages: int = field(default=0)
@@ -48,6 +51,7 @@ class MedicalRecord:
     confidence_score: float = field(default=0)
     state_id: str = field(default=None)
     assigned_id: str = field(default=None)
+    time_stamp: datetime = field(default=datetime.utcnow())
     # The below keys are populated when we call the get_batch_meta method
     year: str = field(default=None)
     plan: str = field(default=None)
@@ -99,22 +103,37 @@ class MedicalRecord:
         return self
 
 
+def generate_medical_record_name(
+        batch_id: str,
+        file_name: str
+) -> str:
+    """generate medical record name"""
+    from v2.batch.service import get_batch_by_id
+    batch = get_batch_by_id(batch_id)
+    medical_record_name = f"{batch.batch_name}_{file_name}"
+    return medical_record_name
+
+
 def generate_medical_record(
     _id: str,
-    medical_record_name: str,
+    file_name: str,
     s3_url: str,
     batch_id: str,
     record_content: list,
+    medical_record_name: str = None,
+    time_stamp: datetime = datetime.utcnow(),
     **kwargs,
 ) -> MedicalRecord:
     """Generate a Medical Record
 
     Args:
         _id: data base id for a medical record
+        file_name: name of medical record file
         medical_record_name: Human readable name
         s3_url: link to s3 url
         batch_id: database id for parent batch
         record_content: list of id's for ocr pages
+        time_stamp: UTC datetime of medical record
 
     Returns:
         MedicalRecord
@@ -123,13 +142,18 @@ def generate_medical_record(
     if record_content:
         total_pages = len(record_content)
 
+    if medical_record_name is None:
+        medical_record_name = generate_medical_record_name(batch_id=batch_id,file_name=file_name)
+
     return MedicalRecord(
         _id=_id,
+        file_name=file_name,
         medical_record_name=medical_record_name,
         s3_url=s3_url,
         batch_id=batch_id,
         record_content=record_content,
         total_pages=total_pages,
+        time_stamp=time_stamp,
         **kwargs
     )
 
@@ -150,18 +174,22 @@ def validate_list_of_medical_record_id(medical_record_ids: list = None) -> list:
 
 
 def create_medical_record(
-    medical_record_name: str,
+    file_name: str,
     s3_url: str,
     batch_id: str,
+    medical_record_name: str = None,
+    time_stamp: datetime = datetime.utcnow()
 ) -> dict:
     """Create a MedicalRecord
 
     Create a MedicalRecord for given record_content.
 
     Args:
-        medical_record_name: Human readable MedicalRecord identifier
+        file_name: name of medical record file
         s3_url: link to s3 contain
         batch_id: database id for parent Batch
+        medical_record_name: Human readable MedicalRecord identifier
+        time_stamp: UTC datetime of medical record
 
     Returns:
         MedicalRecord as dict.
@@ -170,10 +198,15 @@ def create_medical_record(
     batch = get_batch_by_id(batch_id)
     validated_batch_id = batch._id
 
+    if medical_record_name is None:
+        medical_record_name = generate_medical_record_name(batch_id=batch_id,file_name=file_name)
+
     medical_record_id = add_medical_record(
-        medical_record_name=medical_record_name,
+        file_name=file_name,
         s3_url=s3_url,
         batch_id=validated_batch_id,
+        medical_record_name=medical_record_name,
+        time_stamp=time_stamp
     )
 
     if medical_record_id:

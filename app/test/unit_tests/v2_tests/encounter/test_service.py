@@ -35,7 +35,7 @@ from v2.encounter.service import (
     remove_non_alphabetic_chars_from_string,
     get_vr_meta_data,
     get_icd_meta_data,
-    get_encounter_by_id, get_label_position_data,
+    get_encounter_by_id, get_label_position_data, human_name_parser,
 )
 from v2.label.service import (
     LabelLocation,
@@ -44,7 +44,7 @@ from v2.icd_model_mapping.service import (
     ICDLabelMetaData,
 )
 from test.unit_tests.v2_tests.encounter.test_data import (
-    test_strings, test_dates
+    test_strings, test_dates, test_names
 )
 from v2.medical_record.service import MedicalRecord
 
@@ -99,7 +99,7 @@ class TestEncounterService(unittest.TestCase):
         )
         cls.mock_medical_record = MedicalRecord(
             _id=str(cls.mock_data.mr_ids[0]),
-            medical_record_name="MockMR",
+            file_name="MockMR",
             s3_url='s3',
             batch_id=str(cls.mock_data.batch_id)
         )
@@ -188,7 +188,7 @@ class TestEncounterService(unittest.TestCase):
         )
 
 
-    @patch('v2.encounter.service.remove_non_alphabetic_chars_from_string')
+    @patch('v2.encounter.service.human_name_parser')
     @patch('v2.encounter.service.string_to_date_parser')
     @patch('v2.encounter.service.get_label_position_data')
     def test_get_vr_meta_data(self,
@@ -349,6 +349,16 @@ class TestEncounterService(unittest.TestCase):
         """
         self.log.info(f"Testing with string: {test_string} and expected result: {expected_result}")
         ret = remove_non_alphabetic_chars_from_string(test_string)
+        self.assertEqual(expected_result, ret)
+
+
+    @parameterized.expand(test_names)
+    def test_human_name_parser(self, test_string, expected_result):
+        """
+        Testing v2.encounter.service.remove_non_alphabetic_chars_from_string
+        """
+        self.log.info(f"Testing with string: {test_string} and expected result: {expected_result}")
+        ret = human_name_parser(test_string)
         self.assertEqual(expected_result, ret)
 
 

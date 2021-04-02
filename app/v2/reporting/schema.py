@@ -43,6 +43,7 @@ class ReportEntry(CamelCaseSchema):
     # Reject Report
     reason: str = fields.Str(required=False)
     # shared
+    submitted: str = fields.Bool(default=None)
     validated: bool = fields.Bool(default=False)
 
 

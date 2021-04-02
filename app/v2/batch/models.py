@@ -7,6 +7,7 @@ TODO: 23209 clean up exception handling
 """
 from collections import Generator
 from dataclasses import dataclass, field, asdict
+from datetime import datetime
 from typing import List
 
 from bson.errors import InvalidId
@@ -32,6 +33,7 @@ class BatchDAO(DAOAbstract):
     type: str = field(default='')
     medical_records: list = field(default_factory=list)
     metadata: dict = field(default_factory=dict)
+    time_stamp: datetime = field(default=datetime.utcnow())
 
 
 def generate_batch(
@@ -44,6 +46,7 @@ def generate_batch(
         type: str = None,
         medical_records: list = None,
         metadata: dict = None,
+        time_stamp: datetime = datetime.utcnow(),
         _id: str = -1,
         **kwargs
 ) -> BatchDAO:
@@ -58,6 +61,7 @@ def generate_batch(
         priority: enum for priority values
         batch_name: Human readable batch identifier
         medical_records: list of MedicalRecord ids
+        time_stamp: utc datetime for this batch
         _id: default -1 if not yet added or validated
 
     Returns:
@@ -77,6 +81,7 @@ def generate_batch(
         type=type or '',
         medical_records=[ObjectId(_id) for _id in medical_records],
         metadata=metadata,
+        time_stamp=time_stamp
     )
 
 
@@ -87,7 +92,8 @@ def add_batch(
         customer: str,
         priority: str,
         type: str,
-        batch_name,
+        batch_name: str,
+        time_stamp: datetime = datetime.utcnow()
 ) -> str:
     """Add Batch to the batch collection
 
@@ -100,6 +106,7 @@ def add_batch(
         type: defaults to none plan type HCC, HXCC
         batch_name: Human readable batch identifier
         medical_records: default None or List of MedicalRecordIds
+        time_stamp: UTC datetime of batch
 
     Returns:
         ObjectId as string (hexadecimal)
@@ -113,6 +120,7 @@ def add_batch(
             priority=priority,
             batch_name=batch_name,
             type=type,
+            time_stamp=time_stamp
         )
         raw_batch = batch_dao.as_dao_dic()
         batch_entry = db[

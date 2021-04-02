@@ -21,6 +21,7 @@ class MedicalRecord(CamelCaseSchema):
     """MedicalRecord Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
     medical_record_name = fields.Str(required=True, validate=must_not_be_blank)
+    file_name = fields.Str(required=True, validate=must_not_be_blank)
     s3_url = fields.Str(required=True, validate=must_not_be_blank)
     batch_id = fields.Str(required=True, validate=must_not_be_blank)
     record_content = fields.List(
@@ -39,11 +40,12 @@ class MedicalRecord(CamelCaseSchema):
     reject = fields.Boolean(required=False, default=False)
     error = fields.Nested(Error,required=False)
     confidence_score = fields.Float(required=False)
+    time_stamp = fields.DateTime(required=False, default=None)
 
 
 class APIAddMedicalRecordRequestSchema(CamelCaseSchema):
     """Add MedicalRecord Request Schema"""
-    medical_record_name = fields.Str(required=True, validate=must_not_be_blank)
+    file_name = fields.Str(required=True, validate=must_not_be_blank)
     s3_url = fields.Str(required=True, validate=must_not_be_blank)
     batch_id = fields.Str(required=True, validate=must_not_be_blank)
 

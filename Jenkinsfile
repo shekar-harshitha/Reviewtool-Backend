@@ -80,6 +80,7 @@ pipeline {
                 sh "echo 'SFTP_BUCKET_NAME=$SFTP_BUCKET_NAME' >> app/.env"
                 sh "echo 'TF_API_GATEWAY_URL_KINESIS=$TF_API_GATEWAY_URL_KINESIS' >> app/.env"
                 sh "echo 'KINESIS_STREAM_NAME=$KINESIS_STREAM_NAME' >> app/.env"
+                sh "echo 'AWS_ENVIRONMENT_BUCKET=$AWS_ENVIRONMENT_BUCKET' >> app/.env"
                 sh "cat app/.env"
             }
         }

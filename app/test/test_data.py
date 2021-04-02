@@ -23,7 +23,7 @@ sample_insert_batch = {
 }
 
 sample_medical_record_insert = {
-    'medicalRecordName': 'QA__3_2018-01-10_Edited.pdf',
+    'fileName': 'iQuarticQuality__3_2018-01-10_Edited.pdf',
     's3Url': 'sample s3 location',
     'batchId': '{BATCH_ID}'
 }

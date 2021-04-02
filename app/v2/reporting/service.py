@@ -76,6 +76,7 @@ class RejectReport:
     page_count: str
     reason: str
     validated: bool = field(default=False)
+    submitted: bool = field(default=None)
 
 
 @dataclass
@@ -310,7 +311,7 @@ def save_encounter_patient_report_entry(
     else:
         # create an entry
         updated_report = generate_vr_report_entry(
-            file_name=medical_record.medical_record_name,
+            file_name=medical_record.file_name,
             batch_id=batch_id,
             medical_record_id=medical_record._id,
             encounter_id=encounter._id,
@@ -414,7 +415,7 @@ def save_encounter_report_icd_entry(
     else:
         # create an entry
         updated_report = generate_vr_report_entry(
-            file_name=medical_record.medical_record_name,
+            file_name=medical_record.file_name,
             batch_id=batch_id,
             medical_record_id=medical_record._id,
             encounter_id=encounter._id,
@@ -446,7 +447,7 @@ def create_reject_report(
     medical_record = get_medical_record_by_id(medical_record_id)
     batch_id = medical_record.batch_id
     page_count = medical_record.total_pages
-    file_name = medical_record.medical_record_name
+    file_name = medical_record.file_name
 
     # Reason can not be None if Medical Record is not Rejected
     if not medical_record.reject and not reason:
@@ -455,7 +456,7 @@ def create_reject_report(
         raise ValidationError(msg)
 
     reason = reason or medical_record.error['rationale']
-    kwargs = {"reason": reason, "page_count": page_count, "file_name": file_name}
+    kwargs = {"reason": reason, "page_count": page_count, "file_name": file_name, "submitted": False}
     raw_reject_entry = upsert_reject_entry_dao(batch_id, medical_record_id, **kwargs)
     return asdict(generate_reject_report(**raw_reject_entry))
 
@@ -1165,6 +1166,12 @@ def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
 
         submitted_id = str(workflow_id_from_workflow_collection("Submitted")["_id"])
         add_or_update_batch_status(submitted_id, batch_id)
+
+    # update reject reports to submitted
+    if not is_output:
+        for report in reports:
+            report.submitted = True
+            update_reject_report(report)
 
     return True
 

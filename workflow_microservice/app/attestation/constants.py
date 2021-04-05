@@ -1,0 +1,29 @@
+# -*- coding: utf-8 -*-
+"""app.label.aws_constants.py
+
+This module contains contents for the label package.
+"""
+
+# API layer constants
+ATTESTATION_V2 = 'attestation_v2'
+
+
+# Response Envelopes
+ATTESTATION = "attestation"
+
+# model layer constants
+ATTESTATION_COLLECTION = "attestation"
+USER_ID = "user_id"
+ENTITY_ID = "entity_id"
+ASSIGNED_TO_ID = "assigned_to_id"
+PHASE = "phase"
+TYPE = "type"
+COMMENT = "comment"
+REJECT_VALIDATION_TYPE = "Reject Validation"
+SOFT_REJECT_TYPE = "Soft Reject"
+REINSTATE_TYPE = "Reinstated Medical Record"
+IDS = [
+    USER_ID,
+    ENTITY_ID,
+    ASSIGNED_TO_ID,
+]

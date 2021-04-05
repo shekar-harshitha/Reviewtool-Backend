@@ -52,36 +52,36 @@ pipeline {
 
             steps {
             	echo "Creating .env file with Jenkins environment variables"
-                sh "echo 'APP_WORKFLOW_SECRET_KEY=$APP_WORKFLOW_SECRET_KEY' > app/.env"
-                sh "echo 'APP_WORKFLOW_RESET_PASSWORD_KEY=$APP_WORKFLOW_RESET_PASSWORD_KEY' >> app/.env"
-                sh "echo 'MICROSERVICE_PORT_MONGODB=$MICROSERVICE_PORT_MONGODB' >> app/.env"
-                sh "echo 'APP_MONGODB_DB_NAME=$APP_MONGODB_DB_NAME' >> app/.env"
-                // sh "echo 'WORKFLOW_REVIEWTOOL_DB_NAME=$WORKFLOW_REVIEWTOOL_DB_NAME' >> app/.env"
-                sh "echo 'APP_WORKFLOW_HOST_PORT=$APP_WORKFLOW_HOST_PORT' >> app/.env"
-                sh "echo 'APP_WORKFLOW_TOKEN_EXPIRY_TIME=$APP_WORKFLOW_TOKEN_EXPIRY_TIME' >> app/.env"
-                sh "echo 'APP_WORKFLOW_MAIL_SERVER=$APP_WORKFLOW_MAIL_SERVER' >> app/.env"
-                sh "echo 'APP_WORKFLOW_MAIL_PORT=$APP_WORKFLOW_MAIL_PORT' >> app/.env"
-                sh "echo 'APP_WORKFLOW_MAIL_USE_TLS=$APP_WORKFLOW_MAIL_USE_TLS' >> app/.env"
-                sh "echo 'APP_WORKFLOW_MAIL_USE_SSL=$APP_WORKFLOW_MAIL_USE_SSL' >> app/.env"
-                sh "echo 'APP_WORKFLOW_MAIL_USERNAME=$APP_WORKFLOW_MAIL_USERNAME' >> app/.env"
-                sh "echo 'APP_WORKFLOW_MAIL_SENDER=$APP_WORKFLOW_MAIL_SENDER' >> app/.env"
-                sh "echo 'APP_WORKFLOW_MAIL_PASSWORD=$APP_WORKFLOW_MAIL_PASSWORD' >> app/.env"
-                sh "echo 'APP_WORKFLOW_CLOUD_PLATFORM=$APP_WORKFLOW_CLOUD_PLATFORM' >> app/.env"
-                sh "echo 'APP_AWS_ACCESS_KEY=$APP_AWS_ACCESS_KEY' >> app/.env"
-                sh "echo 'APP_AWS_SECRET_KEY=$APP_AWS_SECRET_KEY' >> app/.env"
-                sh "echo 'APP_AWS_ENVIRONMENT_BUCKET=$APP_AWS_ENVIRONMENT_BUCKET' >> app/.env"
-                sh "echo 'APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION=$APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION' >> app/.env"
-                sh "echo 'APP_WORKFLOW_LOG_LEVEL=$APP_WORKFLOW_LOG_LEVEL' >> app/.env"
-                sh "echo 'TF_API_GATEWAY_URL_WORKFLOW=$TF_API_GATEWAY_URL_WORKFLOW' >> app/.env"
-                sh "echo 'MICROSERVICE_HOSTNAME_MONGODB=$MICROSERVICE_HOSTNAME_MONGODB' >> app/.env"
-                sh "echo 'MICROSERVICE_HOSTNAME_REVIEW_TOOL=$MICROSERVICE_HOSTNAME_REVIEW_TOOL' >> app/.env"
-                sh "echo 'MICROSERVICE_PORT_REVIEW_TOOL=$MICROSERVICE_PORT_REVIEW_TOOL' >> app/.env"
-                sh "echo 'ENV=$ENV' >> app/.env"
-                sh "echo 'SFTP_BUCKET_NAME=$SFTP_BUCKET_NAME' >> app/.env"
-                sh "echo 'TF_API_GATEWAY_URL_KINESIS=$TF_API_GATEWAY_URL_KINESIS' >> app/.env"
-                sh "echo 'KINESIS_STREAM_NAME=$KINESIS_STREAM_NAME' >> app/.env"
-                sh "echo 'AWS_ENVIRONMENT_BUCKET=$APP_AWS_ENVIRONMENT_BUCKET' >> app/.env"
-                sh "cat app/.env"
+                sh "echo 'APP_WORKFLOW_SECRET_KEY=$APP_WORKFLOW_SECRET_KEY' > workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_RESET_PASSWORD_KEY=$APP_WORKFLOW_RESET_PASSWORD_KEY' >> workflow_microservice/.env"
+                sh "echo 'MICROSERVICE_PORT_MONGODB=$MICROSERVICE_PORT_MONGODB' >> workflow_microservice/.env"
+                sh "echo 'APP_MONGODB_DB_NAME=$APP_MONGODB_DB_NAME' >> workflow_microservice/.env"
+                // sh "echo 'WORKFLOW_REVIEWTOOL_DB_NAME=$WORKFLOW_REVIEWTOOL_DB_NAME' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_HOST_PORT=$APP_WORKFLOW_HOST_PORT' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_TOKEN_EXPIRY_TIME=$APP_WORKFLOW_TOKEN_EXPIRY_TIME' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_MAIL_SERVER=$APP_WORKFLOW_MAIL_SERVER' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_MAIL_PORT=$APP_WORKFLOW_MAIL_PORT' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_MAIL_USE_TLS=$APP_WORKFLOW_MAIL_USE_TLS' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_MAIL_USE_SSL=$APP_WORKFLOW_MAIL_USE_SSL' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_MAIL_USERNAME=$APP_WORKFLOW_MAIL_USERNAME' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_MAIL_SENDER=$APP_WORKFLOW_MAIL_SENDER' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_MAIL_PASSWORD=$APP_WORKFLOW_MAIL_PASSWORD' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_CLOUD_PLATFORM=$APP_WORKFLOW_CLOUD_PLATFORM' >> workflow_microservice/.env"
+                sh "echo 'APP_AWS_ACCESS_KEY=$APP_AWS_ACCESS_KEY' >> workflow_microservice/.env"
+                sh "echo 'APP_AWS_SECRET_KEY=$APP_AWS_SECRET_KEY' >> workflow_microservice/.env"
+                sh "echo 'APP_AWS_ENVIRONMENT_BUCKET=$APP_AWS_ENVIRONMENT_BUCKET' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION=$APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_LOG_LEVEL=$APP_WORKFLOW_LOG_LEVEL' >> workflow_microservice/.env"
+                sh "echo 'TF_API_GATEWAY_URL_WORKFLOW=$TF_API_GATEWAY_URL_WORKFLOW' >> workflow_microservice/.env"
+                sh "echo 'MICROSERVICE_HOSTNAME_MONGODB=$MICROSERVICE_HOSTNAME_MONGODB' >> workflow_microservice/.env"
+                sh "echo 'MICROSERVICE_HOSTNAME_REVIEW_TOOL=$MICROSERVICE_HOSTNAME_REVIEW_TOOL' >> workflow_microservice/.env"
+                sh "echo 'MICROSERVICE_PORT_REVIEW_TOOL=$MICROSERVICE_PORT_REVIEW_TOOL' >> workflow_microservice/.env"
+                sh "echo 'ENV=$ENV' >> workflow_microservice/.env"
+                sh "echo 'SFTP_BUCKET_NAME=$SFTP_BUCKET_NAME' >> workflow_microservice/.env"
+                sh "echo 'TF_API_GATEWAY_URL_KINESIS=$TF_API_GATEWAY_URL_KINESIS' >> workflow_microservice/.env"
+                sh "echo 'KINESIS_STREAM_NAME=$KINESIS_STREAM_NAME' >> workflow_microservice/.env"
+                sh "echo 'AWS_ENVIRONMENT_BUCKET=$APP_AWS_ENVIRONMENT_BUCKET' >> workflow_microservice/.env"
+                sh "cat workflow_microservice/.env"
             }
         }
 
@@ -105,7 +105,7 @@ pipeline {
                         sh '''DOCKER_IMAGE_ID=$(docker images --filter=reference=$AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG --format "{{.ID}}")\
                             && docker run -d \
                             --name workflow_microservice_tests \
-                            -v ${WORKSPACE}/output/:/usr/src/app/test/output/ \
+                            -v ${WORKSPACE}/output/:/usr/src/workflow_microservice/test/output/ \
                             -e MICROSERVICE_HOSTNAME_MONGODB="$MICROSERVICE_HOSTNAME_MONGODB_TEST" \
                             ${DOCKER_IMAGE_ID}'''
                         sh 'docker exec workflow_microservice_tests pip3 install -r requirements_test.txt'
@@ -116,7 +116,7 @@ pipeline {
                             sh 'docker exec workflow_microservice_tests coverage run manage.py test -t="unit_tests"'
                             sh 'docker exec workflow_microservice_tests coverage report'
                             sh 'docker exec workflow_microservice_tests coverage xml'
-                            sh "sed 's@/usr/src/@./@g' ${WORKSPACE}/output/unit_tests_with_coverage_report.xml > ${WORKSPACE}/app/coverage_report.xml"
+                            sh "sed 's@/usr/src/@./@g' ${WORKSPACE}/output/unit_tests_with_coverage_report.xml > ${WORKSPACE}/workflow_microservice/coverage_report.xml"
                         }
                         if(params.RUN_API_TESTS){
                             sh 'echo "Waiting ten seconds for API to start up..."'
@@ -143,12 +143,12 @@ pipeline {
                             -Dsonar.projectName=iq-workflow \
                             -Dsonar.projectVersion=${env.BUILD_NUMBER} \
                             -Dsonar.projectKey=iq-workflow \
-                            -Dsonar.python.coverage.reportPaths=app/coverage_report.xml \
+                            -Dsonar.python.coverage.reportPaths=workflow_microservice/coverage_report.xml \
                             -Dsonar.branch.name=${params.BRANCH} \
-                            -Dsonar.sources=app/v2/,app/authentication/,app/login_configurations/,app/dapr/ \
-                            -Dsonar.coverage.exclusions=app/*.py,app/batches/*,app/configurations/*,app/customer/*,app/encounter/*,app/global_metadata/*,app/icd/*,app/local_metadata/*,app/mapping/*,app/nlp/*,app/ocr/*,app/patient/*,app/save_page/*,app/static/*,app/test/*,app/workflow/*,app/workflow_management_view/* \
+                            -Dsonar.sources=workflow_microservice/app/ \
+                            -Dsonar.coverage.exclusions=./workflow_microservice/*.py,./workflow_microservice/test/** \
                             -Dsonar.language=py \
-                            -Dsonar.tests=app/test/"""
+                            -Dsonar.tests=workflow_microservice/test/"""
                     }
                 }
            }

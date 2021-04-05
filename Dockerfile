@@ -1,10 +1,10 @@
 FROM python:3.8-slim
 
-RUN mkdir -p /usr/src/app
+RUN mkdir -p /usr/src/workflow_microservice
 
-WORKDIR /usr/src/app
+WORKDIR /usr/src/workflow_microservice
 
-COPY app/ /usr/src/app
+COPY workflow_microservice/ /usr/src/workflow_microservice
 
 # RUN apk add --no-cache git gcc python3-dev gpgme-dev libc-dev
 

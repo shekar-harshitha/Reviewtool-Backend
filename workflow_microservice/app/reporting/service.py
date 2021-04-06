@@ -1279,7 +1279,8 @@ def validate_medical_record_report(medical_record_id: str, user_id: str) -> list
     from app.workflow.models import workflow_id_from_workflow_collection
     from app.medical_record.service import get_medical_record_by_id
     from app.medical_record_status.service import update_medical_record_status_by_id
-    from app.attestation.service import create_validate_reject_report_attestation
+    from app.attestation.constants import SOFT_REJECT_TYPE
+    from app.attestation.service import create_validate_reject_report_attestation, get_attestation_by_entity_id
     from app.authentication.models import get_user_v2
 
     reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
@@ -1290,12 +1291,20 @@ def validate_medical_record_report(medical_record_id: str, user_id: str) -> list
     if user is None:
         raise EntityNotFound(f'User id:{user_id} does not exist.')
 
+    # get soft reject attestation reason
+    attestation_type = SOFT_REJECT_TYPE
+    attestation_reason = get_attestation_by_entity_id(
+        entity_id=medical_record_id,
+        attestation_type=attestation_type,
+        phase='foo'
+    ).reason
+
     # update status to rejected if not already
     if str(medical_record.state_id) != reject_id:
         update_medical_record_status_by_id(
             reject_id,
             medical_record._id,
-            reason="Reject Validation"
+            reason=attestation_reason
         )
 
     # create validation attestation

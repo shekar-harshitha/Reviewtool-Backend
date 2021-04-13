@@ -405,6 +405,7 @@ def create_soft_reject_attestation(
     Returns:
         attestation_id as string
     """
+    from app.comments.service import save_comment
     from app.medical_record_status.service import update_medical_record_status_by_id
     from app.workflow.models import workflow_id_from_workflow_collection
     medical_record_id = entity_id
@@ -437,6 +438,16 @@ def create_soft_reject_attestation(
         phase=phase,
         comment=comment,
         reason=reason
+    )
+
+    # add Soft Reject Comment for medical record
+    # if reason is other use comment as mr comment
+    mr_comment = comment if reason == 'Other' else reason
+    save_comment(
+        medical_record_id=medical_record_id,
+        user_id=user_id,
+        comment=mr_comment,
+        comment_type=attestation_type
     )
 
     return attestation_id

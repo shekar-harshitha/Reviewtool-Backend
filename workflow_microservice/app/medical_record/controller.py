@@ -162,7 +162,12 @@ def update_medical_record(medical_record_id: str) -> Response:
     """
     request_schema = APIUpdateMedicalRecordRequestSchema()
     response_schema = APIUpdateMedicalRecordResponseSchema()
-    validated_request = request_schema.load(request.json)
+    # made a breaking change on the Medical Record Collection
+    request_raw = {
+        **request.json,
+        "comment": None,
+    }
+    validated_request = request_schema.load(request_raw)
     response_dict = update_medical_record_by_id(medical_record_id, **validated_request)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)

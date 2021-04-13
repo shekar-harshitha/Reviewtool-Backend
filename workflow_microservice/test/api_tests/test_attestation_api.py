@@ -20,6 +20,7 @@ class TestAttestationApi(unittest.TestCase):
 
     log = set_logger("Attestation API Tests")
     attestation_collection = test_const.COLLECTIONS['attestations']
+    comments_collection = test_const.COLLECTIONS['comments']
     sut_config = Config()
     user_auth = None
     mongodb_client = get_mongodb_client()
@@ -125,6 +126,12 @@ class TestAttestationApi(unittest.TestCase):
 
 
     def test_post_attestation_escalation(self,):
+        """Test post attestation escalation
+
+        validate that an attestation is created
+        validate that a comment is created for MR
+            if reason is other validate comment is attestation comment else should be attestation reason.
+        """
         self.mock_data = resetMockData(self.mongodb_client)
         entity_id = str(self.mock_data.encounter_mr_id)
         user_id = str(self.mock_data.qa_admin_user['_id'])
@@ -133,10 +140,17 @@ class TestAttestationApi(unittest.TestCase):
             'userId': user_id,
             'entityId': entity_id,
             'phase': phase,
-            'comment':'just for test',
-            'reason':'mocking'
+            'comment': 'just for test',
+            'reason': 'mocking'
+        }
+
+        new_other_attestation = {
+            **new_attestation,
+            'reason': 'Other'
         }
         path = test_const.ATTESTATION_PATHS['post_attestation_escalation']
+
+        # test for non other 'reason' edge case
         resp = requests.post(url=test_const.HOST_SERVER + path, json=new_attestation, headers=self.user_auth)
         self.assertEqual(200, resp.status_code)
         attestation = self.mongodb_client[self.attestation_collection].find_one(
@@ -144,6 +158,25 @@ class TestAttestationApi(unittest.TestCase):
              'entity_id': ObjectId(entity_id),
              'phase': phase})
         self.assertIsNotNone(attestation)
+
+        comment = self.mongodb_client[self.comments_collection].find_one(
+            {'user_id': ObjectId(user_id),
+             'medical_record_id': ObjectId(entity_id),
+             'comment': new_attestation['reason']})
+
+        self.assertIsNotNone(comment)
+
+        # test for other 'reason' edge case comment should be the same as attestation comment.
+        resp2 = requests.post(url=test_const.HOST_SERVER + path, json=new_other_attestation,
+                             headers=self.user_auth)
+        self.assertEqual(200, resp2.status_code)
+
+        comment2 = self.mongodb_client[self.comments_collection].find_one(
+            {'user_id': ObjectId(user_id),
+             'medical_record_id': ObjectId(entity_id),
+             'comment': new_attestation['comment']})
+
+        self.assertIsNotNone(comment2)
 
 
     @classmethod

@@ -17,6 +17,13 @@ class Error(CamelCaseSchema):
     error_ratio = fields.Float(required=True)
 
 
+class Comment(CamelCaseSchema):
+    """Comment Schema"""
+    user_id: str = fields.Str(required=True, validate=must_not_be_blank)
+    comment: str = fields.Str(required=True, validate=must_not_be_blank)
+    type: str = fields.Str(default=None)
+
+
 class MedicalRecord(CamelCaseSchema):
     """MedicalRecord Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
@@ -28,7 +35,7 @@ class MedicalRecord(CamelCaseSchema):
         fields.Str(required=True, validate=must_not_be_blank),
         required=False
     )
-    comment = fields.Str(required=False)
+    comment = fields.Nested(Comment, required=True)
     total_pages = fields.Int(required=False)
     assignee = fields.Str(required=False)
     state_id = fields.Str(required=False)
@@ -57,7 +64,7 @@ class APIAddMedicalRecordResponseSchema(MedicalRecord):
 class APIUpdateMedicalRecordRequestSchema(CamelCaseSchema):
     """Update MedicalRecord Request Schema"""
     priority = fields.Str(required=False)
-    comment = fields.Str(required=False)
+    comment = fields.Dict(required=False, allow_none=True)
     reject = fields.Boolean(required=False)
     error = fields.Nested(Error,required=False)
     confidence_score = fields.Float(required=False)

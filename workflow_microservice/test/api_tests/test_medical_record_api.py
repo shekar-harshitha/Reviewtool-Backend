@@ -19,6 +19,7 @@ class TestMedicalRecordApi(unittest.TestCase):
 
     log = set_logger("Medical Records API Tests")
     batch_collection = test_const.COLLECTIONS['batches']
+    comments_collection = test_const.COLLECTIONS['comments']
     mr_collection = test_const.COLLECTIONS['medical_records']
     sut_config = Config()
     user_auth = None
@@ -97,6 +98,7 @@ class TestMedicalRecordApi(unittest.TestCase):
         staged_reject_report = self.mock_data.reject_report
         medical_record_id = str(staged_reject_report['medical_record_id'])
         report_id = str(staged_reject_report['_id'])
+        comment = 'Hello World'
 
         # get api path to test
         path = test_const.MEDICAL_RECORD_PATHS['reinstate_medical_record_request'].replace(
@@ -107,7 +109,7 @@ class TestMedicalRecordApi(unittest.TestCase):
             json={
                 'assignedToId': user_id,
                 'softReject': False,
-                'comment': 'Hello World',
+                'comment': comment,
             },
         )
 
@@ -124,11 +126,19 @@ class TestMedicalRecordApi(unittest.TestCase):
         attestation_entity = self.mongodb_client[test_const.COLLECTIONS['attestations']].find_one(
             {
                 'entity_id': ObjectId(medical_record_id),
-                'type': 'Reinstated Medical Record'
+                'type': 'Reinstate'
             }
         )
 
-        self.assertNotEqual(None, attestation_entity)
+        self.assertIsNotNone(attestation_entity)
+
+        # validate Reinstated comment was added
+        comment_entry = self.mongodb_client[self.comments_collection].find_one(
+            {'user_id': ObjectId(self.mock_data.qa_admin_user["_id"]),
+             'medical_record_id': ObjectId(medical_record_id),
+             'comment': comment})
+
+        self.assertIsNotNone(comment_entry)
 
 
     @unittest.skip("Need to finish unittest")

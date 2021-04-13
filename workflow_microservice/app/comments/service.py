@@ -1,0 +1,98 @@
+# -*- coding: utf-8 -*-
+"""app.comments.service.py
+
+This module contains the business logic for comments.
+"""
+from dataclasses import dataclass, field, asdict
+from datetime import datetime
+
+from app.comments import comments_logger
+from app.comments.models import add_comment_dao
+
+
+@dataclass
+class Comment:
+    """Comment Object"""
+    medical_record_id: str
+    user_id: str
+    comment: str
+    type: str = field(default=None)
+    time_stamp: datetime = field(default=datetime.utcnow())
+
+
+def generate_comment(
+        medical_record_id: str,
+        user_id: str,
+        comment: str,
+        type: str = None,
+        time_stamp: datetime = datetime.utcnow()
+) -> Comment:
+    """Generates Comment"""
+    return Comment(
+        medical_record_id=medical_record_id,
+        user_id=user_id,
+        comment=comment,
+        type=type,
+        time_stamp=time_stamp
+    )
+
+
+def save_comment(
+        medical_record_id: str,
+        user_id: str,
+        comment: str,
+        comment_type: str = None,
+) -> str:
+    """
+    Create a Comment.
+    Add Comment to Medical Record.
+
+    Args:
+       medical_record_id: MedicalRecord id
+       user_id: User id
+       comment: User Entered comment
+       comment_type: attestation type default = None
+
+    Returns:
+       Comment id
+    """
+    from app.medical_record.service import get_medical_record_by_id, update_medical_record
+
+    medical_record = get_medical_record_by_id(medical_record_id)
+
+    comment = Comment(
+        medical_record_id=medical_record_id,
+        user_id=user_id,
+        comment=comment,
+        type=comment_type,
+    )
+
+    comment_id = add_comment(comment)
+
+    # update comment on medical record
+    medical_record.update_comment(comment)
+    update_medical_record(medical_record)
+    return comment_id
+
+
+def add_comment(
+        comment: Comment
+) -> str:
+    """
+    Create a Comment.
+
+    Args:
+        comment: Comment
+
+    Returns:
+        Comment id
+    """
+    comment_raw = asdict(comment)
+    comment_id = add_comment_dao(**comment_raw)
+
+    if comment_id:
+        return comment_id
+
+    msg = f'unable to create comment for medical record: {comment.medical_record_id}'
+    comments_logger.exception(msg)
+    raise Exception(msg)

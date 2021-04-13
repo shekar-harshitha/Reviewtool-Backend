@@ -28,6 +28,7 @@ from app.medical_record.schema import (
 from app.medical_record.service import (
     create_medical_record,
     update_medical_record_by_id,
+    start_icd_extraction
 )
 from app.ocr.schema import (
     APIAddOCRPageRequestSchema,
@@ -48,6 +49,7 @@ from app.encounter.schema import (
 from app.encounter.service import (
     create_encounter,
     update_encounter_labels,
+    get_encounters_by_medical_record_id
 )
 from app.medical_record_status.schema import APIUpdateMedicalRecordStatusRequestSchema, \
     APIUpdateMedicalRecordStatusResponseSchema
@@ -246,7 +248,12 @@ def dapr_update_medical_record(medical_record_id: str) -> Response:
     print("Dapr request to update Medical Record by ID {}".format(medical_record_id), flush=True)
     request_schema = APIUpdateMedicalRecordRequestSchema()
     response_schema = APIUpdateMedicalRecordResponseSchema()
-    validated_request = request_schema.load(request.json)
+    # made a breaking change on the Medical Record Collection
+    request_raw = {
+        **request.json,
+        "comment": None,
+    }
+    validated_request = request_schema.load(request_raw)
     response_dict = update_medical_record_by_id(medical_record_id, **validated_request)
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
@@ -323,6 +330,35 @@ def dapr_create_encounter() -> Response:
         invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", validated_response)
         # invoke_microservice_to_extract_icd_labels("ner-icd-extraction", validated_response)
     return make_response(validated_response, 201)
+
+@dapr.route("/dapr-invoke-icd-extraction/<medical_record_id>", methods=["PUT"])
+def dapr_invoke_icd_extraction(medical_record_id: str) -> Response:
+    """
+    This method invokes icd extraction for a medical record.
+    ---
+    put:
+        description: Invoke ICD Extraction. Requires the MedicalRecord id
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: status of icd extraction invocation
+                content:
+                    application/json
+    """
+    print(f"Dapr request to invoke icd extraction for MR: {medical_record_id}", flush=True)
+
+    # get encounters for mr
+    encounters = get_encounters_by_medical_record_id(medical_record_id, filter_non_valid=True)
+
+    # perform icd extraction
+    request_queued_successfully = start_icd_extraction(medical_record_id, encounters)
+
+    return make_response({"success": request_queued_successfully}, 200)
 
 @dapr.route("/dapr-get-labels", methods=["GET"])
 def dapr_get_labels() -> Response:

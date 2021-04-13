@@ -36,6 +36,7 @@ HOST_SERVER = "http://localhost:5000"
 # mongodb collections
 COLLECTIONS = {
     'users':'users',
+    'comments':'comments',
     'batches':'batches',
     'medical_records':'patients',
     'ocr':'pages',

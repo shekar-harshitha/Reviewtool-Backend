@@ -1,0 +1,70 @@
+import re
+import datetime
+from dateutil import parser
+from nameparser import HumanName
+
+from app.utils.general_utils import general_utils_logger
+
+
+def remove_non_alphabetic_chars_from_string(string_to_parse: str) -> str:
+    """Removes non alphabetic chars from a string"""
+    regex = re.compile("[^a-zA-Z ]")
+    # First parameter is the replacement, second parameter is your input string
+    return regex.sub('', string_to_parse)
+
+
+def human_name_parser(string_to_parse: str) -> str:
+    """Parses a human name from a string"""
+    if len(string_to_parse) == 0:
+        return string_to_parse
+    # remove possible middle initials
+    string_to_parse = f" {string_to_parse} "
+    possible_middle_initials = re.findall(r"[ ,][A-Z]{1}[ ,]", string_to_parse)
+    # remove middle initials
+    for mi in possible_middle_initials:
+        if mi.count(',') > 1:
+            replace_val = ', '
+        else:
+            replace_val = ' '
+        string_to_parse = string_to_parse.replace(mi,replace_val)
+    # using name parser library
+    hn = HumanName(string_to_parse)
+    # if found middle initial above put back in
+    if len(possible_middle_initials) > 0:
+        hn.middle = re.compile("[^A-Z]").sub('', possible_middle_initials[0])
+    # create name string from library object
+    full_name = ''
+    if hn.first != '':
+        full_name += f"{hn.first} "
+    if hn.middle != '':
+        full_name += f"{hn.middle} "
+    if hn.last != '':
+        full_name += f"{hn.last} "
+    if len(full_name) > 1 and full_name[-1] == ' ':
+        full_name = full_name[0:-1]
+    # remove any non alphabetic chars
+    full_name = re.compile("[^a-zA-Z ]").sub('', full_name)
+    return full_name
+
+
+def string_to_date_parser(string: str) -> str:
+    """Removes non alphabetic chars from a string"""
+    formatted_string = string
+    try:
+        # parsing string for edge cases:
+        formatted_string = space_commas(formatted_string)
+        # date utils parser
+        formatted_string = datetime.date.strftime(parser.parse(formatted_string), "%m/%d/%Y")
+    except ValueError as e:
+        general_utils_logger.exception(f'Unable to parse date {string} due to: {e}')
+    return formatted_string
+
+
+def space_commas(text):
+    """adds space after commas if not there"""
+    spaced_text = ''
+    for i in range(len(text)):
+        if 0 < i < (len(text) + 1) and text[i - 1] == ',' and not(text[i].isspace()):
+            spaced_text += ' '
+        spaced_text += text[i]
+    return spaced_text

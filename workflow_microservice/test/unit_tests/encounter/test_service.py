@@ -22,7 +22,6 @@ from app.encounter.service import (
     Label,
     create_encounter,
     string_to_date_parser,
-    remove_non_alphabetic_chars_from_string,
     get_vr_meta_data,
     get_icd_meta_data,
     get_encounter_by_id, get_label_position_data, human_name_parser,
@@ -32,9 +31,6 @@ from app.label.service import (
 )
 from app.icd_model_mapping.service import (
     ICDLabelMetaData,
-)
-from test.unit_tests.encounter.test_data import (
-    test_strings, test_dates, test_names
 )
 from app.medical_record.service import MedicalRecord
 
@@ -222,10 +218,8 @@ class TestEncounterService(unittest.TestCase):
             call('DOS'),
         ])
         mock_remove_non_alphabetic_chars_from_string.assert_has_calls([
-            call("Patient_Name"),
-            call('Provider_Name'),
-            call('Provider_Credential'),
-            call('Provider_Signature'),
+            call('Patient_Name'),
+            call('Provider_Name')
         ])
 
 
@@ -320,36 +314,6 @@ class TestEncounterService(unittest.TestCase):
         stub_returns['mock_generate_encounter'].get_current_status.assert_called_once()
         stub_returns['mock_generate_encounter'].get_vr_details.assert_called_once()
         self.assertEqual(stub_returns['mock_generate_encounter'],actual)
-
-
-    @parameterized.expand(test_dates)
-    def test_string_to_date_parser(self, test_date, expected_result):
-        """
-        Testing app.encounter.service.string_to_date_parser
-        """
-        self.log.info(f"Testing with string: {test_date} and expected result: {expected_result}")
-        ret = string_to_date_parser(test_date)
-        self.assertEqual(expected_result, ret)
-
-
-    @parameterized.expand(test_strings)
-    def test_remove_non_alphabetic_chars_from_string(self, test_string, expected_result):
-        """
-        Testing app.encounter.service.remove_non_alphabetic_chars_from_string
-        """
-        self.log.info(f"Testing with string: {test_string} and expected result: {expected_result}")
-        ret = remove_non_alphabetic_chars_from_string(test_string)
-        self.assertEqual(expected_result, ret)
-
-
-    @parameterized.expand(test_names)
-    def test_human_name_parser(self, test_string, expected_result):
-        """
-        Testing app.encounter.service.remove_non_alphabetic_chars_from_string
-        """
-        self.log.info(f"Testing with string: {test_string} and expected result: {expected_result}")
-        ret = human_name_parser(test_string)
-        self.assertEqual(expected_result, ret)
 
 
     @classmethod

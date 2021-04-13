@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""app.label_position.aws_constants.py
+"""app.label_position.py
 
 This module contains contents for the encounter label package.
 """
@@ -39,4 +39,3 @@ SERVICES = [
     ICD_SERVICE,
     VR_SERVICE
 ]
-

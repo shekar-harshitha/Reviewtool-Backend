@@ -5,10 +5,6 @@ This module contains the business logic for encounters.
 """
 from dataclasses import dataclass, field, asdict
 from typing import List
-import datetime
-import re
-from nameparser import HumanName
-from dateutil import parser
 from marshmallow import ValidationError
 
 from app.errors import EntityNotFound
@@ -37,7 +33,8 @@ from app.label_position.service import (
 )
 from app.label_position import constants as lp_const
 from app import passthrough
-
+from app.utils.general_utils.general_utils import human_name_parser, string_to_date_parser, \
+    remove_non_alphabetic_chars_from_string
 
 
 @dataclass
@@ -194,58 +191,6 @@ def create_encounter(
     raise Exception(f'Encounter was not added.')
 
 
-def remove_non_alphabetic_chars_from_string(string_to_parse: str) -> str:
-    """Removes non alphabetic chars from a string"""
-    regex = re.compile("[^a-zA-Z ]")
-    # First parameter is the replacement, second parameter is your input string
-    return regex.sub('', string_to_parse)
-
-
-def human_name_parser(string_to_parse: str) -> str:
-    """Parses a human name from a string"""
-    if len(string_to_parse) == 0:
-        return string_to_parse
-    # remove possible middle initials
-    string_to_parse = f" {string_to_parse} "
-    possible_middle_initials = re.findall(r"[ ,][A-Z]{1}[ ,]", string_to_parse)
-    # remove middle initials
-    for mi in possible_middle_initials:
-        if mi.count(',') > 1:
-            replace_val = ', '
-        else:
-            replace_val = ' '
-        string_to_parse = string_to_parse.replace(mi,replace_val)
-    # using name parser library
-    hn = HumanName(string_to_parse)
-    # if found middle initial above put back in
-    if len(possible_middle_initials) > 0:
-        hn.middle = re.compile("[^A-Z]").sub('', possible_middle_initials[0])
-    # create name string from library object
-    full_name = ''
-    if hn.first != '':
-        full_name += f"{hn.first} "
-    if hn.middle != '':
-        full_name += f"{hn.middle} "
-    if hn.last != '':
-        full_name += f"{hn.last} "
-    if len(full_name) > 1 and full_name[-1] == ' ':
-        full_name = full_name[0:-1]
-    # remove any non alphabetic chars
-    full_name = re.compile("[^a-zA-Z ]").sub('', full_name)
-    return full_name
-
-
-def string_to_date_parser(string: str) -> str:
-    """Removes non alphabetic chars from a string"""
-    formatted_string = string
-    try:
-        formatted_string = datetime.date.strftime(parser.parse(string), "%m/%d/%Y")
-    except ValueError as e:
-        encounter_v2_logger.exception(f'Unable to parse date {string} due to: {e}')
-
-    return formatted_string
-
-
 def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dict:
     """get VR Service meta data from Encounter collection with formatted values
 
@@ -292,10 +237,10 @@ def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dic
             human_name_parser(patient_provider_name_data[VALUE]),
         "patient_provider_name_page": patient_provider_name_data[PAGE_NUMBER],
         "patient_provider_credential":
-            human_name_parser(patient_provider_credential_data[VALUE]),
+            remove_non_alphabetic_chars_from_string(patient_provider_credential_data[VALUE]),
         "patient_provider_credential_page": patient_provider_credential_data[PAGE_NUMBER],
         "patient_provider_signature":
-            human_name_parser(patient_provider_signature_data[VALUE]),
+            "N" if patient_provider_signature_data[VALUE] == lp_const.NOT_FOUND else "Y",
         "patient_provider_signature_page": patient_provider_signature_data[PAGE_NUMBER],
         "patient_dos": string_to_date_parser(patient_dos_data[VALUE]),
         "patient_dos_page": patient_dos_data[PAGE_NUMBER]

@@ -11,6 +11,7 @@ import pandas
 import s3fs
 from marshmallow import ValidationError
 
+from app.attestation.constants import REJECT_TYPE
 from config import Config
 from app.batch.service import get_batch_by_id
 from app.errors import EntityNotFound
@@ -1282,6 +1283,7 @@ def validate_medical_record_report(medical_record_id: str, user_id: str) -> list
     from app.attestation.constants import SOFT_REJECT_TYPE
     from app.attestation.service import create_validate_reject_report_attestation, get_attestation_by_entity_id
     from app.authentication.models import get_user_v2
+    from app.comments.service import save_comment
 
     reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
     medical_record = get_medical_record_by_id(medical_record_id)
@@ -1292,10 +1294,9 @@ def validate_medical_record_report(medical_record_id: str, user_id: str) -> list
         raise EntityNotFound(f'User id:{user_id} does not exist.')
 
     # get soft reject attestation reason
-    attestation_type = SOFT_REJECT_TYPE
     attestation_reason = get_attestation_by_entity_id(
         entity_id=medical_record_id,
-        attestation_type=attestation_type,
+        attestation_type=SOFT_REJECT_TYPE,
         phase='foo'
     ).reason
 
@@ -1311,6 +1312,14 @@ def validate_medical_record_report(medical_record_id: str, user_id: str) -> list
     create_validate_reject_report_attestation(
         medical_record_id,
         user_id,
+    )
+
+    # add comment.
+    save_comment(
+        medical_record_id=medical_record._id,
+        user_id=user_id,
+        comment=attestation_reason,
+        comment_type=REJECT_TYPE
     )
 
     # validate reject report

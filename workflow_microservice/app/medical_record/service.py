@@ -13,7 +13,10 @@ from typing import List
 import boto3
 from botocore.exceptions import ClientError
 
+from app.attestation.constants import REINSTATE_TYPE
+from app.comments.service import Comment, save_comment
 from config import Config
+from app.dapr.service import invoke_microservice_to_extract_icd_labels
 from app.errors import EntityNotFound
 from app.medical_record import medical_record_v2_logger
 from app.medical_record.models import (
@@ -42,7 +45,7 @@ class MedicalRecord:
     s3_url: str
     batch_id: str
     medical_record_name: str = field(default=None)
-    comment: str = field(default='')
+    comment: Comment = field(default=None)
     record_content: list = field(default_factory=list)
     total_pages: int = field(default=0)
     priority: str = field(default='low')
@@ -62,7 +65,7 @@ class MedicalRecord:
         validated_medical_record_ids = validate_list_of_record_content_id(record_content)
         self.record_content += validated_medical_record_ids
 
-    def update_comment(self, comment):
+    def update_comment(self, comment: Comment):
         """Update comment on MedicalRecord"""
         self.comment = comment
 
@@ -335,22 +338,26 @@ def get_medical_records_assigned_to_user(user_id: str) -> Generator:
 
 def update_medical_record_by_id(
     medical_record_id: str,
-    comment: str = None,
     priority: str = None,
     reject: bool = False,
     error: dict = None,
     confidence_score: float = None,
     state_id: str = None,
-    assigned_id: str = None
+    assigned_id: str = None,
+    comment: str = None,
 ) -> dict:
     """Update MedicalRecord by id
 
     Args:
         medical_record_id: MedicalRecord id
-        comment: comment for medical record
         priority: priority enum
         reject: reject status
         error: illegible MR information
+        state_id: Current State of Medical Record
+        assigned_id: User id Medical Record is assigned to
+        confidence_score: DEPRECATED service level confidence score
+        comment: DEPRECATED comment for medical record
+            (to update comment see comments.service)
 
     Returns:
         MedicalRecord id
@@ -361,9 +368,6 @@ def update_medical_record_by_id(
     
     if priority:
         medical_record.update_priority(priority)
-
-    if comment:
-        medical_record.update_comment(comment)
 
     if reject:
         # update medical record state history to add rejected
@@ -506,8 +510,6 @@ def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
     Returns:
         Bool True if service was started
     """
-    from app.dapr.service import invoke_microservice_to_extract_icd_labels
-
     encounter_ids = [str(encounter._id) for encounter in encounters]
     if len(encounter_ids) > 0:
         request_object = {
@@ -603,8 +605,14 @@ def reinstate_medical_record(
         assigned_to_id,
     )
 
+    # Update MR status to last known status
     updated_status = update_medical_record_status_by_id(status, medical_record._id, assigned_to_id)
-    medical_record = get_medical_record_by_id(medical_record_id)
-    medical_record.comment = comment
-    update_medical_record(medical_record)
+
+    # add attestation comment to comment collection and update MR with comment.
+    comment = save_comment(
+        medical_record_id=medical_record_id,
+        user_id=user_id,
+        comment=comment,
+        comment_type=REINSTATE_TYPE
+    )
     return asdict(medical_record)

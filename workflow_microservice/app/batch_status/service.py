@@ -11,7 +11,7 @@ from app.batch_status import batch_status_v2_logger
 from app.errors import EntityNotFound
 from app.batch_status.models import (
     get_batch_status_doa_by_batch_id,
-    update_batch_status_dao, add_batch_status, get_batch_status_doa_by_id,
+    update_batch_status_dao, add_batch_status, get_batch_status_doa_by_id, get_batch_statuses_dao_by_workflow_id,
 )
 
 T = TypeVar('T')
@@ -188,6 +188,26 @@ def get_batch_status_by_batch_id(
         return raw_batch_status
 
     return generate_batch_status(**raw_batch_status)
+
+
+def get_batch_statuses_by_workflow_id(
+    workflow_id: str,
+    return_raw: bool = False,
+) -> BatchStatus or dict:
+    """Get current BatchStatus by Workflow id.
+
+    Args:
+        workflow_id: Workflow Id
+        return_raw: should return raw data
+
+    Returns:
+        BatchStatus
+    """
+    raw_batch_statuses = get_batch_statuses_dao_by_workflow_id(workflow_id)
+    if return_raw:
+        return raw_batch_statuses
+    else:
+        return [generate_batch_status(**raw_batch_status) for raw_batch_status in raw_batch_statuses]
 
 
 def update_batch_status(

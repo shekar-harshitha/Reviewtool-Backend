@@ -1,3 +1,5 @@
+from pymongo import MongoClient
+
 from test import constants as tc
 from test.mock_data import mock_data
 from datetime import datetime, timedelta
@@ -75,7 +77,7 @@ def setupMockData(mongodb_client, using_fake=False):
     if using_fake:
         # if using fake need to add additional static data
         # insert workflow static data
-        static_labels = [{'label':'New'},{'label':'OCR in Progress'}]
+        static_labels = [{'label': 'New'}, {'label': 'OCR in Progress'}, {'label': 'Submitted'}]
         mongodb_client[tc.COLLECTIONS['workflows']].insert_many(static_labels)
         # insert icd static data
         static_icd = [{'description':'Salmonella sepsis','icd_code':'A021','cc':2,'year':'2016'}]
@@ -111,7 +113,7 @@ def setupMockData(mongodb_client, using_fake=False):
     batch_status_doc = mock_data['sample_batch_status']
     batch_status_doc['batch_id'] = mock_meta_data.batch_id
     iter = 0
-    batch_status_labels = ['New','OCR in Progress']
+    batch_status_labels = ['OCR in Progress','New']
     for label, state_hist in zip(batch_status_labels,batch_status_doc['state_history']):
         state_hist['state'] = mongodb_client['workflows'].find_one({'label':label})['_id']
         state_hist['time_stamp'] = datetime.now() + timedelta(seconds=iter)
@@ -341,3 +343,67 @@ def add_start_end_to_encounter(mongodb_client, mock_data, encounter):
     encounter['vr_recognition_labels'].append(vr_end_encounter)
     mongodb_client[tc.COLLECTIONS['encounters']]\
         .update_one({'_id': encounter_id}, {'$set': {'vr_recognition_labels':encounter['vr_recognition_labels']}})
+
+
+def setup_high_scale(scale: int, mock_data: MockMetaData, mongodb_client: MongoClient):
+    chunk_size = 1000
+    inserted_ids = {
+        'batches': [],
+        'medical_records': [],
+        'encounters': [],
+        'attestations': [],
+    }
+    # sample batch
+    sample_batch = mock_data.batch.copy()
+    del sample_batch['_id']
+    # sample medical record
+    sample_medical_record = mock_data.mrs[0].copy()
+    del sample_medical_record['_id']
+    # sample encounter
+    sample_encounter = mock_data.encounters[0].copy()
+    del sample_encounter['_id']
+    # sample attestation
+    sample_attestation = mock_data.attestations[0].copy()
+    del sample_attestation['_id']
+    i = 0
+    # replicating and inserting sample data
+    while i*chunk_size < scale:
+        i += 1
+        # batches
+        batches = [sample_batch.copy() for i in range(chunk_size)]
+        inserted_ids['batches'].extend(mongodb_client['batches'].insert_many(batches).inserted_ids)
+        # medical records
+        medical_records = [sample_medical_record.copy() for i in range(chunk_size)]
+        inserted_ids['medical_records'].extend(mongodb_client['patients'].insert_many(medical_records).inserted_ids)
+        # encounters
+        encounters = [sample_encounter.copy() for i in range(chunk_size)]
+        inserted_ids['encounters'].extend(mongodb_client['encounters'].insert_many(encounters).inserted_ids)
+        # attestations
+        attestations = [sample_attestation.copy() for i in range(chunk_size)]
+        inserted_ids['attestations'].extend(mongodb_client['attestation'].insert_many(attestations).inserted_ids)
+    return inserted_ids
+
+
+def teardown_high_scale(inserted_ids: dict, mongodb_client: MongoClient):
+    chunk_size = 1000
+    i = 0
+    while i * chunk_size < len(inserted_ids['batches']):
+        chunk_ids = inserted_ids['batches'][i*chunk_size: min(len(inserted_ids['batches']), (i+1)*chunk_size)]
+        mongodb_client['batches'].delete_many({'_id': {'$in': chunk_ids}})
+        i += 1
+    while i * chunk_size < len(inserted_ids['medical_records']):
+        chunk_ids = inserted_ids['medical_records'][i*chunk_size: min(len(inserted_ids['medical_records']), (i+1)*chunk_size)]
+        mongodb_client['patients'].delete_many({'_id': {'$in': chunk_ids}})
+        i += 1
+    while i * chunk_size < len(inserted_ids['encounters']):
+        chunk_ids = inserted_ids['encounters'][i*chunk_size: min(len(inserted_ids['encounters']), (i+1)*chunk_size)]
+        mongodb_client['encounters'].delete_many({'_id': {'$in': chunk_ids}})
+        i += 1
+    while i * chunk_size < len(inserted_ids['attestations']):
+        chunk_ids = inserted_ids['attestations'][i*chunk_size: min(len(inserted_ids['attestations']), (i+1)*chunk_size)]
+        mongodb_client['attestation'].delete_many({'_id': {'$in': chunk_ids}})
+        i += 1
+
+
+
+

@@ -6,7 +6,7 @@ This module contains the business logic for Batches
 from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
-from datetime import datetime
+from datetime import datetime, timedelta
 from app.batch.models import (
     get_batch_dao_by_id,
     add_batch,
@@ -16,12 +16,17 @@ from app.batch.models import (
     get_batches_by_batch_status_ids,
 )
 from app.batch_status.service import (
-    get_batch_status_by_batch_id,
+    get_batch_status_by_batch_id, get_batch_statuses_by_workflow_id,
 )
 from app.errors import EntityNotFound
 from app.medical_record.service import validate_list_of_medical_record_id, get_medical_records_by_batch_id_with_status, get_medical_record_by_id
 from app.models import MONGO_ID
 from app import passthrough
+from apscheduler.schedulers.background import BackgroundScheduler
+from app.utils.mongodb_utils.move_data_to_history import move_current_data_to_history
+from app.batch import batch_v2_logger
+from app.workflow.models import workflow_id_from_workflow_collection
+from constants import SUBMITTED_BATCH_RETENTION_DAYS
 
 
 @dataclass
@@ -418,10 +423,35 @@ def update_batch_status_for_completed_medical_records():
 
 def schedule_job_to_update_batch_status_for_completed_medical_records():
     '''Scheduler job to update batch status for completed medical records'''
-    from apscheduler.schedulers.background import BackgroundScheduler
-    (BackgroundScheduler) = passthrough(BackgroundScheduler)
     sched = BackgroundScheduler()
     sched.add_job(update_batch_status_for_completed_medical_records, 'interval', minutes=60) 
+    sched.start()
+
+
+def move_batch_data_to_history_for_submitted_batches():
+    # get 'Submitted' batches
+    submitted_workflow_id = workflow_id_from_workflow_collection('Submitted')[MONGO_ID]
+    batch_statuses = get_batch_statuses_by_workflow_id(submitted_workflow_id)
+    # filter batches for older than retention period
+    last_retention_datetime = datetime.utcnow() - timedelta(days=SUBMITTED_BATCH_RETENTION_DAYS)
+    history_batch_ids = [
+        bs.batch_id
+        for bs in batch_statuses
+        if bs.state_history[0].time_stamp < last_retention_datetime
+    ]
+    # sequentially move batches to history
+    batch_v2_logger.info(f"Found {len(history_batch_ids)} batches to move to History")
+    for batch_id in history_batch_ids:
+        batch_v2_logger.info(f"Starting to moving batch data for submitted batch Id: {batch_id}")
+        move_current_data_to_history(batch_id=batch_id)
+        batch_v2_logger.info(f"Finished moving batch data for submitted batch Id: {batch_id}")
+
+
+def schedule_job_to_move_batch_data_to_history_for_submitted_batches():
+    """Scheduler job to move batch data to history for submitted batches"""
+    sched = BackgroundScheduler()
+    sched.add_job(move_batch_data_to_history_for_submitted_batches, 'cron',
+        day_of_week='mon-sun', hour=0, minute=30, jitter=300)
     sched.start()
 
 

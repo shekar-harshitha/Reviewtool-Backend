@@ -44,6 +44,7 @@ INC = "$inc"
 POSITIONAL_OPERATOR = "$"
 USERS_COLLECTION = "users"
 BATCHES_COLLECTION = "batches"
+COMMENTS_COLLECTION = "comments"
 COLORS_COLLECTION = "colors"
 STAGES_COLLECTION = "workflows"
 CONFIGURATION_COLLECTION = "configurations"
@@ -154,3 +155,5 @@ MONGO_UPDATED = "updatedExisting"
 MONGO_LEFTOUT = "leftNotProcessed"
 
 S3 = 's3'
+
+SUBMITTED_BATCH_RETENTION_DAYS = 7

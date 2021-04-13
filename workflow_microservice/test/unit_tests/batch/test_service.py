@@ -1,5 +1,7 @@
 import unittest
 from dataclasses import asdict
+from datetime import datetime, timedelta
+
 import test.constants as tc
 from parameterized import parameterized
 from unittest.mock import patch, Mock, call, MagicMock
@@ -15,7 +17,7 @@ from app.batch.service import (
     get_current_status,
     update_batch_status_for_completed_medical_records,
     schedule_job_to_update_batch_status_for_completed_medical_records,
-    Batch, get_batches_for_report,
+    Batch, get_batches_for_report, move_batch_data_to_history_for_submitted_batches,
 )
 from apscheduler.schedulers.background import BackgroundScheduler
 import mongomock
@@ -25,13 +27,11 @@ from test.test_helper import (
 
 
 
-#service fakes
-mongodb_client = mongomock.MongoClient().db
-
-
 class TestBatchService(unittest.TestCase):
 
     log = set_logger("Batch Service Tests")
+    mock_data = None
+    mongodb_client = None
 
 
     @classmethod
@@ -41,8 +41,10 @@ class TestBatchService(unittest.TestCase):
             - mock data into mock database
             - encounter model objects such as LabelDAO, PositionDAO ect.
         """
+        from manage import microservice_db as mongodb_client
+        cls.mongodb_client = mongodb_client
         cls.log.info("setting up batch service tests")
-        cls.mock_data = setupMockData(mongodb_client,True)
+        cls.mock_data = setupMockData(cls.mongodb_client)
         cls.mock_batch = Batch(
             year=rgen(int),
             plan=rgen(str),
@@ -155,10 +157,38 @@ class TestBatchService(unittest.TestCase):
             self.assertDictEqual(e,result[i])
 
 
+    @patch('app.batch.service.move_current_data_to_history')
+    def test_move_batch_data_to_history_for_submitted_batches(self, mock_move_current_data_to_history):
+        """
+        Arrange: setup batch_status to Submitted
+        Act: called twice once for recently submitted once for after retention period
+        Assert: should not move to history before retention period but should move after period
+        """
+        # Arrange: add submitted state for batch then give two date times
+        batch_status = self.mock_data.batch_status
+        submitted_id = self.mongodb_client['workflows'].find_one({'label': 'Submitted'})['_id']
+        new_time_stamp = datetime.utcnow()
+        batch_status['state_history'].insert(0, {'time_stamp': new_time_stamp, 'state': submitted_id})
+        self.mongodb_client['batchStatus'].update_one({'_id': batch_status['_id']}, {'$set': batch_status})
+        # Act: call when we have a recently submitted batch
+        move_batch_data_to_history_for_submitted_batches()
+        # Assert:
+        mock_move_current_data_to_history.assert_not_called()
+        # Act: call when we have a submitted batch after period
+        aged_time_stamp = new_time_stamp - timedelta(days=sut_const.SUBMITTED_BATCH_RETENTION_DAYS + 1)
+        self.mongodb_client['batchStatus'].update_one(
+            {'_id': batch_status['_id']},
+            {'$set': {'state_history.0.time_stamp': aged_time_stamp}}
+        )
+        move_batch_data_to_history_for_submitted_batches()
+        # Assert:
+        mock_move_current_data_to_history.assert_any_call(batch_id=str(self.mock_data.batch_id))
+
+
     @classmethod
     def tearDownClass(cls):
         cls.log.info("tearing down batch service tests")
-        tearDownMockData(mongodb_client)
+        tearDownMockData(cls.mongodb_client)
 
 
 

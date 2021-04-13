@@ -16,7 +16,7 @@ from app.attestation.constants import (
     REJECT_VALIDATION_TYPE,
     REINSTATE_TYPE,
     ASSIGNED_TO_ID,
-    COMMENT, SOFT_REJECT_TYPE,
+    COMMENT, SOFT_REJECT_TYPE, SoftRejectReasons,
 )
 from app.attestation.models import (
     add_encounter_attestation,
@@ -33,6 +33,8 @@ from app.label.service import Label
 from app.medical_record.service import (
     update_medical_record_by_id, start_icd_extraction
 )
+from app.reporting.service import delete_medical_record_report_entries
+from app.workflow.constants import WorkflowLabels
 
 
 @dataclass
@@ -414,7 +416,11 @@ def create_soft_reject_attestation(
     is_valid_user_id(user_id, raise_exception=True)
 
     # get workflow
-    attestation_type = workflow_label = "Soft Reject"
+    attestation_type = SOFT_REJECT_TYPE
+    if reason == SoftRejectReasons.ENCOUNTER_BOUNDARIES:
+        workflow_label = WorkflowLabels.WAITING_FOR_VR_VALIDATION
+    else:
+        workflow_label = SOFT_REJECT_TYPE
     workflow_id = str(workflow_id_from_workflow_collection(workflow_label)['_id'])
 
     # update medical_record status
@@ -442,13 +448,17 @@ def create_soft_reject_attestation(
 
     # add Soft Reject Comment for medical record
     # if reason is other use comment as mr comment
-    mr_comment = comment if reason == 'Other' else reason
+    mr_comment = comment if reason == SoftRejectReasons.OTHER else reason
     save_comment(
         medical_record_id=medical_record_id,
         user_id=user_id,
         comment=mr_comment,
         comment_type=attestation_type
     )
+
+    # for encounter boundaries soft reject remove any VR and ICD reports
+    if reason == SoftRejectReasons.ENCOUNTER_BOUNDARIES:
+        delete_medical_record_report_entries(medical_record_id)
 
     return attestation_id
 

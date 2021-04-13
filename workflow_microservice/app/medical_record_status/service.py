@@ -109,6 +109,7 @@ def update_medical_record_status_by_id(
     from app.medical_record.service import get_medical_record_by_id
     from app.workflow.models import workflow_id_from_workflow_collection
     from app.reporting.service import update_report_status_for_medical_record
+    from app.encounter_status.service import update_encounter_status_by_medical_record_id
 
     valid_work_flow_id = (
         work_flow_id
@@ -144,8 +145,8 @@ def update_medical_record_status_by_id(
     reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
     deleted_id = str(workflow_id_from_workflow_collection("Deleted")["_id"])
     complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
-    vr_validation_complete_workflow_id = str(
-        workflow_id_from_workflow_collection("VR Validation Complete")["_id"])
+    vr_validation_complete_workflow_id = str(workflow_id_from_workflow_collection("VR Validation Complete")["_id"])
+    waiting_for_vr_validation_id = str(workflow_id_from_workflow_collection("Waiting for VR Validation")["_id"])
 
     label_by_id = {
         rejected_workflow_id: "Rejected",
@@ -158,9 +159,11 @@ def update_medical_record_status_by_id(
         soft_reject_id: "Soft Reject",
     }
 
-    # update encounter status to new
-    if valid_work_flow_id == vr_validation_complete_workflow_id:
-        from app.encounter_status.service import update_encounter_status_by_medical_record_id
+    # update encounter status to new for VR complete or waiting for VR
+    if valid_work_flow_id in [
+            vr_validation_complete_workflow_id,
+            waiting_for_vr_validation_id,
+        ]:
         update_encounter_status_by_medical_record_id(
             new_workflow_id,
             medical_record._id,

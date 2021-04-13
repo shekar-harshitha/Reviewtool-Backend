@@ -3,6 +3,7 @@
 
 This module contains contents for the label package.
 """
+from typing import Final
 
 # API layer constants
 ATTESTATION_V2 = 'attestation_v2'
@@ -28,3 +29,11 @@ IDS = [
     ENTITY_ID,
     ASSIGNED_TO_ID,
 ]
+
+
+class SoftRejectReasons:
+    ILLEGIBLE: Final = 'Illegible'
+    HANDWRITING: Final = 'Handwriting'
+    MULTIPLE_PATIENTS: Final = 'Multiple Patients'
+    ENCOUNTER_BOUNDARIES: Final = 'Encounter Boundaries'
+    OTHER: Final = 'Other'

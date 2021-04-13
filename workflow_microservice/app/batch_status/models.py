@@ -181,6 +181,28 @@ def get_batch_status_doa_by_batch_id(
         batch_status_v2_logger.exception(error)
 
 
+def get_batch_statuses_dao_by_workflow_id(
+    workflow_id: str or ObjectId
+) -> list or None:
+    """ Get BatchStatusDAOs from the batchStatus collection by Workflow id.
+
+    Args:
+        workflow_id: Workflow id
+
+    Returns:
+        list
+    """
+    try:
+        workflow_id = ObjectId(workflow_id)
+        _filter = {'state_history.0.state': workflow_id}
+        raw_batch_status = db[
+            BATCH_STATUS_COLLECTION
+        ].find(_filter)
+        return list(raw_batch_status)
+    except Exception as error:
+        batch_status_v2_logger.exception(error)
+
+
 def update_batch_status_dao(
     _id: str,
     batch_id: str,

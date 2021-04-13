@@ -405,4 +405,8 @@ if __name__ == "__main__":
     from app.batch.service import schedule_job_to_update_batch_status_for_completed_medical_records
     schedule_job_to_update_batch_status_for_completed_medical_records()
 
+    # schedule job to move current batch data to history when batches are submitted
+    from app.batch.service import schedule_job_to_move_batch_data_to_history_for_submitted_batches
+    schedule_job_to_move_batch_data_to_history_for_submitted_batches()
+
     manager.run()

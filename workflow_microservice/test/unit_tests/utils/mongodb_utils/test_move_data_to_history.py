@@ -31,7 +31,6 @@ class TestMoveDataToHistory(unittest.TestCase):
         # Act:
         batch_id = str(self.mock_data.batch_id)
         moved_data_result = move_current_data_to_history(batch_id)
-        print(moved_data_result)
         # Assert:
         # attestation
         e_attestation_ids = [*self.mock_data.attestation_ids, *self.high_scale_ids['attestations']]

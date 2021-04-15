@@ -34,6 +34,7 @@ class MedicalRecord(DAOAbstract):
     batch_id: ObjectId or str
     medical_record_name: str = field(default=None)
     _id: ObjectId or str = field(default=-1)
+    total_pages: int = field(default=0)
     record_content: list = field(default_factory=list)
     comment: str = field(default='')
     priority: str = field(default='low')
@@ -50,6 +51,7 @@ def generate_medical_record_dao(
     s3_url: str,
     batch_id: str,
     medical_record_name: str,
+    total_pages: int,
     record_content: list = None,
     _id: str = -1,
     comment: str = '',
@@ -70,6 +72,7 @@ def generate_medical_record_dao(
         medical_record_name: Human readable name
         s3_url: link to s3 url
         batch_id: database id for parent batch
+        total_pages: total pages on the MedicalRecord
         record_content: list of id's for ocr pages
         comment: comment on MedicalRecord
         priority: priority enum
@@ -98,6 +101,7 @@ def generate_medical_record_dao(
         file_name=file_name,
         s3_url=s3_url,
         batch_id=ObjectId(batch_id),
+        total_pages=total_pages,
         record_content=[ObjectId(ocr_page_id) for ocr_page_id in record_content],
         comment=comment,
         priority=priority.lower(),
@@ -115,6 +119,7 @@ def add_medical_record(
     s3_url: str,
     batch_id: str,
     medical_record_name: str,
+    total_pages: int,
     time_stamp: datetime = datetime.utcnow()
 ) -> str:
     """Add MedicalRecord to the Patient collection
@@ -124,6 +129,7 @@ def add_medical_record(
         s3_url: s3 url for PDF file
         batch_id: Batch Data base Id
         medical_record_name: Human readable MedicalRecord identifier
+        total_pages: total pages on the MedicalRecord
         time_stamp: UTC datetime of medical record
 
     Returns:
@@ -135,6 +141,7 @@ def add_medical_record(
             s3_url=s3_url,
             batch_id=batch_id,
             medical_record_name=medical_record_name,
+            total_pages=total_pages,
             time_stamp=time_stamp
         )
         raw_medical_record = medical_record_dao.as_dao_dic()

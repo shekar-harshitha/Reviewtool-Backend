@@ -123,6 +123,7 @@ def generate_medical_record(
     s3_url: str,
     batch_id: str,
     record_content: list,
+    total_pages: int = None,
     medical_record_name: str = None,
     time_stamp: datetime = datetime.utcnow(),
     **kwargs,
@@ -135,16 +136,13 @@ def generate_medical_record(
         medical_record_name: Human readable name
         s3_url: link to s3 url
         batch_id: database id for parent batch
+        total_pages: total pages on the MedicalRecord
         record_content: list of id's for ocr pages
         time_stamp: UTC datetime of medical record
 
     Returns:
         MedicalRecord
     """
-    total_pages = 0
-    if record_content:
-        total_pages = len(record_content)
-
     if medical_record_name is None:
         medical_record_name = generate_medical_record_name(batch_id=batch_id,file_name=file_name)
 
@@ -180,6 +178,7 @@ def create_medical_record(
     file_name: str,
     s3_url: str,
     batch_id: str,
+    total_pages: int,
     medical_record_name: str = None,
     time_stamp: datetime = datetime.utcnow()
 ) -> dict:
@@ -191,6 +190,7 @@ def create_medical_record(
         file_name: name of medical record file
         s3_url: link to s3 contain
         batch_id: database id for parent Batch
+        total_pages: total pages on the MedicalRecord
         medical_record_name: Human readable MedicalRecord identifier
         time_stamp: UTC datetime of medical record
 
@@ -202,13 +202,14 @@ def create_medical_record(
     validated_batch_id = batch._id
 
     if medical_record_name is None:
-        medical_record_name = generate_medical_record_name(batch_id=batch_id,file_name=file_name)
+        medical_record_name = generate_medical_record_name(batch_id=batch_id, file_name=file_name)
 
     medical_record_id = add_medical_record(
         file_name=file_name,
         s3_url=s3_url,
         batch_id=validated_batch_id,
         medical_record_name=medical_record_name,
+        total_pages=total_pages,
         time_stamp=time_stamp
     )
 

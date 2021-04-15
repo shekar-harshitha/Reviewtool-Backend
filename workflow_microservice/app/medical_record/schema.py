@@ -55,6 +55,7 @@ class APIAddMedicalRecordRequestSchema(CamelCaseSchema):
     file_name = fields.Str(required=True, validate=must_not_be_blank)
     s3_url = fields.Str(required=True, validate=must_not_be_blank)
     batch_id = fields.Str(required=True, validate=must_not_be_blank)
+    total_pages = fields.Int(required=True)
 
 
 class APIAddMedicalRecordResponseSchema(MedicalRecord):

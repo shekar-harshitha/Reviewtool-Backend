@@ -98,11 +98,9 @@ class TestBatchService(unittest.TestCase):
             for batch in stub_returns['mock_get_batches_for_newly_completed_medical_records']])
 
 
-    @patch('app.batch.service.passthrough')
-    def test_schedule_job_to_update_batch_status_for_completed_medical_records(self, mock_passthrough):
+    @patch('app.batch.service.BackgroundScheduler')
+    def test_schedule_job_to_update_batch_status_for_completed_medical_records(self, mock_BackgroundScheduler):
         # arrange
-        mock_BackgroundScheduler = MagicMock(BackgroundScheduler)
-        mock_passthrough.return_value = (mock_BackgroundScheduler)
         mock_BackgroundScheduler_object = MagicMock(BackgroundScheduler)
         mock_BackgroundScheduler.return_value = mock_BackgroundScheduler_object
         # act

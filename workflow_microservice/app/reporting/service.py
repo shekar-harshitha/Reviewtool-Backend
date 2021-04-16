@@ -11,7 +11,7 @@ import pandas
 import s3fs
 from marshmallow import ValidationError
 
-from app.attestation.constants import REJECT_TYPE
+from app.attestation.constants import REJECT_TYPE, AttestationTypes
 from config import Config
 from app.batch.service import get_batch_by_id
 from app.errors import EntityNotFound
@@ -1263,7 +1263,11 @@ def upload_report_file(path: str, bytes_to_write: any):
     return True
 
 
-def validate_medical_record_report(medical_record_id: str, user_id: str) -> list:
+def validate_medical_record_report(
+        medical_record_id: str,
+        user_id: str,
+        attestation_data: dict = None,
+) -> list:
     """
     Validate Medical Record on Reject Report.
 
@@ -1273,6 +1277,7 @@ def validate_medical_record_report(medical_record_id: str, user_id: str) -> list
     Args:
         medical_record_id: MedicalRecord id
         user_id: User id
+        attestation_data: data to create attestation for reject
 
     Returns:
         RejectReport
@@ -1284,6 +1289,7 @@ def validate_medical_record_report(medical_record_id: str, user_id: str) -> list
     from app.attestation.service import create_validate_reject_report_attestation, get_attestation_by_entity_id
     from app.authentication.models import get_user_v2
     from app.comments.service import save_comment
+    from app.attestation.service import create_ocr_failure_attestation
 
     reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
     medical_record = get_medical_record_by_id(medical_record_id)
@@ -1293,12 +1299,26 @@ def validate_medical_record_report(medical_record_id: str, user_id: str) -> list
     if user is None:
         raise EntityNotFound(f'User id:{user_id} does not exist.')
 
-    # get soft reject attestation reason
-    attestation_reason = get_attestation_by_entity_id(
-        entity_id=medical_record_id,
-        attestation_type=SOFT_REJECT_TYPE,
-        phase='foo'
-    ).reason
+    if attestation_data is not None:
+        # create reject attestation
+        attestation_type = attestation_data.get('attestation_type')
+        phase = attestation_data.get('phase')
+        comment = attestation_data.get('comment')
+        attestation_reason = attestation_data.get('reason')
+        if attestation_type == AttestationTypes.OCR_FAILURE:
+            create_ocr_failure_attestation(
+                medical_record_id=medical_record_id,
+                attestation_type=attestation_type,
+                phase=phase,
+                user_id=user_id
+            )
+    else:
+        # get soft reject attestation reason
+        attestation_reason = get_attestation_by_entity_id(
+            entity_id=medical_record_id,
+            attestation_type=SOFT_REJECT_TYPE,
+            phase='foo'
+        ).reason
 
     # update status to rejected if not already
     if str(medical_record.state_id) != reject_id:

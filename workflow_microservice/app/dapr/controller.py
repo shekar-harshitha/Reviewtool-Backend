@@ -1,5 +1,5 @@
 from flask import request, Blueprint, Response, make_response
-from app.dapr.service import invoke_microservice_to_extract_icd_labels
+from app.dapr.utils import invoke_microservice_to_extract_icd_labels
 from app.batch.schema import (
     APIAddBatchRequestSchema,
     APIUpdateBatchRequestSchema,
@@ -411,7 +411,7 @@ def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
-@dapr.route("/dapr-get-icd-label", methods=["GET"])
+@dapr.route("/dapr-get-icd-label", methods=["POST"])
 def get_icd_label_meta_data_request() -> Response:
     """
     Get ICD label by year and id, icd_code or description.

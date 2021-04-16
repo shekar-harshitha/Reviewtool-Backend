@@ -35,23 +35,36 @@ HOST_SERVER = "http://localhost:5000"
 
 # mongodb collections
 COLLECTIONS = {
-    'users':'users',
-    'comments':'comments',
-    'batches':'batches',
-    'medical_records':'patients',
+    'users': 'users',
+    'comments': 'comments',
+    'comments_history': 'commentsHistory',
+    'batches': 'batches',
+    'batches_history': 'batchesHistory',
+    'medical_records': 'patients',
+    'medical_records_history': 'patientsHistory',
     'ocr':'pages',
-    'labels':'labels',
-    'encounters':'encounters',
+    'ocr_history': 'pagesHistory',
+    'labels': 'labels',
+    'encounters': 'encounters',
+    'encounters_history': 'encountersHistory',
     'attestations':'attestation',
-    'icd_model_mapping':'commercialModelMapping',
-    'batch_status':'batchStatus',
-    'medical_record_status':'patientRecordStatus',
-    'encounter_status':'encounterStatus',
-    'reporting_icd':'reportingIcd',
-    'reporting_vr':'reportingVr',
-    'reporting_reject':'reportingReject',
-    'workflows':'workflows',
-    'label_position':'label_position'
+    'attestations_history': 'attestationHistory',
+    'icd_model_mapping': 'commercialModelMapping',
+    'batch_status': 'batchStatus',
+    'batch_status_history': 'batchStatusHistory',
+    'medical_record_status': 'patientRecordStatus',
+    'medical_record_status_history': 'patientRecordStatusHistory',
+    'encounter_status': 'encounterStatus',
+    'encounter_status_history': 'encounterStatusHistory',
+    'reporting_icd': 'reportingIcd',
+    'reporting_icd_history': 'reportingIcdHistory',
+    'reporting_vr': 'reportingVr',
+    'reporting_vr_history': 'reportingVrHistory',
+    'reporting_reject': 'reportingReject',
+    'reporting_reject_history': 'reportingRejectHistory',
+    'workflows': 'workflows',
+    'label_position': 'label_position',
+    'label_position_history': 'label_positionHistory',
 }
 
 
@@ -149,6 +162,7 @@ BATCH_STATUS_PATHS = {
 
 MEDICAL_RECORD_STATUS_PATHS = {
     'update_medical_record_status':'/v2/medical-record-status/<workflow_status_id>',
+    'get_medical_record_history':'/v2/medical-record-status/get-history/<medical_record_id>',
 }
 
 ENCOUNTER_STATUS_PATHS = {

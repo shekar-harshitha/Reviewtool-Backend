@@ -14,16 +14,16 @@ from app.comments.models import add_comment_dao
 class Comment:
     """Comment Object"""
     medical_record_id: str
-    user_id: str
     comment: str
+    user_id: str = field(default=None)
     type: str = field(default=None)
     time_stamp: datetime = field(default=datetime.utcnow())
 
 
 def generate_comment(
         medical_record_id: str,
-        user_id: str,
         comment: str,
+        user_id: str = None,
         type: str = None,
         time_stamp: datetime = datetime.utcnow()
 ) -> Comment:
@@ -39,8 +39,8 @@ def generate_comment(
 
 def save_comment(
         medical_record_id: str,
-        user_id: str,
         comment: str,
+        user_id: str = None,
         comment_type: str = None,
 ) -> str:
     """
@@ -49,8 +49,8 @@ def save_comment(
 
     Args:
        medical_record_id: MedicalRecord id
-       user_id: User id
        comment: User Entered comment
+       user_id: User id default = None
        comment_type: attestation type default = None
 
     Returns:

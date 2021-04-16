@@ -9,14 +9,21 @@ from typing import List
 
 from app.errors import EntityNotFound
 from app.medical_record_status import medical_record_status_v2_logger
+from app.medical_record_status.constants import (
+    STATE_HISTORY,
+    StateHistorySchema as SHS
+)
 from app.medical_record_status.models import (
     add_medical_record_status,
     get_medical_record_status_doa_by_id,
     get_medical_record_status_doa_by_medical_record_id,
     get_current_medical_status,
-    update_medical_record_status_dao,
+    update_medical_record_status_dao, get_state_history_of_medical_record_dao,
 )
 from app.models import MONGO_ID
+from app.workflow.constants import WorkflowLabels as WFL, LABEL
+from app.workflow.models import get_workflow_by_id
+from app.attestation.constants import AttestationPhases as ATTP
 
 
 @dataclass
@@ -93,6 +100,7 @@ def update_medical_record_status_by_id(
     entity_id: str,
     user_id: str = None,
     reason: str = None,
+    details: dict = None,
 ) -> dict:
     """Update MedicalRecordStatus
 
@@ -101,6 +109,7 @@ def update_medical_record_status_by_id(
         entity_id: MedicalRecord id
         user_id: User
         reason: Reason for Reject status
+        details: additional details surrounding updating MR status
 
     Returns:
         MedicalRecordStatus
@@ -109,6 +118,8 @@ def update_medical_record_status_by_id(
     from app.medical_record.service import get_medical_record_by_id
     from app.workflow.models import workflow_id_from_workflow_collection
     from app.reporting.service import update_report_status_for_medical_record
+    from app.reporting.service import reject_medical_record
+    from app.attestation.service import create_ocr_failure_attestation
     from app.encounter_status.service import update_encounter_status_by_medical_record_id
 
     valid_work_flow_id = (
@@ -128,9 +139,7 @@ def update_medical_record_status_by_id(
     )
 
     medical_record_status = generate_medical_record_status(
-        **get_medical_record_status_doa_by_medical_record_id(
-            medical_record._id
-        )
+        **current_status
     )
 
     updated_state_history_entry = generate_state_history(
@@ -139,24 +148,27 @@ def update_medical_record_status_by_id(
     )
 
     # TODO update methods to return str and not Object ids
-    rejected_workflow_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
-    new_workflow_id = str(workflow_id_from_workflow_collection("New")["_id"])
-    soft_reject_id = str(workflow_id_from_workflow_collection("Soft Reject")["_id"])
-    reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
-    deleted_id = str(workflow_id_from_workflow_collection("Deleted")["_id"])
-    complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
-    vr_validation_complete_workflow_id = str(workflow_id_from_workflow_collection("VR Validation Complete")["_id"])
-    waiting_for_vr_validation_id = str(workflow_id_from_workflow_collection("Waiting for VR Validation")["_id"])
+    rejected_workflow_id = str(workflow_id_from_workflow_collection(WFL.REJECTED)[MONGO_ID])
+    new_workflow_id = str(workflow_id_from_workflow_collection(WFL.NEW)[MONGO_ID])
+    soft_reject_id = str(workflow_id_from_workflow_collection(WFL.SOFT_REJECT)[MONGO_ID])
+    complete_id = str(workflow_id_from_workflow_collection(WFL.COMPLETE)[MONGO_ID])
+    vr_validation_complete_workflow_id = str(workflow_id_from_workflow_collection(WFL.VR_VALIDATION_COMPLETE)[MONGO_ID])
+    ocr_failure_workflow_id = str(workflow_id_from_workflow_collection(WFL.OCR_FAILURE)[MONGO_ID])
+    waiting_for_vr_validation_id = str(workflow_id_from_workflow_collection(WFL.WAITING_FOR_VR_VALIDATION)[MONGO_ID])
+    ocr_in_progress_id = str(workflow_id_from_workflow_collection(WFL.OCR_IN_PROGRESS)[MONGO_ID])
 
-    label_by_id = {
-        rejected_workflow_id: "Rejected",
-        soft_reject_id: "Soft Reject",
-        complete_id: "Complete",
+
+    status_to_update_report = {
+        rejected_workflow_id: WFL.REJECTED,
+        soft_reject_id: WFL.SOFT_REJECT,
+        complete_id: WFL.COMPLETE,
     }
     status_to_remove_assignee = {
-        complete_id: "Complete",
-        vr_validation_complete_workflow_id: "VR Validation Complete",
-        soft_reject_id: "Soft Reject",
+        complete_id: WFL.COMPLETE,
+        vr_validation_complete_workflow_id: WFL.VR_VALIDATION_COMPLETE,
+        soft_reject_id: WFL.SOFT_REJECT,
+        ocr_failure_workflow_id: WFL.OCR_FAILURE,
+        ocr_in_progress_id: WFL.OCR_IN_PROGRESS,
     }
 
     # update encounter status to new for VR complete or waiting for VR
@@ -170,16 +182,25 @@ def update_medical_record_status_by_id(
         )
 
     # On update to Reject status
-    if valid_work_flow_id == reject_id:
-        from app.reporting.service import reject_medical_record
+    if valid_work_flow_id == rejected_workflow_id:
         # default reject reason
         reject_medical_record(medical_record._id, reason)
 
+    # On update to OCR Failure status
+    if valid_work_flow_id == ocr_failure_workflow_id:
+        # create attestation for OCR Failure
+        create_ocr_failure_attestation(
+            medical_record_id=medical_record._id,
+            attestation_type=WFL.OCR_FAILURE,
+            phase=ATTP.OCR_FAILURE_PHASES.FAILED,
+            details=details
+        )
+
     # update report status
-    if valid_work_flow_id in label_by_id:
+    if valid_work_flow_id in status_to_update_report:
         vr_output_ids, icd_output_ids = update_report_status_for_medical_record(
             medical_record._id,
-            label_by_id[valid_work_flow_id]
+            status_to_update_report[valid_work_flow_id]
         )
 
     # Remove assignee prior to updating medical record
@@ -337,3 +358,18 @@ def get_medical_record_state_history_by_medical_record_id(
     )
 
     return generate_medical_record_status(**raw_medical_record_status_list)
+
+
+def get_state_history_of_medical_record(
+        medical_record_id: str,
+) -> list:
+    """
+    Get MedicalRecords state history.
+    Args:
+        medical_record_id: MedicalRecord id
+
+    Returns:
+        MedicalRecordStatus
+    """
+    state_history = get_state_history_of_medical_record_dao(medical_record_id)
+    return state_history

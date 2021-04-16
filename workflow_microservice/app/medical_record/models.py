@@ -9,6 +9,7 @@ from collections import Generator
 from dataclasses import field, dataclass, asdict
 from datetime import datetime
 
+import pymongo
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
 from marshmallow import ValidationError
@@ -41,8 +42,9 @@ class MedicalRecord(DAOAbstract):
     reject: bool = field(default=False)
     error: dict = field(default_factory=dict)
     confidence_score: float = field(default=0)
-    state_id: ObjectId or str = field(default = None)
-    assigned_id: ObjectId or str = field(default = None)
+    state_id: ObjectId or str = field(default=None)
+    assigned_id: ObjectId or str = field(default=None)
+    date_assigned: datetime = field(default=None)
     time_stamp: datetime = field(default=datetime.utcnow())
 
 
@@ -61,6 +63,7 @@ def generate_medical_record_dao(
     confidence_score: float = 0,
     state_id: str = None,
     assigned_id: str = None,
+    date_assigned: datetime = None,
     time_stamp: datetime = datetime.utcnow(),
     **kwargs
 ) -> MedicalRecord:
@@ -81,6 +84,7 @@ def generate_medical_record_dao(
         error: dict containing reason for reject,
         state_id: the state id
         assigned_id: the assignee id
+        date_assigned: timestamp of when mr was assigned to current assignee
         time_stamp: UTC datetime of medical record
 
     Returns:
@@ -110,6 +114,7 @@ def generate_medical_record_dao(
         confidence_score=confidence_score,
         state_id=state_id,
         assigned_id=assigned_id,
+        date_assigned=date_assigned,
         time_stamp=time_stamp
     )
 
@@ -172,57 +177,66 @@ def get_medical_record_doa_by_id(_id: str):
         medical_record_v2_logger.exception(error)
 
 
-def get_medical_records_all_medical_record_daos() -> Generator:
-    """Get MedicalRecords All Medical Records.
-
-    Returns:
-        raw List of MedicalRecordDAO
+def get_medical_record_assigned_to_user_daos(
+        user_id: str,
+        status: list = None,
+        pagination: dict = None,
+        query: dict = None,
+) -> (Generator, dict):
     """
-    all_medical_records = db[MEDICAL_RECORD_COLLECTION].find({})
-
-    filtered_raw_medical_records = filter_medical_record_daos(all_medical_records)
-
-    return filtered_raw_medical_records
-
-
-def get_medical_records_all_medical_record_assigned_to_user_daos(user_id: str) -> Generator:
-    """Get MedicalRecords assigned to a given User.
-
-    Returns:
-        raw List of MedicalRecordDAO
-    """
-    all_medical_records_assigned_to_user = db[MEDICAL_RECORD_COLLECTION].find({"assigned_id": ObjectId(user_id)})
-
-    filtered_raw_medical_records = filter_medical_record_daos(all_medical_records_assigned_to_user)
-
-    return filtered_raw_medical_records
-
-
-def filter_medical_record_daos(raw_medical_record_daos: list) -> Generator:
-    """Generator of filtered MedicalRecords
+    Get MedicalRecords assigned to a given User.
 
     Args:
-        raw_medical_record_daos: raw MedicalRecords
+        user_id: User id
+        status: Workflow Status id to filter by
+        query: Filter on medical record name
+        pagination: Dict of pagination values if none will run on entire collection.
 
     Returns:
-        generator of raw MedicalRecords
+        List of rawMedicalRecordDAO, pagination dict
     """
-    keys_to_filter = ('patientID', 'globalMetadataID', 'localMetadataID', 's3Url', 'recordContent')
-    for raw_medical_record in raw_medical_record_daos:
-        should_continue = False
-        for key in keys_to_filter:
-            if key in raw_medical_record:
-                medical_record_v2_logger.warning(
-                    f"Improper Batch was found in the batch collection."
-                    f"id: {raw_medical_record['_id']} contains filtered key {key}"
-                )
-                should_continue = True
-                break
+    # initial required filter medical_record_id
+    db_filter = {"assigned_id": ObjectId(user_id)}
+    if status:
+        db_filter["state_id"] = {
+            "$in": [ObjectId(_id) for _id in status]
+        }
 
-        if should_continue:
-            continue
+    # setup contains search
+    if query:
+        collection_field = query["query_field"]
+        # case insensitive contains search
+        db_filter[collection_field] = {
+            '$regex': query["query"], '$options': 'i'
+        }
 
-        yield asdict(generate_medical_record_dao(**raw_medical_record))
+    all_medical_records_assigned_to_user = db[MEDICAL_RECORD_COLLECTION].find(db_filter)
+
+    # pagination
+    pagination_response = None
+    if pagination:
+        # set up sorting
+        order_by = pagination["order_by"]
+        order = pymongo.ASCENDING if pagination["order"] == 'asc' else pymongo.DESCENDING
+        if order_by:
+            all_medical_records_assigned_to_user = (
+                all_medical_records_assigned_to_user.sort(order_by, order))
+
+        # pagination
+        page_number = pagination["page"]
+        limit = pagination["off_set"]
+
+        skip = (page_number - 1) * limit if page_number > 0 else 0
+
+        all_medical_records_assigned_to_user = (
+            all_medical_records_assigned_to_user.skip(skip).limit(limit))
+        pagination_response = {
+            "page": page_number,
+            "results_per_page": limit,
+            "total_results": all_medical_records_assigned_to_user.count(),
+        }
+
+    return all_medical_records_assigned_to_user, pagination_response
 
 
 def get_medical_records_record_content(medical_record_id: str) -> list:

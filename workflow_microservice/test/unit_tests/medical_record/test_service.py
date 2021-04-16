@@ -42,6 +42,7 @@ class TestMedicalRecordService(unittest.TestCase):
             'error':rgen(dict),
             'confidence_score':.123,
             'state_id':rgen(str),
+            'date_assigned': datetime.strptime('20210312', '%Y%m%d'),
             'assigned_id':rgen(str),
             'year':rgen(str),
             'plan':rgen(str),

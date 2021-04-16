@@ -15,7 +15,8 @@ from app.reporting.schema import (
     APIDeletedReportEntryResponse,
     APIGetVRReportEntryResponse, APIGetReportEntryResponse, APIGetRejectReportEntryResponse,
     APIGetBatchesForReportRequestSchema, APIPostReportForBatchRequestSchema,
-    APIS3UploadSuccessResponseSchema, APISaveICDReportEntryRequest, APISaveICDReportEntryResponse
+    APIS3UploadSuccessResponseSchema, APISaveICDReportEntryRequest, APISaveICDReportEntryResponse,
+    AttestationDataForValidateMRSchema
 )
 from app.reporting.service import (
     delete_encounter_report_entry,
@@ -419,7 +420,7 @@ def validate_medical_record_for_report(medical_record_id) -> Response:
         upsert validated field to true
 
     ---
-    get:
+    put:
         tags:
             - Reporting
         description:         Validate Medical Record as Rejected.
@@ -430,6 +431,11 @@ def validate_medical_record_for_report(medical_record_id) -> Response:
               required: true
               schema:
                 type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: AttestationDataForValidateMRSchema
+            required: false
         responses:
             "200":
                 description: Output report updated
@@ -440,8 +446,13 @@ def validate_medical_record_for_report(medical_record_id) -> Response:
             - bearerAuth: []
     """
     user_id = get_jwt_identity()
+    attestation_data = None
+    # can provide attestation data to create attestation here
+    if request.json is not None:
+        request_schema = AttestationDataForValidateMRSchema()
+        attestation_data = request_schema.load(request.json)
     response_schema = APIGetRejectReportEntryResponse()
-    response_list = validate_medical_record_report(medical_record_id, user_id)
+    response_list = validate_medical_record_report(medical_record_id, user_id, attestation_data)
     response_envelope = {REPORT: response_list}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

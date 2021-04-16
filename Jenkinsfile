@@ -34,6 +34,11 @@ pipeline {
                                 name: 'RUN_API_TESTS',
                                 description: 'Choosing whether we would like to run API Tests or not',
                                 defaultValue: false
+                            ),
+                            booleanParam(
+                                name: 'SCAN_CODE',
+                                description: 'Choosing whether we would like to use SonarScanner or not',
+                                defaultValue: false
                             )
                         ])
                     ])
@@ -81,6 +86,7 @@ pipeline {
                 sh "echo 'TF_API_GATEWAY_URL_KINESIS=$TF_API_GATEWAY_URL_KINESIS' >> workflow_microservice/.env"
                 sh "echo 'KINESIS_STREAM_NAME=$KINESIS_STREAM_NAME' >> workflow_microservice/.env"
                 sh "echo 'AWS_ENVIRONMENT_BUCKET=$APP_AWS_ENVIRONMENT_BUCKET' >> workflow_microservice/.env"
+                sh "echo 'EASYOCR_INSTANCE_API_KEY=$EASYOCR_INSTANCE_API_KEY' >> workflow_microservice/.env"
                 sh "cat workflow_microservice/.env"
             }
         }
@@ -134,21 +140,23 @@ pipeline {
         stage('Code Quality Check via SonarQube') {
             steps {
                 script {
-                    def scannerHome = tool 'SonarScanner';
-                    withSonarQubeEnv('SonarCloud') {
-                        sh """${scannerHome}/bin/sonar-scanner \
-                            -Dsonar.host.url=https://sonarcloud.io \
-                            -Dsonar.login=8f7ae3861f3b2d17c4ad11dbf1a86149280d354b \
-                            -Dsonar.organization=newwaveio \
-                            -Dsonar.projectName=iq-workflow \
-                            -Dsonar.projectVersion=${env.BUILD_NUMBER} \
-                            -Dsonar.projectKey=iq-workflow \
-                            -Dsonar.python.coverage.reportPaths=workflow_microservice/coverage_report.xml \
-                            -Dsonar.branch.name=${params.BRANCH} \
-                            -Dsonar.sources=workflow_microservice/app/ \
-                            -Dsonar.coverage.exclusions=./workflow_microservice/*.py,./workflow_microservice/test/** \
-                            -Dsonar.language=py \
-                            -Dsonar.tests=workflow_microservice/test/"""
+                    if (params.SCAN_CODE) {
+                        def scannerHome = tool 'SonarScanner';
+                        withSonarQubeEnv('SonarCloud') {
+                            sh """${scannerHome}/bin/sonar-scanner \
+                                -Dsonar.host.url=https://sonarcloud.io \
+                                -Dsonar.login=8f7ae3861f3b2d17c4ad11dbf1a86149280d354b \
+                                -Dsonar.organization=newwaveio \
+                                -Dsonar.projectName=iq-workflow \
+                                -Dsonar.projectVersion=${env.BUILD_NUMBER} \
+                                -Dsonar.projectKey=iq-workflow \
+                                -Dsonar.python.coverage.reportPaths=workflow_microservice/coverage_report.xml \
+                                -Dsonar.branch.name=${params.BRANCH} \
+                                -Dsonar.sources=workflow_microservice/app/ \
+                                -Dsonar.coverage.exclusions=./workflow_microservice/*.py,./workflow_microservice/test/** \
+                                -Dsonar.language=py \
+                                -Dsonar.tests=workflow_microservice/test/"""
+                        }
                     }
                 }
            }

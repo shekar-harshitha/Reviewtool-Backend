@@ -15,8 +15,9 @@ from app.medical_record.schema import (
     APIListOfMedicalRecordResponseSchema,
     APIUpdateMedicalRecordResponseSchema,
     APISignedURLResponseSchema,
-    APIGetMedicalRecordsAssignedToUserResponseSchema, APIReinstateMedicalRecordResponseSchema,
-    APIReinstateMedicalRecordRequestSchema
+    APIGetWorkflowMedicalRecordQuery,
+    APIGetMedicalRecordsAssignedToUserResponseSchema,
+    APIMedicalRecordResponseSchema,
 )
 from app.medical_record.constants import (
     MEDICAL_RECORD_V2,
@@ -27,7 +28,7 @@ from app.medical_record.service import (
     get_medical_record_by_id,
     update_medical_record_by_id,
     get_medical_record_pdf,
-    get_medical_records_for_workflow, reinstate_medical_record,
+    get_medical_records_for_workflow, reinstate_medical_record, reprocess_medical_record,
 )
 
 medical_record = Blueprint(MEDICAL_RECORD_V2, __name__)
@@ -76,6 +77,11 @@ def get_medical_records_for_workflow_request() -> Response:
         tags:
             - Medical Records
         description: Get all MedicalRecords assigned to a user.
+        parameters:
+            - in: header
+              schema: JWTAuthorizationSchema
+            - in: query
+              schema: APIGetWorkflowMedicalRecordQuery
         responses:
             "200":
                 description: All MedicalRecords assigned to a user.
@@ -85,10 +91,24 @@ def get_medical_records_for_workflow_request() -> Response:
         security:
             - bearerAuth: []
     """
-    user_id = get_jwt_identity()
+    query_param_schema = APIGetWorkflowMedicalRecordQuery()
     response_schema = APIGetMedicalRecordsAssignedToUserResponseSchema()
-    response_list = get_medical_records_for_workflow(user_id)
-    response_envelope = {MEDICAL_RECORDS: response_list}
+
+    # get user id from JWT
+    user_id = get_jwt_identity()
+
+    # get query params
+    validated_query_params = query_param_schema.load(request.values)
+    status = validated_query_params.get('status')
+    pagination = query_param_schema.get_pagination_values(request.values)
+    query = query_param_schema.get_search_values(request.values)
+    response_list, pagination = get_medical_records_for_workflow(
+        user_id,
+        status=status,
+        pagination=pagination,
+        query=query,
+    )
+    response_envelope = {MEDICAL_RECORDS: response_list, **pagination,}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
@@ -230,12 +250,12 @@ def reinstate_medical_record_request(medical_record_id: str) -> Response:
                 description: Success
                 content:
                     application/json:
-                        schema: APIReinstateMedicalRecordResponseSchema
+                        schema: APIMedicalRecordResponseSchema
         security:
             - bearerAuth: []
     """
     request_schema = APIReinstateMedicalRecordRequestSchema()
-    response_schema = APIReinstateMedicalRecordResponseSchema()
+    response_schema = APIMedicalRecordResponseSchema()
     user_id = get_jwt_identity()
     request_to_validate = {
         **request.json,
@@ -243,6 +263,44 @@ def reinstate_medical_record_request(medical_record_id: str) -> Response:
     }
     validated_request = request_schema.load(request_to_validate)
     response = reinstate_medical_record(medical_record_id, **validated_request)
+    response_envelope = {"medical_record": response}
+    validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)
+
+
+@medical_record.route("/reprocess/<medical_record_id>", methods=[const.POST])
+@jwt_required
+@admin_required
+def reprocess_medical_record_request(medical_record_id: str) -> Response:
+    """
+    Reprocess Medical record by ML service.
+    ---
+    post:
+        tags:
+            - Medical Records
+        description: Reprocess Medical record by ML service.
+        parameters:
+            - name: medical_record_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody:
+            content:
+                application/json:
+                    schema: APIReprocessMedicalRecordRequestSchema
+        responses:
+            "200":
+                description: Success
+                content:
+                    application/json:
+                        schema: APIMedicalRecordResponseSchema
+        security:
+            - bearerAuth: []
+    """
+    response_schema = APIMedicalRecordResponseSchema()
+    user_id = get_jwt_identity()
+    response = reprocess_medical_record(medical_record_id, user_id)
     response_envelope = {"medical_record": response}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

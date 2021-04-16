@@ -5,7 +5,13 @@ This module contains the schemas for the applications api layer.
 """
 from marshmallow import fields, validate
 
-from app.schema import must_not_be_blank, CamelCaseSchema
+from app.schema import (
+    must_not_be_blank,
+    CamelCaseSchema,
+    PaginationRequestSchema,
+    SearchRequestSchema,
+    PaginationResponseSchema
+)
 
 
 # API Schemas
@@ -37,16 +43,17 @@ class MedicalRecord(CamelCaseSchema):
     )
     comment = fields.Nested(Comment, required=True)
     total_pages = fields.Int(required=False)
-    assignee = fields.Str(required=False)
-    state_id = fields.Str(required=False)
-    assigned_id = fields.Str(required=False)
-    year = fields.Str(required=False)
-    plan = fields.Str(required=False)
-    type = fields.Str(required=False)
-    priority = fields.Str(required=False)
+    assignee = fields.Str()
+    state_id = fields.Str()
+    assigned_id = fields.Str()
+    year = fields.Str()
+    plan = fields.Str()
+    type = fields.Str()
+    priority = fields.Str()
     reject = fields.Boolean(required=False, default=False)
-    error = fields.Nested(Error,required=False)
+    error = fields.Nested(Error, required=False)
     confidence_score = fields.Float(required=False)
+    date_assigned = fields.DateTime(required=False, default=None)
     time_stamp = fields.DateTime(required=False, default=None)
 
 
@@ -88,7 +95,7 @@ class APISignedURLResponseSchema(CamelCaseSchema):
     url = fields.Str(required=True, validate=must_not_be_blank)
 
 
-class APIGetMedicalRecordsAssignedToUserResponseSchema(CamelCaseSchema):
+class APIGetMedicalRecordsAssignedToUserResponseSchema(PaginationResponseSchema):
     """Get MedicalRecord Assigned to User Response Schema"""
     medical_records = fields.List(fields.Nested(MedicalRecord), required=True)
 
@@ -101,6 +108,12 @@ class APIReinstateMedicalRecordRequestSchema(CamelCaseSchema):
     soft_reject = fields.Bool()
 
 
-class APIReinstateMedicalRecordResponseSchema(CamelCaseSchema):
+class APIMedicalRecordResponseSchema(CamelCaseSchema):
     """Reinstate Medical Record Response"""
     medical_record = fields.Nested(MedicalRecord, required=True)
+
+
+# API Parameters
+class APIGetWorkflowMedicalRecordQuery(PaginationRequestSchema, SearchRequestSchema):
+    """Get Medical Record Query Parameter"""
+    status: str = fields.Str(default=None)

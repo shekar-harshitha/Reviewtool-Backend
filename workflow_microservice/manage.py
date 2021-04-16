@@ -297,6 +297,8 @@ if __name__ == "__main__":
     from app.reporting import controller as v2_reporting_controller
     from app.errors import errors
     from app.dapr import controller as dapr_controller
+    import app.workflow.constants as wf_status_consts
+    from app.login_configurations.views import get_stages
 
     # Initialize Exception handling
     app.register_blueprint(errors.errors)
@@ -371,8 +373,10 @@ if __name__ == "__main__":
         spec.path(view=v2_batch_controller.update_batch)
         spec.path(view=v2_medical_record_controller.add_medical_record)
         spec.path(view=v2_medical_record_controller.get_medical_record_by_id_request)
+        spec.path(view=v2_medical_record_controller.get_medical_records_for_workflow_request)
         spec.path(view=v2_medical_record_controller.update_medical_record)
         spec.path(view=v2_medical_record_controller.reinstate_medical_record_request)
+        spec.path(view=v2_medical_record_controller.reprocess_medical_record_request)
         spec.path(view=v2_ocr_controller.add_ocr_page)
         spec.path(view=v2_ocr_controller.get_ocr_page_by_id_request)
         spec.path(view=v2_ocr_controller.get_ocr_page_by_encounter_id_request)
@@ -399,6 +403,7 @@ if __name__ == "__main__":
         spec.path(view=v2_attestation_controller.post_escalation_attestation)
         spec.path(view=v2_attestation_controller.get_attestation_by_entity_id_request)
         spec.path(view=v2_medical_record_status_controller.update_medical_record_status_request)
+        spec.path(view=v2_medical_record_status_controller.get_medical_record_state_history)
         spec.path(view=v2_reporting_controller.save_encounter_patient_report_entry_request)
 
     # schedule job to update batch complete status

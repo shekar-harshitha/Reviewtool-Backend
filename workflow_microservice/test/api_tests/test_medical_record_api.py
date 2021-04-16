@@ -71,14 +71,16 @@ class TestMedicalRecordApi(unittest.TestCase):
 
 
     def test_update_medical_record(self):
-        update = {'comment':'testing medical record update'}
-        sample_mr = self.mongodb_client[self.mr_collection].find_one({'medical_record_name': {'$regex': '^iQuarticQuality'}})
+        update = {'priority': 'very very high'}
+        sample_mr = self.mongodb_client[
+            self.mr_collection
+        ].find_one({'medical_record_name': {'$regex': '^iQuarticQuality'}})
         sample_mr_id = sample_mr['_id']
         path = test_const.MEDICAL_RECORD_PATHS['get_medical_record'].replace('<medical_record_id>',str(sample_mr_id))
         resp = requests.put(url=test_const.HOST_SERVER + path, json=update, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
         updated_sample_mr = self.mongodb_client[self.mr_collection].find_one({'_id':sample_mr_id})
-        self.assertEqual(updated_sample_mr['comment'],update['comment'])
+        self.assertEqual(updated_sample_mr['priority'],update['priority'])
 
 
     def test_reinstate_medical_record_request_from_reject_report(self):

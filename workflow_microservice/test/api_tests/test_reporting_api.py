@@ -141,6 +141,7 @@ class TestReportingApi(unittest.TestCase):
         """
         # reset mock data base
         self.mock_data = resetMockData(self.mongodb_client)
+        self.user_auth = get_auth(self.mock_data.qa_admin_user['username'], self.mock_data.qa_admin_user['password'])
 
         # stage reject report
         staged_reject_report = self.mock_data.reject_report
@@ -149,7 +150,13 @@ class TestReportingApi(unittest.TestCase):
         # get api path to test
         path = test_const.REPORTING_PATHS['validate_medical_record_for_report'].replace(
             '<medical_record_id>', str(medical_record_id))
-        resp = requests.put(url=test_const.HOST_SERVER + path, headers=self.user_auth)
+        attestation_data = {
+            'attestationType': 'Testing',
+            'phase': '1',
+            'reason': 'IDK',
+            'comment': 'just testing'
+        }
+        resp = requests.put(url=test_const.HOST_SERVER + path, json=attestation_data, headers=self.user_auth)
 
         # validate 200 response
         self.assertEqual(200, resp.status_code)
@@ -181,6 +188,7 @@ class TestReportingApi(unittest.TestCase):
         """
         # reset mock data base
         self.mock_data = resetMockData(self.mongodb_client)
+        self.user_auth = get_auth(self.mock_data.qa_admin_user['username'], self.mock_data.qa_admin_user['password'])
 
         # stage reject report
         staged_soft_rejected_medical_record = self.mock_data.mrs[0]
@@ -189,7 +197,13 @@ class TestReportingApi(unittest.TestCase):
         # get api path to test
         path = test_const.REPORTING_PATHS['validate_medical_record_for_report'].replace(
             '<medical_record_id>', str(medical_record_id))
-        resp = requests.put(url=test_const.HOST_SERVER + path, headers=self.user_auth)
+        attestation_data = {
+            'attestationType': 'Testing',
+            'phase': '1',
+            'reason': 'IDK',
+            'comment': 'just testing'
+        }
+        resp = requests.put(url=test_const.HOST_SERVER + path,json=attestation_data, headers=self.user_auth)
 
         # validate 200 response
         self.assertEqual(200, resp.status_code)

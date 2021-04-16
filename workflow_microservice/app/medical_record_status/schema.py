@@ -15,8 +15,22 @@ class APIUpdateMedicalRecordStatusRequestSchema(CamelCaseSchema):
     user_id = fields.Str(required=False, allow_none=True)
     # reason will only be viewed when status is Rejected
     reason: str = fields.Str(required=False)
+    # OCR failure details should have fields: page_number and reason
+    ocr_failure: dict = fields.Dict(required=False)
 
 
 class APIUpdateMedicalRecordStatusResponseSchema(CamelCaseSchema):
     """Add MedicalRecord Response Schema"""
     _id = fields.Str(required=True, validate=must_not_be_blank)
+
+
+class StateHistory(CamelCaseSchema):
+    """MedicalRecordStatus Schema"""
+    state = fields.Str(required=True)
+    time_stamp = fields.DateTime(required=True)
+    assignee = fields.Str(default=None)
+
+
+class StateHistoriesResponseSchema(CamelCaseSchema):
+    """Get MedicalRecord Response Schema"""
+    state_history = fields.List(fields.Nested(StateHistory))

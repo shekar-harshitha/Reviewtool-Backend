@@ -2,8 +2,10 @@ import json
 import os
 import requests
 from flask import make_response
-from dapr.ext.grpc import App, InvokeServiceRequest, InvokeServiceResponse
 from dapr.clients import DaprClient
+from manage import app
+import app.dapr.constants as const
+
 
 def invoke_microservice_to_extract_icd_labels(binding_name: str, encounter: dict):
     """
@@ -24,8 +26,8 @@ def invoke_microservice_to_extract_icd_labels(binding_name: str, encounter: dict
 def invoke_nlp_microservice_to_update_icd_extraction_parameters(parameters: dict):
     """
     This method invokes NLP Microservice to update ICD extraction parameters
-    :return: InvokeServiceResponse
-    """ 
+    :return: InvokeMethodResponse
+    """
     print("Invoke NLP Microservice to update ICD extraction parameters")
     request_body = {
         "dataDir": "test suite/Test Sets/Set 8",
@@ -49,12 +51,29 @@ def invoke_nlp_microservice_to_update_icd_extraction_parameters(parameters: dict
         "ocrTexts": []
     }
     with DaprClient() as dapr_client:
-        resp = dapr_client.invoke_service(
-            'nlp-microservice',
-            'update_icd_extraction_parameters',
+        resp = dapr_client.invoke_method(
+            app_id='nlp-microservice',
+            method_name='update_icd_extraction_parameters',
             http_verb='PUT',
             http_querystring='',
             data=json.dumps(request_body, indent=4),
             content_type='application/json',            
         )
     return resp
+
+
+def invoke_ocr_microservice_to_reprocess_medical_record(medical_record: dict, ocr_failure_page_number=0):
+    """
+    This method invokes NLP Microservice to update ICD extraction parameters
+    """
+    print("Invoke OCR Microservice to reprocess Medical Record")
+    request_body = {
+        'page_number': ocr_failure_page_number,
+        'batch_id': medical_record['batch_id'],
+        'medical_record_id': medical_record['_id'],
+        'medical_record_name': medical_record['medical_record_name'],
+        'pdf_path': medical_record['s3_url'],
+        'access_token': app.config[const.EASYOCR_API_KEY]
+    }
+
+    invoke_microservice_to_extract_icd_labels("ocr-reprocess-pdf", request_body)

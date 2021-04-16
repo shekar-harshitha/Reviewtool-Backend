@@ -31,6 +31,18 @@ IDS = [
 ]
 
 
+class AttestationTypes:
+    SOFT_REJECT: Final = 'Soft Reject'
+    OCR_FAILURE: Final = 'OCR Failure'
+
+
+class AttestationPhases:
+    class OCRFailurePhases:
+        FAILED: Final = 'Failed'
+        REPROCESS: Final = 'Reprocess'
+        REJECT: Final = 'Reject'
+    OCR_FAILURE_PHASES: OCRFailurePhases = OCRFailurePhases
+
 class SoftRejectReasons:
     ILLEGIBLE: Final = 'Illegible'
     HANDWRITING: Final = 'Handwriting'

@@ -3,6 +3,8 @@
 
 This module contains the business logic for Attestation
 """
+from datetime import datetime
+
 from app.attestation import attestation_v2_logger
 
 from dataclasses import dataclass, asdict, field
@@ -22,7 +24,7 @@ from app.attestation.models import (
     add_encounter_attestation,
     get_attestation_dao_by_id,
     get_attestation_dao_by_meta_data,
-    add_soft_reject_attestation,
+    add_attestation,
     add_medical_record_attestation,
     add_delete_icd_label_attestation,
     add_update_icd_label_attestation, add_add_icd_label_attestation, create_attestation_dao,
@@ -33,6 +35,7 @@ from app.label.service import Label
 from app.medical_record.service import (
     update_medical_record_by_id, start_icd_extraction
 )
+from constants import MONGO_ID
 from app.reporting.service import delete_medical_record_report_entries
 from app.workflow.constants import WorkflowLabels
 
@@ -49,7 +52,9 @@ class Attestation:
     comment: str
     type: str
     reason: str
+    details: dict = None
     assigned_to: str = field(default=None)
+    time_stamp: datetime = datetime.utcnow()
 
 
 def generate_attestation(
@@ -62,6 +67,8 @@ def generate_attestation(
     type: str,
     comment: str = '',
     reason: str = '',
+    details: dict = None,
+    time_stamp: datetime = datetime.utcnow(),
     **kwargs
 ) -> Attestation:
     """Generate Attestation"""
@@ -74,7 +81,9 @@ def generate_attestation(
         encounter_ids=[str(encounter_id) for encounter_id in encounter_ids],
         comment=comment,
         reason=reason,
+        details=details,
         _id=_id,
+        time_stamp=time_stamp,
         **kwargs
     )
 
@@ -437,7 +446,7 @@ def create_soft_reject_attestation(
     )
 
     # call create attestation dao
-    attestation_id = add_soft_reject_attestation(
+    attestation_id = add_attestation(
         attestation_type=attestation_type,
         user_id=user_id,
         entity_id=medical_record_id,
@@ -460,6 +469,49 @@ def create_soft_reject_attestation(
     if reason == SoftRejectReasons.ENCOUNTER_BOUNDARIES:
         delete_medical_record_report_entries(medical_record_id)
 
+    return attestation_id
+
+
+def create_ocr_failure_attestation(
+        medical_record_id: str,
+        attestation_type: str,
+        phase: str,
+        user_id: str = None,
+        details: dict = None
+) -> str:
+    """Creates an OCR Failure Attestation
+
+    Args:
+        medical_record_id: Medical Record ID
+        attestation_type: OCR Failure label
+        phase: OCR Failure phase
+        user_id: user_id
+        details: details of OCR Failure (notably page number and reason)
+
+    Returns:
+        attestation_id as string
+    """
+    from app.comments.service import save_comment
+    from app.encounter.service import get_encounters_by_medical_record_id
+
+    # create attestation for OCR Failure
+    encounters = get_encounters_by_medical_record_id(medical_record_id)
+    encounter_ids = [e._id for e in encounters]
+    attestation_id = add_medical_record_attestation(
+        attestation_type=attestation_type,
+        user_id=user_id,
+        entity_id=medical_record_id,
+        phase=phase,
+        encounter_ids=encounter_ids,
+        details=details
+    )
+    # create comment for OCR Failure
+    save_comment(
+        medical_record_id=medical_record_id,
+        user_id=user_id,
+        comment=phase,
+        comment_type=attestation_type
+    )
     return attestation_id
 
 

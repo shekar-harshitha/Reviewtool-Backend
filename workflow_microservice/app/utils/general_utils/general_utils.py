@@ -68,3 +68,19 @@ def space_commas(text):
             spaced_text += ' '
         spaced_text += text[i]
     return spaced_text
+
+
+def snake_to_camel(_str):
+    """snake_case to camelCase"""
+    parts = iter(_str.split("_"))
+    return next(parts) + "".join(i.title() for i in parts)
+
+
+def camel_to_snake(name: str):
+    """
+    camelCase to snake_case
+
+    source: https://stackoverflow.com/a/1176023/7591001
+    """
+    name = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', name)
+    return re.sub('([a-z0-9])([A-Z])', r'\1_\2', name).lower()

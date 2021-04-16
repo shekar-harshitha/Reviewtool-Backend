@@ -56,6 +56,7 @@ PAGE_COLLECTION = "pages"
 PATIENT_RECORD_COLLECTION = "patientRecordStatus"
 ENCOUNTER_COLLECTION = "encounters"
 LABEL_COLLECTION = "labels"
+LABEL_POSITION_COLLECTION = 'label_position'
 ICD_MAPPING_COLLECTION = "icdMappings"
 ATTESTATION_TAG_COLLECTION = "attestationTags"
 MODEL_MAPPING_COLLECTION = "modelMappings"
@@ -157,3 +158,7 @@ MONGO_LEFTOUT = "leftNotProcessed"
 S3 = 's3'
 
 SUBMITTED_BATCH_RETENTION_DAYS = 30
+
+# Key ID Fields
+MEDICAL_RECORD_ID = 'medical_record_id'
+PREVIOUS_MEDICAL_RECORD_ID = 'previous_medical_record_id'

@@ -139,6 +139,14 @@ class APIPostReportForBatchRequestSchema(CamelCaseSchema):
     report_type = fields.Str(required=True)
 
 
+class AttestationDataForValidateMRSchema(CamelCaseSchema):
+    """Create Attestation Data For Validate MR Schema"""
+    attestation_type = fields.Str(required=True)
+    phase = fields.Str(required=True)
+    comment = fields.Str(required=True)
+    reason = fields.Str(required=True)
+
+
 class APIS3UploadSuccessResponseSchema(CamelCaseSchema):
     """Response for uploading File to S3"""
     response = 'Success'

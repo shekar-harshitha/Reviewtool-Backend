@@ -15,8 +15,8 @@ from app.comments import constants as comments_const
 class CommentDAO(DAOAbstract):
     """CommentDAO Object"""
     medical_record_id: ObjectId
-    user_id: ObjectId
     comment: str
+    user_id: ObjectId = field(default=None)
     type: str = field(default=None)
     time_stamp: datetime = field(default=datetime.utcnow())
     _id: ObjectId = field(default=None)
@@ -24,8 +24,8 @@ class CommentDAO(DAOAbstract):
 
 def generate_comment_dao(
         medical_record_id: str or ObjectId,
-        user_id: str or ObjectId,
         comment: str,
+        user_id: str or ObjectId = field(default=None),
         type: str = field(default=None),
         time_stamp: datetime = field(default=datetime.utcnow()),
 ) -> CommentDAO:
@@ -41,8 +41,8 @@ def generate_comment_dao(
 
 def add_comment_dao(
         medical_record_id: str,
-        user_id: str,
         comment: str,
+        user_id: str = None,
         type: str = None,
         time_stamp: datetime = None,
 ) -> str:
@@ -51,8 +51,8 @@ def add_comment_dao(
 
     Args:
         medical_record_id: Medical Record id
-        user_id: User Id
         comment: User Entered comment
+        user_id: User Id = None
         type: attestation type default = None
         time_stamp: timestamp of when comment was created.
 

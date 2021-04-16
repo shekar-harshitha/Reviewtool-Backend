@@ -4,7 +4,6 @@
 This module contains the business logic for MedicalRecords
 """
 from datetime import datetime
-
 from bson.objectid import ObjectId
 from dataclasses import dataclass, field, asdict
 from collections import Generator
@@ -12,11 +11,21 @@ from typing import List
 
 import boto3
 from botocore.exceptions import ClientError
+from marshmallow import ValidationError
 
 from app.attestation.constants import REINSTATE_TYPE
+from app.attestation.models import get_attestation_dao_by_meta_data
 from app.comments.service import Comment, save_comment
+from app.workflow.constants import (
+    VALID_WORKFLOW_STATUS,
+    VALID_VR_VALIDATION_STATUS,
+    VALID_FINAL_REVIEW_STATUS,
+)
+from app.workflow.views import get_map_of_workflows
+from app.utils.mongodb_utils.mongodb_utils import invalidate_collection_data_by_medical_record_id
 from config import Config
-from app.dapr.service import invoke_microservice_to_extract_icd_labels
+from app.dapr.utils import invoke_microservice_to_extract_icd_labels, \
+    invoke_ocr_microservice_to_reprocess_medical_record
 from app.errors import EntityNotFound
 from app.medical_record import medical_record_v2_logger
 from app.medical_record.models import (
@@ -24,8 +33,7 @@ from app.medical_record.models import (
     add_medical_record,
     get_medical_record_doa_by_id,
     update_medical_record_dao, get_medical_records_by_batch_id,
-    get_medical_records_all_medical_record_daos,
-    get_medical_records_all_medical_record_assigned_to_user_daos
+    get_medical_record_assigned_to_user_daos
 )
 from app.medical_record_status.service import (
     create_medical_record_status,
@@ -35,6 +43,10 @@ from app.medical_record_status.service import (
 )
 from app.models import MONGO_ID
 from app.ocr.service import validate_list_of_record_content_id
+from app.workflow.constants import WorkflowLabels as WFL
+from app.attestation.constants import AttestationPhases as ATTP
+from app.attestation.constants import AttestationTypes as ATT
+from constants import PAGE_COLLECTION
 
 
 @dataclass
@@ -54,6 +66,7 @@ class MedicalRecord:
     confidence_score: float = field(default=0)
     state_id: str = field(default=None)
     assigned_id: str = field(default=None)
+    date_assigned: datetime = field(default=None)
     time_stamp: datetime = field(default=datetime.utcnow())
     # The below keys are populated when we call the get_batch_meta method
     year: str = field(default=None)
@@ -89,9 +102,18 @@ class MedicalRecord:
         """Update state on MedicalRecord"""
         self.state_id = state_id
 
-    def update_assigned_id(self, assigned_id):
-        """Update assignee on MedicalRecord"""
+    def update_assigned_id(self, assigned_id: str = None, date_assigned: datetime = None):
+        """
+        On the medical record set assigned_id to provided assigned_id value if it is None
+        date_assigned should also be set to None else date_assigned should be set to the provided
+        date_assigned value.
+
+        Args:
+            assigned_id: User Id
+            date_assigned: DateTime when MR was assigned None if assigned_id is none
+        """
         self.assigned_id = assigned_id
+        self.date_assigned = date_assigned if assigned_id else None
 
     def get_batch_meta(self):
         """populate batch meta data"""
@@ -125,6 +147,7 @@ def generate_medical_record(
     record_content: list,
     total_pages: int = None,
     medical_record_name: str = None,
+    date_assigned: datetime = None,
     time_stamp: datetime = datetime.utcnow(),
     **kwargs,
 ) -> MedicalRecord:
@@ -154,6 +177,7 @@ def generate_medical_record(
         batch_id=batch_id,
         record_content=record_content,
         total_pages=total_pages,
+        date_assigned=date_assigned,
         time_stamp=time_stamp,
         **kwargs
     )
@@ -263,31 +287,79 @@ def get_medical_record_by_id(
     return medical_record
 
 
-def get_medical_records_for_workflow(user_id) -> List[dict]:
-    """Get medical records assigned to user
+def get_medical_records_for_workflow(
+        user_id: str, status: str = None, pagination: dict = None, query: dict = None
+) -> (List[dict], dict):
+    """Get medical records assigned to user and apply filters if provided.
+
+    if status is present
+        if status in VALID_VR_VALIDATION_STATUS
+            filter on all VALID_VR_VALIDATION_STATUS
+        if status in VALID_FINAL_REVIEW_STATUS
+            filter on all VALID_FINAL_REVIEW_STATUS
+        else:
+            filter on MR status
+
+    if pagination data is present paginate request
+
+    if query is present perform contains search on provide field.
 
     Args:
         user_id: User id
+        status: filter on MR status can be label or ObjectId
+        pagination: pagination data
+        query: query data
 
     Returns:
-        List of Medical Records
+        List of Medical Records, pagination
     """
     from app.authentication.models import get_user_v2
-    from pprint import pprint
-    raw_user = get_user_v2(user_id)
-    user_type = raw_user["type"]
-    user_role = raw_user["role"]
-    medical_records = None
-    if user_type == "Admin" and user_role == "Admin":
-        medical_records = get_all_medical_records()
-    elif user_type == "Admin" and user_role == "client":
-        pprint("I'm a client admin")
-    elif user_type == "Reviewer":
-        medical_records = get_medical_records_assigned_to_user(user_id)
+    valid_user_id = user_id if get_user_v2(user_id) else None
 
-    medical_records_sorted_by_priority = sort_medical_records_by_priority(medical_records)
+    if not valid_user_id:
+        raise ValidationError(f'User id: {user_id} does not exist')
 
-    return [asdict(medical_record) for medical_record in medical_records_sorted_by_priority]
+    # validate status is a valid workflow label or a valid workflow object id
+    status_filter = None
+    status_label = None
+    workflow_labels_by_ids, workflow_ids_by_labels = get_map_of_workflows()
+    # Get status label
+    if status in VALID_WORKFLOW_STATUS:
+        # validate status by label
+        status_label = status
+    elif status in workflow_labels_by_ids:
+        # validate status by ObjectId
+        status_label = workflow_labels_by_ids[status]
+    elif status:
+        raise ValidationError(f'status: {status} is not a valid status')
+
+    # get filter options
+    if status_label in VALID_VR_VALIDATION_STATUS:
+        # filter based on VR Validation status
+        status_filter = [
+            workflow_ids_by_labels[workflow_label]
+            for workflow_label in VALID_VR_VALIDATION_STATUS]
+    elif status_label in VALID_FINAL_REVIEW_STATUS:
+        status_filter = [
+            workflow_ids_by_labels[workflow_label]
+            for workflow_label in VALID_FINAL_REVIEW_STATUS]
+        # filter based on Final Review status
+    elif status_label in workflow_ids_by_labels:
+        # filter based on provided status
+        status_filter = [workflow_ids_by_labels[status_label]]
+
+    medical_records, pagination_response = get_medical_records_assigned_to_user(
+        user_id,
+        status_filter,
+        pagination,
+        query,
+    )
+
+    return (
+        [asdict(generate_medical_record(**medical_record)) for medical_record in medical_records],
+        pagination_response
+    )
+
 
 
 def sort_medical_records_by_priority(medical_records: List[MedicalRecord]) -> List[MedicalRecord]:
@@ -308,33 +380,27 @@ def sort_medical_records_by_priority(medical_records: List[MedicalRecord]) -> Li
     return sorted(medical_records, key=lambda x: score[x.priority], reverse=True)
 
 
-def get_all_medical_records() -> Generator:
-    """Get All MedicalRecords Medical Record.
-
-    Returns:
-        List of MedicalRecords
-    """
-    raw_medical_records = get_medical_records_all_medical_record_daos()
-
-    # build MR class from raw MR data.
-    for medical_record in raw_medical_records:
-        yield generate_medical_record(**medical_record)
-
-
-def get_medical_records_assigned_to_user(user_id: str) -> Generator:
+def get_medical_records_assigned_to_user(
+        user_id: str,
+        status: list = None,
+        pagination: dict = None,
+        query: dict = None,
+) -> (Generator, dict):
     """Get a list of MedicalRecords assigned to a given User.
 
     Args:
         user_id: User id
+        status: list of MR status to filter
+        pagination: pagination data
+        query: query data
 
     Returns:
-        List of MedicalRecords
+        List of MedicalRecords, pagination
     """
-
-    medical_records = get_medical_records_all_medical_record_assigned_to_user_daos(user_id)
-
-    for medical_record in medical_records:
-        yield generate_medical_record(**medical_record)
+    medical_records, pagination_response = get_medical_record_assigned_to_user_daos(user_id, status,
+                                                                                    pagination,
+                                                                                    query)
+    return medical_records, pagination_response
 
 
 def update_medical_record_by_id(
@@ -366,7 +432,18 @@ def update_medical_record_by_id(
     medical_record = get_medical_record_by_id(
         medical_record_id
     )
-    
+
+    # this check must be done first due to a new fetch of MR after update
+    if assigned_id != medical_record.assigned_id:
+        update_medical_record_status_by_id(
+            medical_record.state_id,
+            medical_record._id,
+            assigned_id,
+        )
+        medical_record = get_medical_record_by_id(
+            medical_record_id
+        )
+
     if priority:
         medical_record.update_priority(priority)
 
@@ -384,14 +461,11 @@ def update_medical_record_by_id(
     if confidence_score:
         medical_record.update_confidence_score(confidence_score)
 
-    if state_id != None:
+    # dont use ObjectId outside of Model layer.
+    if state_id:
         medical_record.update_state_id(ObjectId(state_id) if state_id != '' else None)
 
-    if assigned_id != None:
-        medical_record.update_assigned_id(ObjectId(assigned_id) if assigned_id != '' else None)
-
     updated_medical_record = update_medical_record(medical_record)
-
     return asdict(updated_medical_record)
 
 
@@ -536,11 +610,10 @@ def update_fields_on_medical_record(medical_record_id: str, state_history: State
         Updated Medical Record
     """
     medical_record = get_medical_record_by_id(medical_record_id)
-    medical_record.assigned_id = state_history.assignee
     medical_record.state_id = state_history.state
+    medical_record.update_assigned_id(state_history.assignee, state_history.time_stamp)
 
     medical_record = update_medical_record(medical_record)
-
     return medical_record
 
 
@@ -617,3 +690,63 @@ def reinstate_medical_record(
         comment_type=REINSTATE_TYPE
     )
     return asdict(medical_record)
+
+
+def reprocess_medical_record(
+        medical_record_id: str,
+        user_id: str,
+) -> dict:
+    """Reprocess medical record in ML service.
+
+    Args:
+        medical_record_id: Medical Record id
+        user_id: User id assigned medical record
+
+    Returns:
+        MedicalRecord
+    """
+    from app.attestation.service import create_ocr_failure_attestation
+    from app.authentication.models import get_user_v2
+    from app.workflow.models import workflow_id_from_workflow_collection
+
+    user = get_user_v2(user_id)
+    if user is None:
+        raise EntityNotFound(f'User id:{user_id} does not exist.')
+
+    # create attestation for OCR Failure
+    create_ocr_failure_attestation(
+        medical_record_id=medical_record_id,
+        attestation_type=WFL.OCR_FAILURE,
+        phase=ATTP.OCR_FAILURE_PHASES.REPROCESS,
+        user_id=user_id
+    )
+
+    # update medical record status
+    workflow_id = str(workflow_id_from_workflow_collection(WFL.OCR_IN_PROGRESS)[MONGO_ID])
+    update_medical_record_status_by_id(
+        work_flow_id=workflow_id,
+        entity_id=medical_record_id
+    )
+
+    # get ocr failure details
+    ocr_failure_attestations = get_attestation_dao_by_meta_data(
+        entity_id=medical_record_id,
+        attestation_type=ATT.OCR_FAILURE,
+        phase=ATTP.OCR_FAILURE_PHASES.FAILED
+    )
+    ocr_failure_page_number = ocr_failure_attestations['details']['page_number']
+
+    # get updated medical record
+    medical_record = get_medical_record_by_id(medical_record_id, return_raw=True)
+
+    # invalidate previous OCR processed data for medical record
+    invalidate_collection_data_by_medical_record_id(
+        collection=PAGE_COLLECTION,
+        medical_record_id=medical_record_id,
+        additional_filter={'page_number': {'$gte': ocr_failure_page_number}}
+    )
+
+    # trigger medical record for reprocessing
+    invoke_ocr_microservice_to_reprocess_medical_record(medical_record, ocr_failure_page_number)
+
+    return medical_record

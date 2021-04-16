@@ -37,10 +37,10 @@ class MedicalRecordStatusDAO(DAOAbstract):
 
 
 def generate_state_history_dao(
-    state: str or ObjectId,
-    assignee: str or ObjectId = None,
-    time_stamp: datetime = None,
-    **kwargs
+        state: str or ObjectId,
+        assignee: str or ObjectId = None,
+        time_stamp: datetime = None,
+        **kwargs
 ) -> StateHistoryDAO:
     """Generate StateHistoryDAO object
 
@@ -63,10 +63,10 @@ def generate_state_history_dao(
 
 
 def generate_medical_record_status_dao(
-    medical_record_id: str,
-    state_history: List[dict],
-    _id: str or ObjectId = None,
-    **kwargs,
+        medical_record_id: str,
+        state_history: List[dict],
+        _id: str or ObjectId = None,
+        **kwargs,
 ) -> MedicalRecordStatusDAO:
     """Generate a State MedicalRecordStatusDAO
 
@@ -88,8 +88,8 @@ def generate_medical_record_status_dao(
 
 
 def add_medical_record_status(
-    medical_record_id: str,
-    state_history: list,
+        medical_record_id: str,
+        state_history: list,
 ) -> str:
     """Add MedicalRecordStatusDAO to the patientRecordStatus collection
 
@@ -163,7 +163,7 @@ def update_medical_record_dao(medical_record_status_dao_raw: dict) -> str or Non
 
 
 def get_medical_record_status_doa_by_medical_record_id(
-    medical_record_id: str
+        medical_record_id: str
 ) -> dict or None:
     """ Get MedicalRecordStatusDAO from the patientRecordStatus collection by MedicalRecord id.
 
@@ -190,6 +190,56 @@ def get_medical_record_status_doa_by_medical_record_id(
         medical_record_status_v2_logger.exception(error)
 
 
+def get_state_history_of_medical_record_dao(
+        medical_record_id: str
+) -> list or None:
+    """ Get MedicalRecordStatusDAO from the patientRecordStatus collection by MedicalRecord id.
+
+    Args:
+        medical_record_id: MedicalRecord id
+
+    Returns:
+        MedicalRecordStatusDAO as dict
+    """
+    try:
+        medical_record_status_object_id = ObjectId(medical_record_id)
+        pipeline = [
+            {'$match': {MEDICAL_RECORD_ID: medical_record_status_object_id}},
+            {'$unwind': '$state_history'},
+            {'$project': {
+                'assignee': '$state_history.assignee',
+                'time_stamp': '$state_history.time_stamp',
+                'state': '$state_history.state',
+            }},
+            {'$lookup': {
+                'from': 'users',
+                'localField': 'assignee',
+                'foreignField': MONGO_ID,
+                'as': 'users'
+            }},
+            {'$unwind': {
+                'path': '$users',
+                'preserveNullAndEmptyArrays': True,
+            }},
+            {'$lookup': {
+                'from': 'workflows',
+                'localField': 'state',
+                'foreignField': MONGO_ID,
+                'as': 'workflows'
+            }},
+            {'$unwind': '$workflows'},
+            {'$project': {
+                'assignee': '$users.username',
+                'time_stamp': '$time_stamp',
+                'state': '$workflows.label',
+            }},
+        ]
+        histories = db[MEDICAL_RECORD_STATUS_COLLECTION].aggregate(pipeline=pipeline)
+        return list(histories)
+    except Exception as error:
+        medical_record_status_v2_logger.exception(error)
+
+
 def get_current_medical_status(raw_medical_record_status: dict) -> dict:
     """Get the most recent StateHistory object from a MedicalRecordStatusDAO.
 
@@ -201,8 +251,8 @@ def get_current_medical_status(raw_medical_record_status: dict) -> dict:
     """
 
     def reduce_by_time(
-        state_history_1: StateHistoryDAO,
-        state_history_2: StateHistoryDAO
+            state_history_1: StateHistoryDAO,
+            state_history_2: StateHistoryDAO
     ) -> StateHistoryDAO:
         """
 

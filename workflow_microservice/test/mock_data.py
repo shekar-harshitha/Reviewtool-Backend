@@ -92,6 +92,24 @@ mock_data = {
         }
     ],
 
+    # sample comments attached to above medical record
+    'sample_comments': [
+        {
+            'medical_record_id': '{MEDICAL_RECORD_ID}',
+            'type': 'TESTING2',
+            'comment': 'Testing 1234',
+            'user_id': '{USER_ID}',
+            'time_stamp': datetime.strptime('20210312', '%Y%m%d')
+        },
+        {
+            'medical_record_id': '{MEDICAL_RECORD_ID}',
+            'type': 'TESTING',
+            'comment': 'Testing 123',
+            'user_id': '{USER_ID}',
+            'time_stamp': datetime.strptime('20210312','%Y%m%d')
+        }
+    ],
+
     # sample medical record status (attached to first medical record)
     'sample_medical_record_status': {
         'medical_record_id': '{MEDICAL_RECORD_ID}',

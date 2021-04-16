@@ -29,7 +29,10 @@ def filter_by_batch_id(ids: CollectedIds):
 
 
 def filter_by_medical_record_ids(ids: CollectedIds):
-    return {'medical_record_id': {'$in': ids.medical_record_ids}}
+    return {'$or': [
+        {'medical_record_id': {'$in': ids.medical_record_ids}},
+        {'previous_medical_record_id': {'$in': ids.medical_record_ids}},
+    ]}
 
 
 def filter_by_encounter_ids(ids: CollectedIds):

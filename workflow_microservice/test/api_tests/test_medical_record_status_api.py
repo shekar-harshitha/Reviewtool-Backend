@@ -56,6 +56,13 @@ class TestMedicalRecordStatusApi(unittest.TestCase):
         else:
             self.assertEqual(str(mr['assigned_id']),str(user_id))
 
+    def test_get_medical_record_history(self):
+        medical_record_id = self.mock_data.mr_ids[0]
+        path = test_const.MEDICAL_RECORD_STATUS_PATHS['get_medical_record_history']\
+            .replace('<medical_record_id>',str(medical_record_id))
+        resp = requests.get(url=test_const.HOST_SERVER+path,headers=self.user_auth)
+        self.assertEqual(200,resp.status_code)
+
 
     @classmethod
     def tearDownClass(cls):

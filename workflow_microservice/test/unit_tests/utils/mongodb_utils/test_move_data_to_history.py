@@ -21,7 +21,6 @@ class TestMoveDataToHistory(unittest.TestCase):
         cls.mock_data = setupMockData(cls.mongodb_client)
         cls.high_scale_ids = setup_high_scale(1000, cls.mock_data, cls.mongodb_client)
 
-
     def test_move_current_data_to_history(self):
         """
         Arrange: put data in place and get expected values
@@ -122,6 +121,16 @@ class TestMoveDataToHistory(unittest.TestCase):
         e_mr_status_ids.sort()
         self.assertListEqual(e_mr_status_ids, res)
         self.assertEqual(len(e_mr_status_ids), len(moved_data_result['patientRecordStatus']))
+        # comments collection
+        e_comments_ids = [*self.mock_data.comment_ids,  *self.high_scale_ids['comments']]
+        res = self.mongodb_client['comments'].find({'_id': {'$in': e_comments_ids}})
+        self.assertEqual(0, res.count())
+        res = list(self.mongodb_client['commentsHistory'].find({'_id': {'$in': e_comments_ids}}))
+        res = [i['_id'] for i in res]
+        res.sort()
+        e_comments_ids.sort()
+        self.assertListEqual(e_comments_ids, res)
+        self.assertEqual(len(e_comments_ids), len(moved_data_result['comments']))
         # icd report collection
         e_icd_report_ids = [self.mock_data.icd_report_id]
         res = self.mongodb_client['reportingIcd'].find({'_id': {'$in': e_icd_report_ids}})

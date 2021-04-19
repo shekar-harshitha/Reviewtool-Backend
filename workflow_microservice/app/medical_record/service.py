@@ -585,12 +585,17 @@ def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
     Returns:
         Bool True if service was started
     """
+    medical_record = get_medical_record_by_id(
+        medical_record_id=medical_record_id,
+        get_batch_meta=True,
+        return_raw=True)
     encounter_ids = [str(encounter._id) for encounter in encounters]
     if len(encounter_ids) > 0:
         request_object = {
             "encounterIds": encounter_ids,
-            "medicalRecordId": medical_record_id
-            }
+            "medicalRecordId": medical_record_id,
+            'batchYear': medical_record.year
+        }
         medical_record_v2_logger.info(
             f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
         invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", request_object)

@@ -117,6 +117,7 @@ class APIDeletedReportEntryResponse(CamelCaseSchema):
 class APIGetReportEntryResponse(CamelCaseSchema):
     """Delete Report Entry Response"""
     report = fields.List(fields.Nested(ReportEntry))
+    is_complete = fields.Bool(required=True, default=False)
 
 
 class APIGetRejectReportEntryResponse(CamelCaseSchema):
@@ -132,6 +133,7 @@ class APIGetOutputReportEntryResponse(CamelCaseSchema):
 class APIGetBatchesForReportRequestSchema(CamelCaseSchema):
     """Get reject report Schema"""
     report_type = fields.Str(required=True)
+    status = fields.Str(default=None)
 
 
 class APIPostReportForBatchRequestSchema(CamelCaseSchema):

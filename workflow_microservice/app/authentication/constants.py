@@ -2,7 +2,9 @@
 from string import Template
 
 TOKEN = "token"
+REFRESH_TOKEN = "refresh_token"
 TOKEN_EXPIRE_DELTA = "TOKEN_EXPIRE_DELTA"
+REFRESH_TOKEN_EXPIRE_DELTA = "REFRESH_TOKEN_EXPIRE_DELTA"
 TOKEN_EXPIRY_MINUTES = "token_expiration"
 PASSWORD = "password"
 PASSWORD_LENGTH = 15

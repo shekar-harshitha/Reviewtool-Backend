@@ -587,8 +587,7 @@ def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
     """
     medical_record = get_medical_record_by_id(
         medical_record_id=medical_record_id,
-        get_batch_meta=True,
-        return_raw=True)
+        get_batch_meta=True)
     encounter_ids = [str(encounter._id) for encounter in encounters]
     if len(encounter_ids) > 0:
         request_object = {

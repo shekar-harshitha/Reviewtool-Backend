@@ -19,6 +19,7 @@ class Config:
     MICROSERVICE_DB = os.environ.get("APP_MONGODB_DB_NAME")
     HOST_PORT = int(os.environ.get("APP_WORKFLOW_HOST_PORT"))
     TOKEN_EXPIRE_DELTA = int(os.environ.get("APP_WORKFLOW_TOKEN_EXPIRY_TIME"))
+    REFRESH_TOKEN_EXPIRE_DELTA = int(os.environ.get("APP_WORKFLOW_REFRESH_TOKEN_EXPIRY_TIME"))
     MAIL_SERVER = os.environ.get("APP_WORKFLOW_MAIL_SERVER")
     MAIL_PORT = int(os.environ.get("APP_WORKFLOW_MAIL_PORT"))
     MAIL_USE_TLS = os.environ.get("APP_WORKFLOW_MAIL_USE_TLS") in "True"
@@ -29,7 +30,7 @@ class Config:
     PROVIDER = os.environ.get("APP_WORKFLOW_CLOUD_PLATFORM")
     AWS_ACCESS_KEY = os.environ.get("APP_AWS_ACCESS_KEY")
     AWS_SECRET_KEY = os.environ.get("APP_AWS_SECRET_KEY")
-    AWS_ENVIRONMENT_BUCKET = os.environ.get("AWS_ENVIRONMENT_BUCKET")
+    AWS_ENVIRONMENT_BUCKET = os.environ.get("APP_AWS_ENVIRONMENT_BUCKET")
     S3_SIGNED_URL_EXPIRATION = os.environ.get("APP_WORKFLOW_S3_SIGNED_URL_EXPIRATION")
     LOG_LEVEL = os.environ.get("APP_WORKFLOW_LOG_LEVEL")
     API_GATEWAY_URL = os.environ.get("TF_API_GATEWAY_URL_WORKFLOW")

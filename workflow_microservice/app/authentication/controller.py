@@ -4,7 +4,7 @@
 This module handles the api layer for all user authentication and CRUD methods.
 """
 from flask import request, Blueprint, render_template
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt_identity, jwt_refresh_token_required
 from manage import app, admin_required
 
 import constants as const
@@ -18,7 +18,7 @@ from app.authentication.views import (
     add_user_response,
     delete_user_response,
     update_user_response,
-    change_password_response
+    change_password_response, refresh_user_token
 )
 
 auth = Blueprint(
@@ -95,6 +95,51 @@ def login() -> (str, int):
             - basicAuth: []
     """
     return login_response(request)
+
+
+@auth.route("/refresh-token", methods=[const.GET])
+@jwt_refresh_token_required
+def refresh_token() -> (str, int):
+    """
+    Validate basic auth login.
+    ---
+    post:
+        tags:
+            - Auth
+        description: Refreshes users access token using users refresh token.
+        parameters: []
+        responses:
+            "200":
+                description: 200 Authentication was successful
+                content:
+                    application/json:
+                        schema:
+                            title: Authorized user response
+                            type: object
+                            properties:
+                                token:
+                                    type: string
+                                    example: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE1OTgyOT
+                                        gxOTIsIm5iZiI6MTU5ODI5ODE5MiwianRpIjoiYjYyN2RjM2UtNThhYS00Zm
+                                        FmLTkyN2ItZDk1NGI1MGExN2ZjIiwiZXhwIjoxNTk4Mjk5MzkyLCJpZGVudG
+                                        l0eSI6IjVlOGE2ZGUwZGIxMDMxYWMyZTIyNGU1NyIsImZyZXNoIjpmYWxzZS
+                                        widHlwZSI6ImFjY2VzcyIsInVzZXJfY2xhaW1zIjp7InR5cGUiOiJBZG1pbi
+                                        IsInJvbGUiOiJBZG1pbiJ9fQ.IQr97rtJjc8DwfLjAFXYnlznFHNkzpnzzW8
+                                        m5GLZ6tg
+                                    description: JWT
+                                token_expiration:
+                                    type: integer
+                                    format: int64
+                                    example: 1200
+                                    description: length in seconds for JWT expiration
+                                user_id:
+                                    type: string
+                                    example: 5e8a6de0db1031ac2e224e57
+                                    description: Data base ID
+        security:
+            - bearerAuth: []
+    """
+    return refresh_user_token()
 
 
 @auth.route("/forgot-password", methods=[const.POST])

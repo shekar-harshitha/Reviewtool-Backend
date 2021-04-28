@@ -9,6 +9,7 @@ from app.models import MONGO_ID
 
 REPORTING_V2 = 'reporting_v2'
 REPORT = 'report'
+IS_COMPLETE = 'is_complete'
 
 # Service layer constants
 OUTPUT_HEADER = [

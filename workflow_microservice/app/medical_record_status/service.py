@@ -117,7 +117,7 @@ def update_medical_record_status_by_id(
     from app.workflow.models import validate_workflow_id
     from app.medical_record.service import get_medical_record_by_id
     from app.workflow.models import workflow_id_from_workflow_collection
-    from app.reporting.service import update_report_status_for_medical_record
+    from app.reporting.service import update_report_status_for_medical_record, create_batch_reports_if_not_present
     from app.reporting.service import reject_medical_record
     from app.attestation.service import create_ocr_failure_attestation
     from app.encounter_status.service import update_encounter_status_by_medical_record_id
@@ -202,6 +202,10 @@ def update_medical_record_status_by_id(
             medical_record._id,
             status_to_update_report[valid_work_flow_id]
         )
+
+    # generate output reports for medical record
+    if valid_work_flow_id == complete_id:
+        create_batch_reports_if_not_present(medical_record_id=medical_record._id)
 
     # Remove assignee prior to updating medical record
     if valid_work_flow_id in status_to_remove_assignee:

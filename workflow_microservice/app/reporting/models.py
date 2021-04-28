@@ -7,6 +7,9 @@ from dataclasses import dataclass, field, asdict
 from bson import ObjectId
 from pymongo import ReturnDocument
 
+from app.label_position.constants import ICD_SERVICE
+from app.medical_record.constants import MEDICAL_RECORD_COLLECTION
+from constants import ENCOUNTER_COLLECTION, BATCHES_COLLECTION, LABEL_POSITION_COLLECTION
 from manage import microservice_db as db
 from app.errors import EntityNotFound
 from app.models import MONGO_ID, DAOAbstract
@@ -692,3 +695,134 @@ def delete_reject_report(
         return raw_report_entry
 
     raise EntityNotFound(f"RejectReport with values {_filter} do not exist.")
+
+
+def get_encounter_ids_without_vr_reports(
+        batch_id: str = None,
+        medical_record_id: str = None,
+) -> set:
+    """Returns the list of encounter ids for encounter with no report for batch
+
+    Args:
+        batch_id: the batch id string
+        medical_record_id: the medical record id string
+
+    Returns:
+        list of encounter_ids
+    """
+    if (batch_id is None and medical_record_id is None) or (batch_id is not None and medical_record_id is not None):
+        raise Exception("One and only one of batch_id or medical_record_id arguments should be set when called")
+    # create pipeline
+    pipeline = []
+    # get medical record ids
+    if batch_id is not None:
+        batch_id = ObjectId(batch_id)
+        pipeline.extend([
+            # starting with batch ID
+            {'$match': {'batch_id': batch_id}},
+        ])
+    else:
+        medical_record_id = ObjectId(medical_record_id)
+        pipeline.extend([
+            # starting with medical record ID
+            {'$match': {MONGO_ID: medical_record_id}},
+        ])
+    pipeline.extend([
+        # mapping to valid encounters from each medical record
+        {'$lookup': {
+            'from': ENCOUNTER_COLLECTION,
+            'localField': '_id',
+            'foreignField': 'medical_record_id',
+            'as': 'encounter_doc'
+        }},
+        {'$unwind': '$encounter_doc'},
+        {'$match': {'encounter_doc.is_valid': {'$ne': 'no'}}},
+        # only keeping encounters which don't have a VR report
+        {'$lookup': {
+            'from': REPORTING_VR_COLLECTION,
+            'localField': 'encounter_doc._id',
+            'foreignField': 'encounter_id',
+            'as': 'reporting_doc'
+        }},
+        {'$unwind': {
+            'path': '$reporting_doc',
+            'preserveNullAndEmptyArrays': True
+        }},
+        {'$match': {'reporting_doc': None}},
+        # projecting to encounters
+        {'$project': {
+            'encounter_id': '$encounter_doc._id'
+        }}
+    ])
+    encounters_without_vr_reports = db[MEDICAL_RECORD_COLLECTION].aggregate(pipeline)
+    return set([str(ewvr['encounter_id']) for ewvr in encounters_without_vr_reports])
+
+
+def get_encounter_ids_without_icd_reports(
+        batch_id: str = None,
+        medical_record_id: str = None,
+) -> list:
+    """Returns the list of encounter ids for encounter with no report for batch
+
+    Args:
+        batch_id: the batch id string
+        medical_record_id: the medical record id string
+
+    Returns:
+        list of encounter_ids
+    """
+    if (batch_id is None and medical_record_id is None) or (batch_id is not None and medical_record_id is not None):
+        raise Exception("One and only one of batch_id or medical_record_id arguments should be set when called")
+    if batch_id is not None:
+        batch_id = ObjectId(batch_id)
+        medical_record_ids = [
+            i[MONGO_ID] for i in
+            db[MEDICAL_RECORD_COLLECTION].find({'batch_id': batch_id}, {MONGO_ID: 1})
+        ]
+    else:
+        medical_record_id = ObjectId(medical_record_id)
+        medical_record_ids = [medical_record_id]
+    # defining the pipeline
+    pipeline = [
+        {'$match': {
+            'medical_record_id': {'$in': medical_record_ids},
+            'service': ICD_SERVICE,
+            'is_valid': {'$ne': 'no'},
+            'deleted': False,
+        }},
+        # mapping to valid encounters from each medical record
+        {'$lookup': {
+            'from': ENCOUNTER_COLLECTION,
+            'localField': 'encounter_id',
+            'foreignField': MONGO_ID,
+            'as': 'encounter_doc'
+        }},
+        {'$match': {
+            '$and': [
+                {'encounter_doc.0.is_valid':{"$exists": True}},
+                {'encounter_doc.0.is_valid': {'$ne': 'no'}}
+            ]
+        }},
+        # getting counts and comparing
+        {'$group': {
+            '_id': '$encounter_id',
+            'label_position_count': {'$sum': 1}
+        }},
+        {'$lookup': {
+            'from': REPORTING_ICD_COLLECTION,
+            'localField': '_id',
+            'foreignField': 'encounter_id',
+            'as': 'reporting_doc'
+        }},
+        {'$project': {
+            '_id': 1,
+            'label_position_count': 1,
+            'reporting_count': {'$size': '$reporting_doc'}
+        }}
+    ]
+    missing_encounters = []
+    result_generator = db[LABEL_POSITION_COLLECTION].aggregate(pipeline)
+    for item in result_generator:
+        if item['label_position_count'] != item['reporting_count']:
+            missing_encounters.append(str(item['_id']))
+    return missing_encounters

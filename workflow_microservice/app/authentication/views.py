@@ -18,13 +18,15 @@ from app.authentication.models import (
     get_users,
     add_user,
     update_user,
-    change_status_user
+    change_status_user,
+    get_user_v2
 )
 from constants import *
 from logger import AuthenticationLogger as logger
 from manage import app, mail
 from bson.objectid import ObjectId
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, jwt_required, jwt_refresh_token_required, get_jwt_identity, \
+    create_refresh_token
 
 
 def login_response(request: Request) -> (str, int):
@@ -55,15 +57,37 @@ def login_response(request: Request) -> (str, int):
             user_claims=create_dict(user, [const.USER_TYPE, const.USER_ROLE]),
             expires_delta=timedelta(minutes=app.config[const.TOKEN_EXPIRE_DELTA]),
         )
+        refresh_token = create_refresh_token(
+            identity=str(user[const.MONGO_ID]),
+            user_claims=create_dict(user, [const.USER_TYPE, const.USER_ROLE]),
+            expires_delta=timedelta(minutes=app.config[const.REFRESH_TOKEN_EXPIRE_DELTA]),
+        )
         user = jsonify(
                 {**response_user(user),
                  **{
                      const.TOKEN: token,
+                     const.REFRESH_TOKEN: refresh_token,
                      const.USER_ID: str(user[const.MONGO_ID]),
-                     const.TOKEN_EXPIRY_MINUTES: app.config[const.TOKEN_EXPIRE_DELTA] * 60,
+                     const.TOKEN_EXPIRY_MINUTES: app.config[const.TOKEN_EXPIRE_DELTA],
                  }})
         
         return user, status.HTTP_200_OK
+
+
+def refresh_user_token() -> (str, int):
+    user_id = get_jwt_identity()
+    user = get_user_v2(user_id)
+    token = create_access_token(
+        identity=str(user[const.MONGO_ID]),
+        user_claims=create_dict(user, [const.USER_TYPE, const.USER_ROLE]),
+        expires_delta=timedelta(minutes=app.config[const.TOKEN_EXPIRE_DELTA]),
+    )
+    response = jsonify({
+        const.TOKEN: token,
+        const.USER_ID: str(user[const.MONGO_ID]),
+        const.TOKEN_EXPIRY_MINUTES: app.config[const.TOKEN_EXPIRE_DELTA],
+     })
+    return response, status.HTTP_200_OK
 
 
 def get_message_body(username: str, user_email: str, password: str) -> Template:

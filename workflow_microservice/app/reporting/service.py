@@ -3,6 +3,7 @@
 
 This module contains the business logic for reporting
 """
+import sys
 from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
@@ -12,6 +13,8 @@ import s3fs
 from marshmallow import ValidationError
 
 from app.attestation.constants import REJECT_TYPE, AttestationTypes
+from app.utils.general_utils.general_utils import string_to_date_parser, parse_int_for_sorting
+from app.workflow.models import workflow_id_from_workflow_collection
 from config import Config
 from app.batch.service import get_batch_by_id
 from app.errors import EntityNotFound
@@ -26,8 +29,9 @@ from app.reporting.models import (
     get_vr_report_entry_dao_by_batch_id, delete_report_entries_daos_for_medical_record_id,
     upsert_reject_entry_dao, get_reject_report_entries_by_batch_id,
     get_icd_report_entry_dao_by_batch_id, get_reject_report, upsert_reject_report,
-    delete_reject_report
+    delete_reject_report, get_encounter_ids_without_vr_reports, get_encounter_ids_without_icd_reports
 )
+
 
 
 @dataclass
@@ -545,17 +549,50 @@ def delete_reject_report_entry(
     return count
 
 
-def get_output_report_by_batch_id(batch_id: str) -> List:
+def create_batch_reports_if_not_present(
+        batch_id: str = None,
+        medical_record_id: str = None,
+):
+    """Checking we have the necessary reports and creating them if not present
+
+    Args:
+        batch_id: batch_id to check and create reports for
+        medical_record_id: medical_record_id to check and create reports for
+    """
+    if (batch_id is None and medical_record_id is None) or (batch_id is not None and medical_record_id is not None):
+        raise Exception("One and only one of batch_id or medical_record_id arguments should be set when called")
+    query_call_args = {'batch_id': batch_id} if batch_id is not None else {'medical_record_id': medical_record_id}
+    # verify there is a VR report entry for each encounter and create one if not present
+    encounters_without_vr_reports = get_encounter_ids_without_vr_reports(**query_call_args)
+    reporting_v2_logger.info(f'There are {len(encounters_without_vr_reports)} encounters without VR reports')
+    for encounter_without_vr_report in encounters_without_vr_reports:
+        create_encounter_patient_report_entry(encounter_id=encounter_without_vr_report)
+    # verify there is an ICD report entry for each encounter
+    encounters_without_icd_reports = get_encounter_ids_without_icd_reports(**query_call_args)
+    reporting_v2_logger.info(f'There are {len(encounters_without_icd_reports)} encounters without ICD reports')
+    for encounter_without_icd_report in encounters_without_icd_reports:
+        reporting_v2_logger.info(f'Creating ICD reports for encounter {encounter_without_icd_report}')
+        create_encounter_report_icd_entry(encounter_id=encounter_without_icd_report)
+    reporting_v2_logger.info(f"Finished running create batch reports if not present for batch {batch_id}")
+
+
+def get_output_report_by_batch_id(batch_id: str) -> (List, bool):
     """Get Output Report by Batch id
 
     Args:
         batch_id: Batch id
 
     Returns:
-        List of reports
+        List of reports, is_batch_status_complete
     """
     from app.batch.service import get_batch_by_id
     batch = get_batch_by_id(batch_id)
+    # TODO: update get batch by id to return str id and not Object IDS
+
+    # check if batch is in complete status
+    complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+    # TODO: Add check if all reject reports have been sent
+    batch_status_is_complete = str(batch.state_id) == complete_id
 
     # One vr report entry per encounter
     vr_report_entries_for_batch = get_vr_report_entry_by_batch_id(batch._id)
@@ -609,7 +646,17 @@ def get_output_report_by_batch_id(batch_id: str) -> List:
                 )
             )
 
-    return report_for_batch
+    # sort by file_name ASC, patient_dos_page ASC, patient_dos ASC, icd_code_page ASC
+    report_for_batch_sorted = sorted(
+        report_for_batch,
+        key=lambda r: (
+            r.file_name,
+            parse_int_for_sorting(r.patient_dos_page),
+            string_to_date_parser(r.patient_dos, '%Y%m%d'),
+            parse_int_for_sorting(r.icd_code_page)
+        )
+    )
+    return report_for_batch_sorted, batch_status_is_complete
 
 
 def get_reject_report_by_batch_id(batch_id: str) -> List:
@@ -626,8 +673,10 @@ def get_reject_report_by_batch_id(batch_id: str) -> List:
 
     # One Reject Report per Rejected Medical Record
     reject_entries_for_batch = get_reject_report_entries_by_batch_id(batch._id)
-
-    return [generate_reject_report(**reject_entry) for reject_entry in reject_entries_for_batch]
+    reject_report = [generate_reject_report(**reject_entry) for reject_entry in reject_entries_for_batch]
+    # sort by file_name ASC
+    reject_report_sorted = sorted(reject_report, key=lambda rr: rr.file_name)
+    return reject_report_sorted
 
 
 def get_reject_report_by_medical_record_id(medical_record_id: str) -> RejectReport:
@@ -1136,7 +1185,7 @@ def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
                 f'{report_name}.csv'
 
     if is_output:
-        reports = get_output_report_by_batch_id(batch._id)
+        reports, _ = get_output_report_by_batch_id(batch._id)
         report_header = OUTPUT_HEADER
     else:
         report_header = REJECT_HEADER

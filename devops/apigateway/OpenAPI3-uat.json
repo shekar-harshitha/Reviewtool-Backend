@@ -16,6 +16,249 @@
     }
   ],
   "paths": {
+    "/auth/refresh-token": {
+      "get": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "403 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "422 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "500 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/refresh-token",
+          "httpMethod": "GET",
+          "responses": {
+            "200": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "400": {
+              "statusCode": "400",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "401": {
+              "statusCode": "401",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "403": {
+              "statusCode": "403",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "404": {
+              "statusCode": "404",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "422": {
+              "statusCode": "422",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "default": {
+              "statusCode": "500",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestParameters": {
+            "integration.request.header.Authorization": "method.request.header.Authorization"
+          },
+          "passthroughBehavior": "when_no_match",
+          "connectionType": "VPC_LINK",
+          "connectionId": "x1beix",
+          "type": "http"
+        }
+      },
+      "options": {
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Max-Age": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Max-Age": "'7200'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,HEAD,GET,POST,PUT,PATCH,DELETE'",
+                "method.response.header.Access-Control-Allow-Headers": "'Authorization,Content-Type,X-Amz-Date,X-Amz-Security-Token,X-Api-Key'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\"statusCode\": 200}"
+          },
+          "passthroughBehavior": "when_no_match",
+          "type": "mock"
+        }
+      }
+    },
     "/encounter/show-pages/{encounter_id}": {
       "get": {
         "parameters": [
@@ -123,8 +366,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/encounter/show-pages/{encounter_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -220,6 +463,277 @@
           },
           "passthroughBehavior": "when_no_match",
           "timeoutInMillis": 29000,
+          "type": "mock"
+        }
+      }
+    },
+    "/v2/reporting/create-report-entries/{batch_id}": {
+      "post": {
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "403 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "422 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "500 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/create-report-entries/{batch_id}",
+          "httpMethod": "POST",
+          "responses": {
+            "200": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "400": {
+              "statusCode": "400",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "401": {
+              "statusCode": "401",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "403": {
+              "statusCode": "403",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "404": {
+              "statusCode": "404",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "422": {
+              "statusCode": "422",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            },
+            "default": {
+              "statusCode": "500",
+              "responseParameters": {
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestParameters": {
+            "integration.request.path.batch_id": "method.request.path.batch_id",
+            "integration.request.header.Authorization": "method.request.header.Authorization"
+          },
+          "passthroughBehavior": "when_no_match",
+          "connectionType": "VPC_LINK",
+          "connectionId": "x1beix",
+          "type": "http"
+        }
+      },
+      "options": {
+        "parameters": [
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "200 response",
+            "headers": {
+              "Access-Control-Allow-Origin": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Methods": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Max-Age": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Access-Control-Allow-Headers": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Empty"
+                }
+              }
+            }
+          }
+        },
+        "x-amazon-apigateway-integration": {
+          "responses": {
+            "default": {
+              "statusCode": "200",
+              "responseParameters": {
+                "method.response.header.Access-Control-Max-Age": "'7200'",
+                "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,HEAD,GET,POST,PUT,PATCH,DELETE'",
+                "method.response.header.Access-Control-Allow-Headers": "'Authorization,Content-Type,X-Amz-Date,X-Amz-Security-Token,X-Api-Key'",
+                "method.response.header.Access-Control-Allow-Origin": "'*'"
+              }
+            }
+          },
+          "requestTemplates": {
+            "application/json": "{\"statusCode\": 200}"
+          },
+          "passthroughBehavior": "when_no_match",
           "type": "mock"
         }
       }
@@ -367,8 +881,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/add-user",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -508,8 +1022,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/batch/generate-report",
+          "httpMethod": "POST",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -730,8 +1244,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/get-user/{user_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -859,6 +1373,14 @@
             "name": "reportType",
             "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -993,8 +1515,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/batches",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -1041,7 +1563,8 @@
           },
           "requestParameters": {
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.reportType": "method.request.querystring.reportType"
+            "integration.request.querystring.reportType": "method.request.querystring.reportType",
+            "integration.request.querystring.status": "method.request.querystring.status"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -1220,8 +1743,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/batch/",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -1384,8 +1907,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/batch/",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -1612,8 +2135,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}/medical-records",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -1742,8 +2265,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/redis-test",
+          "httpMethod": "GET",
           "responses": {
             "default": {
               "statusCode": "200"
@@ -1897,8 +2420,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter-status/encounter/{encounter_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -2116,8 +2639,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient-status/update-attestation/{patient_id}",
+          "httpMethod": "PUT",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -2384,8 +2907,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/attestation/entity-id/{entity_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -2648,8 +3171,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/batch/{batch_id}/output-report",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -2800,8 +3323,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/swagger/index.html",
+          "httpMethod": "GET",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -3011,8 +3534,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/get-users",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -3228,8 +3751,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/global-metadata/customer/{patient-id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -3351,8 +3874,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/open-api",
+          "httpMethod": "GET",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -3546,8 +4069,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/mapping/get_icd_values/{year}/{model}/{icd}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -3754,8 +4277,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/icd/get/{encounter_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -4003,8 +4526,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/edit-user/{user_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -4259,8 +4782,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/is-valid/{encounter_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -4507,8 +5030,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/mapping/add_mapping",
+          "httpMethod": "POST",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -4727,8 +5250,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient-status/update-comments/{patientObjectId}",
+          "httpMethod": "PUT",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -4833,6 +5356,13 @@
         "parameters": [
           {
             "name": "getVrReportData",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortByLocation",
             "in": "query",
             "schema": {
               "type": "string"
@@ -4997,8 +5527,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/{medical_record_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -5044,6 +5574,7 @@
             }
           },
           "requestParameters": {
+            "integration.request.querystring.sortByLocation": "method.request.querystring.sortByLocation",
             "integration.request.querystring.getVrReportData": "method.request.querystring.getVrReportData",
             "integration.request.querystring.filterNonValid": "method.request.querystring.filterNonValid",
             "integration.request.path.medical_record_id": "method.request.path.medical_record_id",
@@ -5255,8 +5786,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/medical-record-status/get-history/{medical_record_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -5510,8 +6041,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/ocr/{ocr_page_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -5749,8 +6280,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/label/{label_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -6048,8 +6579,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/label-position/delete-all-label-locations/{encounter_id}/{label_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -6097,8 +6628,8 @@
           "requestParameters": {
             "integration.request.querystring.encounterId": "method.request.querystring.encounterId",
             "integration.request.querystring.comment": "method.request.querystring.comment",
-            "integration.request.header.Authorization": "method.request.header.Authorization",
             "integration.request.querystring.userId": "method.request.querystring.userId",
+            "integration.request.header.Authorization": "method.request.header.Authorization",
             "integration.request.path.encounter_id": "method.request.path.encounter_id",
             "integration.request.querystring.labelId": "method.request.querystring.labelId",
             "integration.request.path.label_id": "method.request.path.label_id",
@@ -6324,8 +6855,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/validate-report/{medical_record_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -6607,8 +7138,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/label-position/encounter-labels/{encounter_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -6657,8 +7188,8 @@
             "integration.request.querystring.service": "method.request.querystring.service",
             "integration.request.header.Authorization": "method.request.header.Authorization",
             "integration.request.path.encounter_id": "method.request.path.encounter_id",
-            "integration.request.querystring.includeLabelName": "method.request.querystring.includeLabelName",
-            "integration.request.querystring.excludeBoundary": "method.request.querystring.excludeBoundary"
+            "integration.request.querystring.excludeBoundary": "method.request.querystring.excludeBoundary",
+            "integration.request.querystring.includeLabelName": "method.request.querystring.includeLabelName"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -6838,8 +7369,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/nlp/invoke-nlp/{patient_object_id}",
+          "httpMethod": "PUT",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -7073,8 +7604,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/ocr/encounter/{encounter_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -7295,8 +7826,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/icd/add/{encounter_id}",
+          "httpMethod": "POST",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -7503,8 +8034,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/encounter/last/{patient_object_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -7711,8 +8242,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/config/configurations/{service}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -7919,8 +8450,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/encounter/verify-attestations/{patient_object_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -8170,8 +8701,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/ocr/add-ocr-pages/{patient_id}/{page_number}",
+          "httpMethod": "PUT",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -8430,8 +8961,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/batch/{batch_id}/reject-report",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -8677,8 +9208,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/label/",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -8951,8 +9482,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PATCH",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/icd/update-status/{encounter_id}/{icd_object_id}",
+          "httpMethod": "PATCH",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -9132,8 +9663,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/attestation/{attestation_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -9360,8 +9891,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/icd/get-categories",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -9611,8 +10142,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/label-detail/{encounter_id}/{label_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -9856,8 +10387,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient/get-page/{patient-id}/{page-number}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -10074,8 +10605,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/ocr/",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -10285,8 +10816,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient/generate-report/{patient_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -10527,8 +11058,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/encounter/{encounter_id}/patient",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -10733,8 +11264,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/encounter/{encounter_id}/patient",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -10929,8 +11460,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/encounter/{encounter_id}/patient",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -11157,8 +11688,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/encounter/attestations/{encounter_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -11298,8 +11829,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient-status/get-chart/{patient_id}",
+          "httpMethod": "GET",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -11532,8 +12063,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/ocr/{medical_record_id}/{encounter_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -11822,8 +12353,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/update-icd-label/{encounter_id}/{label_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -12061,8 +12592,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/update-icd-label/{encounter_id}/{label_id}",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -12300,8 +12831,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "DELETE",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/update-icd-label/{encounter_id}/{label_id}",
+          "httpMethod": "DELETE",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -12562,8 +13093,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -12735,8 +13266,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/batch/{batch_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -12974,8 +13505,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/medical-record/{medical_record_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -13157,8 +13688,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/medical-record/{medical_record_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -13413,8 +13944,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/medical-record/reprocess/{medical_record_id}",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -13685,8 +14216,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/medical-record/reinstate/{medical_record_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -13810,8 +14341,57 @@
       "get": {
         "parameters": [
           {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offSet",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "queryField",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
             "schema": {
               "type": "string"
             }
@@ -13932,8 +14512,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/medical-record/",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -13973,6 +14553,13 @@
             }
           },
           "requestParameters": {
+            "integration.request.querystring.query": "method.request.querystring.query",
+            "integration.request.querystring.orderBy": "method.request.querystring.orderBy",
+            "integration.request.querystring.order": "method.request.querystring.order",
+            "integration.request.querystring.offSet": "method.request.querystring.offSet",
+            "integration.request.querystring.status": "method.request.querystring.status",
+            "integration.request.querystring.queryField": "method.request.querystring.queryField",
+            "integration.request.querystring.page": "method.request.querystring.page",
             "integration.request.header.Authorization": "method.request.header.Authorization"
           },
           "passthroughBehavior": "when_no_match",
@@ -14106,8 +14693,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/medical-record/",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -14317,8 +14904,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/user-config/login-configurations/{user_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -14581,8 +15168,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/label-position/view-next-label-location/{encounter_id}/{label_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -14855,8 +15442,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/ocr/add-ocr-patient/{patient_id}",
+          "httpMethod": "PUT",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -15080,8 +15667,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient/get-pdf/{patient_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -15288,8 +15875,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/encounter/get/{patient_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -15488,8 +16075,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient-status/get-charts",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -15750,8 +16337,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PATCH",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/encounter/update-attestation/{encounter_id}",
+          "httpMethod": "PATCH",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -15843,8 +16430,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/mapping/get_icds/{year}/{model}",
+          "httpMethod": "GET",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -16092,8 +16679,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/label-position/medical-record-annotations/{medical_record_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -16264,8 +16851,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/encounter/edit/{encounter_id}",
+          "httpMethod": "PUT",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -16464,8 +17051,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "DELETE",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/icd/delete/{encounter_id}/{icd_code_object_id}",
+          "httpMethod": "DELETE",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -16707,8 +17294,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/encounter/{encounter_id}/icd-code",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -16913,8 +17500,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/encounter/{encounter_id}/icd-code",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -17109,8 +17696,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/encounter/{encounter_id}/icd-code",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -17371,8 +17958,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/batch-status/batch/{batch_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -17645,8 +18232,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PATCH",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient-status/update-assignee/{patientmsid}",
+          "httpMethod": "PATCH",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -17832,8 +18419,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "DELETE",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/encounter/{encounter_id}",
+          "httpMethod": "DELETE",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -18074,8 +18661,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/get-encounter/{encounter_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -18322,8 +18909,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/login",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -18575,8 +19162,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/batch/batch-status/{workflow_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -18858,8 +19445,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PATCH",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient-status/time-to-review/{patient_id}",
+          "httpMethod": "PATCH",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -19038,8 +19625,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/ocr/medical-record/{medical_record_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -19184,8 +19771,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/batches/get-batches",
+          "httpMethod": "GET",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -19399,8 +19986,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/remove-user/{user_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -19627,8 +20214,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient/get-pages/{patient_id}",
+          "httpMethod": "GET",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -19862,8 +20449,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/attestation/",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -20100,8 +20687,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/update_label/{encounter_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -20385,8 +20972,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PATCH",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/encounter/delete/{patient_id}/{dos_id}",
+          "httpMethod": "PATCH",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -20575,8 +21162,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/change-password",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -20836,8 +21423,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/medical-record-status/{workflow_status_id}",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -21006,8 +21593,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/encounter/add/{patient_object_id}",
+          "httpMethod": "PUT",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -21246,8 +21833,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/label-position/encounter-annotations/{encounter_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -21295,8 +21882,8 @@
           "requestParameters": {
             "integration.request.querystring.service": "method.request.querystring.service",
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.boundariesOnly": "method.request.querystring.boundariesOnly",
-            "integration.request.path.encounter_id": "method.request.path.encounter_id"
+            "integration.request.path.encounter_id": "method.request.path.encounter_id",
+            "integration.request.querystring.boundariesOnly": "method.request.querystring.boundariesOnly"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -21468,8 +22055,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/save/add-page",
+          "httpMethod": "PUT",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -21730,8 +22317,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/icd-label/",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -21779,9 +22366,9 @@
           "requestParameters": {
             "integration.request.querystring.Id": "method.request.querystring.Id",
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.description": "method.request.querystring.description",
+            "integration.request.querystring.icdCode": "method.request.querystring.icdCode",
             "integration.request.querystring.year": "method.request.querystring.year",
-            "integration.request.querystring.icdCode": "method.request.querystring.icdCode"
+            "integration.request.querystring.description": "method.request.querystring.description"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -21946,8 +22533,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/forgot-password",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -22176,8 +22763,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/reset-password",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -22337,8 +22924,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/auth/reset-password",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -22502,8 +23089,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/batches/get-batch/{batch_id}",
+          "httpMethod": "GET",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -22720,8 +23307,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter/",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -22863,8 +23450,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/batches/edit-batch",
+          "httpMethod": "PUT",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -23063,8 +23650,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/attestation/missing-entity",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -23316,8 +23903,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "POST",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/reporting/send-report/{batch_id}",
+          "httpMethod": "POST",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -23579,8 +24166,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/medical-record/get-pdf/{medical_record_id}",
+          "httpMethod": "GET",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -23833,8 +24420,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/encounter-status/",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -23977,8 +24564,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient-status/get-charts-batch/{batch_id}",
+          "httpMethod": "GET",
           "responses": {
             "default": {
               "statusCode": "200",
@@ -24178,8 +24765,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/icd/update/{encounter_id}/{icd_code_object_id}",
+          "httpMethod": "PUT",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -24413,8 +25000,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/v2/batch-status/",
+          "httpMethod": "PUT",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -24625,8 +25212,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "PUT",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient-status/update-state/{patientMSid}",
+          "httpMethod": "PUT",
           "responses": {
             "400": {
               "statusCode": "400",
@@ -24766,8 +25353,8 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "httpMethod": "GET",
           "uri": "http://uat-iquartic-nlb-08518eb07a4dbed5.elb.us-east-1.amazonaws.com:5000/patient-status/get-charts-status/{status_id}",
+          "httpMethod": "GET",
           "responses": {
             "default": {
               "statusCode": "200",

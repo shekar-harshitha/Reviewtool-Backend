@@ -115,6 +115,7 @@ class APIGetEncounterResponseSchema(CamelCaseSchema):
     get_details = fields.Bool(default=False)
     get_vr_report_data = fields.Bool(default=False)
     filter_non_valid = fields.Bool(default=False)
+    sort_by_location = fields.Bool(default=False, missing=False)
 
 
 class APIUpdateEncounterResponseSchema(CamelCaseSchema):

@@ -3,12 +3,14 @@
 
 This module handles the api layer for all batch CRUD methods.
 """
+from apscheduler.schedulers.background import BackgroundScheduler
 from flask import Blueprint, Response, make_response, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
+from marshmallow import ValidationError
 
 import constants as const
 from manage import admin_required
-from app.reporting.constants import REPORTING_V2, REPORT
+from app.reporting.constants import REPORTING_V2, REPORT, IS_COMPLETE
 from app.reporting.schema import (
     APISaveReportEntryRequest,
     APISaveReportEntryResponse,
@@ -24,7 +26,7 @@ from app.reporting.service import (
     save_encounter_report_icd_entry,
     get_vr_report_entry_by_encounter_id, create_encounter_patient_report_entry,
     create_encounter_report_icd_entry, get_output_report_by_batch_id, get_reject_report_by_batch_id,
-    upload_report_for_batch_id, validate_medical_record_report,
+    upload_report_for_batch_id, validate_medical_record_report, create_batch_reports_if_not_present,
 )
 
 reporting = Blueprint(REPORTING_V2, __name__)
@@ -56,8 +58,8 @@ def get_output_report_by_batch_id_request(batch_id) -> Response:
             - bearerAuth: []
     """
     response_schema = APIGetReportEntryResponse()
-    response_list = get_output_report_by_batch_id(batch_id)
-    response_envelope = {REPORT: response_list}
+    response_list, is_complete = get_output_report_by_batch_id(batch_id)
+    response_envelope = {REPORT: response_list, IS_COMPLETE: is_complete}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
@@ -316,10 +318,11 @@ def get_batches_for_report_request() -> Response:
     """
     Get all batches by its current Batch Status Id.
 
-    if report type is 'output'
-        generate all batches with a status of `Complete`
+    1) if report type is 'output'
+        i) status must be present.
+        ii) generate all batches with a status of the provided status field
 
-    if report type is 'reject'
+    2) if report type is 'reject'
         generate all batches with a status of not in `New` or `Submitted`
 
     ---
@@ -348,6 +351,11 @@ def get_batches_for_report_request() -> Response:
     request_schema = APIGetBatchesForReportRequestSchema()
     response_schema = APIGetBatchesResponseSchema()
     validated_request = request_schema.load(request.values)
+
+    if validated_request['report_type'] == 'output':
+        if not validated_request['status']:
+            raise ValidationError(f'status is required when generating an output report')
+
     response_list = get_batches_for_report(**validated_request)
     response_envelope = {BATCHES: response_list}
     validated_response = response_schema.dump(response_envelope)
@@ -456,3 +464,35 @@ def validate_medical_record_for_report(medical_record_id) -> Response:
     response_envelope = {REPORT: response_list}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
+
+
+@reporting.route("/create-report-entries/<batch_id>", methods=["POST"])
+@jwt_required
+@admin_required
+def create_report_entries(batch_id: str):
+    """
+    Create Batch Report Entries
+    ---
+    get:
+        description: Create Batch Report Entries
+        parameters:
+            - name: batch_id
+              in: path
+              required: true
+              schema:
+                type: string
+        requestBody: {}
+        responses:
+            "200":
+                description: Create Batch Report Entries.
+                content:
+                    application/json:
+                        schema: dict
+        security:
+            - bearerAuth: []
+    """
+    sched = BackgroundScheduler()
+    sched.add_job(create_batch_reports_if_not_present, 'date', kwargs={'batch_id': batch_id})
+    sched.start()
+    return make_response({'started': True}, 200)
+

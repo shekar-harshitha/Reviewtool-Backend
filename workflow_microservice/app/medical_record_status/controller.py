@@ -53,9 +53,6 @@ def update_medical_record_status_request(workflow_status_id) -> Response:
     request_schema = APIUpdateMedicalRecordStatusRequestSchema()
     response_schema = APIUpdateMedicalRecordStatusResponseSchema()
     validated_request = request_schema.load(request.json)
-    # change key name from ocr_failure to details
-    validated_request['details'] = validated_request.get('ocr_failure')
-    validated_request.pop('ocr_failure', None)
     response_dict = update_medical_record_status_by_id(
         work_flow_id=workflow_status_id,
         **validated_request

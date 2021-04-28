@@ -17,7 +17,7 @@ from app.medical_record.schema import (
     APISignedURLResponseSchema,
     APIGetWorkflowMedicalRecordQuery,
     APIGetMedicalRecordsAssignedToUserResponseSchema,
-    APIMedicalRecordResponseSchema,
+    APIMedicalRecordResponseSchema, APIReinstateMedicalRecordRequestSchema,
 )
 from app.medical_record.constants import (
     MEDICAL_RECORD_V2,

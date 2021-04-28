@@ -64,6 +64,7 @@ pipeline {
                 // sh "echo 'WORKFLOW_REVIEWTOOL_DB_NAME=$WORKFLOW_REVIEWTOOL_DB_NAME' >> workflow_microservice/.env"
                 sh "echo 'APP_WORKFLOW_HOST_PORT=$APP_WORKFLOW_HOST_PORT' >> workflow_microservice/.env"
                 sh "echo 'APP_WORKFLOW_TOKEN_EXPIRY_TIME=$APP_WORKFLOW_TOKEN_EXPIRY_TIME' >> workflow_microservice/.env"
+                sh "echo 'APP_WORKFLOW_REFRESH_TOKEN_EXPIRY_TIME=$APP_WORKFLOW_REFRESH_TOKEN_EXPIRY_TIME' >> workflow_microservice/.env"
                 sh "echo 'APP_WORKFLOW_MAIL_SERVER=$APP_WORKFLOW_MAIL_SERVER' >> workflow_microservice/.env"
                 sh "echo 'APP_WORKFLOW_MAIL_PORT=$APP_WORKFLOW_MAIL_PORT' >> workflow_microservice/.env"
                 sh "echo 'APP_WORKFLOW_MAIL_USE_TLS=$APP_WORKFLOW_MAIL_USE_TLS' >> workflow_microservice/.env"
@@ -191,10 +192,10 @@ pipeline {
                         echo 'uat'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id bqd0a3sjo5 --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat.json'"
                         sh "aws apigateway --region us-east-1 create-deployment --rest-api-id bqd0a3sjo5 --stage-name uat"
-                    } else if (env.ENV == 'uat4') {
-                        echo 'uat4'
-                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id ejnul6cm5i --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-uat4.json'"
-                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id ejnul6cm5i --stage-name uat4"
+                    } else if (env.ENV == 'prod') {
+                        echo 'prod'
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id m8vud5s2t2 --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-prod.json'"
+                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id m8vud5s2t2 --stage-name prod"
                     } else if (env.ENV == 'prod-gpu') {
                         echo 'prod-gpu'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id b63s9k6qth --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-prod-gpu.json'"

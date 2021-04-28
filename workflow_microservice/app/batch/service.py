@@ -7,6 +7,8 @@ from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
 from datetime import datetime, timedelta
+from marshmallow import ValidationError
+
 from app.batch.models import (
     get_batch_dao_by_id,
     add_batch,
@@ -23,6 +25,7 @@ from app.medical_record.service import validate_list_of_medical_record_id, get_m
 from app.models import MONGO_ID
 from app import passthrough
 from apscheduler.schedulers.background import BackgroundScheduler
+
 from app.utils.mongodb_utils.move_data_to_history import move_current_data_to_history
 from app.batch import batch_v2_logger
 from app.workflow.models import workflow_id_from_workflow_collection
@@ -229,6 +232,8 @@ def create_batch(
 def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
     """Get batch by id
 
+    TODO: update get batch by id to return str id and not Object IDS
+
     Args:
         _id: Batch id
         return_raw: return Batch as dic
@@ -400,31 +405,39 @@ def update_batch_status_for_completed_medical_records():
     '''Update batch status for completed medical records'''
     from app.workflow.models import workflow_id_from_workflow_collection
     from app.batch_status.service import add_or_update_batch_status
+    from app.reporting.service import create_batch_reports_if_not_present
     from app.batch.models import (
         get_batches_for_newly_completed_medical_records
     )
     (workflow_id_from_workflow_collection,
      add_or_update_batch_status,
-     get_batches_for_newly_completed_medical_records) \
+     get_batches_for_newly_completed_medical_records,
+     create_batch_reports_if_not_present) \
         = passthrough\
     (workflow_id_from_workflow_collection,
      add_or_update_batch_status,
-     get_batches_for_newly_completed_medical_records)
+     get_batches_for_newly_completed_medical_records,
+     create_batch_reports_if_not_present)
     complete_workflow_status_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
     rejected_workflow_status_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
     # get Batches IDs with newly completed Medical Records
     new_completed_batches = get_batches_for_newly_completed_medical_records(complete_workflow_status_id, rejected_workflow_status_id)
     for batch in new_completed_batches:
-        add_or_update_batch_status(
-            complete_workflow_status_id,
-            str(batch['_id'])
-        )
+        # call method to ensure we have all output reports for completed batch
+        try:
+            create_batch_reports_if_not_present(batch_id=str(batch['_id']))
+            add_or_update_batch_status(
+                complete_workflow_status_id,
+                str(batch['_id'])
+            )
+        except Exception as e:
+            batch_v2_logger.exception(e)
 
 
 def schedule_job_to_update_batch_status_for_completed_medical_records():
     '''Scheduler job to update batch status for completed medical records'''
     sched = BackgroundScheduler()
-    sched.add_job(update_batch_status_for_completed_medical_records, 'interval', minutes=60) 
+    sched.add_job(update_batch_status_for_completed_medical_records, 'interval', minutes=60)
     sched.start()
 
 
@@ -455,18 +468,20 @@ def schedule_job_to_move_batch_data_to_history_for_submitted_batches():
     sched.start()
 
 
-def get_batches_for_report(report_type: str) -> List[dict]:
+def get_batches_for_report(report_type: str, status: str = None) -> List[dict]:
     """
     Get all Batches for report type
 
-    if report type is 'output'
-        generate all batches with a status of `Complete`
+    1) if report type is 'output'
+        i) status must be present.
+        ii) generate all batches with a status of the provided status field
 
-    if report type is 'reject'
+    2) if report type is 'reject'
         generate all batches with a status of not in `New` or `Submitted`
 
     Args:
         report_type: string to fetch report type based off
+        status: default none unless report type is output then this value must be present.
 
     Returns:
         dict
@@ -482,7 +497,12 @@ def get_batches_for_report(report_type: str) -> List[dict]:
 
     batches = None
     if report_type == 'output':
-        batches = get_batches_by_batch_status_ids(workflow_ids)
+        status_as_id = workflow_id_from_workflow_collection(status)["_id"]
+
+        if not status_as_id:
+            raise ValidationError(f'status is required when generating an output report')
+
+        batches = get_batches_by_batch_status_ids([status_as_id])
     elif report_type == 'reject':
         workflow_ids.append(in_progress)
         batches = get_batches_by_batch_status_ids(workflow_ids)

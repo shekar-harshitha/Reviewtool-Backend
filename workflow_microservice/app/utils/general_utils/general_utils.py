@@ -1,5 +1,8 @@
 import re
 import datetime
+import sys
+from parser import ParserError
+
 from dateutil import parser
 from nameparser import HumanName
 
@@ -47,16 +50,20 @@ def human_name_parser(string_to_parse: str) -> str:
     return full_name
 
 
-def string_to_date_parser(string: str) -> str:
+def string_to_date_parser(string: str, date_format: str = "%m/%d/%Y") -> str:
     """Removes non alphabetic chars from a string"""
     formatted_string = string
     try:
         # parsing string for edge cases:
         formatted_string = space_commas(formatted_string)
         # date utils parser
-        formatted_string = datetime.date.strftime(parser.parse(formatted_string), "%m/%d/%Y")
-    except ValueError as e:
-        general_utils_logger.exception(f'Unable to parse date {string} due to: {e}')
+        formatted_string = datetime.date.strftime(parser.parse(formatted_string), date_format)
+    except (ValueError, TypeError) as e:
+        pass
+        # general_utils_logger.exception(f'Unable to parse date {string} due to: {e}')
+    except ParserError as e:
+        # general_utils_logger.info(f'Unable to parse date {string} due to: {e}')
+        pass
     return formatted_string
 
 
@@ -84,3 +91,13 @@ def camel_to_snake(name: str):
     """
     name = re.sub('(.)([A-Z][a-z]+)', r'\1_\2', name)
     return re.sub('([a-z0-9])([A-Z])', r'\1_\2', name).lower()
+
+
+def parse_int_for_sorting(value: any) -> int:
+    """Parse int for sorting. Defaults to max Int size"""
+    output = sys.maxsize
+    try:
+        output = int(value)
+    except Exception:
+        pass
+    return output

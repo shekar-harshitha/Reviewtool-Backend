@@ -3,6 +3,7 @@
 
 This module contains the business logic for encounters.
 """
+import sys
 from dataclasses import dataclass, field, asdict
 from typing import List
 from marshmallow import ValidationError
@@ -313,7 +314,7 @@ def get_label_position_data(encounter_id: str,label_name: str) -> dict or None:
         lp_const.PAGE_NUMBER: lp_const.NOT_FOUND,
         lp_const.VALUE: lp_const.NOT_FOUND
     }
-    location_value = location_page_id = location_page = lp_const.NOT_FOUND
+    location_object_value = location_value = location_page_id = location_page = lp_const.NOT_FOUND
     try:
         # db calls
         label_id = get_id_for_label_name(label_name)
@@ -323,7 +324,9 @@ def get_label_position_data(encounter_id: str,label_name: str) -> dict or None:
         # is valid is `yes` is the only time we populate the label data.
         if label_meta_data.is_valid != 'no':
             for location in label_meta_data.locations:
+                # if location is not deleted grab location value and page id
                 if not location.deleted:
+                    location_object_value = location
                     location_value = location.value
                     location_page_id = location.page_id
                     break
@@ -334,6 +337,7 @@ def get_label_position_data(encounter_id: str,label_name: str) -> dict or None:
         label_position_data = {
             **label_position_data,
             **asdict(label_meta_data),
+            'valid_location': location_object_value,
             lp_const.VALUE: location_value,
             lp_const.PAGE_NUMBER: str(location_page) if str(location_page) else lp_const.NOT_FOUND
         }
@@ -384,9 +388,12 @@ def get_encounters_by_medical_record_id(
     get_details: bool = False,
     get_vr_report_data: bool = False,
     filter_non_valid: bool = False,
+    sort_by_location: bool = False,
     return_raw: bool = False
 ) -> List[dict or Encounter]:
     """Get Encounters for a given MedicalRecord id.
+
+    Sort encounters by encounter start page number and location.
 
     Args:
         medical_record_id: MedicalRecord id
@@ -394,6 +401,7 @@ def get_encounters_by_medical_record_id(
         get_details: get encounter vr service details
         get_vr_report_data: get vr output report
         filter_non_valid: Remove encounters with False is_valid filed
+        sort_by_location: sort encounter by location
         return_raw: should return MedicalRecord as raw dict
 
     Returns:
@@ -402,9 +410,10 @@ def get_encounters_by_medical_record_id(
     medical_record = get_medical_record_by_id(medical_record_id)
 
     raw_encounters = get_encounter_daos_by_medical_record_id(medical_record._id)
-
+    encounter_label_meta_data_by_id = {}
     encounters = []
     for encounter in raw_encounters:
+        # get all label meta data
         new_encounter = generate_encounter(**encounter)
 
         if filter_non_valid:
@@ -420,10 +429,56 @@ def get_encounters_by_medical_record_id(
         if get_vr_report_data:
             new_encounter.get_vr_report_data()
 
-        if return_raw:
-            encounters.append(asdict(new_encounter))
-        else:
-            encounters.append(new_encounter)
+        # find encounter boundaries locations for all encounters.
+        if sort_by_location:
+            encounter_id = new_encounter._id
+            encounter_label_meta_data_by_id[encounter_id] = {
+                "start": get_label_position_data(
+                    encounter_id=encounter_id, label_name="Encounter_Start"),
+                "end": get_label_position_data(
+                    encounter_id=encounter_id, label_name="Encounter_End"),
+            }
+
+        encounters.append(new_encounter)
+
+    if sort_by_location:
+        def get_value_from_encounter_label_meta_data_by_id(
+                value: str,
+                local_encounter_id: str,
+                local_encounter_label_meta_data_by_id: dict
+        ):
+            """Get value from label meta data
+
+            Args:
+                value: value user is looking for
+                local_encounter_id: encounter id to get value from
+                local_encounter_label_meta_data_by_id: label Meta Data by encounter id
+
+            Returns:
+                value
+            """
+            encounter_boundaries = local_encounter_label_meta_data_by_id[local_encounter_id]
+            encounter_start_boundaries = encounter_boundaries["start"]
+            if value == "page_number":
+                # get page number encounter ends on
+                value = encounter_start_boundaries["page_number"]
+                return int(value or sys.maxsize)
+            if value == "encounter_start":
+                # get end idx for encounter start
+                valid_location = encounter_start_boundaries["valid_location"]
+                return int(valid_location.end_idx if valid_location else sys.maxsize)
+
+        # sort encounter based on page number and nested location
+        encounters = sorted(
+            encounters,
+            key=lambda r: (
+                get_value_from_encounter_label_meta_data_by_id("page_number", r._id, encounter_label_meta_data_by_id),
+                get_value_from_encounter_label_meta_data_by_id("encounter_start", r._id, encounter_label_meta_data_by_id)
+            )
+        )
+
+    if return_raw:
+        return [asdict(encounter) for encounter in encounters]
 
     return encounters
 
@@ -588,6 +643,7 @@ def validate_encounter_label(
     validated_labels = []
     encounter_start_page_label = None
     encounter_end_page_label = None
+    label_ids_found = set()
 
     if encounter_boundaries:
         encounter_start_id = get_id_for_label_by_label_name("Encounter_Start")
@@ -599,6 +655,7 @@ def validate_encounter_label(
         label_id = label["label_id"]
 
         label_locations = label["locations"]
+        # validate label id
         if is_icd_labels:
             from app.icd_model_mapping.service import get_icd_meta_data_by_id
             valid_label_id = (
@@ -612,6 +669,14 @@ def validate_encounter_label(
                 if is_valid_label_id(label_id, raise_exception=True)
                 else None
             )
+
+        if label_id not in label_ids_found:
+            label_ids_found.add(label_id)
+        else:
+            encounter_v2_logger.error(
+                f'This label already exist {label_id},'
+                f'please add the location to the existing label position.')
+            continue
 
         # validate Label Location
         for location in label_locations:
@@ -635,9 +700,12 @@ def validate_encounter_label(
         if encounter_boundaries:
             if valid_label_id == encounter_start_id:
                 encounter_start_page_label = validate_schema
-
-            if valid_label_id == encounter_end_id:
+            elif valid_label_id == encounter_end_id:
                 encounter_end_page_label = validate_schema
+            else:
+                validated_labels.append(
+                    validate_schema
+                )
         else:
             validated_labels.append(
                 validate_schema

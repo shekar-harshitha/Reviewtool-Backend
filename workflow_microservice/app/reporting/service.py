@@ -576,23 +576,18 @@ def create_batch_reports_if_not_present(
     reporting_v2_logger.info(f"Finished running create batch reports if not present for batch {batch_id}")
 
 
-def get_output_report_by_batch_id(batch_id: str) -> (List, bool):
+def get_output_report_by_batch_id(batch_id: str) -> List:
     """Get Output Report by Batch id
 
     Args:
         batch_id: Batch id
 
     Returns:
-        List of reports, is_batch_status_complete
+        List of reports
     """
     from app.batch.service import get_batch_by_id
     batch = get_batch_by_id(batch_id)
     # TODO: update get batch by id to return str id and not Object IDS
-
-    # check if batch is in complete status
-    complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
-    # TODO: Add check if all reject reports have been sent
-    batch_status_is_complete = str(batch.state_id) == complete_id
 
     # One vr report entry per encounter
     vr_report_entries_for_batch = get_vr_report_entry_by_batch_id(batch._id)
@@ -656,8 +651,36 @@ def get_output_report_by_batch_id(batch_id: str) -> (List, bool):
             parse_int_for_sorting(r.icd_code_page)
         )
     )
-    return report_for_batch_sorted, batch_status_is_complete
+    return report_for_batch_sorted
 
+
+def can_submit_batch(batch_id: str) -> (bool, bool):
+    """
+    Check if batch is in Complete status
+    Check if batch has sent all rejects.
+
+    Args:
+        batch_id:
+
+    Returns:
+        is_complete, reject_is_sent
+    """
+    batch = get_batch_by_id(batch_id)
+    # check if batch is in complete status
+    complete_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
+    # TODO: Add check if all reject reports have been sent
+    batch_status_is_complete = str(batch.state_id) == complete_id
+
+    # check if batch reject report is sent
+    reject_report = get_reject_report_entries_by_batch_id(batch_id)
+    reject_report_sent = True
+
+    for entry in reject_report:
+        if not entry['submitted']:
+            reject_report_sent = False
+            break
+
+    return batch_status_is_complete, reject_report_sent
 
 def get_reject_report_by_batch_id(batch_id: str) -> List:
     """Get Reject Report by Batch id
@@ -1185,7 +1208,7 @@ def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
                 f'{report_name}.csv'
 
     if is_output:
-        reports, _ = get_output_report_by_batch_id(batch._id)
+        reports = get_output_report_by_batch_id(batch._id)
         report_header = OUTPUT_HEADER
     else:
         report_header = REJECT_HEADER

@@ -8,15 +8,18 @@ TODO: 23209 clean up exception handling
 from collections import Generator
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
+from operator import itemgetter
 from typing import List
 
+import pymongo
 from bson.errors import InvalidId
 from bson.objectid import ObjectId
 from marshmallow import ValidationError
 
+from app.medical_record.constants import MEDICAL_RECORD_COLLECTION
 from manage import microservice_db as db
 from app.batch import batch_v2_logger
-from app.models import DAOAbstract, MONGO_ID
+from app.models import DAOAbstract, MONGO_ID, apply_pagination_to_query_cursor
 from app.batch.constants import BATCHES_COLLECTION
 
 
@@ -132,21 +135,26 @@ def add_batch(
         raise Exception(error)
 
 
-def get_all_batches_daos() -> Generator:
+def get_all_batches_daos(pagination: dict = None) -> (Generator, dict):
     """Get BatchDAO from batch collection
 
     Args:
 
     Returns:
-        list of BatchDAO as dict
+        list of BatchDAO as dict and pagination values
 
     TODO: remove work around once db is cleaned of patient in the batches collection.
     """
     try:
+        pagination_resp = {}
         batch_raw = db[BATCHES_COLLECTION].find({})
+        pagination_resp['total_results'] = batch_raw.count()
+        # apply pagination
+        if pagination:
+            batch_raw, pagination_resp = apply_pagination_to_query_cursor(pagination, batch_raw)
         # TECH DEBT FILTERING OUT UNUSED BATCHES INCORRECT DATA MODELS
         filtered_raw_batches = filtered_batch_daos(batch_raw)
-        return filtered_raw_batches
+        return filtered_raw_batches, pagination_resp
     except Exception as error:
         batch_v2_logger.exception(error)
         raise Exception(error)
@@ -401,3 +409,22 @@ def get_batches_for_newly_completed_medical_records(completed_workflow_status_id
         { "$match": { "match": True } },
     ])
     return new_completed_batches
+
+
+def get_batch_total_page_count(batch_id: str) -> int:
+    """Gets total page count across batch
+
+    Args:
+        batch_id: batch id
+
+    Returns:
+        int
+    """
+    result = db[MEDICAL_RECORD_COLLECTION].aggregate([
+        {"$match": {"batch_id": batch_id}},
+        {"$group": {
+            "_id": "$batch_id",
+            "count": {"$sum": "$total_pages"}
+        }}
+    ])
+    return next(result, {'count': 0})['count']

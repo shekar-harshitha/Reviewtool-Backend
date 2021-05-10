@@ -10,7 +10,7 @@ from marshmallow import ValidationError
 
 import constants as const
 from manage import admin_required
-from app.reporting.constants import REPORTING_V2, REPORT, IS_COMPLETE
+from app.reporting.constants import REPORTING_V2, REPORT, IS_COMPLETE, REJECT_REPORT_SENT
 from app.reporting.schema import (
     APISaveReportEntryRequest,
     APISaveReportEntryResponse,
@@ -27,6 +27,7 @@ from app.reporting.service import (
     get_vr_report_entry_by_encounter_id, create_encounter_patient_report_entry,
     create_encounter_report_icd_entry, get_output_report_by_batch_id, get_reject_report_by_batch_id,
     upload_report_for_batch_id, validate_medical_record_report, create_batch_reports_if_not_present,
+    can_submit_batch,
 )
 
 reporting = Blueprint(REPORTING_V2, __name__)
@@ -58,8 +59,13 @@ def get_output_report_by_batch_id_request(batch_id) -> Response:
             - bearerAuth: []
     """
     response_schema = APIGetReportEntryResponse()
-    response_list, is_complete = get_output_report_by_batch_id(batch_id)
-    response_envelope = {REPORT: response_list, IS_COMPLETE: is_complete}
+    response_list = get_output_report_by_batch_id(batch_id)
+    batch_is_complete, reject_report_is_sent = can_submit_batch(batch_id)
+    response_envelope = {
+        REPORT: response_list,
+        IS_COMPLETE: batch_is_complete,
+        REJECT_REPORT_SENT: reject_report_is_sent
+    }
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
@@ -495,4 +501,3 @@ def create_report_entries(batch_id: str):
     sched.add_job(create_batch_reports_if_not_present, 'date', kwargs={'batch_id': batch_id})
     sched.start()
     return make_response({'started': True}, 200)
-

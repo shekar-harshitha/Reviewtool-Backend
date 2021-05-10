@@ -8,12 +8,9 @@ TODO: 23209 clean up exception handling
 from collections import Generator
 from dataclasses import field, dataclass, asdict
 from datetime import datetime
-
-import pymongo
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
 from marshmallow import ValidationError
-
 import constants as constant
 from manage import microservice_db as db
 from app.medical_record import medical_record_v2_logger
@@ -24,7 +21,8 @@ from app.medical_record.constants import (
     RECORD_CONTENT,
     BATCH_ID,
 )
-from app.models import MONGO_ID, DAOAbstract
+from app.models import MONGO_ID, DAOAbstract, apply_pagination_to_query_cursor, apply_search_to_query, \
+    apply_status_filter_to_query
 
 
 @dataclass
@@ -197,44 +195,24 @@ def get_medical_record_assigned_to_user_daos(
     """
     # initial required filter medical_record_id
     db_filter = {"assigned_id": ObjectId(user_id)}
-    if status:
-        db_filter["state_id"] = {
-            "$in": [ObjectId(_id) for _id in status]
-        }
 
-    # setup contains search
+    # apply status filter
+    if status:
+        db_filter = apply_status_filter_to_query(status, db_filter)
+
+    # apply query filter
     if query:
-        collection_field = query["query_field"]
-        # case insensitive contains search
-        db_filter[collection_field] = {
-            '$regex': query["query"], '$options': 'i'
-        }
+        db_filter = apply_search_to_query(query, db_filter)
 
     all_medical_records_assigned_to_user = db[MEDICAL_RECORD_COLLECTION].find(db_filter)
 
-    # pagination
+    # apply pagination
     pagination_response = None
     if pagination:
-        # set up sorting
-        order_by = pagination["order_by"]
-        order = pymongo.ASCENDING if pagination["order"] == 'asc' else pymongo.DESCENDING
-        if order_by:
-            all_medical_records_assigned_to_user = (
-                all_medical_records_assigned_to_user.sort(order_by, order))
-
-        # pagination
-        page_number = pagination["page"]
-        limit = pagination["off_set"]
-
-        skip = (page_number - 1) * limit if page_number > 0 else 0
-
-        all_medical_records_assigned_to_user = (
-            all_medical_records_assigned_to_user.skip(skip).limit(limit))
-        pagination_response = {
-            "page": page_number,
-            "results_per_page": limit,
-            "total_results": all_medical_records_assigned_to_user.count(),
-        }
+        all_medical_records_assigned_to_user, pagination_response = apply_pagination_to_query_cursor(
+            pagination,
+            all_medical_records_assigned_to_user
+        )
 
     return all_medical_records_assigned_to_user, pagination_response
 
@@ -263,21 +241,42 @@ def get_medical_records_record_content(medical_record_id: str) -> list:
         raise Exception(e)
 
 
-def get_medical_records_by_batch_id(batch_id: str) -> list:
+def get_medical_records_by_batch_id(
+        batch_id: str,
+        status_filter: list = None,
+        pagination: dict = None,
+        query: dict = None,
+) -> (Generator, dict):
     """Get Medical Records by Batch id
 
     Args:
         batch_id: data base id for a Batch.
+        status_filter: Workflow Status id to filter by
+        query: Filter on medical record name
+        pagination: Dict of pagination values if none will run on entire collection.
 
     Returns:
         List of MedicalRecords as dicts
     """
     try:
-        _filter = {
-            BATCH_ID: ObjectId(batch_id),
-        }
-        raw_record_content = db[MEDICAL_RECORD_COLLECTION].find(_filter)
-        return raw_record_content
+        db_filter = {BATCH_ID: ObjectId(batch_id)}
+
+        # apply status filter
+        if status_filter:
+            db_filter = apply_status_filter_to_query(status_filter, db_filter)
+
+        # apply query filter
+        if query:
+            db_filter = apply_search_to_query(query, db_filter)
+
+        results = db[MEDICAL_RECORD_COLLECTION].find(db_filter)
+
+        # apply pagination
+        pagination_response = None
+        if pagination:
+            results, pagination_response = apply_pagination_to_query_cursor(pagination, results)
+
+        return results, pagination_response
     except Exception as e:
         medical_record_v2_logger.exception(e)
         raise Exception(e)

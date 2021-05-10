@@ -21,11 +21,8 @@ spec:
         dapr.io/app-port: '5000'
         dapr.io/log-level: 'debug'
         dapr.io/log-as-json: 'true'
-        dapr.io/sidecar-cpu-limit: '1000m'
-        dapr.io/sidecar-memory-limit: '2000Mi'
-        dapr.io/sidecar-cpu-request: '500m'
-        dapr.io/sidecar-memory-request: '1000Mi'
-        dapr.io/app-max-concurrency: '100'
+        dapr.io/app-max-concurrency: '1000'
+        dapr.io/http-max-request-size: '100'
     spec:
       serviceAccountName: workflow-microservice-serviceaccount
       containers:
@@ -35,11 +32,11 @@ spec:
           - containerPort: 5000
         resources:
           limits:
-            memory: "10Gi"
-            cpu: "5"
+            memory: "13Gi"
+            cpu: "6"
           requests:
-            memory: "10Gi"
-            cpu: "5"
+            memory: "13Gi"
+            cpu: "6"
         env:
           - name: REDIS_HOST
             value: "redis-master"
@@ -51,3 +48,8 @@ spec:
             port: 5000
           initialDelaySeconds: 5
           periodSeconds: 5
+        lifecycle:
+          preStop:
+            httpGet:
+                path: prestop
+                port: 5000

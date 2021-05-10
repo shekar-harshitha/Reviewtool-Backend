@@ -16,7 +16,7 @@ from app.medical_record.schema import (
     APIUpdateMedicalRecordResponseSchema,
     APISignedURLResponseSchema,
     APIGetWorkflowMedicalRecordQuery,
-    APIGetMedicalRecordsAssignedToUserResponseSchema,
+    APIListOfMedicalRecordResponseSchema,
     APIMedicalRecordResponseSchema, APIReinstateMedicalRecordRequestSchema,
 )
 from app.medical_record.constants import (
@@ -87,12 +87,12 @@ def get_medical_records_for_workflow_request() -> Response:
                 description: All MedicalRecords assigned to a user.
                 content:
                     application/json:
-                        schema: APIGetMedicalRecordsAssignedToUserResponseSchema
+                        schema: APIListOfMedicalRecordResponseSchema
         security:
             - bearerAuth: []
     """
     query_param_schema = APIGetWorkflowMedicalRecordQuery()
-    response_schema = APIGetMedicalRecordsAssignedToUserResponseSchema()
+    response_schema = APIListOfMedicalRecordResponseSchema()
 
     # get user id from JWT
     user_id = get_jwt_identity()

@@ -118,6 +118,7 @@ class APIGetReportEntryResponse(CamelCaseSchema):
     """Delete Report Entry Response"""
     report = fields.List(fields.Nested(ReportEntry))
     is_complete = fields.Bool(required=True, default=False)
+    reject_report_sent = fields.Bool(required=True, default=False)
 
 
 class APIGetRejectReportEntryResponse(CamelCaseSchema):

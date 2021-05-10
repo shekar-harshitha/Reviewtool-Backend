@@ -7,21 +7,21 @@ from manage import app
 import app.dapr.constants as const
 
 
-def invoke_microservice_to_extract_icd_labels(binding_name: str, encounter: dict):
+def invoke_microservice_method_using_binding(binding_name: str, request_body: dict):
     """
-    This method invokes Microservice to extract ICDs using binding
+    This method invokes Microservice method using binding
     :return: json
     """ 
-    print("Invoke Microservice to extract ICDs", flush=True)
+    print(f"Invoke Microservice method {binding_name} using binding", flush=True)
     dapr_port = os.getenv("DAPR_HTTP_PORT", 3500)
     dapr_url = "http://localhost:{}/v1.0/bindings/{}".format(dapr_port, binding_name)
-    payload = { "data": encounter, "operation": "create" }
+    payload = {"data": request_body, "operation": "create"}
     try:
         requests.post(dapr_url, json=payload)
-        return make_response({"sucess":True}, 200)
+        return make_response({"success": True}, 200)
     except Exception as e:
-        print("Request to extract ICDs failed")
-        return make_response({"sucess":False}, 500)
+        print(f"Request to invoke microservice method {binding_name} using binding failed", flush=True)
+        return make_response({"success": False}, 500)
 
 def invoke_nlp_microservice_to_update_icd_extraction_parameters(parameters: dict):
     """
@@ -76,4 +76,4 @@ def invoke_ocr_microservice_to_reprocess_medical_record(medical_record: dict, oc
         'access_token': app.config[const.EASYOCR_API_KEY]
     }
 
-    invoke_microservice_to_extract_icd_labels("ocr-reprocess-pdf", request_body)
+    invoke_microservice_method_using_binding("ocr-reprocess-pdf", request_body)

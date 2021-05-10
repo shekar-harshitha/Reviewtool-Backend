@@ -85,7 +85,7 @@ class APIUpdateMedicalRecordResponseSchema(CamelCaseSchema):
     _id = fields.Str(required=True)
 
 
-class APIListOfMedicalRecordResponseSchema(CamelCaseSchema):
+class APIListOfMedicalRecordResponseSchema(PaginationResponseSchema):
     """List of MedicalRecords"""
     medical_records = fields.List(fields.Nested(MedicalRecord), required=True)
 
@@ -93,11 +93,6 @@ class APIListOfMedicalRecordResponseSchema(CamelCaseSchema):
 class APISignedURLResponseSchema(CamelCaseSchema):
     """List of MedicalRecords"""
     url = fields.Str(required=True, validate=must_not_be_blank)
-
-
-class APIGetMedicalRecordsAssignedToUserResponseSchema(PaginationResponseSchema):
-    """Get MedicalRecord Assigned to User Response Schema"""
-    medical_records = fields.List(fields.Nested(MedicalRecord), required=True)
 
 
 class APIReinstateMedicalRecordRequestSchema(CamelCaseSchema):

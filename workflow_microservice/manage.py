@@ -253,6 +253,16 @@ def open_api():
     return json.dumps(spec.to_dict(), indent=2), 200, {'ContentType': 'application/json'}
 
 
+@app.route("/prestop", methods=[const.GET])
+def prestop():
+    """
+    Hook for pod termination
+    :return: json
+    """
+    print("Workflow pod has terminated.", flush=True)
+    return json.dumps({'success': True}), 200, {'ContentType': 'application/json'}
+
+
 @app.errorhandler(status.HTTP_404_NOT_FOUND)
 def not_found(e):
     return make_response(const.LINK_NOT_FOUND, status.HTTP_404_NOT_FOUND)

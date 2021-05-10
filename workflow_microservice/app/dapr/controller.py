@@ -1,5 +1,5 @@
 from flask import request, Blueprint, Response, make_response
-from app.dapr.utils import invoke_microservice_to_extract_icd_labels
+from app.dapr.utils import invoke_microservice_method_using_binding
 from app.batch.schema import (
     APIAddBatchRequestSchema,
     APIUpdateBatchRequestSchema,
@@ -327,8 +327,8 @@ def dapr_create_encounter() -> Response:
     if perform_icd_extraction:
         if last_encounter:
             validated_response['last'] = True
-        invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", validated_response)
-        # invoke_microservice_to_extract_icd_labels("ner-icd-extraction", validated_response)
+        invoke_microservice_method_using_binding("nlp-icd-extraction", validated_response)
+        # invoke_microservice_method_using_binding("ner-icd-extraction", validated_response)
     return make_response(validated_response, 201)
 
 @dapr.route("/dapr-invoke-icd-extraction/<medical_record_id>", methods=["PUT"])

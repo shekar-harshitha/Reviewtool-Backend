@@ -1636,6 +1636,34 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "orderBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offSet",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1784,7 +1812,11 @@
             }
           },
           "requestParameters": {
-            "integration.request.header.Authorization": "method.request.header.Authorization"
+            "integration.request.header.Authorization": "method.request.header.Authorization",
+            "integration.request.querystring.orderBy": "method.request.querystring.orderBy",
+            "integration.request.querystring.order": "method.request.querystring.order",
+            "integration.request.querystring.offSet": "method.request.querystring.offSet",
+            "integration.request.querystring.page": "method.request.querystring.page"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -2028,6 +2060,55 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderBy",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offSet",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "queryField",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2177,7 +2258,14 @@
           },
           "requestParameters": {
             "integration.request.path.batch_id": "method.request.path.batch_id",
-            "integration.request.header.Authorization": "method.request.header.Authorization"
+            "integration.request.header.Authorization": "method.request.header.Authorization",
+            "integration.request.querystring.query": "method.request.querystring.query",
+            "integration.request.querystring.orderBy": "method.request.querystring.orderBy",
+            "integration.request.querystring.order": "method.request.querystring.order",
+            "integration.request.querystring.offSet": "method.request.querystring.offSet",
+            "integration.request.querystring.status": "method.request.querystring.status",
+            "integration.request.querystring.queryField": "method.request.querystring.queryField",
+            "integration.request.querystring.page": "method.request.querystring.page"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

@@ -9,6 +9,7 @@ from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required
 
 import constants as const
+from app.schema import PaginationRequestSchema
 from manage import admin_required
 from app.batch.constants import BATCHES_V2, BATCHES
 from app.batch.schema import (
@@ -21,7 +22,7 @@ from app.batch.service import (
 )
 from app.label_position.service import get_label_positions_by_medical_record_id
 from app.medical_record.constants import MEDICAL_RECORDS
-from app.medical_record.schema import APIListOfMedicalRecordResponseSchema
+from app.medical_record.schema import APIListOfMedicalRecordResponseSchema, APIGetWorkflowMedicalRecordQuery
 
 batches = Blueprint(BATCHES_V2, __name__)
 
@@ -71,7 +72,11 @@ def get_batches() -> Response:
         tags:
             - Batch
         description: Get all Batches.
-        parameters: []
+        parameters:
+            - in: header
+              schema: JWTAuthorizationSchema
+            - in: query
+              schema: PaginationRequestSchema
         requestBody: {}
         responses:
             "200":
@@ -82,9 +87,11 @@ def get_batches() -> Response:
         security:
             - bearerAuth: []
     """
+    pagination_schema = PaginationRequestSchema()
+    pagination = pagination_schema.get_pagination_values(request.values)
     response_schema = APIGetBatchesResponseSchema()
-    response_list = get_all_batches()
-    response_envelope = {BATCHES: response_list}
+    response_list, pagination_resp = get_all_batches(pagination=pagination)
+    response_envelope = {BATCHES: response_list, **pagination_resp}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
@@ -182,6 +189,8 @@ def get_batches_medical_records(batch_id: str) -> Response:
               required: true
               schema:
                 type: string
+            - in: query
+              schema: APIGetWorkflowMedicalRecordQuery
         requestBody: {}
         responses:
             "200":
@@ -192,9 +201,21 @@ def get_batches_medical_records(batch_id: str) -> Response:
         security:
             - bearerAuth: []
     """
+    query_param_schema = APIGetWorkflowMedicalRecordQuery()
     response_schema = APIListOfMedicalRecordResponseSchema()
-    medical_records = get_medical_records(batch_id)
-    response_envelope = {MEDICAL_RECORDS: medical_records}
+    # get query params
+    validated_query_params = query_param_schema.load(request.values)
+    status = validated_query_params.get('status')
+    pagination = query_param_schema.get_pagination_values(request.values)
+    query = query_param_schema.get_search_values(request.values)
+    # get medical records
+    medical_records, pagination_resp = get_medical_records(
+        batch_id,
+        status=status,
+        pagination=pagination,
+        query=query,
+    )
+    response_envelope = {MEDICAL_RECORDS: medical_records, **pagination_resp}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 

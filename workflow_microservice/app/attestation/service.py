@@ -442,7 +442,8 @@ def create_soft_reject_attestation(
     # update comment for medical record
     update_medical_record_by_id(
         medical_record_id=medical_record_id,
-        comment=comment
+        comment=comment,
+        assigned_id=user_id,
     )
 
     # call create attestation dao

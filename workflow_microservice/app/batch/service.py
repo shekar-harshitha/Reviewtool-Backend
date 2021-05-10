@@ -15,7 +15,7 @@ from app.batch.models import (
     get_all_batches_daos,
     update_batch_dao,
     is_valid_batch_id,
-    get_batches_by_batch_status_ids,
+    get_batches_by_batch_status_ids, get_batch_total_page_count,
 )
 from app.batch_status.service import (
     get_batch_status_by_batch_id, get_batch_statuses_by_workflow_id,
@@ -28,7 +28,9 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 from app.utils.mongodb_utils.move_data_to_history import move_current_data_to_history
 from app.batch import batch_v2_logger
+from app.workflow.constants import VALID_WORKFLOW_STATUS, VALID_VR_VALIDATION_STATUS, VALID_FINAL_REVIEW_STATUS
 from app.workflow.models import workflow_id_from_workflow_collection
+from app.workflow.views import get_map_of_workflows, get_status_filter_from_status
 from constants import SUBMITTED_BATCH_RETENTION_DAYS
 
 
@@ -116,16 +118,8 @@ def generate_batch(
     Returns:
         Batch
     """
-    total_charts = 0
-    total_pages = 0
-    if medical_records:
-        total_charts = len(medical_records)
-        total_pages = get_batches_total_page_count(medical_records)
-        # reduce(
-        #     lambda _total_pages, medical_record: _total_pages + medical_record.total_pages,
-        #     medical_records,
-        #     0
-        # )
+    total_charts = 0 if not medical_records else len(medical_records)
+    total_pages = 0 if not _id else get_batch_total_page_count(_id)
 
     if batch_name is None:
         batch_name = generate_batch_name(
@@ -252,16 +246,16 @@ def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
     return batch
 
 
-def get_all_batches() -> list:
+def get_all_batches(pagination: dict = None) -> (list, dict):
     """Get all batches
 
     Returns:
-        List of Batches as dicts
+        List of Batches as dicts as well as pagination response
     """
-    batches = get_all_batches_daos()
+    batches, pagination_resp = get_all_batches_daos(pagination=pagination)
     list_of_batches = [asdict(generate_batch(**raw)) for raw in batches]
 
-    return list_of_batches
+    return list_of_batches, pagination_resp
 
 
 def update_batch_by_batch_id(
@@ -328,37 +322,19 @@ def validate_batch_id(batch_id: str, raise_exception=False) -> bool:
     return is_valid_batch_id(batch_id, raise_exception)
 
 
-def get_batches_total_page_count(
-    medical_record_ids: List[str],
-) -> int:
-    """Get page count from list of Batch Objects
-
-    Args:
-        medical_record_ids: list of Medical Record ids for a Batch Object
-
-    Returns:
-        total page count
-    """
-    medical_records = [
-        get_medical_record_by_id(medical_record_id)
-        for medical_record_id in medical_record_ids
-    ]
-    page_count = reduce(
-        lambda total_pages, medical_record: total_pages + medical_record.total_pages,
-        medical_records,
-        0
-    )
-    return page_count
-
-
-def get_medical_records(batch_id: str) -> list:
+def get_medical_records(
+        batch_id: str,
+        status: str = None,
+        pagination: dict = None,
+        query: dict = None,
+) -> (list, dict):
     """Get MedicalRecords for given Batch Id
 
     Args:
         batch_id: data base id for a Batch
 
     Returns:
-        list of all MedicalRecords
+        list of all MedicalRecords and pagination response
     """
     validated_batch_id = (
         batch_id
@@ -366,14 +342,23 @@ def get_medical_records(batch_id: str) -> list:
         else None
     )
 
-    raw_medical_records = get_medical_records_by_batch_id_with_status(validated_batch_id)
+    status_filter = None
+    if status is not None:
+        status_filter = get_status_filter_from_status(status)
+
+    raw_medical_records, pagination_resp = get_medical_records_by_batch_id_with_status(
+        validated_batch_id,
+        status_filter,
+        pagination,
+        query,
+    )
 
     validated_medical_records = [
         asdict(medical_record)
         for medical_record in raw_medical_records
     ]
 
-    return validated_medical_records
+    return validated_medical_records, pagination_resp
 
 
 def get_batches_by_workflow_status_id(workflow_id: str) -> list:

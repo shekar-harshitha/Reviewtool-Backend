@@ -5,7 +5,14 @@ This module contains the schemas for the applications api layer.
 """
 from marshmallow import fields
 
-from app.schema import must_not_be_blank, CamelCaseSchema, must_be_int
+from app.schema import (
+    must_not_be_blank,
+    CamelCaseSchema,
+    must_be_int,
+    PaginationResponseSchema,
+    PaginationRequestSchema,
+    SearchRequestSchema,
+)
 
 
 # API Schemas
@@ -64,6 +71,6 @@ class APIAddBatchResponseSchema(Batch):
     """Add Batch Response Schema"""
 
 
-class APIGetBatchesResponseSchema(CamelCaseSchema):
+class APIGetBatchesResponseSchema(PaginationResponseSchema):
     """Add Batch Response Schema"""
     batches = fields.List(fields.Nested(Batch, required=True))

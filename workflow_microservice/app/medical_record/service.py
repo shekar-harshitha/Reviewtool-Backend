@@ -21,10 +21,10 @@ from app.workflow.constants import (
     VALID_VR_VALIDATION_STATUS,
     VALID_FINAL_REVIEW_STATUS,
 )
-from app.workflow.views import get_map_of_workflows
+from app.workflow.views import get_map_of_workflows, get_status_filter_from_status
 from app.utils.mongodb_utils.mongodb_utils import invalidate_collection_data_by_medical_record_id
 from config import Config
-from app.dapr.utils import invoke_microservice_to_extract_icd_labels, \
+from app.dapr.utils import invoke_microservice_method_using_binding, \
     invoke_ocr_microservice_to_reprocess_medical_record
 from app.errors import EntityNotFound
 from app.medical_record import medical_record_v2_logger
@@ -319,34 +319,9 @@ def get_medical_records_for_workflow(
     if not valid_user_id:
         raise ValidationError(f'User id: {user_id} does not exist')
 
-    # validate status is a valid workflow label or a valid workflow object id
     status_filter = None
-    status_label = None
-    workflow_labels_by_ids, workflow_ids_by_labels = get_map_of_workflows()
-    # Get status label
-    if status in VALID_WORKFLOW_STATUS:
-        # validate status by label
-        status_label = status
-    elif status in workflow_labels_by_ids:
-        # validate status by ObjectId
-        status_label = workflow_labels_by_ids[status]
-    elif status:
-        raise ValidationError(f'status: {status} is not a valid status')
-
-    # get filter options
-    if status_label in VALID_VR_VALIDATION_STATUS:
-        # filter based on VR Validation status
-        status_filter = [
-            workflow_ids_by_labels[workflow_label]
-            for workflow_label in VALID_VR_VALIDATION_STATUS]
-    elif status_label in VALID_FINAL_REVIEW_STATUS:
-        status_filter = [
-            workflow_ids_by_labels[workflow_label]
-            for workflow_label in VALID_FINAL_REVIEW_STATUS]
-        # filter based on Final Review status
-    elif status_label in workflow_ids_by_labels:
-        # filter based on provided status
-        status_filter = [workflow_ids_by_labels[status_label]]
+    if status is not None:
+        status_filter = get_status_filter_from_status(status)
 
     medical_records, pagination_response = get_medical_records_assigned_to_user(
         user_id,
@@ -397,9 +372,12 @@ def get_medical_records_assigned_to_user(
     Returns:
         List of MedicalRecords, pagination
     """
-    medical_records, pagination_response = get_medical_record_assigned_to_user_daos(user_id, status,
-                                                                                    pagination,
-                                                                                    query)
+    medical_records, pagination_response = get_medical_record_assigned_to_user_daos(
+        user_id,
+        status,
+        pagination,
+        query
+    )
     return medical_records, pagination_response
 
 
@@ -484,23 +462,36 @@ def update_medical_record(medical_record) -> MedicalRecord:
     raise EntityNotFound(f"MedicalRecord Id:{raw_medical_record[MONGO_ID]} was not updated")
 
 
-def get_medical_records_by_batch_id_with_status(batch_id: str) -> List[MedicalRecord]:
+def get_medical_records_by_batch_id_with_status(
+        batch_id: str,
+        status_filter: str = None,
+        pagination: dict = None,
+        query: dict = None,
+) -> (List[MedicalRecord], dict):
     """Get all MedicalRecords by Batch id
 
     Args:
         batch_id: Batch database id
+        status_filter: list of MR status to filter
+        pagination: pagination data
+        query: query data
 
     Returns:
-        MedicalRecord list
+        MedicalRecord list and pagination response
     """
-    raw_medical_records = get_medical_records_by_batch_id(batch_id)
+    raw_medical_records, pagination_resp = get_medical_records_by_batch_id(
+        batch_id,
+        status_filter,
+        pagination,
+        query
+    )
 
     medical_records_with_status = [
         generate_medical_record(**raw_medical_record)
         for raw_medical_record in raw_medical_records
     ]
 
-    return medical_records_with_status
+    return medical_records_with_status, pagination_resp
 
 
 def get_medical_record_batch_meta_data_by_medical_record(
@@ -597,7 +588,7 @@ def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
         }
         medical_record_v2_logger.info(
             f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
-        invoke_microservice_to_extract_icd_labels("nlp-icd-extraction", request_object)
+        invoke_microservice_method_using_binding("nlp-icd-extraction", request_object)
         return True
     else:
         return False
@@ -639,7 +630,6 @@ def reinstate_medical_record(
         delete reject report if any.
         set MR to Waiting for VR Validation.
 
-
     Args:
         medical_record_id: Medical Record id
         user_id: User id assigned medical record
@@ -670,7 +660,14 @@ def reinstate_medical_record(
     if soft_reject:
         # Reinstate soft reject to previous state
         state_history = get_medical_record_state_history_by_medical_record_id(medical_record_id)
-        status = state_history.state_history[1].state
+        status = None
+        soft_reject_id = str(workflow_id_from_workflow_collection("Soft Reject")["_id"])
+        # find first non soft reject status
+        for history in state_history.state_history:
+            current_status = history.state
+            if soft_reject_id != current_status:
+                status = current_status
+                break
     else:
         delete_reject_report_entry(medical_record_id)
         status = str(workflow_id_from_workflow_collection("Waiting for VR Validation")["_id"])

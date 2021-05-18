@@ -3,7 +3,7 @@
 
 This module contains the business logic for MedicalRecords
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from bson.objectid import ObjectId
 from dataclasses import dataclass, field, asdict
 from collections import Generator
@@ -67,7 +67,7 @@ class MedicalRecord:
     state_id: str = field(default=None)
     assigned_id: str = field(default=None)
     date_assigned: datetime = field(default=None)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
     # The below keys are populated when we call the get_batch_meta method
     year: str = field(default=None)
     plan: str = field(default=None)
@@ -148,7 +148,7 @@ def generate_medical_record(
     total_pages: int = None,
     medical_record_name: str = None,
     date_assigned: datetime = None,
-    time_stamp: datetime = datetime.utcnow(),
+    time_stamp: datetime = None,
     **kwargs,
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -166,6 +166,8 @@ def generate_medical_record(
     Returns:
         MedicalRecord
     """
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
+
     if medical_record_name is None:
         medical_record_name = generate_medical_record_name(batch_id=batch_id,file_name=file_name)
 
@@ -204,7 +206,7 @@ def create_medical_record(
     batch_id: str,
     total_pages: int,
     medical_record_name: str = None,
-    time_stamp: datetime = datetime.utcnow()
+    time_stamp: datetime = None
 ) -> dict:
     """Create a MedicalRecord
 
@@ -224,6 +226,8 @@ def create_medical_record(
     from app.batch.service import get_batch_by_id, update_batch
     batch = get_batch_by_id(batch_id)
     validated_batch_id = batch._id
+
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
 
     if medical_record_name is None:
         medical_record_name = generate_medical_record_name(batch_id=batch_id, file_name=file_name)

@@ -34,3 +34,14 @@ class StateHistory(CamelCaseSchema):
 class StateHistoriesResponseSchema(CamelCaseSchema):
     """Get MedicalRecord Response Schema"""
     state_history = fields.List(fields.Nested(StateHistory))
+
+
+class WorkflowStatusFilterOptionsResponse(CamelCaseSchema):
+    """Workflow status filter options response"""
+    status = fields.Str(required=True)
+    label = fields.Str(required=True)
+
+
+class WorkflowStatesSchema(CamelCaseSchema):
+    """List of workflow states"""
+    workflow_state = fields.List(fields.Nested(WorkflowStatusFilterOptionsResponse))

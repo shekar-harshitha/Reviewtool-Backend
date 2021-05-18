@@ -6,7 +6,7 @@ This module contains the business logic for Batches
 from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from marshmallow import ValidationError
 
 from app.batch.models import (
@@ -49,7 +49,7 @@ class Batch:
     type: str = field(default='')
     batch_name: str = field(default='client_plan_customer_model')
     metadata: dict = field(default_factory=dict)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
     # populated from the Batch status collection
     state_id: str = field(default=-1)
 
@@ -97,7 +97,7 @@ def generate_batch(
     type: str = None,
     medical_records: list = None,
     metadata: dict = None,
-    time_stamp: datetime = datetime.utcnow()
+    time_stamp: datetime = None
 ):
     """Generate Batch
 
@@ -118,6 +118,8 @@ def generate_batch(
     Returns:
         Batch
     """
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
+
     total_charts = 0 if not medical_records else len(medical_records)
     total_pages = 0 if not _id else get_batch_total_page_count(_id)
 
@@ -173,7 +175,7 @@ def create_batch(
     customer: str,
     type: str = None,
     priority: str = 'Low',
-    time_stamp: datetime = datetime.utcnow()
+    time_stamp: datetime = None
 ) -> dict:
     """Create a batch
 
@@ -191,6 +193,8 @@ def create_batch(
     Returns:
         dict - representation of a Batch
     """
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
+
     from app.workflow.models import workflow_id_from_workflow_collection
     from app.batch_status.service import add_or_update_batch_status
 
@@ -431,7 +435,7 @@ def move_batch_data_to_history_for_submitted_batches():
     submitted_workflow_id = workflow_id_from_workflow_collection('Submitted')[MONGO_ID]
     batch_statuses = get_batch_statuses_by_workflow_id(submitted_workflow_id)
     # filter batches for older than retention period
-    last_retention_datetime = datetime.utcnow() - timedelta(days=SUBMITTED_BATCH_RETENTION_DAYS)
+    last_retention_datetime = datetime.now(tz=timezone.utc) - timedelta(days=SUBMITTED_BATCH_RETENTION_DAYS)
     history_batch_ids = [
         bs.batch_id
         for bs in batch_statuses

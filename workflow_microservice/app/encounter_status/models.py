@@ -6,7 +6,7 @@ This module perform data CRUD base operations for the encounter_status collectio
 TODO: 23209 clean up exception handling
 """
 from dataclasses import field, dataclass, asdict
-from datetime import datetime
+from datetime import datetime, timezone
 from functools import reduce
 from typing import List
 from bson.objectid import ObjectId
@@ -24,7 +24,7 @@ from app.encounter_status.constants import (
 class EncounterStateHistoryDAO:
     """StateHistoryDAO Object"""
     state: ObjectId
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 @dataclass
@@ -50,7 +50,7 @@ def generate_encounter_state_history_dao(
         StateHistoryDAO
     """
     if time_stamp is None:
-        time_stamp = datetime.utcnow()
+        time_stamp = datetime.now(tz=timezone.utc)
 
     return EncounterStateHistoryDAO(
         state=ObjectId(state),

@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 import test.constants as tc
 from parameterized import parameterized
 from unittest.mock import patch, Mock, call, MagicMock
@@ -68,7 +68,7 @@ class TestBatchModels(unittest.TestCase):
             'type':rgen(str),
             'metadata':{},
             'medical_records':[],
-            'time_stamp': datetime.utcnow()
+            'time_stamp': datetime.now(tz=timezone.utc)
         }
         call_args = gen_args()
         mock_args = gen_args()

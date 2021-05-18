@@ -3,7 +3,7 @@
 
 This module contains the business logic for Attestation
 """
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.attestation import attestation_v2_logger
 
@@ -54,7 +54,7 @@ class Attestation:
     reason: str
     details: dict = None
     assigned_to: str = field(default=None)
-    time_stamp: datetime = datetime.utcnow()
+    time_stamp: datetime = None
 
 
 def generate_attestation(
@@ -68,10 +68,11 @@ def generate_attestation(
     comment: str = '',
     reason: str = '',
     details: dict = None,
-    time_stamp: datetime = datetime.utcnow(),
+    time_stamp: datetime = None,
     **kwargs
 ) -> Attestation:
     """Generate Attestation"""
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
     return Attestation(
         user_id=user_id,
         phase=phase,
@@ -443,7 +444,8 @@ def create_soft_reject_attestation(
     update_medical_record_by_id(
         medical_record_id=medical_record_id,
         comment=comment,
-        assigned_id=user_id,
+        # if workflow label is soft reject assigned_id is none
+        assigned_id=None if workflow_label == SOFT_REJECT_TYPE else user_id,
     )
 
     # call create attestation dao

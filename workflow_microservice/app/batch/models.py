@@ -7,7 +7,7 @@ TODO: 23209 clean up exception handling
 """
 from collections import Generator
 from dataclasses import dataclass, field, asdict
-from datetime import datetime
+from datetime import datetime, timezone
 from operator import itemgetter
 from typing import List
 
@@ -36,7 +36,7 @@ class BatchDAO(DAOAbstract):
     type: str = field(default='')
     medical_records: list = field(default_factory=list)
     metadata: dict = field(default_factory=dict)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 def generate_batch(
@@ -49,7 +49,7 @@ def generate_batch(
         type: str = None,
         medical_records: list = None,
         metadata: dict = None,
-        time_stamp: datetime = datetime.utcnow(),
+        time_stamp: datetime = None,
         _id: str = -1,
         **kwargs
 ) -> BatchDAO:
@@ -70,6 +70,8 @@ def generate_batch(
     Returns:
         BatchDAO
     """
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
+
     if not medical_records:
         medical_records = []
 
@@ -96,7 +98,7 @@ def add_batch(
         priority: str,
         type: str,
         batch_name: str,
-        time_stamp: datetime = datetime.utcnow()
+        time_stamp: datetime = None
 ) -> str:
     """Add Batch to the batch collection
 
@@ -115,6 +117,7 @@ def add_batch(
         ObjectId as string (hexadecimal)
     """
     try:
+        time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
         batch_dao = generate_batch(
             year=year,
             plan=plan,

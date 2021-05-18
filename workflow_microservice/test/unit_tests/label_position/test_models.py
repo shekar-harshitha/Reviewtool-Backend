@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from bson.json_util import dumps, loads
 from marshmallow import ValidationError
 import test.constants as tc
@@ -91,7 +91,7 @@ class TestLabelPositionModel(unittest.TestCase):
         for loc in actual_mod['locations']:
             del loc['time_stamp']
         self.assertDictEqual(call_args,actual_mod)
-        seconds_diff = (time_stamp_val - datetime.utcnow()).total_seconds()
+        seconds_diff = (time_stamp_val - datetime.now(tz=timezone.utc)).total_seconds()
         self.assertAlmostEqual(0, seconds_diff, delta=5)
 
 

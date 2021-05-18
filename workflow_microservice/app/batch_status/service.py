@@ -4,7 +4,7 @@
 This module contains the business logic for BatchStatus
 """
 from dataclasses import dataclass, asdict, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, TypeVar, Type
 
 from app.batch_status import batch_status_v2_logger
@@ -21,7 +21,7 @@ T = TypeVar('T')
 class BatchStateHistory:
     """BatchStateHistory Object"""
     state: str
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 @dataclass
@@ -52,7 +52,7 @@ def generate_batch_state_history(
         BatchStateHistory
     """
     if time_stamp is None:
-        time_stamp = datetime.utcnow()
+        time_stamp = datetime.now(tz=timezone.utc)
 
     return BatchStateHistory(
         state=str(state),

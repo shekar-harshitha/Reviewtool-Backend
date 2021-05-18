@@ -6,7 +6,7 @@ This module perform data CRUD base operations for the encounter collection.
 TODO: 23209 clean up exception handling
 """
 from dataclasses import dataclass, field, asdict
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 
 import pymongo
@@ -32,7 +32,7 @@ class AttestationDAO(DAOAbstract):
     reason: str = field(default='')
     details: dict = field(default=None)
     _id: str or ObjectId = field(default=-1)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 def generate_attestation_dao(
@@ -46,7 +46,7 @@ def generate_attestation_dao(
     _id: str = -1,
     reason: str = '',
     details: dict = None,
-    time_stamp: datetime = datetime.utcnow(),
+    time_stamp: datetime = None,
     **kwargs
 ) -> AttestationDAO:
     """Generate AttestationDAO
@@ -68,6 +68,8 @@ def generate_attestation_dao(
         PositionDAO
 
     """
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
+
     if not labels:
         labels = []
 
@@ -415,7 +417,7 @@ def create_attestation_dao(**kwargs) -> str:
     Returns:
         Attestation Id
     """
-    mongo_data = {'time_stamp': datetime.utcnow(), **kwargs}
+    mongo_data = {'time_stamp': datetime.now(tz=timezone.utc), **kwargs}
 
     # convert ids to ObjectIds
     for _id in IDS:

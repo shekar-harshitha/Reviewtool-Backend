@@ -4,7 +4,7 @@
 This module contains the business logic for EncounterStatus
 """
 from dataclasses import dataclass, asdict, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, TypeVar, Type
 
 from app.encounter_status import encounter_status_v2_logger
@@ -21,7 +21,7 @@ T = TypeVar('T')
 class EncounterStateHistory:
     """StateHistoryDAO Object"""
     state: str
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 @dataclass
@@ -79,7 +79,7 @@ def generate_encounter_state_history(
         EncounterStateHistory
     """
     if time_stamp is None:
-        time_stamp = datetime.utcnow()
+        time_stamp = datetime.now(tz=timezone.utc)
 
     return EncounterStateHistory(
         state=str(state),

@@ -6,11 +6,12 @@ This module perform data CRUD base operations for the medical_record collection.
 TODO: 23209 clean up exception handling
 """
 from dataclasses import field, dataclass, asdict
-from datetime import datetime
+from datetime import datetime, timezone
 from functools import reduce
 from typing import List
 from bson.objectid import ObjectId
 
+from app.medical_record.constants import MEDICAL_RECORD_COLLECTION
 from manage import microservice_db as db
 from app.models import MONGO_ID, DAOAbstract
 from app.medical_record_status import medical_record_status_v2_logger
@@ -25,7 +26,7 @@ class StateHistoryDAO:
     """StateHistoryDAO Object"""
     state: ObjectId
     assignee: ObjectId = field(default=None)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 @dataclass
@@ -53,7 +54,7 @@ def generate_state_history_dao(
         StateHistoryDAO
     """
     if time_stamp is None:
-        time_stamp = datetime.utcnow()
+        time_stamp = datetime.now(tz=timezone.utc)
 
     return StateHistoryDAO(
         state=ObjectId(state),
@@ -311,3 +312,47 @@ def update_medical_record_status_dao(raw_medical_record_status: dict) -> str or 
     except Exception as error:
         medical_record_status_v2_logger.exception(error)
         raise Exception
+
+
+def get_workflow_status_of_records_assigned_to_user_dao(
+        user_id: str,
+) -> list:
+    """
+    Get list of workflow states for all Medical records assigned to given user id
+
+    Args:
+        user_id: User id
+
+    Returns:
+        list
+    """
+    pipeline = [
+        {'$match': {'assigned_id': ObjectId(user_id)}},
+        {'$group': {"_id": "$state_id"}}
+    ]
+
+    workflow_status_count = db[MEDICAL_RECORD_COLLECTION].aggregate(pipeline)
+
+    return [str(status[MONGO_ID]) for status in workflow_status_count]
+
+
+def get_workflow_status_of_records_in_a_batch_dao(
+        batch_id: str,
+) -> list:
+    """
+    Get list of workflow states for all Medical records assigned to given user id
+
+    Args:
+        batch_id: Batch id
+
+    Returns:
+        list
+    """
+    pipeline = [
+        {'$match': {'batch_id': ObjectId(batch_id)}},
+        {'$group': {"_id": "$state_id"}}
+    ]
+
+    workflow_status_count = db[MEDICAL_RECORD_COLLECTION].aggregate(pipeline)
+
+    return [str(status[MONGO_ID]) for status in workflow_status_count]

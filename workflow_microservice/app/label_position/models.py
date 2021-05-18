@@ -4,7 +4,7 @@ This module performs data CRUD base operations for the label_position collection
 """
 from dataclasses import dataclass, field, asdict
 from typing import List
-from datetime import datetime
+from datetime import datetime, timezone
 from bson.json_util import dumps
 from bson.objectid import ObjectId
 import constants as wfms_const
@@ -158,7 +158,7 @@ class LabelPositionLocationDAO(DAOAbstract):
     end_idx: int
     value: str = field(default='')
     deleted: bool = field(default=False)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 @dataclass
@@ -172,7 +172,7 @@ class LabelPositionDAO(DAOAbstract):
     deleted: bool = field(default=False)
     is_valid: str = field(default=None)
     boundary: str = field(default=None)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
     _id: ObjectId = field(default=None)
 
 
@@ -185,11 +185,12 @@ def generate_label_position_dao(
         deleted: bool = False,
         is_valid: str = None,
         boundary: str = None,
-        time_stamp: datetime = datetime.utcnow(),
+        time_stamp: datetime = None,
         _id: str or ObjectId = None,
         **kwargs
 ) -> LabelPositionDAO:
     """Generate an instance of a LabelPosition data class"""
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
     if not locations:
         locations = []
     return LabelPositionDAO(
@@ -415,7 +416,7 @@ def add_label_position_dao(
         is_valid: str = None,
         deleted: bool = None,
         boundary: str = None,
-        time_stamp: datetime = datetime.utcnow(),
+        time_stamp: datetime = None,
         _id: str or ObjectId = None,
         **kwargs
 ) -> str:
@@ -437,6 +438,7 @@ def add_label_position_dao(
         objectId as string (hexadecimal)
     """
     try:
+        time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
         label_position_raw = generate_label_position_dao(
             medical_record_id=medical_record_id,
             encounter_id=encounter_id,

@@ -4,7 +4,7 @@
 This module performs data CRUD base operations for the comments collection.
 """
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from bson.objectid import ObjectId
 from manage import microservice_db as db
 from app.models import DAOAbstract
@@ -18,7 +18,7 @@ class CommentDAO(DAOAbstract):
     comment: str
     user_id: ObjectId = field(default=None)
     type: str = field(default=None)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
     _id: ObjectId = field(default=None)
 
 
@@ -27,9 +27,10 @@ def generate_comment_dao(
         comment: str,
         user_id: str or ObjectId = field(default=None),
         type: str = field(default=None),
-        time_stamp: datetime = field(default=datetime.utcnow()),
+        time_stamp: datetime = field(default=None),
 ) -> CommentDAO:
     """Generate an instance of a Comment data class"""
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
     return CommentDAO(
         medical_record_id=ObjectId(medical_record_id),
         user_id=ObjectId(user_id),

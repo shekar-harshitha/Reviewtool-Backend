@@ -4,7 +4,7 @@
 This module contains the business logic for comments.
 """
 from dataclasses import dataclass, field, asdict
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.comments import comments_logger
 from app.comments.models import add_comment_dao
@@ -17,7 +17,7 @@ class Comment:
     comment: str
     user_id: str = field(default=None)
     type: str = field(default=None)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 def generate_comment(
@@ -25,9 +25,10 @@ def generate_comment(
         comment: str,
         user_id: str = None,
         type: str = None,
-        time_stamp: datetime = datetime.utcnow()
+        time_stamp: datetime = None
 ) -> Comment:
     """Generates Comment"""
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
     return Comment(
         medical_record_id=medical_record_id,
         user_id=user_id,

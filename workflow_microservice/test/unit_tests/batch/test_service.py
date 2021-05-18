@@ -1,6 +1,6 @@
 import unittest
 from dataclasses import asdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import test.constants as tc
 from parameterized import parameterized
@@ -165,7 +165,7 @@ class TestBatchService(unittest.TestCase):
         # Arrange: add submitted state for batch then give two date times
         batch_status = self.mock_data.batch_status
         submitted_id = self.mongodb_client['workflows'].find_one({'label': 'Submitted'})['_id']
-        new_time_stamp = datetime.utcnow()
+        new_time_stamp = datetime.now(tz=timezone.utc)
         batch_status['state_history'].insert(0, {'time_stamp': new_time_stamp, 'state': submitted_id})
         self.mongodb_client['batchStatus'].update_one({'_id': batch_status['_id']}, {'$set': batch_status})
         # Act: call when we have a recently submitted batch

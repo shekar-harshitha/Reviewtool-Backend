@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field, asdict
 from typing import List, TypeVar, Type
-from datetime import datetime
+from datetime import datetime, timezone
 
 from app.attestation.service import delete_icd_label_attestation
 from app.label.service import Label, generate_label
@@ -23,7 +23,7 @@ class LabelPositionLocation:
     end_idx: int
     value: str = field(default='')
     deleted: bool = field(default=False)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 @dataclass
@@ -37,7 +37,7 @@ class LabelPosition:
     is_valid: str = field(default=None)
     deleted: bool = field(default=False)
     boundary: str = field(default=None)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
     _id: str = field(default=None)
     description: str = field(default=None)
     cc: str = field(default=None)
@@ -65,13 +65,14 @@ def generate_label_position(
     is_valid: str = None,
     deleted: bool = None,
     boundary: str = None,
-    time_stamp: datetime = datetime.utcnow(),
+    time_stamp: datetime = None,
     _id: str = None,
     label_name: str = None,
     description: str = None,
     cc: str = None,
 ) -> LabelPosition or LabelPositionWithName:
     """Generates LabelPositions and nested Locations"""
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
     if not locations:
         locations = []
     call_args = {

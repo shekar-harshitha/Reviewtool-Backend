@@ -119,3 +119,84 @@ def get_status_filter_from_status(workflow_status: str) -> list:
         # filter based on provided status
         status_filter = [workflow_ids_by_labels[status_label]]
     return status_filter
+
+
+def get_status_filter_options_from_status(status_list: list) -> list:
+    """
+    Get all status options from list of status provided
+
+    Status can be an id or a string.
+
+    if status belongs to VR
+        return {
+            status: 'Waiting for VR Validation',
+            label: 'VR Validation',
+        },
+    if status belongs to ICD
+        return {
+            status: 'Waiting for Final Review',
+            label: 'Final Review',
+        },
+
+    else
+        return {
+            status: status,
+            label: status,
+        }
+    Args:
+        status_list: list of workflow labels or ids
+
+    Returns:
+        list of status options
+    """
+    vr_validations_found = False
+    final_review_found = False
+    status_as_labels = []
+    status_filter_options = []
+
+    workflow_labels_by_ids, workflow_ids_by_labels = get_map_of_workflows()
+
+    # convert all ids to labels and store them in status_as_labels
+    for workflow_status in status_list:
+        # check if status is a valid status
+        if workflow_status in VALID_WORKFLOW_STATUS:
+            # validate workflow_status by label
+            status_as_labels.append(workflow_status)
+        # check if status is a valid status id and convert it to a status
+        elif workflow_status in workflow_labels_by_ids:
+            # validate status by ObjectId
+            status_as_labels.append(workflow_labels_by_ids[workflow_status])
+        elif workflow_status:
+            raise ValidationError(f'status: {workflow_status} is not a valid status')
+
+    # convert status as labels to status filter options
+    for workflow_status in status_as_labels:
+
+        if workflow_status in VALID_VR_VALIDATION_STATUS:
+            # filter option on VR Validation status
+            if not vr_validations_found:
+                vr_validations_found = True
+                status_filter_options.append({
+                    "status": WAITING_FOR_VR_VALIDATION,
+                    "label": 'VR Validation'
+                })
+            else:
+                continue
+        elif workflow_status in VALID_FINAL_REVIEW_STATUS and not final_review_found:
+            # filter option on Final Review status
+            if not final_review_found:
+                final_review_found = True
+                status_filter_options.append({
+                    "status": WAITING_FOR_FINAL_REVIEW,
+                    "label": 'Final Review'
+                })
+            else:
+                continue
+        elif workflow_status in workflow_ids_by_labels:
+            # filter option on provided status
+            status_filter_options.append({
+                "status": workflow_status,
+                "label": workflow_status
+            })
+
+    return status_filter_options

@@ -4,17 +4,18 @@
 This module handles the api layer for all batch CRUD methods.
 """
 from flask import request, Blueprint, Response, make_response
-from flask_jwt_extended import jwt_required
+from flask_jwt_extended import jwt_required, get_jwt_identity
 
 import constants as const
-from manage import admin_required
-from app.medical_record_status.schema import APIUpdateMedicalRecordStatusRequestSchema, \
-    APIUpdateMedicalRecordStatusResponseSchema, StateHistoriesResponseSchema
+from app.medical_record_status.schema import (
+    APIUpdateMedicalRecordStatusRequestSchema,
+    APIUpdateMedicalRecordStatusResponseSchema,
+    StateHistoriesResponseSchema,
+    WorkflowStatesSchema)
 from app.medical_record_status.service import (
-    update_medical_record_status_by_id, get_medical_record_status_by_id, get_state_history_of_medical_record
-)
-from app.medical_record.service import (
-    update_medical_record_by_id
+    update_medical_record_status_by_id,
+    get_state_history_of_medical_record, get_workflow_status_of_records_assigned_to_user,
+    get_workflow_status_of_records_in_a_batch
 )
 from app.medical_record_status.constants import MEDICAL_RECORD_STATUS_V2, STATE_HISTORY
 
@@ -89,5 +90,68 @@ def get_medical_record_state_history(medical_record_id) -> Response:
     response_schema = StateHistoriesResponseSchema()
     response_list = get_state_history_of_medical_record(medical_record_id)
     response_envelope = {STATE_HISTORY: response_list}
+    validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)
+
+
+@medical_record_status.route("/get-status-assigned-to-user", methods=[const.GET])
+@jwt_required
+def get_workflow_status_of_records_assigned_to_user_request() -> Response:
+    """
+    Get all workflow states currently assigned to a user.
+    ---
+    get:
+        tags:
+            - Medical Record Status
+        description: Get all workflow states currently assigned to a user.
+        responses:
+            "200":
+                description: list of workflow state histories currently assigned to a user.
+                content:
+                    application/json:
+                        schema: WorkflowStatesSchema
+        security:
+            - bearerAuth: []
+    """
+    response_schema = WorkflowStatesSchema()
+
+    # get user id from JWT
+    user_id = get_jwt_identity()
+
+    response_list = get_workflow_status_of_records_assigned_to_user(user_id=user_id)
+    response_envelope = {"workflow_state": response_list}
+    validated_response = response_schema.dump(response_envelope)
+    return make_response(validated_response, 200)
+
+
+@medical_record_status.route("/get-status-in-batch/<batch_id>", methods=[const.GET])
+@jwt_required
+def get_workflow_status_of_records_in_a_batch_request(batch_id) -> Response:
+    """
+    Get all workflow states currently in a batch.
+    ---
+    get:
+        tags:
+            - Medical Record Status
+        description: Get all workflow states currently assigned to a user.
+        parameters:
+            - name: batch_id
+              in: path
+              required: true
+              schema:
+                type: string
+        responses:
+            "200":
+                description: list of workflow state histories currently assigned to a user.
+                content:
+                    application/json:
+                        schema: WorkflowStatesSchema
+        security:
+            - bearerAuth: []
+    """
+    response_schema = WorkflowStatesSchema()
+
+    response_list = get_workflow_status_of_records_in_a_batch(batch_id=batch_id)
+    response_envelope = {"workflow_state": response_list}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

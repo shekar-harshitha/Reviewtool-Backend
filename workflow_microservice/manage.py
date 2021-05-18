@@ -414,6 +414,8 @@ if __name__ == "__main__":
         spec.path(view=v2_attestation_controller.get_attestation_by_entity_id_request)
         spec.path(view=v2_medical_record_status_controller.update_medical_record_status_request)
         spec.path(view=v2_medical_record_status_controller.get_medical_record_state_history)
+        spec.path(view=v2_medical_record_status_controller.get_workflow_status_of_records_assigned_to_user_request)
+        spec.path(view=v2_medical_record_status_controller.get_workflow_status_of_records_in_a_batch_request)
         spec.path(view=v2_reporting_controller.save_encounter_patient_report_entry_request)
 
     # schedule job to update batch complete status

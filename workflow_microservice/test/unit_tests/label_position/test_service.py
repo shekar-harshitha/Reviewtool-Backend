@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from marshmallow import ValidationError
 import test.constants as tc
 from config import Config
@@ -79,7 +79,7 @@ class TestLabelPositionModel(unittest.TestCase):
             'is_valid': 'yes',
             'deleted': True,
             'boundary': 'start_page',
-            'time_stamp': datetime.utcnow()
+            'time_stamp': datetime.now(tz=timezone.utc)
         }
         insert_label_position = generate_label_position(**call_args)
         dao_return = ObjectId()
@@ -119,7 +119,7 @@ class TestLabelPositionModel(unittest.TestCase):
             'is_valid': 'yes',
             'deleted': True,
             'boundary': 'start_page',
-            'time_stamp': datetime.utcnow()
+            'time_stamp': datetime.now(tz=timezone.utc)
         }
         call_args = [generate_label_position(**call_arg),generate_label_position(**call_arg)]
         add_return = ObjectId()
@@ -157,7 +157,7 @@ class TestLabelPositionModel(unittest.TestCase):
             'is_valid': 'yes',
             'deleted': True,
             'boundary': 'start_page',
-            'time_stamp': datetime.utcnow()
+            'time_stamp': datetime.now(tz=timezone.utc)
         }
         label_position_update = generate_label_position(**call_arg)
         # act

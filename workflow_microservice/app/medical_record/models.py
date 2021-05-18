@@ -7,7 +7,7 @@ TODO: 23209 clean up exception handling
 """
 from collections import Generator
 from dataclasses import field, dataclass, asdict
-from datetime import datetime
+from datetime import datetime, timezone
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
 from marshmallow import ValidationError
@@ -43,7 +43,7 @@ class MedicalRecord(DAOAbstract):
     state_id: ObjectId or str = field(default=None)
     assigned_id: ObjectId or str = field(default=None)
     date_assigned: datetime = field(default=None)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 def generate_medical_record_dao(
@@ -62,7 +62,7 @@ def generate_medical_record_dao(
     state_id: str = None,
     assigned_id: str = None,
     date_assigned: datetime = None,
-    time_stamp: datetime = datetime.utcnow(),
+    time_stamp: datetime = None,
     **kwargs
 ) -> MedicalRecord:
     """Generate a Medical Record
@@ -88,6 +88,8 @@ def generate_medical_record_dao(
     Returns:
         MedicalRecord
     """
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
+
     if not record_content:
         record_content = []
 
@@ -123,7 +125,7 @@ def add_medical_record(
     batch_id: str,
     medical_record_name: str,
     total_pages: int,
-    time_stamp: datetime = datetime.utcnow()
+    time_stamp: datetime = None
 ) -> str:
     """Add MedicalRecord to the Patient collection
 
@@ -139,6 +141,7 @@ def add_medical_record(
         MedicalRecord id
     """
     try:
+        time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
         medical_record_dao = generate_medical_record_dao(
             file_name=file_name,
             s3_url=s3_url,

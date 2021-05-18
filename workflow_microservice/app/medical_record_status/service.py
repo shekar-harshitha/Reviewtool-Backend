@@ -4,26 +4,27 @@
 This module contains the business logic for MedicalRecords
 """
 from dataclasses import dataclass, asdict, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
+from marshmallow import ValidationError
 
+from app.authentication.models import get_user_v2
 from app.errors import EntityNotFound
 from app.medical_record_status import medical_record_status_v2_logger
-from app.medical_record_status.constants import (
-    STATE_HISTORY,
-    StateHistorySchema as SHS
-)
 from app.medical_record_status.models import (
     add_medical_record_status,
     get_medical_record_status_doa_by_id,
     get_medical_record_status_doa_by_medical_record_id,
     get_current_medical_status,
     update_medical_record_status_dao, get_state_history_of_medical_record_dao,
+    get_workflow_status_of_records_assigned_to_user_dao,
+    get_workflow_status_of_records_in_a_batch_dao,
 )
 from app.models import MONGO_ID
-from app.workflow.constants import WorkflowLabels as WFL, LABEL
-from app.workflow.models import get_workflow_by_id
+from app.workflow.constants import WorkflowLabels as WFL
 from app.attestation.constants import AttestationPhases as ATTP
+from app.workflow.models import get_workflow_by_id
+from app.workflow.views import get_status_filter_from_status, get_status_filter_options_from_status
 
 
 @dataclass
@@ -31,7 +32,7 @@ class StateHistory:
     """StateHistoryDAO Object"""
     state: str
     assignee: str or None = field(default=None)
-    time_stamp: datetime = field(default=datetime.utcnow())
+    time_stamp: datetime = field(default=None)
 
 
 @dataclass
@@ -63,7 +64,7 @@ def generate_state_history(
         StateHistoryDAO
     """
     if time_stamp is None:
-        time_stamp = datetime.utcnow()
+        time_stamp = datetime.now(tz=timezone.utc)
 
     return StateHistory(
         state=str(state),
@@ -377,3 +378,53 @@ def get_state_history_of_medical_record(
     """
     state_history = get_state_history_of_medical_record_dao(medical_record_id)
     return state_history
+
+
+def get_workflow_status_of_records_assigned_to_user(
+        user_id: str,
+) -> list:
+    """
+    Get Workflow status for medical records assigned to given user id
+
+    Args:
+        user_id: User Id
+
+    Returns:
+        List of WorkflowStatus
+    """
+    # validate user
+    valid_user_id = user_id if get_user_v2(user_id) else None
+
+    if not valid_user_id:
+        raise ValidationError(f'User id: {user_id} does not exist')
+
+    workflow_status_ids = get_workflow_status_of_records_assigned_to_user_dao(user_id)
+
+    workflow_status = get_status_filter_options_from_status(workflow_status_ids)
+
+    return workflow_status
+
+
+def get_workflow_status_of_records_in_a_batch(
+        batch_id: str
+) -> list:
+    """
+    Get Workflow status for medical records within given batch id.
+
+    Args:
+        batch_id: Batch Id
+
+    Returns:
+        List of WorkflowStatus
+    """
+    from app.batch.service import get_batch_by_id
+    # validate batch id exist
+    get_batch_by_id(_id=batch_id)
+
+    # get all status in a batch
+    workflow_status_ids = get_workflow_status_of_records_in_a_batch_dao(batch_id)
+
+    # convert status to status filter options
+    workflow_status = get_status_filter_options_from_status(workflow_status_ids)
+
+    return workflow_status

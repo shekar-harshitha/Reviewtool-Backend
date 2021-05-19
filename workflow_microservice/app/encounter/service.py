@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, asdict
 from typing import List
 from marshmallow import ValidationError
 
+from app.authentication.models import get_user_v2
 from app.errors import EntityNotFound
 from app.label.service import (
     generate_label,
@@ -106,10 +107,36 @@ def generate_encounter(
     )
 
 
+def conditionally_insert_created_by(label_positions: List[dict] or dict, user_id: str) -> List[dict] or dict:
+    """If user_id is passed check if labels have a created by field
+    and add field from username if they don't
+
+    Args:
+        label_positions: the labels to insert the username into
+        user_id: the user id to get the created_by field from
+
+    Returns:
+        labels with possibly the created by field inserted in
+    """
+    if user_id:
+        username = get_user_v2(user_id)['username']
+        if type(label_positions) == list:
+            for label in label_positions:
+                for location in label['locations']:
+                    if not location.get('created_by'):
+                        location['created_by'] = username
+        else:
+            for location in label_positions['locations']:
+                if not location.get('created_by'):
+                    location['created_by'] = username
+    return label_positions
+
+
 def create_encounter(
     medical_record_id: str,
     confidence_score: float,
-    label_positions: List[dict] = list
+    label_positions: List[dict] = list,
+    user_id: str = None,
 ) -> dict:
     """Create an encounter.
 
@@ -124,6 +151,7 @@ def create_encounter(
         medical_record_id: MedicalRecord id
         confidence_score: confidence_score
         label_positions: label_positions
+        user_id: user id string
 
     Returns:
         dict - representation of an encounter.
@@ -141,6 +169,8 @@ def create_encounter(
     ) = passthrough(workflow_id_from_workflow_collection,add_or_update_encounter_status,create_vr_report_entry, save_create_encounter_label_locations)
 
     medical_record = get_medical_record_by_id(medical_record_id)
+
+    label_positions = conditionally_insert_created_by(label_positions, user_id)
 
     # remove label_name and update label_id from vr_recognition_labels
     for vr_label in label_positions:
@@ -523,6 +553,7 @@ def update_encounter_labels(
     encounter_id: str,
     service: str,
     labels: list,
+    user_id: str = None,
 ) -> str:
     """Update Labels for Encounter.
 
@@ -530,6 +561,7 @@ def update_encounter_labels(
         encounter_id: Encounter id
         service: name of service requesting update
         labels: labels to update for Encounter
+        user_id: user_id to conditionally generate created_by field from
 
     Returns:
         List of upserted label ids for encounter
@@ -537,6 +569,8 @@ def update_encounter_labels(
     service = service.lower()
     is_icd_labels = service == lp_const.ICD_SERVICE
     encounter = get_encounter_by_id(encounter_id)
+
+    labels = conditionally_insert_created_by(labels, user_id)
 
     # remove label_name and update label_id from vr_recognition_labels
     if not is_icd_labels:
@@ -867,6 +901,7 @@ def update_icd_label_on_encounter(
         boundary=None,
         service=lp_const.ICD_SERVICE
     )
+    new_label_position = conditionally_insert_created_by(new_label_position, user_id)
     add_label_position(new_label_position)
 
 
@@ -898,6 +933,7 @@ def add_icd_label_on_encounter(
         boundary=None,
         service=lp_const.ICD_SERVICE
     )
+    new_label_position = conditionally_insert_created_by(new_label_position, user_id)
 
     # create add icd attestation
     add_icd_label_attestation(

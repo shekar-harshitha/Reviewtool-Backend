@@ -24,6 +24,8 @@ class OCRPage:
     medical_record_id: str
     content: str
     page_number: int
+    start_idx: int
+    end_idx: int
 
     def get_page_number(self):
         return self.page_number
@@ -32,6 +34,8 @@ class OCRPage:
 def generate_ocr_page(
     content,
     page_number,
+    start_idx=None,
+    end_idx=None,
     medical_record_id=None,
     _id="-1",
 ) -> OCRPage:
@@ -41,6 +45,8 @@ def generate_ocr_page(
         medical_record_id=medical_record_id,
         content=content,
         page_number=page_number,
+        start_idx=start_idx,
+        end_idx=end_idx,
     )
 
 
@@ -48,6 +54,8 @@ def create_ocr_page(
     content,
     medical_record_id,
     page_number,
+    start_idx,
+    end_idx,
 ) -> OCRPage:
     """ Create an OCR page and add to medical
 
@@ -57,6 +65,8 @@ def create_ocr_page(
         content: OCR content of a given MedicalRecord page
         medical_record_id: database id for a given MedicalRecord.
         page_number: Page number oof MedicalRecord OCR text belongs to
+        start_idx: Starting index of page within medical record
+        end_idx: Ending index of page within the medical record
 
     Returns:
         OCRPage as dict
@@ -72,12 +82,14 @@ def create_ocr_page(
         validated_medical_record_id,
         content,
         page_number,
+        start_idx,
+        end_idx
     )
 
     if ocr_page_id:
         medical_record = get_medical_record_by_id(validated_medical_record_id)
         medical_record.add_record_content_ids([ocr_page_id])
-        medical_record = update_medical_record(medical_record)
+        update_medical_record(medical_record)
         ocr_page = get_ocr_page_by_id(ocr_page_id, return_raw=True)
         return ocr_page
 

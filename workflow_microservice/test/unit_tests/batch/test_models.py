@@ -3,6 +3,8 @@ from datetime import datetime, timezone
 import test.constants as tc
 from parameterized import parameterized
 from unittest.mock import patch, Mock, call, MagicMock
+
+from app.medical_record.models import get_medical_records_without_output_reports, get_medical_records_by_status
 from test.setup_mock_data import (
     setupMockData, tearDownMockData, resetMockData
 )
@@ -21,10 +23,11 @@ from test.test_helper import (
     random_data_gen as rgen, set_logger,
 )
 from dataclasses import dataclass, asdict
+from manage import microservice_db
 
 
 #service fakes
-mongodb_client = mongomock.MongoClient().db
+mongodb_client = microservice_db  #mongomock.MongoClient().db
 
 
 @patch('app.batch.models.db',mongodb_client)
@@ -102,6 +105,22 @@ class TestBatchModels(unittest.TestCase):
         db_item = mongodb_client[mut_const.BATCHES_COLLECTION].find_one({'batch_name':mock_batch.batch_name})
         self.assertEqual(str(db_item['_id']),result)
 
+
+    def test_get_medical_records_without_output_reports(self):
+        # arrange
+        batch_id = '606b8feeead39097a5255cfd'
+        # act
+        result = get_medical_records_without_output_reports(batch_id=batch_id)
+        # assert
+        self.assertIsNotNone(result)
+
+    def test_get_medical_records_by_status(self):
+        # arrange
+        batch_id = '606b8feeead39097a5255cfd'
+        # act
+        result = get_medical_records_by_status(batch_id=batch_id)
+        # assert
+        self.assertIsNotNone(result)
 
 
     @classmethod

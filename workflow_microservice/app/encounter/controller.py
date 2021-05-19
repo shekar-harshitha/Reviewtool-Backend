@@ -4,7 +4,7 @@
 This module handles the api layer for all encounter CRUD methods.
 """
 from flask import Blueprint, Response, request, make_response
-from flask_jwt_extended import jwt_required
+from flask_jwt_extended import jwt_required, get_jwt_identity
 
 import constants as const
 from app.encounter.constants import ENCOUNTERS, ENCOUNTER_V2, LABEL
@@ -61,10 +61,12 @@ def add_encounter() -> Response:
     medical_record_id = validated_request.get("medical_record_id")
     confidence_score = validated_request.get("confidence_score")
     label_positions = validated_request.get("vr_recognition_labels")
+    user_id = get_jwt_identity()
     response_dict = create_encounter(
         medical_record_id=medical_record_id,
         confidence_score=confidence_score,
-        label_positions=label_positions
+        label_positions=label_positions,
+        user_id=user_id
     )
     validated_response = response_schema.dump(response_dict)
     return make_response(validated_response, 200)
@@ -260,6 +262,7 @@ def add_labels_to_encounter(encounter_id) -> Response:
     request_schema = APIUpdateEncounterLabelRequestSchema()
     response_schema = APIUpdateEncounterLabelResponseSchema()
     validated_request = request_schema.load(request.json)
+    validated_request['user_id'] = get_jwt_identity()
     updated_encounter_id = update_encounter_labels(
         encounter_id,
         **validated_request

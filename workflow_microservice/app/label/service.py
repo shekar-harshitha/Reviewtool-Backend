@@ -22,6 +22,7 @@ class LabelLocation:
     start_idx: int
     end_idx: int
     value: str = field(default='')
+    created_by: str = field(default=None)
     deleted: bool = field(default=False)
 
 

@@ -13,7 +13,11 @@ import s3fs
 from marshmallow import ValidationError
 
 from app.attestation.constants import REJECT_TYPE, AttestationTypes
+from app.encounter.models import get_encounter_dao_by_id
+from app.medical_record.models import get_medical_record_doa_by_id, get_medical_records_by_batch_id, \
+    get_medical_records_without_output_reports, get_medical_records_by_status
 from app.utils.general_utils.general_utils import string_to_date_parser, parse_int_for_sorting
+from app.workflow.constants import COMPLETE, IN_PROGRESS
 from app.workflow.models import workflow_id_from_workflow_collection
 from config import Config
 from app.batch.service import get_batch_by_id
@@ -549,6 +553,22 @@ def delete_reject_report_entry(
     return count
 
 
+def completed_medical_records(
+        batch_id: str = None,
+        medical_record_id: str = None,
+) -> list:
+    # get list of complete medical records for batch
+    if batch_id:
+        batch_id_param = batch_id
+    else:
+        batch_id_param = str(get_medical_record_doa_by_id(str(medical_record_id))['batch_id'])
+    complete_medical_record_ids = [
+        str(cmr['_id']) for cmr in
+        get_medical_records_by_status(batch_id=batch_id_param).get(COMPLETE, [])
+    ]
+    return complete_medical_record_ids
+
+
 def create_batch_reports_if_not_present(
         batch_id: str = None,
         medical_record_id: str = None,
@@ -561,18 +581,51 @@ def create_batch_reports_if_not_present(
     """
     if (batch_id is None and medical_record_id is None) or (batch_id is not None and medical_record_id is not None):
         raise Exception("One and only one of batch_id or medical_record_id arguments should be set when called")
+    # Note: only creating reports for encounters with completed medical records
+    complete_medical_records = completed_medical_records(batch_id=batch_id, medical_record_id=medical_record_id)
     query_call_args = {'batch_id': batch_id} if batch_id is not None else {'medical_record_id': medical_record_id}
-    # verify there is a VR report entry for each encounter and create one if not present
+    # VERIFY there is a VR report entry for each encounter and create one if not present
     encounters_without_vr_reports = get_encounter_ids_without_vr_reports(**query_call_args)
     reporting_v2_logger.info(f'There are {len(encounters_without_vr_reports)} encounters without VR reports')
     for encounter_without_vr_report in encounters_without_vr_reports:
-        create_encounter_patient_report_entry(encounter_id=encounter_without_vr_report)
-    # verify there is an ICD report entry for each encounter
+        encounter_medical_record_id = str(get_encounter_dao_by_id(encounter_without_vr_report)['medical_record_id'])
+        if encounter_medical_record_id in complete_medical_records:
+            reporting_v2_logger.info(f'Creating VR report for encounter {encounter_without_vr_report}')
+            create_encounter_patient_report_entry(encounter_id=encounter_without_vr_report)
+    # VERIFY there is an ICD report entry for each encounter
     encounters_without_icd_reports = get_encounter_ids_without_icd_reports(**query_call_args)
     reporting_v2_logger.info(f'There are {len(encounters_without_icd_reports)} encounters without ICD reports')
     for encounter_without_icd_report in encounters_without_icd_reports:
-        reporting_v2_logger.info(f'Creating ICD reports for encounter {encounter_without_icd_report}')
-        create_encounter_report_icd_entry(encounter_id=encounter_without_icd_report)
+        encounter_medical_record_id = str(get_encounter_dao_by_id(encounter_without_icd_report)['medical_record_id'])
+        if encounter_medical_record_id in complete_medical_records:
+            reporting_v2_logger.info(f'Creating ICD reports for encounter {encounter_without_icd_report}')
+            create_encounter_report_icd_entry(encounter_id=encounter_without_icd_report)
+    # VERIFY there are VR reports for medical records without any encounters
+    if batch_id:
+        medical_records = get_medical_records_without_output_reports(batch_id)
+        for medical_record in medical_records:
+            if str(medical_record['_id']) in complete_medical_records:
+                save_vr_report_entry_dao(**{
+                    'batch_id': medical_record['batch_id'],
+                    'medical_record_id': medical_record['_id'],
+                    'encounter_id': None,
+                    'status': IN_PROGRESS,
+                    'file_name': medical_record['file_name'],
+                    'page_count': medical_record['total_pages']
+                })
+    elif medical_record_id:
+        if medical_record_id in complete_medical_records and \
+                len(list(get_vr_report_entry_dao_by_medical_record_id(medical_record_id))) == 0:
+            medical_record = get_medical_record_doa_by_id(medical_record_id)
+            save_vr_report_entry_dao(**{
+                'batch_id': medical_record['batch_id'],
+                'medical_record_id': medical_record['_id'],
+                'encounter_id': None,
+                'status': IN_PROGRESS,
+                'file_name': medical_record['file_name'],
+                'page_count': medical_record['total_pages']
+            })
+    # finished creating missing batch reports
     reporting_v2_logger.info(f"Finished running create batch reports if not present for batch {batch_id}")
 
 

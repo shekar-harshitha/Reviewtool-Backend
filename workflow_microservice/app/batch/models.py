@@ -16,7 +16,10 @@ from bson.errors import InvalidId
 from bson.objectid import ObjectId
 from marshmallow import ValidationError
 
+from app.label_position.constants import BOUNDARY_START, BOUNDARY_END
 from app.medical_record.constants import MEDICAL_RECORD_COLLECTION
+from app.ocr.constants import PAGES_COLLECTION
+from constants import LABEL_POSITION_COLLECTION, LABEL_COLLECTION, MODEL_MAPPING_COLLECTION
 from manage import microservice_db as db
 from app.batch import batch_v2_logger
 from app.models import DAOAbstract, MONGO_ID, apply_pagination_to_query_cursor
@@ -431,3 +434,230 @@ def get_batch_total_page_count(batch_id: str) -> int:
         }}
     ])
     return next(result, {'count': 0})['count']
+
+
+def get_batch_training_data_dao(
+        batch_id: str = None,
+        batch_name: str = None
+) -> Generator:
+    """Get training data for batch
+
+    Args:
+        batch_id: ''
+        batch_name: ''
+
+    Returns:
+        Generator: training data
+    """
+    if bool(batch_id) == bool(batch_name):
+        resp = "Must supply one of either batch Id or batch name, but not both"
+        batch_v2_logger.exception(resp)
+        raise ValueError(resp)
+    if batch_id:
+        initial_match = {MONGO_ID: ObjectId(batch_id)}
+    else:
+        initial_match = {'batch_name': batch_name}
+    aggregate = [
+        # starting on the batches level
+        {'$match': initial_match},
+        {'$project': {
+            'batch_id': '$_id',
+        }},
+        # mapping down to medical records level
+        {'$lookup': {
+            'from': MEDICAL_RECORD_COLLECTION,
+            'localField': 'batch_id',
+            'foreignField': 'batch_id',
+            'as': 'medical_record_docs'
+        }},
+        {'$unwind': '$medical_record_docs'},
+        {'$project': {
+            'medical_record_id': '$medical_record_docs._id',
+            'recordName': '$medical_record_docs.file_name',
+        }},
+        # mapping down to label positions level
+        {'$lookup': {
+            'from': LABEL_POSITION_COLLECTION,
+            'localField': 'medical_record_id',
+            'foreignField': 'medical_record_id',
+            'as': 'label_position_docs'
+        }},
+        {'$unwind': '$label_position_docs'},
+        {'$project': {
+            'recordName': 1,
+            # 'lp': '$label_position_docs._id', # Debugging off of LP
+            # still deriving ...
+            'is_valid': '$label_position_docs.is_valid',
+            'locations': '$label_position_docs.locations',
+            'locations_copy': '$label_position_docs.locations',
+            'label_id': '$label_position_docs.label_id',
+            'service': '$label_position_docs.service',
+        }},
+        # mapping down to label positions locations level
+        {'$unwind': '$locations'},
+        {'$project': {
+            'recordName': 1,
+            # 'lp': 1,
+            'text': '$locations.value',
+            'createdBy': '$locations.created_by',
+            # still deriving ...
+            'is_valid': 1,
+            'locations_copy': 1,
+            'label_id': 1,
+            'service': 1,
+            'locations': '$locations',
+            'start_idx': '$locations.start_idx',
+            'end_idx': '$locations.end_idx',
+            'page_id': '$locations.page_id',
+        }},
+        # deriving isValid field logic:
+        #   if is_valid = no:
+        #       all locations isValid = no
+        #   else if is_valid = null
+        #       all locations isValid = null
+        #   else if is_valid = yes:
+        #       - for a list of locations the only isValid = yes location
+        #           would be the first non-deleted location
+        #       - all other locations would be no or null isValid:
+        #           - it would be isValid=null if deleted is set to false
+        #           - it would be isValid=no if deleted is set to true
+        {'$project': {
+            'recordName': 1,
+            # 'lp': 1,
+            'text': 1,
+            'createdBy': 1,
+            # still deriving ...
+            'is_valid': 1,
+            'locations': 1,
+            'label_id': 1,
+            'service': 1,
+            'start_idx': 1,
+            'end_idx': 1,
+            'page_id': 1,
+            'first_valid_location': {'$first':
+                {'$filter': {
+                    'input': '$locations_copy',
+                    'as': 'locations_copy_ref',
+                    'cond': {"$eq": ["$$locations_copy_ref.deleted", False]}
+                }
+            }},
+        }},
+        {'$project': {
+            'recordName': 1,
+            # 'lp': 1,
+            'text': 1,
+            'createdBy': 1,
+            'isValid': {'$switch': {
+                'branches': [
+                    {
+                        # 'rejected'
+                        'case': {'$eq': ['$is_valid', 'no']},
+                        'then': 'no'
+                    },
+                    {
+                        # 'non-validated'
+                        'case': {'$eq': [{'$ifNull': ['$is_valid', None]}, None]},
+                        'then': None
+                    },
+                    {
+                        # 'accepted label - chosen location'
+                        'case': {'$and': [
+                            {'$eq': ['$is_valid', 'yes']},
+                            {'$eq': ['$locations.value', '$first_valid_location.value']},
+                            {'$eq': ['$locations.start_idx', '$first_valid_location.start_idx']},
+                            {'$eq': ['$locations.end_idx', '$first_valid_location.end_idx']},
+                            {'$eq': ['$locations.created_by', '$first_valid_location.created_by']},
+                            {'$eq': [{'$toString': '$locations.page_id'}, {'$toString': '$first_valid_location.page_id'}]},
+                        ]},
+                        'then': 'yes'
+                    },
+                    {
+                        # 'accepted label - non-chosen location'
+                        'case': {'$and': [
+                            {'$eq': ['$is_valid', 'yes']},
+                            {'$eq': ['$locations.deleted', False]},
+                        ]},
+                        'then': None
+                    },
+                    {
+                        # 'accepted label - rejected location'
+                        'case': {'$and': [
+                            {'$eq': ['$is_valid', 'yes']},
+                            {'$eq': ['$locations.deleted', True]},
+                        ]},
+                        'then': 'no'
+                    },
+                ],
+                'default': None
+            }},
+            # still deriving ...
+            'label_id': 1,
+            'service': 1,
+            'start_idx': 1,
+            'end_idx': 1,
+            'page_id': 1,
+        }},
+        # deriving the label name
+        {'$lookup':
+            {
+                'from': LABEL_COLLECTION,
+                'localField': 'label_id',
+                'foreignField': MONGO_ID,
+                'as': 'label_doc'
+            }
+        },
+        {'$lookup':
+            {
+                'from': MODEL_MAPPING_COLLECTION,
+                'localField': 'label_id',
+                'foreignField': MONGO_ID,
+                'as': 'icd_label_doc'
+            }
+        },
+        {'$project': {
+            'recordName': 1,
+            # 'lp': 1,
+            'isValid': 1,
+            'text': 1,
+            'createdBy': 1,
+            'label': {
+                '$switch': {
+                    'branches': [
+                        {
+                            'case': {'$and': [{'$eq': ['$service', 'vr']}, {'$ne': ['$label_doc', []]}]},
+                            'then': {'$arrayElemAt': ['$label_doc.label', 0]}
+                        },
+                        {
+                            'case': {'$and': [{'$eq': ['$service', 'icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                            'then': {'$arrayElemAt': ['$icd_label_doc.label', 0]}
+                        },
+                    ],
+                    'default': ""
+                },
+            },
+            # still deriving ...
+            'start_idx': 1,
+            'end_idx': 1,
+            'page_id': 1,
+        }},
+        # updating start and end indices to be relative to the entire medical record rather than the page
+        {'$lookup': {
+            'from': PAGES_COLLECTION,
+            'localField': 'page_id',
+            'foreignField': MONGO_ID,
+            'as': 'page_doc'
+        }},
+        {'$project': {
+            '_id': 0,
+            'recordName': 1,
+            # 'lp': 1,
+            'isValid': 1,
+            'text': 1,
+            'createdBy': 1,
+            'label': 1,
+            'start_idx': {'$add': ['$start_idx', {'$arrayElemAt': ['$page_doc.start_idx', 0]}]},
+            'end_idx': {'$add': ['$end_idx', {'$arrayElemAt': ['$page_doc.start_idx', 0]}]},
+        }},
+    ]
+    resp = db[BATCHES_COLLECTION].aggregate(aggregate)
+    return resp

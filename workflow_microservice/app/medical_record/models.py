@@ -12,6 +12,7 @@ from bson.objectid import ObjectId
 from bson.errors import InvalidId
 from marshmallow import ValidationError
 import constants as constant
+from app.reporting.constants import REPORTING_VR_COLLECTION
 from manage import microservice_db as db
 from app.medical_record import medical_record_v2_logger
 from app.medical_record.constants import (
@@ -22,7 +23,7 @@ from app.medical_record.constants import (
     BATCH_ID,
 )
 from app.models import MONGO_ID, DAOAbstract, apply_pagination_to_query_cursor, apply_search_to_query, \
-    apply_status_filter_to_query
+    apply_status_filter_to_query, list_to_dict
 
 
 @dataclass
@@ -283,6 +284,81 @@ def get_medical_records_by_batch_id(
     except Exception as e:
         medical_record_v2_logger.exception(e)
         raise Exception(e)
+
+
+def get_medical_records_without_output_reports(batch_id: str) -> list:
+    """Get Medical Records by Batch id which don't have any output reports
+
+    Args:
+        batch_id: data base id for a Batch.
+    Returns:
+        List of MedicalRecords as dicts
+    """
+    try:
+        raw_results = db[MEDICAL_RECORD_COLLECTION].aggregate([
+            {'$match': {BATCH_ID: ObjectId(batch_id)}},
+            {'$lookup': {
+                'from': REPORTING_VR_COLLECTION,
+                'localField': MONGO_ID,
+                'foreignField': 'medical_record_id',
+                'as': 'output_reports'
+            }},
+            {'$match': {'output_reports': {'$eq': []}}}
+        ])
+        return list(raw_results)
+    except Exception as e:
+        medical_record_v2_logger.exception(e)
+        raise Exception(e)
+
+
+def get_medical_records_by_status(batch_id: str = None) -> dict:
+    """Gets the medical records arranged within their respective statuses
+
+    Args:
+        batch_id: if supplied gets only medical records pertaining to given batch_id
+
+    Returns:
+        dict with keys as statuses and values as medical records
+    """
+    pipeline = []
+    if batch_id:
+        pipeline.append({'$match': {'batch_id': ObjectId(batch_id)}})
+    pipeline.extend([
+        {'$lookup': {
+            'from': constant.WORKFLOW_COLLECTION,
+            'localField': 'state_id',
+            'foreignField': MONGO_ID,
+            'as': 'state'
+        }},
+        {'$unwind': '$state'},
+        {'$group': {
+            '_id': '$state.label',
+            'medical_records': {'$push': {
+                '_id': '$_id',
+                'file_name': '$file_name',
+                's3_url': '$s3_url',
+                'batch_id': '$batch_id',
+                'medical_record_name': '$medical_record_name',
+                'total_pages': '$total_pages',
+                'record_content': '$record_content',
+                'comment': '$comment',
+                'priority': '$priority',
+                'reject': '$reject',
+                'error': '$error',
+                'confidence_score': '$confidence_score',
+                'state_id': '$state_id',
+                'assigned_id': '$assigned_id',
+                'date_assigned': '$date_assigned',
+                'time_stamp': '$time_stamp',
+            }}
+        }},
+        {'$project': {
+            'k': '$_id',
+            'v': '$medical_records',
+        }}
+    ])
+    raw_results = db[MEDICAL_RECORD_COLLECTION].aggregate(pipeline)
+    return list_to_dict(raw_results)
 
 
 def is_valid_medical_record_id(medical_record_id: str, raise_exception: bool = False) -> bool:

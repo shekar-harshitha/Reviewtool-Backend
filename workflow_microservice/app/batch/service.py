@@ -5,6 +5,7 @@ This module contains the business logic for Batches
 """
 from dataclasses import dataclass, field, asdict
 from functools import reduce
+from typing import List, Generator
 from typing import List
 from datetime import datetime, timedelta, timezone
 from marshmallow import ValidationError
@@ -15,7 +16,9 @@ from app.batch.models import (
     get_all_batches_daos,
     update_batch_dao,
     is_valid_batch_id,
-    get_batches_by_batch_status_ids, get_batch_total_page_count,
+    get_batches_by_batch_status_ids,
+    get_batch_total_page_count,
+    get_batch_training_data_dao,
 )
 from app.batch_status.service import (
     get_batch_status_by_batch_id, get_batch_statuses_by_workflow_id,
@@ -497,3 +500,17 @@ def get_batches_for_report(report_type: str, status: str = None) -> List[dict]:
         batches = get_batches_by_batch_status_ids(workflow_ids)
 
     return [asdict(generate_batch(**batch)) for batch in batches]
+
+
+def get_batch_training_data(batch_id: str = None, batch_name: str = None) -> Generator:
+    """Get batch training data
+
+    Args:
+        batch_id:
+        batch_name:
+
+    Returns:
+        Generator
+    """
+    batch_training_data = get_batch_training_data_dao(batch_id=batch_id, batch_name=batch_name)
+    return batch_training_data

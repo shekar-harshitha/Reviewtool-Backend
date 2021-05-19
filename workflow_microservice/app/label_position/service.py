@@ -22,6 +22,7 @@ class LabelPositionLocation:
     start_idx: int
     end_idx: int
     value: str = field(default='')
+    created_by: str = field(default=None)
     deleted: bool = field(default=False)
     time_stamp: datetime = field(default=None)
 
@@ -127,6 +128,7 @@ def map_label_position_to_label(label_position: LabelPosition) -> Label:
             'start_idx': ll.get('start_idx'),
             'end_idx': ll.get('end_idx'),
             'value': ll.get('value'),
+            'created_by': ll.get('created_by'),
             'deleted': ll.get('deleted'),
         } for ll in label_locations]
     label = generate_label(

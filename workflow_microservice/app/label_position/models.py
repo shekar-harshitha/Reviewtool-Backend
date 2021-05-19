@@ -108,6 +108,7 @@ pipe_get_annotations_from_label_positions = lambda: [
         'end_idx': '$location.end_idx',
         'deleted': '$location.deleted',
         'value': '$location.value',
+        'created_by': '$location.created_by',
         'time_stamp': '$location.time_stamp',
         'tag': '$tag',
         'color': {
@@ -138,6 +139,7 @@ pipe_get_annotations_from_label_positions = lambda: [
             'start': '$start_idx',
             'end': '$end_idx',
             'value': '$value',
+            'created_by': '$created_by',
             'time_stamp': '$time_stamp',
             'tag': '$tag',
             'color': '$color',
@@ -157,6 +159,7 @@ class LabelPositionLocationDAO(DAOAbstract):
     start_idx: int
     end_idx: int
     value: str = field(default='')
+    created_by: str = field(default=None)
     deleted: bool = field(default=False)
     time_stamp: datetime = field(default=None)
 

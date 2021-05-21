@@ -24,8 +24,23 @@ def generator_response(releases: Generator):
         yield '['
         # Iterate over the releases
         for release in releases:
-            yield json_util.dumps(prev_release) + ', '
+            yield transform(prev_release, 'ds-data-transform') + ', '
             prev_release = release
         # Now yield the last iteration without comma but with the closing brackets
-        yield json_util.dumps(prev_release) + ']'
+        yield transform(prev_release, 'ds-data-transform') + ']'
     return Response(stream_with_context(wrapper()), mimetype='application/json')
+
+
+def transform(val, transform_type):
+    """Transforms input into output using a specified transformation
+
+    Args:
+        val: the input value we want to transform
+        transform_type: the transform type we want to apply
+
+    Returns:
+        the result of the transform type to the input value
+    """
+    if transform_type == 'ds-data-transform':
+        val['recordName'] = val.get('recordName').rsplit('.', 1)[0]
+        return json_util.dumps(val)

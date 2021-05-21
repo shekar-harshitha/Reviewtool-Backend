@@ -2,6 +2,7 @@ from flask import request, Blueprint, Response, make_response
 from flask_api import status
 from marshmallow import ValidationError
 
+from app.authentication.constants import DEVELOPER
 from app.dapr.schema import BatchTrainingDataRequestSchema
 from app.dapr.utils import invoke_microservice_method_using_binding
 from app.batch.schema import (
@@ -73,6 +74,7 @@ from app.icd_model_mapping.service import get_icd_label_meta_data
 from app.utils.general_utils.rest import generator_response
 
 from app.workflow.views import get_workflow_id
+from manage import admin_required
 
 dapr = Blueprint("dapr", __name__)
 
@@ -575,6 +577,7 @@ def dapr_get_encounter_boundaries_by_id_request(encounter_id: str):
     return make_response(validated_request, 200)
 
 @dapr.route("/dapr-get-batch-training-data", methods=["GET"])
+@admin_required
 def dapr_get_batch_training_data():
     """
     Get batch training data by batch name or id

@@ -635,6 +635,7 @@ def get_batch_training_data_dao(
                     'default': ""
                 },
             },
+            'type': '$service',
             # still deriving ...
             'start_idx': 1,
             'end_idx': 1,
@@ -655,8 +656,11 @@ def get_batch_training_data_dao(
             'text': 1,
             'createdBy': 1,
             'label': 1,
-            'start_idx': {'$add': ['$start_idx', {'$arrayElemAt': ['$page_doc.start_idx', 0]}]},
-            'end_idx': {'$add': ['$end_idx', {'$arrayElemAt': ['$page_doc.start_idx', 0]}]},
+            'type': 1,
+            'start': '$start_idx',
+            'end': '$end_idx',
+            'pageNumber': {'$arrayElemAt': ['$page_doc.page_number', 0]},
+            'pageContent': '$page_doc.content',
         }},
     ]
     resp = db[BATCHES_COLLECTION].aggregate(aggregate)

@@ -2,7 +2,6 @@ from flask import request, Blueprint, Response, make_response
 from flask_api import status
 from marshmallow import ValidationError
 
-from app.authentication.constants import DEVELOPER
 from app.dapr.schema import BatchTrainingDataRequestSchema
 from app.dapr.utils import invoke_microservice_method_using_binding
 from app.batch.schema import (

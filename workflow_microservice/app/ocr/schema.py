@@ -14,8 +14,6 @@ class OCRPageSchema(CamelCaseSchema):
     content = fields.Str(required=True, validate=must_not_be_blank)
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
     page_number = fields.Int(required=True)
-    start_idx = fields.Int(required=False, default=None)
-    end_idx = fields.Int(required=False, default=None)
 
 
 class ListOfOCRPageSchema(CamelCaseSchema):
@@ -28,8 +26,6 @@ class APIAddOCRPageRequestSchema(CamelCaseSchema):
     content = fields.Str(required=True, validate=must_not_be_blank)
     medical_record_id = fields.Str(required=True, validate=must_not_be_blank)
     page_number = fields.Int(required=True)
-    start_idx = fields.Int(required=False, default=None)
-    end_idx = fields.Int(required=False, default=None)
 
 
 class APIAddOCRPageResponseSchema(OCRPageSchema):

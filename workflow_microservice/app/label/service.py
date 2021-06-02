@@ -4,6 +4,7 @@
 This module contains the business logic for Labels
 """
 from dataclasses import dataclass, field, asdict
+from datetime import datetime, timezone
 from typing import List, TypeVar, Type
 
 from app.label.models import (
@@ -24,6 +25,7 @@ class LabelLocation:
     value: str = field(default='')
     created_by: str = field(default=None)
     deleted: bool = field(default=False)
+    time_stamp: datetime = field(default=None)
 
 
 @dataclass
@@ -33,6 +35,7 @@ class Label:
     locations: List[LabelLocation]
     is_valid: str = field(default=None)
     deleted: bool = field(default=False)
+    time_stamp: datetime = field(default=None)
 
     def update_is_valid(self: Type[T], is_valid: str) -> T:
         self.is_valid = is_valid
@@ -57,6 +60,7 @@ def generate_label_location(
     **kwargs
 ) -> LabelLocation:
     """Generate an instance of a LabelLocation data class"""
+    kwargs['time_stamp'] = kwargs.get('time_stamp') if kwargs.get('time_stamp') is not None else datetime.now(tz=timezone.utc)
     return LabelLocation(
         page_id=str(page_id),
         start_idx=start_idx,
@@ -70,13 +74,16 @@ def generate_label(
     locations: list,
     deleted: bool = None,
     is_valid: str = None,
+    time_stamp: datetime = None,
 ) -> Label:
     """Generate an instance of a Label data class"""
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
     return Label(
         label_id=str(label_id),
         locations=[generate_label_location(**location) for location in locations],
         deleted=deleted,
-        is_valid=is_valid
+        is_valid=is_valid,
+        time_stamp=time_stamp
     )
 
 

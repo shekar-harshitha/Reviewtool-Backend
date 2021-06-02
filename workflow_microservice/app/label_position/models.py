@@ -91,15 +91,32 @@ pipe_get_label_name = lambda: [
 ]
 
 pipe_get_annotations_from_label_positions = lambda: [
-    # looping through label locations and taking values from the first one
-    {'$unwind': '$locations'},
-    {'$match': {'locations.deleted': False}},
-    # taking first non-deleted location by label_positions ID
-    {'$group': {
-        '_id': '$_id',
-        "location": {'$first': '$locations'},
-        "tag": {'$first': '$label_name'},
-        "service": {'$first': '$service'}
+    # if is valid label taking first non-deleted location
+    # else if non-valid taking first location
+    {'$project': {
+        '_id': 1,
+        "tag": '$label_name',
+        "service": 1,
+        "encounter_id": 1,
+        "is_valid": 1,
+        "location": {'$switch': {
+            'branches': [
+                {
+                    'case': {'$ne': ['$is_valid','no']},
+                    'then': {'$first': {
+                        '$filter': {
+                            'input': '$locations',
+                            'as': 'lc',
+                            'cond': {"$eq": ["$$lc.deleted", False]}
+                        }
+                    }}
+                },
+                {
+                    'case': {'$eq': ['$is_valid', 'no']},
+                    'then': {'$arrayElemAt': ['$locations', 0]}
+                },
+            ]
+        }}
     }},
     # flattening and adding color
     {'$project': {
@@ -110,6 +127,8 @@ pipe_get_annotations_from_label_positions = lambda: [
         'value': '$location.value',
         'created_by': '$location.created_by',
         'time_stamp': '$location.time_stamp',
+        'encounter_id': {'$toString': '$encounter_id'},
+        'is_valid': '$is_valid',
         'tag': '$tag',
         'color': {
             '$switch': {
@@ -141,6 +160,8 @@ pipe_get_annotations_from_label_positions = lambda: [
             'value': '$value',
             'created_by': '$created_by',
             'time_stamp': '$time_stamp',
+            'encounter_id': '$encounter_id',
+            'is_valid': '$is_valid',
             'tag': '$tag',
             'color': '$color',
         }}
@@ -337,6 +358,7 @@ def get_label_positions_by_medical_record_id_dao(
 def get_annotations_by_encounter_id_dao(
         encounter_id: str,
         service: str = None,
+        valid_only: bool = False,
 ) -> dict:
     """
     Get annotations from the Encounter collection by id.
@@ -345,6 +367,7 @@ def get_annotations_by_encounter_id_dao(
     Args:
         encounter_id: Encounter id
         service: to filter on service (either 'icd' or 'vr')
+        valid_only: to filter on only valid label positions
     Returns:
         dict
     """
@@ -352,12 +375,13 @@ def get_annotations_by_encounter_id_dao(
         # initial required filter encounter_id
         db_filter = {
             lp_const.ENCOUNTER_ID: ObjectId(encounter_id),
-            lp_const.IS_VALID: {
-                "$ne": lp_const.INVALID,
-            }
         }
         if service is not None:
             db_filter[lp_const.SERVICE] = service
+        if valid_only:
+            db_filter[lp_const.IS_VALID] = {
+                "$ne": lp_const.INVALID,
+            }
         # db pipeline
         pipeline = [{'$match': db_filter}]
         pipeline.extend(pipe_get_label_name())
@@ -372,7 +396,8 @@ def get_annotations_by_encounter_id_dao(
 def get_annotations_by_medical_record_id_dao(
         medical_record_id: str,
         service: str = None,
-        boundaries_only: bool = False
+        boundaries_only: bool = False,
+        valid_only: bool = False,
 ) -> dict:
     """
     Get annotations for the medical record id.
@@ -382,6 +407,7 @@ def get_annotations_by_medical_record_id_dao(
         medical_record_id: MR id
         service: to filter on service (either 'icd' or 'vr')
         boundaries_only: whether to only include boundary label positions
+        valid_only: to filter on only valid label positions
     Returns:
         dict
     """
@@ -389,15 +415,16 @@ def get_annotations_by_medical_record_id_dao(
         # initial required filter medical_record_id
         db_filter = {
             lp_const.MEDICAL_RECORD_ID: ObjectId(medical_record_id),
-            lp_const.IS_VALID: {
-                "$ne": lp_const.INVALID,
-            }
         }
         # optional filters of service and boundary
         if service is not None:
             db_filter[lp_const.SERVICE] = service
         if boundaries_only:
             db_filter[lp_const.BOUNDARY] = {'$in': [lp_const.BOUNDARY_START, lp_const.BOUNDARY_END]}
+        if valid_only:
+            db_filter[lp_const.IS_VALID] = {
+                "$ne": lp_const.INVALID,
+            }
         pipeline = [{'$match': db_filter}]
         # get label names
         pipeline.extend(pipe_get_label_name())

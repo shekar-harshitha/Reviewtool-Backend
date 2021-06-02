@@ -141,6 +141,10 @@ def get_annotations_for_encounter(encounter_id) -> Response:
               in: query
               schema:
                 type: string
+            - name: validOnly
+              in: query
+              schema:
+                type: boolean
         responses:
             "200":
                 description: Annotations for this encounter
@@ -154,9 +158,11 @@ def get_annotations_for_encounter(encounter_id) -> Response:
     response_schema = AnnotationsResponseSchema()
     validated_request = request_schema.load(request.values)
     service = validated_request.get('service')
+    valid_only = validated_request.get('valid_only')
     annotations = get_annotations_by_encounter_id(
         encounter_id=encounter_id,
         service=service,
+        valid_only=valid_only,
     )
     response_envelope = {lp_const.ANNOTATIONS: annotations}
     validated_response = response_schema.dump(response_envelope)
@@ -187,6 +193,10 @@ def get_annotations_for_medical_record(medical_record_id) -> Response:
               in: query
               schema:
                 type: boolean
+            - name: validOnly
+              in: query
+              schema:
+                type: boolean
         responses:
             "200":
                 description: Annotations for this medical record
@@ -201,10 +211,12 @@ def get_annotations_for_medical_record(medical_record_id) -> Response:
     validated_request = request_schema.load(request.values)
     service = validated_request.get('service')
     boundaries_only = validated_request.get('boundaries_only')
+    valid_only = validated_request.get('valid_only')
     annotations = get_annotations_by_medical_record_id(
         medical_record_id=medical_record_id,
         service=service,
         boundaries_only=boundaries_only,
+        valid_only=valid_only,
     )
     response_envelope = {lp_const.ANNOTATIONS: annotations}
     validated_response = response_schema.dump(response_envelope)

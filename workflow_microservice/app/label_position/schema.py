@@ -47,6 +47,7 @@ class AnnotationsRequestSchema(CamelCaseSchema):
     """LabelPosition Request Schema"""
     service = fields.Str(default=None)
     boundaries_only = fields.Boolean(default=False)
+    valid_only = fields.Boolean(default=False)
 
 
 class AnnotationsResponseSchema(CamelCaseSchema):

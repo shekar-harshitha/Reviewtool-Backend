@@ -289,19 +289,22 @@ def get_label_positions_by_medical_record_id(
 
 def get_annotations_by_encounter_id(
     encounter_id: str,
-    service: str = None
+    service: str = None,
+    valid_only: bool = False,
 ) -> dict:
     """
     Get LabelPositions from DAO
     Args:
         encounter_id: str
         service: str (default None)
+        valid_only: bool (default False)
     Returns:
         dict
     """
     annotations = get_annotations_by_encounter_id_dao(
         encounter_id=encounter_id,
-        service=service
+        service=service,
+        valid_only=valid_only,
     )
     return annotations
 
@@ -309,7 +312,8 @@ def get_annotations_by_encounter_id(
 def get_annotations_by_medical_record_id(
     medical_record_id: str,
     service: str = None,
-    boundaries_only: bool = False
+    boundaries_only: bool = False,
+    valid_only: bool = False,
 ) -> dict:
     """
     Get LabelPositions from DAO
@@ -317,13 +321,15 @@ def get_annotations_by_medical_record_id(
         medical_record_id: str
         service: str (default None)
         boundaries_only: bool (default False)
+        valid_only: bool (default False)
     Returns:
         dict
     """
     annotations = get_annotations_by_medical_record_id_dao(
         medical_record_id=medical_record_id,
         service=service,
-        boundaries_only=boundaries_only
+        boundaries_only=boundaries_only,
+        valid_only=valid_only,
     )
     return annotations
 

@@ -6,6 +6,7 @@ This module perform data CRUD base operations for the encounter collection.
 TODO: 23209 clean up exception handling
 """
 from dataclasses import dataclass, field, asdict
+from datetime import datetime, timezone
 from typing import List
 
 from bson.objectid import ObjectId
@@ -29,6 +30,7 @@ class LabelLocationDAO:
     value: str = field(default='')
     created_by: str = field(default=None)
     deleted: bool = field(default=False)
+    time_stamp: datetime = field(default=None)
 
 
 @dataclass
@@ -38,6 +40,7 @@ class LabelDAO:
     locations: List[LabelLocationDAO]
     deleted: bool = field(default=False)
     is_valid: bool = field(default=False)
+    time_stamp: datetime = field(default=None)
 
 
 def get_id_for_label_by_label_name(label_name: str) -> str:
@@ -51,6 +54,7 @@ def get_id_for_label_by_label_name(label_name: str) -> str:
 
 def generate_label_location(page_id, start_idx, end_idx, **kwargs) -> LabelLocationDAO:
     """Generate an instance of a LabelLocation data class"""
+    kwargs['time_stamp'] = kwargs.get('time_stamp') if kwargs.get('time_stamp') is not None else datetime.now(tz=timezone.utc)
     return LabelLocationDAO(
         page_id=ObjectId(page_id),
         start_idx=start_idx,
@@ -63,17 +67,21 @@ def generate_label(
     label_id: str or ObjectId,
     locations: list = None,
     deleted: bool = False,
-    is_valid: bool = False
+    is_valid: bool = False,
+    time_stamp: datetime = None,
 ) -> LabelDAO:
     """Generate an instance of a Label data class"""
     if not locations:
         locations = []
 
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
+
     return LabelDAO(
         label_id=ObjectId(label_id),
         locations=[generate_label_location(**location) for location in locations],
         deleted=deleted,
-        is_valid=is_valid
+        is_valid=is_valid,
+        time_stamp=time_stamp
     )
 
 

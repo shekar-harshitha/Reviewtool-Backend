@@ -17312,6 +17312,13 @@
             }
           },
           {
+            "name": "validOnly",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "schema": {
@@ -17491,7 +17498,8 @@
             "integration.request.querystring.service": "method.request.querystring.service",
             "integration.request.path.medical_record_id": "method.request.path.medical_record_id",
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.boundariesOnly": "method.request.querystring.boundariesOnly"
+            "integration.request.querystring.boundariesOnly": "method.request.querystring.boundariesOnly",
+            "integration.request.querystring.validOnly": "method.request.querystring.validOnly"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -22458,6 +22466,13 @@
             }
           },
           {
+            "name": "validOnly",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "Authorization",
             "in": "header",
             "schema": {
@@ -22645,7 +22660,8 @@
             "integration.request.querystring.service": "method.request.querystring.service",
             "integration.request.header.Authorization": "method.request.header.Authorization",
             "integration.request.path.encounter_id": "method.request.path.encounter_id",
-            "integration.request.querystring.boundariesOnly": "method.request.querystring.boundariesOnly"
+            "integration.request.querystring.boundariesOnly": "method.request.querystring.boundariesOnly",
+            "integration.request.querystring.validOnly": "method.request.querystring.validOnly"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

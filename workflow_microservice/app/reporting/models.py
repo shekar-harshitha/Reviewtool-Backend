@@ -736,10 +736,7 @@ def get_encounter_ids_without_vr_reports(
             'as': 'encounter_doc'
         }},
         {'$unwind': '$encounter_doc'},
-        {'$match': {
-            'encounter_doc.is_valid': {'$ne': 'no'},
-            'deleted': False,
-        }},
+        {'$match': {'encounter_doc.is_valid': {'$ne': 'no'}}},
         # only keeping encounters which don't have a VR report
         {'$lookup': {
             'from': REPORTING_VR_COLLECTION,

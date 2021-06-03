@@ -9,7 +9,8 @@ from pymongo import ReturnDocument
 
 from app.label_position.constants import ICD_SERVICE
 from app.medical_record.constants import MEDICAL_RECORD_COLLECTION
-from constants import ENCOUNTER_COLLECTION, BATCHES_COLLECTION, LABEL_POSITION_COLLECTION
+from app.workflow.models import workflow_id_from_workflow_collection
+from constants import ENCOUNTER_COLLECTION, LABEL_POSITION_COLLECTION
 from manage import microservice_db as db
 from app.errors import EntityNotFound
 from app.models import MONGO_ID, DAOAbstract
@@ -712,6 +713,8 @@ def get_encounter_ids_without_vr_reports(
     """
     if (batch_id is None and medical_record_id is None) or (batch_id is not None and medical_record_id is not None):
         raise Exception("One and only one of batch_id or medical_record_id arguments should be set when called")
+    # get deleted status id
+    deleted_workflow_id = workflow_id_from_workflow_collection('Deleted')["_id"]
     # create pipeline
     pipeline = []
     # get medical record ids
@@ -752,10 +755,25 @@ def get_encounter_ids_without_vr_reports(
         # projecting to encounters
         {'$project': {
             'encounter_id': '$encounter_doc._id'
-        }}
+        }},
+        # only keeping encounters which have not been deleted
+        {'$lookup': {
+            'from': 'encounterStatus',
+            'localField': 'encounter_id',
+            'foreignField': 'encounter_id',
+            'as': 'status_doc'
+        }},
+        {'$replaceRoot': {
+            'newRoot': {'$mergeObjects': [{'$arrayElemAt': ['$status_doc', 0]}, '$$ROOT']}
+        }},
+        {'$unwind': '$state_history'},
+        {'$sort': {"state_history.time_stamp": -1}},
+        {'$group': {"_id": "$encounter_id", 'state': {"$first": "$state_history.state"}}},
+        {'$match': {'state': {'$ne': deleted_workflow_id}}},
     ])
     encounters_without_vr_reports = db[MEDICAL_RECORD_COLLECTION].aggregate(pipeline)
-    return set([str(ewvr['encounter_id']) for ewvr in encounters_without_vr_reports])
+
+    return set([str(ewvr['_id']) for ewvr in encounters_without_vr_reports])
 
 
 def get_encounter_ids_without_icd_reports(
@@ -773,6 +791,10 @@ def get_encounter_ids_without_icd_reports(
     """
     if (batch_id is None and medical_record_id is None) or (batch_id is not None and medical_record_id is not None):
         raise Exception("One and only one of batch_id or medical_record_id arguments should be set when called")
+
+    # get deleted status id
+    deleted_workflow_id = workflow_id_from_workflow_collection('Deleted')["_id"]
+
     if batch_id is not None:
         batch_id = ObjectId(batch_id)
         medical_record_ids = [
@@ -824,5 +846,18 @@ def get_encounter_ids_without_icd_reports(
     result_generator = db[LABEL_POSITION_COLLECTION].aggregate(pipeline)
     for item in result_generator:
         if item['label_position_count'] != item['reporting_count']:
-            missing_encounters.append(str(item['_id']))
-    return missing_encounters
+            missing_encounters.append(item['_id'])
+
+    # check status is not deleted pipeline
+    pipeline_2 = [
+        {'$match': {
+            'encounter_id': {'$in': missing_encounters}
+        }},
+        {'$unwind': '$state_history'},
+        {'$sort': {"state_history.time_stamp": -1}},
+        {'$group': {"_id": "$encounter_id", 'state': {"$first": "$state_history.state"}}},
+        {'$match': {'state': {'$ne': deleted_workflow_id}}},
+    ]
+    encounters_without_icd_reports = db['encounterStatus'].aggregate(pipeline_2)
+
+    return [str(ewicdr['_id']) for ewicdr in encounters_without_icd_reports]

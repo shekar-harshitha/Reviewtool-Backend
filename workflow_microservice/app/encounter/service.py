@@ -554,6 +554,7 @@ def update_encounter_labels(
     service: str,
     labels: list,
     user_id: str = None,
+    prevent_duplicates: bool = False,
 ) -> str:
     """Update Labels for Encounter.
 
@@ -562,6 +563,7 @@ def update_encounter_labels(
         service: name of service requesting update
         labels: labels to update for Encounter
         user_id: user_id to conditionally generate created_by field from
+        prevent_duplicates: will throw if a new label is added where an existing valid label already exists
 
     Returns:
         List of upserted label ids for encounter
@@ -616,7 +618,8 @@ def update_encounter_labels(
         # if there is a already a label_position with this new label_id
         if new_label_id in current_label_ids:
             current_label = next(filter(lambda c: c.label_id == new_label_id, current_labels))
-            if not (current_label.is_valid == 'no'):
+            # if there is already a valid label position for an existing label, throw if preventing duplicates
+            if (not (current_label.is_valid == 'no')) and prevent_duplicates:
                 ex_msg = f'Label with the id :{new_label_id} already exist in Encounter with the ID:' \
                          f'{encounter_id} for {service} service'
                 encounter_v2_logger.exception(ex_msg)

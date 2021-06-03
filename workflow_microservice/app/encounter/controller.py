@@ -264,7 +264,8 @@ def add_labels_to_encounter(encounter_id) -> Response:
     validated_request = request_schema.load(request.json)
     validated_request['user_id'] = get_jwt_identity()
     updated_encounter_id = update_encounter_labels(
-        encounter_id,
+        encounter_id=encounter_id,
+        prevent_duplicates=True,
         **validated_request
     )
     validated_response = response_schema.dump(updated_encounter_id)

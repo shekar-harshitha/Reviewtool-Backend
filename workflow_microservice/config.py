@@ -45,3 +45,5 @@ class Config:
     KINESIS_STREAM_NAME = os.environ.get("KINESIS_STREAM_NAME")
     KINESIS_API_BASE_URL = KINESIS_API_GATEWAY_BASE_URL + "/streams/"
     EASYOCR_API_KEY = os.environ.get("EASYOCR_INSTANCE_API_KEY")
+    ACTIVATE_LEGACY_RULES = os.environ.get("ACTIVATE_LEGACY_RULES") in "True"
+    ACTIVATE_ICD_MODEL = os.environ.get("ACTIVATE_ICD_MODEL") in "True"

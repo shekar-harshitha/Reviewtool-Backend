@@ -593,9 +593,11 @@ def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
         medical_record_v2_logger.info(
             f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
         # invoke legacy rules to perform icd extraction
-        invoke_microservice_method_using_binding("nlp-icd-extraction", request_object)
+        if Config.ACTIVATE_LEGACY_RULES:
+            invoke_microservice_method_using_binding("nlp-icd-extraction", request_object)
         # invoke icd model to perform icd extraction
-        invoke_microservice_method_using_binding("ml-icd-extraction", request_object)
+        if Config.ACTIVATE_ICD_MODEL:
+            invoke_microservice_method_using_binding("ml-icd-extraction", request_object)
         return True
     else:
         return False

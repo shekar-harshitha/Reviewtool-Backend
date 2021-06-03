@@ -88,6 +88,8 @@ pipeline {
                 sh "echo 'KINESIS_STREAM_NAME=$KINESIS_STREAM_NAME' >> workflow_microservice/.env"
                 sh "echo 'AWS_ENVIRONMENT_BUCKET=$APP_AWS_ENVIRONMENT_BUCKET' >> workflow_microservice/.env"
                 sh "echo 'EASYOCR_INSTANCE_API_KEY=$EASYOCR_INSTANCE_API_KEY' >> workflow_microservice/.env"
+                sh "echo 'ACTIVATE_LEGACY_RULES=$ACTIVATE_LEGACY_RULES' >> workflow_microservice/.env"
+                sh "echo 'ACTIVATE_ICD_MODEL=$ACTIVATE_ICD_MODEL' >> workflow_microservice/.env"
                 sh "cat workflow_microservice/.env"
             }
         }

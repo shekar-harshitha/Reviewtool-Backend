@@ -1,7 +1,7 @@
 from flask import request, Blueprint, Response, make_response
 from flask_api import status
 from marshmallow import ValidationError
-
+import threading
 from app.dapr.schema import BatchTrainingDataRequestSchema
 from app.dapr.utils import invoke_microservice_method_using_binding
 from app.batch.schema import (
@@ -601,8 +601,13 @@ def dapr_upload_batch_training_data():
     try:
         request_schema = BatchTrainingDataRequestSchema()
         validated_request = request_schema.load(request.values)
-        upload_path = upload_batch_training_data(**validated_request)
-        return make_response({'batch_training_data_upload_path': upload_path}, status.HTTP_200_OK)
+        upload_batch_data_thread = threading.Thread(
+            target=upload_batch_training_data,
+            name=f'upload_training_data',
+            kwargs=validated_request
+        )
+        upload_batch_data_thread.start()
+        return make_response({'batch_training_data_upload': 'STARTED'}, status.HTTP_200_OK)
     except (TypeError, ValueError, ValidationError) as e:
         return make_response(str(e)), status.HTTP_400_BAD_REQUEST
     except Exception as e:

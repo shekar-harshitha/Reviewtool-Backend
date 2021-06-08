@@ -628,7 +628,8 @@ def update_encounter_labels(
                 new_label_location = new_label.locations[0]
                 current_label.locations.insert(0, new_label_location)
                 current_label.deleted = False
-                current_label.is_valid = 'yes'
+                if user_id:
+                    current_label.is_valid = 'yes'
                 update_label_position(label_position=current_label)
                 upserted_labels.append(current_label)
         # if new label does not already exist we will add a new one here

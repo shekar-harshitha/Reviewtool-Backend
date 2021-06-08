@@ -1,7 +1,7 @@
 from flask import request, Blueprint, Response, make_response
 from flask_api import status
 from marshmallow import ValidationError
-
+import threading
 from app.dapr.schema import BatchTrainingDataRequestSchema
 from app.dapr.utils import invoke_microservice_method_using_binding
 from app.batch.schema import (
@@ -13,7 +13,7 @@ from app.batch.schema import (
 from app.batch.service import (
     create_batch,
     update_batch_by_batch_id,
-    get_batch_training_data
+    upload_batch_training_data
 )
 from app.batch_status.schema import (
     APIUpdateBatchStatusRequestSchema,
@@ -70,7 +70,6 @@ from app.label.service import get_all_labels_meta_data
 
 from app.icd_model_mapping.schema import ICDLabelRequest, ICDSingleLabelResponse
 from app.icd_model_mapping.service import get_icd_label_meta_data
-from app.utils.general_utils.rest import generator_response
 
 from app.workflow.views import get_workflow_id
 from manage import admin_required
@@ -577,12 +576,12 @@ def dapr_get_encounter_boundaries_by_id_request(encounter_id: str):
 
 @dapr.route("/dapr-get-batch-training-data", methods=["GET"])
 @admin_required
-def dapr_get_batch_training_data():
+def dapr_upload_batch_training_data():
     """
     Get batch training data by batch name or id
     ---
     get:
-        description: Get batch training data by batch name or id
+        description: Upload batch training data by batch name or id
         parameters:
             - name: batch_id
               in: query
@@ -598,12 +597,17 @@ def dapr_get_batch_training_data():
         security:
             - bearerAuth: []
     """
-    print("Dapr request to get batch training data")
+    print("Dapr request to upload batch training data")
     try:
         request_schema = BatchTrainingDataRequestSchema()
         validated_request = request_schema.load(request.values)
-        batch_training_data = get_batch_training_data(**validated_request)
-        return generator_response(batch_training_data)
+        upload_batch_data_thread = threading.Thread(
+            target=upload_batch_training_data,
+            name=f'upload_training_data',
+            kwargs=validated_request
+        )
+        upload_batch_data_thread.start()
+        return make_response({'batch_training_data_upload': 'STARTED'}, status.HTTP_200_OK)
     except (TypeError, ValueError, ValidationError) as e:
         return make_response(str(e)), status.HTTP_400_BAD_REQUEST
     except Exception as e:

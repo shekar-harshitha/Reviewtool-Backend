@@ -29,11 +29,13 @@ from app.models import MONGO_ID
 from app import passthrough
 from apscheduler.schedulers.background import BackgroundScheduler
 
+from app.utils.aws_utils.s3_utils import upload_generator_to_s3
 from app.utils.mongodb_utils.move_data_to_history import move_current_data_to_history
 from app.batch import batch_v2_logger
 from app.workflow.constants import VALID_WORKFLOW_STATUS, VALID_VR_VALIDATION_STATUS, VALID_FINAL_REVIEW_STATUS
 from app.workflow.models import workflow_id_from_workflow_collection
 from app.workflow.views import get_map_of_workflows, get_status_filter_from_status
+from config import Config
 from constants import SUBMITTED_BATCH_RETENTION_DAYS
 
 
@@ -422,6 +424,7 @@ def update_batch_status_for_completed_medical_records():
                 complete_workflow_status_id,
                 str(batch['_id'])
             )
+            upload_batch_training_data(batch_name=batch['batch_name'])
         except Exception as e:
             batch_v2_logger.exception(e)
 
@@ -502,7 +505,7 @@ def get_batches_for_report(report_type: str, status: str = None) -> List[dict]:
     return [asdict(generate_batch(**batch)) for batch in batches]
 
 
-def get_batch_training_data(batch_id: str = None, batch_name: str = None) -> Generator:
+def upload_batch_training_data(batch_id: str = None, batch_name: str = None) -> str:
     """Get batch training data
 
     Args:
@@ -513,4 +516,13 @@ def get_batch_training_data(batch_id: str = None, batch_name: str = None) -> Gen
         Generator
     """
     batch_training_data = get_batch_training_data_dao(batch_id=batch_id, batch_name=batch_name)
-    return batch_training_data
+    # upload to S3
+    if not batch_name:
+        batch_name = get_batch_dao_by_id(batch_id)['batch_name']
+    upload_generator_to_s3(
+        s3_bucket=Config.AWS_ENVIRONMENT_BUCKET,
+        s3_key=f'training_data/{batch_name}.json',
+        gen_obj=batch_training_data,
+        transform_type='ds-data-transform'
+    )
+    return f's3://{Config.AWS_ENVIRONMENT_BUCKET}/training_data/{batch_name}.json'

@@ -1,9 +1,12 @@
 import re
+from sys import getsizeof
+
 from botocore.client import Config as botocore_config
 from flask import jsonify, make_response, Request
 from flask_api import status
 import constants as const
 from app.utils.aws_utils import aws_constants as aws_const
+from app.utils.general_utils.general_utils import generator_to_string
 from logger import BaseLogger
 from config import Config as config
 import boto3
@@ -96,3 +99,57 @@ def get_aws_signed_url(s3_bucket, s3_key, return_url=False):
         return make_response(aws_const.ERROR_SIGNING_URL, status.HTTP_404_NOT_FOUND)
 
 
+def upload_generator_to_s3(s3_bucket, s3_key, gen_obj, transform_type='basic'):
+    try:
+        # create S3 client
+        s3_client = boto3.client(
+            aws_const.FUNCTION_PARAM_S3,
+            config=botocore_config(
+                signature_version=aws_const.FUNCTION_PARAM_SIGV4
+            )
+        )
+        # create multipart upload
+        multipart_upload = s3_client.create_multipart_upload(Bucket=s3_bucket, Key=s3_key)
+        parts_info = {'Parts': []}
+        # exhaust data in generator and upload to S3 in chunks
+        chunk = ''
+        part_number = 1
+        for item in generator_to_string(gen_obj, transform_type):
+            chunk += item
+            if getsizeof(chunk.encode()) > 10*1000000:  # 10 megabytes
+                # uploading chunk
+                logger.info(
+                    f'uploading chunk: Part: {part_number}, Size {round(getsizeof(chunk.encode())/1000000, 2)}MB'
+                )
+                part_info = s3_client.upload_part(
+                    Bucket=s3_bucket,
+                    Key=s3_key,
+                    PartNumber=part_number,
+                    UploadId=multipart_upload['UploadId'],
+                    Body=chunk.encode()
+                )
+                parts_info['Parts'].append({'PartNumber': part_number, 'ETag': part_info['ETag']})
+                chunk = ''
+                part_number += 1
+        # uploading final remaining chunk
+        logger.info(
+            f'uploading final chunk: Part: {part_number}, Size: {round(getsizeof(chunk.encode()) / 1000000, 2)}MB'
+        )
+        part_info = s3_client.upload_part(
+            Bucket=s3_bucket,
+            Key=s3_key,
+            PartNumber=part_number + 1,
+            UploadId=multipart_upload['UploadId'],
+            Body=chunk.encode()
+        )
+        parts_info['Parts'].append({'PartNumber': part_number + 1, 'ETag': part_info['ETag']})
+        # completing multipart upload
+        result = s3_client.complete_multipart_upload(
+            Bucket=s3_bucket,
+            Key=s3_key,
+            UploadId=multipart_upload['UploadId'],
+            MultipartUpload=parts_info
+        )
+    except Exception as e:
+        logger.exception(str(e))
+        raise Exception(e)

@@ -646,7 +646,7 @@ def get_output_report_by_batch_id(batch_id: str) -> List:
     vr_report_entries_for_batch = get_vr_report_entry_by_batch_id(batch._id)
 
     # Many ICD report entry per encounter
-    icd_report_entries_for_batch = get_icd_report_entry_by_batch_id(batch._id)
+    icd_report_entries_for_batch = get_icd_report_entry_by_batch_id(batch._id, raise_exception=False)
 
     # Create list of icd reports by encounter id map
     def reduce_icd_report_by_encounter_id(

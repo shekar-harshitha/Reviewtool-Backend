@@ -600,6 +600,8 @@ def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
             invoke_microservice_method_using_binding("ml-icd-extraction", request_object)
         return True
     else:
+        medical_record_v2_logger.info(
+            f'ICD extraction for MedicalRecord id:{medical_record_id} was skiped due to no encounters found')
         return False
 
 

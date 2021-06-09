@@ -176,6 +176,8 @@ def create_attestation(
                 update_medical_record_status_by_workflow_status(status, entity_id,
                                                                 valid_user_id)
             else:
+                attestation_v2_logger.info(
+                    f'ICD extraction for MedicalRecord id:{entity_id} was skiped due to no encounters found.')
                 update_medical_record_status_by_workflow_status("Complete", entity_id,
                                                                 valid_user_id)
         else:

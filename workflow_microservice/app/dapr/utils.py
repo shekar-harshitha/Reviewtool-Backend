@@ -1,10 +1,24 @@
 import json
 import os
 import requests
-from flask import make_response
+from flask import make_response, request
+from functools import wraps
 from dapr.clients import DaprClient
 from manage import app
 import app.dapr.constants as const
+
+
+# dapr api token decorator
+def dapr_api_token_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if request.headers.get('dapr-api-token') and os.getenv('DAPR_CALLS_API_TOKEN') == request.headers.get(
+                'dapr-api-token'):
+            return fn(*args, **kwargs)
+        else:
+            return make_response(const.FORBIDDEN, 403)
+
+    return wrapper
 
 
 def invoke_microservice_method_using_binding(binding_name: str, request_body: dict):
@@ -17,11 +31,13 @@ def invoke_microservice_method_using_binding(binding_name: str, request_body: di
     dapr_url = "http://localhost:{}/v1.0/bindings/{}".format(dapr_port, binding_name)
     payload = {"data": request_body, "operation": "create"}
     try:
+        print(f"{binding_name} was kicked off with payload: {payload}", flush=True)
         requests.post(dapr_url, json=payload)
         return make_response({"success": True}, 200)
     except Exception as e:
-        print(f"Request to invoke microservice method {binding_name} using binding failed", flush=True)
+        print(f"Request to invoke microservice method {binding_name} using binding failed payload: {payload}", flush=True)
         return make_response({"success": False}, 500)
+
 
 def invoke_nlp_microservice_to_update_icd_extraction_parameters(parameters: dict):
     """

@@ -584,6 +584,7 @@ def create_batch_reports_if_not_present(
     # Note: only creating reports for encounters with completed medical records
     complete_medical_records = completed_medical_records(batch_id=batch_id, medical_record_id=medical_record_id)
     query_call_args = {'batch_id': batch_id} if batch_id is not None else {'medical_record_id': medical_record_id}
+
     # VERIFY there is a VR report entry for each encounter and create one if not present
     encounters_without_vr_reports = get_encounter_ids_without_vr_reports(**query_call_args)
     reporting_v2_logger.info(f'There are {len(encounters_without_vr_reports)} encounters without VR reports')
@@ -592,6 +593,7 @@ def create_batch_reports_if_not_present(
         if encounter_medical_record_id in complete_medical_records:
             reporting_v2_logger.info(f'Creating VR report for encounter {encounter_without_vr_report}')
             create_encounter_patient_report_entry(encounter_id=encounter_without_vr_report)
+
     # VERIFY there is an ICD report entry for each encounter
     encounters_without_icd_reports = get_encounter_ids_without_icd_reports(**query_call_args)
     reporting_v2_logger.info(f'There are {len(encounters_without_icd_reports)} encounters without ICD reports')
@@ -600,6 +602,7 @@ def create_batch_reports_if_not_present(
         if encounter_medical_record_id in complete_medical_records:
             reporting_v2_logger.info(f'Creating ICD reports for encounter {encounter_without_icd_report}')
             create_encounter_report_icd_entry(encounter_id=encounter_without_icd_report)
+
     # VERIFY there are VR reports for medical records without any encounters
     if batch_id:
         medical_records = get_medical_records_without_output_reports(batch_id)
@@ -625,8 +628,13 @@ def create_batch_reports_if_not_present(
                 'file_name': medical_record['file_name'],
                 'page_count': medical_record['total_pages']
             })
+
     # finished creating missing batch reports
-    reporting_v2_logger.info(f"Finished running create batch reports if not present for batch {batch_id}")
+    if batch_id:
+        reporting_v2_logger.info(f"Finished running create batch reports if not present for batch {batch_id}")
+    else:
+        reporting_v2_logger.info(
+            f"Finished running create batch reports if not present for medical record {medical_record_id}")
 
 
 def get_output_report_by_batch_id(batch_id: str) -> List:
@@ -643,10 +651,10 @@ def get_output_report_by_batch_id(batch_id: str) -> List:
     # TODO: update get batch by id to return str id and not Object IDS
 
     # One vr report entry per encounter
-    vr_report_entries_for_batch = get_vr_report_entry_by_batch_id(batch._id)
+    vr_report_entries_for_batch = get_vr_report_entry_by_batch_id(batch._id, raise_exception=False)
 
     # Many ICD report entry per encounter
-    icd_report_entries_for_batch = get_icd_report_entry_by_batch_id(batch._id)
+    icd_report_entries_for_batch = get_icd_report_entry_by_batch_id(batch._id, raise_exception=False)
 
     # Create list of icd reports by encounter id map
     def reduce_icd_report_by_encounter_id(
@@ -793,7 +801,7 @@ def get_vr_report_entry_by_batch_id(
     batch_id: str,
     return_raw: bool = False,
     raise_exception: bool = True
-) -> List[VRReportEntry or dict] or None:
+) -> List[VRReportEntry or dict]:
     """Get Report Entry for given Encounter id.
 
     Args:
@@ -815,7 +823,7 @@ def get_vr_report_entry_by_batch_id(
             raise EntityNotFound(message)
         else:
             reporting_v2_logger.warning(message)
-            return None
+            return []
 
     if return_raw:
         return raw_vr_report_entries
@@ -894,7 +902,7 @@ def get_icd_report_entry_by_batch_id(
     batch_id: str,
     return_raw: bool = False,
     raise_exception: bool = True
-) -> List[ICDReportEntry or dict] or None:
+) -> List[ICDReportEntry or dict]:
     """Get ICD Report Entry for given Batch id.
 
     Args:
@@ -916,7 +924,7 @@ def get_icd_report_entry_by_batch_id(
             raise EntityNotFound(message)
         else:
             reporting_v2_logger.warning(message)
-            return None
+            return []
 
     if return_raw:
         return raw_icd_report_entries
@@ -1346,7 +1354,7 @@ def create_csv_report(
             elif header == "Date of Service":
                 row_entry.append(report.patient_dos)
             elif header == "DOS Page":
-                row_entry.append(report.patient_dos)
+                row_entry.append(report.patient_dos_page)
             elif header == "HCC Found Y/N":
                 row_entry.append(report.hcc_found)
             elif header == "ICD Dx Code":

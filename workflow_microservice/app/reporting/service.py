@@ -1346,7 +1346,7 @@ def create_csv_report(
             elif header == "Date of Service":
                 row_entry.append(report.patient_dos)
             elif header == "DOS Page":
-                row_entry.append(report.patient_dos)
+                row_entry.append(report.patient_dos_page)
             elif header == "HCC Found Y/N":
                 row_entry.append(report.hcc_found)
             elif header == "ICD Dx Code":

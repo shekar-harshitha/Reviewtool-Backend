@@ -42,6 +42,11 @@ spec:
             value: "redis-master"
           - name: REDIS_PORT
             value: "6379"
+          - name: DAPR_CALLS_API_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: dapr-api-token
+                key: token
         livenessProbe:
           httpGet:
             path: /healthz

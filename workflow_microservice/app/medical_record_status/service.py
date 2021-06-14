@@ -204,10 +204,6 @@ def update_medical_record_status_by_id(
             status_to_update_report[valid_work_flow_id]
         )
 
-    # generate output reports for medical record
-    if valid_work_flow_id == complete_id:
-        create_batch_reports_if_not_present(medical_record_id=medical_record._id)
-
     # Remove assignee prior to updating medical record
     if valid_work_flow_id in status_to_remove_assignee:
         updated_state_history_entry.assignee = None
@@ -218,6 +214,10 @@ def update_medical_record_status_by_id(
     )
 
     updated_medical_record_status = update_medical_record_status(medical_record_status)
+
+    # generate output reports for medical record
+    if valid_work_flow_id == complete_id:
+        create_batch_reports_if_not_present(medical_record_id=str(medical_record._id))
     return asdict(updated_medical_record_status)
 
 

@@ -21,9 +21,11 @@ from app.medical_record.constants import MEDICAL_RECORD_COLLECTION
 from app.ocr.constants import PAGES_COLLECTION
 from constants import LABEL_POSITION_COLLECTION, LABEL_COLLECTION, MODEL_MAPPING_COLLECTION
 from manage import microservice_db as db
-from app.batch import batch_v2_logger
-from app.models import DAOAbstract, MONGO_ID, apply_pagination_to_query_cursor
+from logger import BaseLogger
+from app.models import DAOAbstract, MONGO_ID, apply_pagination_to_query_cursor, models_wrapper
 from app.batch.constants import BATCHES_COLLECTION
+
+logger = BaseLogger('Batch Models')
 
 
 @dataclass
@@ -93,6 +95,11 @@ def generate_batch(
     )
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Add Batch',
+    details=['year', 'plan', 'provider', 'customer', 'priority', 'type', 'batch_name']
+)
 def add_batch(
         year: int,
         plan: str,
@@ -119,28 +126,25 @@ def add_batch(
     Returns:
         ObjectId as string (hexadecimal)
     """
-    try:
-        time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
-        batch_dao = generate_batch(
-            year=year,
-            plan=plan,
-            provider=provider,
-            customer=customer,
-            priority=priority,
-            batch_name=batch_name,
-            type=type,
-            time_stamp=time_stamp
-        )
-        raw_batch = batch_dao.as_dao_dic()
-        batch_entry = db[
-            BATCHES_COLLECTION
-        ].insert_one(raw_batch)
-        return str(batch_entry.inserted_id)
-    except Exception as error:
-        batch_v2_logger.exception(error)
-        raise Exception(error)
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
+    batch_dao = generate_batch(
+        year=year,
+        plan=plan,
+        provider=provider,
+        customer=customer,
+        priority=priority,
+        batch_name=batch_name,
+        type=type,
+        time_stamp=time_stamp
+    )
+    raw_batch = batch_dao.as_dao_dic()
+    batch_entry = db[
+        BATCHES_COLLECTION
+    ].insert_one(raw_batch)
+    return str(batch_entry.inserted_id)
 
 
+@models_wrapper(logger=logger, msg='Get All Batches DAO')
 def get_all_batches_daos(pagination: dict = None) -> (Generator, dict):
     """Get BatchDAO from batch collection
 
@@ -151,19 +155,15 @@ def get_all_batches_daos(pagination: dict = None) -> (Generator, dict):
 
     TODO: remove work around once db is cleaned of patient in the batches collection.
     """
-    try:
-        pagination_resp = {}
-        batch_raw = db[BATCHES_COLLECTION].find({})
-        pagination_resp['total_results'] = batch_raw.count()
-        # apply pagination
-        if pagination:
-            batch_raw, pagination_resp = apply_pagination_to_query_cursor(pagination, batch_raw)
-        # TECH DEBT FILTERING OUT UNUSED BATCHES INCORRECT DATA MODELS
-        filtered_raw_batches = filtered_batch_daos(batch_raw)
-        return filtered_raw_batches, pagination_resp
-    except Exception as error:
-        batch_v2_logger.exception(error)
-        raise Exception(error)
+    pagination_resp = {}
+    batch_raw = db[BATCHES_COLLECTION].find({})
+    pagination_resp['total_results'] = batch_raw.count()
+    # apply pagination
+    if pagination:
+        batch_raw, pagination_resp = apply_pagination_to_query_cursor(pagination, batch_raw)
+    # TECH DEBT FILTERING OUT UNUSED BATCHES INCORRECT DATA MODELS
+    filtered_raw_batches = filtered_batch_daos(batch_raw)
+    return filtered_raw_batches, pagination_resp
 
 
 def filtered_batch_daos(raw_batch_daos: list) -> Generator:
@@ -180,7 +180,7 @@ def filtered_batch_daos(raw_batch_daos: list) -> Generator:
         should_continue = False
         for key in keys_to_filter:
             if key in raw_batch:
-                batch_v2_logger.warning(
+                logger.warning(
                     f"Improper Batch was found in the batch collection."
                     f"id: {raw_batch['_id']} contains filtered key {key}"
                 )
@@ -193,6 +193,7 @@ def filtered_batch_daos(raw_batch_daos: list) -> Generator:
         yield raw_batch
 
 
+@models_wrapper(logger=logger, msg='Get Batch By Id', details=['_id'])
 def get_batch_dao_by_id(_id: str) -> dict:
     """Get Batch from batch collection by id
 
@@ -202,18 +203,15 @@ def get_batch_dao_by_id(_id: str) -> dict:
     Returns:
         BatchDAO as dict
     """
-    try:
-        batch_object_id = ObjectId(_id)
-        db_filter = {MONGO_ID: batch_object_id}
-        batch_raw = db[
-            BATCHES_COLLECTION
-        ].find_one(db_filter)
-        return asdict(generate_batch(**batch_raw))
-    except Exception as error:
-        batch_v2_logger.exception(error)
-        raise Exception(error)
+    batch_object_id = ObjectId(_id)
+    db_filter = {MONGO_ID: batch_object_id}
+    batch_raw = db[
+        BATCHES_COLLECTION
+    ].find_one(db_filter)
+    return asdict(generate_batch(**batch_raw))
 
 
+@models_wrapper(logger=logger, msg='Update Batch DAO')
 def update_batch_dao(raw_batch: dict) -> str or None:
     """Update Batch document
 
@@ -223,26 +221,23 @@ def update_batch_dao(raw_batch: dict) -> str or None:
     Returns:
         updated id as a string
     """
-    try:
-        batch_dao = generate_batch(**raw_batch)
-        db_filter = {MONGO_ID: batch_dao.__getattribute__("_id")}
-        raw_encounters = db[
-            BATCHES_COLLECTION
-        ].update_one(
-            db_filter,
-            {
-                "$set": batch_dao.as_dao_dic()
-            }
-        )
-        if raw_encounters.modified_count > 0:
-            return batch_dao.__getattribute__("_id")
+    batch_dao = generate_batch(**raw_batch)
+    db_filter = {MONGO_ID: batch_dao.__getattribute__("_id")}
+    raw_encounters = db[
+        BATCHES_COLLECTION
+    ].update_one(
+        db_filter,
+        {
+            "$set": batch_dao.as_dao_dic()
+        }
+    )
+    if raw_encounters.modified_count > 0:
+        return batch_dao.__getattribute__("_id")
 
-        return None
-    except Exception as error:
-        batch_v2_logger.exception(error)
-        raise Exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Is Valid Batch Id', details=['batch_id'])
 def is_valid_batch_id(batch_id: str, raise_exception: bool = False) -> bool:
     """Validate Batch id.
 
@@ -275,6 +270,7 @@ def is_valid_batch_id(batch_id: str, raise_exception: bool = False) -> bool:
     return False
 
 
+@models_wrapper(logger=logger, msg='Get Batches By Batch Status IDs')
 def get_batches_by_batch_status_ids(workflow_status_ids: list) -> list:
     """Get Batches by Workflow Status id
 
@@ -285,45 +281,42 @@ def get_batches_by_batch_status_ids(workflow_status_ids: list) -> list:
         List of Batches
     """
     from app.batch_status.constants import BATCH_STATUS_COLLECTION
-    try:
-        # get all Batches status with sorted state history.
-        pipeline = [
-            {
-                "$unwind": "$state_history",
-            },
-            {
-                "$sort": {"state_history.time_stamp": -1}
-            },
-            {
-                "$group": {
-                    "_id": "$_id",
-                    "batch_id": {'$first': '$batch_id'},
-                    "state_history": {'$push': {'$ifNull': ['$state_history', None]}}
-                }
-            }
-        ]
-        batch_status = db[BATCH_STATUS_COLLECTION].aggregate(pipeline)
-        filtered_batches = filter_batch_status_not_in_correct_status(
-            batch_status, workflow_status_ids)
 
-        # Get batch ids from filtered batches
-        batch_ids = [ObjectId(raw_batch_status["batch_id"]) for raw_batch_status in
-                     filtered_batches]
-
-        # Search for Batches in Batches collection by Id
-        _filter = {
-            MONGO_ID: {
-                "$in": batch_ids,
+    # get all Batches status with sorted state history.
+    pipeline = [
+        {
+            "$unwind": "$state_history",
+        },
+        {
+            "$sort": {"state_history.time_stamp": -1}
+        },
+        {
+            "$group": {
+                "_id": "$_id",
+                "batch_id": {'$first': '$batch_id'},
+                "state_history": {'$push': {'$ifNull': ['$state_history', None]}}
             }
         }
-        batches = db[BATCHES_COLLECTION].find(_filter)
-        return batches
+    ]
+    batch_status = db[BATCH_STATUS_COLLECTION].aggregate(pipeline)
+    filtered_batches = filter_batch_status_not_in_correct_status(
+        batch_status, workflow_status_ids)
 
-    except Exception as error:
-        batch_v2_logger.exception(error)
-        raise Exception(error)
+    # Get batch ids from filtered batches
+    batch_ids = [ObjectId(raw_batch_status["batch_id"]) for raw_batch_status in
+                 filtered_batches]
+
+    # Search for Batches in Batches collection by Id
+    _filter = {
+        MONGO_ID: {
+            "$in": batch_ids,
+        }
+    }
+    batches = db[BATCHES_COLLECTION].find(_filter)
+    return batches
 
 
+@models_wrapper(logger=logger, msg='Filter Batch Status Not in Correct Status')
 def filter_batch_status_not_in_correct_status(
         raw_batch_status: List[dict],
         workflow_status_ids: List[str]
@@ -348,6 +341,11 @@ def filter_batch_status_not_in_correct_status(
                 yield batch
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Get Batches for Newly Completed Medical Records',
+    details=['completed_workflow_status_id', 'rejected_workflow_status_id']
+)
 def get_batches_for_newly_completed_medical_records(completed_workflow_status_id: str, rejected_workflow_status_id: str) -> str:
     """Get Batches IDs with newly completed Medical Records
 
@@ -417,6 +415,7 @@ def get_batches_for_newly_completed_medical_records(completed_workflow_status_id
     return new_completed_batches
 
 
+@models_wrapper(logger=logger, msg='Get Batch Total Page Count', details=['batch_id'])
 def get_batch_total_page_count(batch_id: str) -> int:
     """Gets total page count across batch
 
@@ -436,6 +435,7 @@ def get_batch_total_page_count(batch_id: str) -> int:
     return next(result, {'count': 0})['count']
 
 
+@models_wrapper(logger=logger, msg='Get Batch Training Data', details=['batch_id', 'batch_name'])
 def get_batch_training_data_dao(
         batch_id: str = None,
         batch_name: str = None
@@ -451,7 +451,7 @@ def get_batch_training_data_dao(
     """
     if bool(batch_id) == bool(batch_name):
         resp = "Must supply one of either batch Id or batch name, but not both"
-        batch_v2_logger.exception(resp)
+        logger.exception(resp)
         raise ValueError(resp)
     if batch_id:
         initial_match = {MONGO_ID: ObjectId(batch_id)}
@@ -629,7 +629,7 @@ def get_batch_training_data_dao(
                         },
                         {
                             'case': {'$and': [{'$eq': ['$service', 'icd']}, {'$ne': ['$icd_label_doc', []]}]},
-                            'then': {'$arrayElemAt': ['$icd_label_doc.label', 0]}
+                            'then': {'$arrayElemAt': ['$icd_label_doc.icd_code', 0]}
                         },
                     ],
                     'default': ""

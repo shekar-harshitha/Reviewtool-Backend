@@ -73,7 +73,8 @@ mock_data = {
             'confidence_score': 0.975,
             'state_id': '60283a03e62e71c3799344c9',
             'assigned_id': None,
-            'time_stamp': datetime.strptime('20210312','%Y%m%d')
+            'time_stamp': datetime.strptime('20210312','%Y%m%d'),
+            'total_pages': 4,
         },
         {
             'medical_record_name': 'iQuarticQualityAssurance_Commercial_Customer_2018_20210401_2121_Edited2.pdf',
@@ -88,7 +89,8 @@ mock_data = {
             'confidence_score': 0.992,
             'state_id': '60283a03e62e71c3799344ab',
             'assigned_id': None,
-            'time_stamp': datetime.strptime('20210312','%Y%m%d')
+            'time_stamp': datetime.strptime('20210312','%Y%m%d'),
+            'total_pages': 4,
         }
     ],
 
@@ -394,6 +396,7 @@ mock_data = {
         "page_count": 5,
         "reason": "no reason...just test",
         "validated": False,
+        "submitted": False,
     },
 
     # sample icd report attached to mock batch and first medical record id and first encounter_id

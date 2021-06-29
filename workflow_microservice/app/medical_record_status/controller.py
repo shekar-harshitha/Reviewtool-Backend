@@ -6,6 +6,8 @@ This module handles the api layer for all batch CRUD methods.
 from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
+from app.controller import controller_wrapper
+from logger import BaseLogger
 import constants as const
 from app.medical_record_status.schema import (
     APIUpdateMedicalRecordStatusRequestSchema,
@@ -19,11 +21,18 @@ from app.medical_record_status.service import (
 )
 from app.medical_record_status.constants import MEDICAL_RECORD_STATUS_V2, STATE_HISTORY
 
+logger = BaseLogger('Medical Record Status Controller')
+
 medical_record_status = Blueprint(MEDICAL_RECORD_STATUS_V2, __name__)
 
 
 @medical_record_status.route("/<workflow_status_id>", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(
+    logger=logger,
+    msg='Update Medical Record Status',
+    details=['workflow_status_id', 'entity_id', 'reason']
+)
 def update_medical_record_status_request(workflow_status_id) -> Response:
     """
     Update Status for Medical Record
@@ -64,6 +73,7 @@ def update_medical_record_status_request(workflow_status_id) -> Response:
 
 @medical_record_status.route("/get-history/<medical_record_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Medical Record State History', details=['medical_record_id'])
 def get_medical_record_state_history(medical_record_id) -> Response:
     """
     Get State History for Medical Record
@@ -96,6 +106,7 @@ def get_medical_record_state_history(medical_record_id) -> Response:
 
 @medical_record_status.route("/get-status-assigned-to-user", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Workflow Status of Records Assigned to User')
 def get_workflow_status_of_records_assigned_to_user_request() -> Response:
     """
     Get all workflow states currently assigned to a user.
@@ -126,6 +137,7 @@ def get_workflow_status_of_records_assigned_to_user_request() -> Response:
 
 @medical_record_status.route("/get-status-in-batch/<batch_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Workflow Status of Records for a Batch', details=['batch_id'])
 def get_workflow_status_of_records_in_a_batch_request(batch_id) -> Response:
     """
     Get all workflow states currently in a batch.
@@ -151,7 +163,7 @@ def get_workflow_status_of_records_in_a_batch_request(batch_id) -> Response:
     """
     response_schema = WorkflowStatesSchema()
 
-    response_list = get_workflow_status_of_records_in_a_batch(batch_id=batch_id)
+    response_list = get_workflow_status_of_records_in_a_batch(batch_id)
     response_envelope = {"workflow_state": response_list}
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

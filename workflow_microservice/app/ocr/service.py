@@ -15,6 +15,10 @@ from app.ocr.models import (
     add_ocr_page,
     get_ocr_page_dao_by_page_number, get_ocr_page_dao_by_medical_record_id,
 )
+from logger import BaseLogger
+from app.service import service_wrapper
+
+logger = BaseLogger('OCR Service')
 
 
 @dataclass
@@ -44,6 +48,7 @@ def generate_ocr_page(
     )
 
 
+@service_wrapper(logger=logger, msg='Create OCR Page', details=['medical_record_id', 'page_number'])
 def create_ocr_page(
     content,
     medical_record_id,
@@ -84,6 +89,7 @@ def create_ocr_page(
     raise Exception(f'unable to find ocr_page_id with id:{ocr_page_id} after creation')
 
 
+@service_wrapper(logger=logger, msg='Get OCR Page By Id', details=['ocr_page_id'])
 def get_ocr_page_by_id(ocr_page_id: str, return_raw: bool = None) -> OCRPage or dict:
     """Get an OCRPage data for give OCRPage id.
 
@@ -106,6 +112,7 @@ def get_ocr_page_by_id(ocr_page_id: str, return_raw: bool = None) -> OCRPage or 
     return ocr_page
 
 
+@service_wrapper(logger=logger, msg='Get OCR Pages for Encounter Id', details=['encounter_id'])
 def get_ocr_pages_for_encounter_id(encounter_id: str):
     """Get all OCRPages for a given Encounter
 
@@ -127,6 +134,7 @@ def get_ocr_pages_for_encounter_id(encounter_id: str):
     return [asdict(ocr_page) for ocr_page in ocr_pages]
 
 
+@service_wrapper(logger=logger, msg='Get OCR Pages For Medical Record Id', details=['medical_record_id'])
 def get_ocr_page_by_medical_record_id(medical_record_id) -> List[dict]:
     """Get OCRPages for a given MedicalRecord
 
@@ -140,6 +148,7 @@ def get_ocr_page_by_medical_record_id(medical_record_id) -> List[dict]:
     return [asdict(generate_ocr_page(**raw_ocr_page)) for raw_ocr_page in raw_ocr_pages]
 
 
+@service_wrapper(logger=logger, msg='Get OCR Page by Page Number', details=['page_number', 'medical_record_id'])
 def get_ocr_page_by_page_number(page_number: int, medical_record_id: str) -> OCRPage:
     """Get an OCRPage data for give OCRPage id.
 
@@ -155,6 +164,7 @@ def get_ocr_page_by_page_number(page_number: int, medical_record_id: str) -> OCR
     return generate_ocr_page(**raw_ocr_page)
 
 
+@service_wrapper(logger=logger, msg='Get OCR Page Number', details=['ocr_page_id'])
 def get_ocr_page_number(ocr_page_id: str) -> int:
     """get ocr page number from OCRPage
 
@@ -170,6 +180,11 @@ def get_ocr_page_number(ocr_page_id: str) -> int:
     return ocr_page.get_page_number()
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Get OCR Pages',
+    details=['start_ocr_page_id', 'end_ocr_page_id', 'medical_record_id']
+)
 def get_ocr_pages(
         start_ocr_page_id: str,
         end_ocr_page_id: str,
@@ -200,6 +215,7 @@ def get_ocr_pages(
     return ocr_pages
 
 
+@service_wrapper(logger=logger, msg='Validate List of Record Content Id')
 def validate_list_of_record_content_id(ocr_page_ids: list = None) -> list:
     """Validates a list of OCR page id
 

@@ -9,12 +9,13 @@ from dataclasses import dataclass, field, asdict
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
 from marshmallow import ValidationError
-
+from logger import BaseLogger
 from manage import microservice_db as db
 import constants as constant
-from app.models import DAOAbstract, MONGO_ID
-from app.icd_model_mapping import icd_label_v2_logger
+from app.models import DAOAbstract, MONGO_ID, models_wrapper
 from app.icd_model_mapping.constants import ICD_CODE, MODEL_MAPPING_COLLECTION, YEAR, DESCRIPTION
+
+logger = BaseLogger('ICD Model Mapping Models')
 
 
 # Domain Schemas
@@ -47,44 +48,35 @@ def generate_icd_label_meta_data(
     )
 
 
+@models_wrapper(logger=logger, msg='Get ICD Label by Id', details=['_id'])
 def get_icd_label_by_id(_id: str) -> dict:
     """Get icd label from icd label collection by label id"""
-    try:
-        icd_label_object_id = ObjectId(_id)
-        db_filter = {MONGO_ID: icd_label_object_id}
-        raw_icd_label = db[
-            MODEL_MAPPING_COLLECTION
-        ].find_one(db_filter)
-        return asdict(generate_icd_label_meta_data(**raw_icd_label))
-    except Exception as error:
-        icd_label_v2_logger.exception(error)
-        raise Exception(error)
+    icd_label_object_id = ObjectId(_id)
+    db_filter = {MONGO_ID: icd_label_object_id}
+    raw_icd_label = db[
+        MODEL_MAPPING_COLLECTION
+    ].find_one(db_filter)
+    return asdict(generate_icd_label_meta_data(**raw_icd_label))
 
 
+@models_wrapper(logger=logger, msg='Get ICD Label by ICD Code', details=['icd_code', 'year'])
 def get_id_for_icd_label_by_icd_code(icd_code: str, year: str) -> dict or None:
     """Get icd label from icd label collection by icd_code and year"""
-    try:
-        db_filter = {ICD_CODE: str(icd_code), YEAR: str(year)}
-        raw_icd_label = db[
-            MODEL_MAPPING_COLLECTION
-        ].find_one(db_filter)
-        if raw_icd_label:
-            return asdict(generate_icd_label_meta_data(**raw_icd_label))
+    db_filter = {ICD_CODE: str(icd_code), YEAR: str(year)}
+    raw_icd_label = db[
+        MODEL_MAPPING_COLLECTION
+    ].find_one(db_filter)
+    if raw_icd_label:
+        return asdict(generate_icd_label_meta_data(**raw_icd_label))
 
-        return None
-    except Exception as error:
-        icd_label_v2_logger.exception(error)
-        raise Exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Get Id for ICD Label by Description', details=['description', 'year'])
 def get_id_for_icd_label_by_description(description: str, year: str) -> dict:
     """Get label from label collection by description and year"""
-    try:
-        db_filter = {DESCRIPTION: description, YEAR: year}
-        raw_icd_label = db[
-            MODEL_MAPPING_COLLECTION
-        ].find_one(db_filter)
-        return asdict(generate_icd_label_meta_data(**raw_icd_label))
-    except Exception as error:
-        icd_label_v2_logger.exception(error)
-        raise Exception(error)
+    db_filter = {DESCRIPTION: description, YEAR: year}
+    raw_icd_label = db[
+        MODEL_MAPPING_COLLECTION
+    ].find_one(db_filter)
+    return asdict(generate_icd_label_meta_data(**raw_icd_label))

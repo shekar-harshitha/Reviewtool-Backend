@@ -7,7 +7,7 @@ import sys
 from dataclasses import dataclass, field, asdict
 from typing import List
 from marshmallow import ValidationError
-
+from logger import BaseLogger
 from app.authentication.models import get_user_v2
 from app.errors import EntityNotFound
 from app.label.service import (
@@ -21,7 +21,6 @@ from app.encounter.constants import (
     PAGE_NUMBER,
     VALUE,
 )
-from app.encounter import encounter_v2_logger
 from app.encounter.models import (
     add_encounter,
     get_encounter_dao_by_id,
@@ -35,8 +34,11 @@ from app.label_position.service import (
 )
 from app.label_position import constants as lp_const
 from app import passthrough
+from app.service import service_wrapper
 from app.utils.general_utils.general_utils import human_name_parser, string_to_date_parser, \
     remove_non_alphabetic_chars_from_string
+
+logger = BaseLogger('Encounter Service')
 
 
 @dataclass
@@ -132,6 +134,7 @@ def conditionally_insert_created_by(label_positions: List[dict] or dict, user_id
     return label_positions
 
 
+@service_wrapper(logger=logger, msg='Create Encounter', details=['medical_record_id', 'confidence_score', 'user_id'])
 def create_encounter(
     medical_record_id: str,
     confidence_score: float,
@@ -191,7 +194,7 @@ def create_encounter(
 
     # raise exception if there is no start of end page lable for new encounter
     if not encounter_end_page_label or not encounter_start_page_label:
-        encounter_v2_logger.exception(
+        logger.exception(
             "start and end labels must be present in vr_recognition_labels"
         )
         raise Exception("start and end labels must be present in vr_recognition_labels")
@@ -222,6 +225,7 @@ def create_encounter(
     raise Exception(f'Encounter was not added.')
 
 
+@service_wrapper(logger=logger, msg='Get VR Metadata', details=['encounter._id', 'medical_record._id'])
 def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dict:
     """get VR Service meta data from Encounter collection with formatted values
 
@@ -279,6 +283,7 @@ def get_vr_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> dic
     return vr_service_data
 
 
+@service_wrapper(logger=logger, msg='Get ICD Metadata', details=['encounter._id', 'medical_record._id'])
 def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> List:
     """Get ICD Service meta data from Encounter
 
@@ -327,11 +332,12 @@ def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> Li
     return icd_service_data
 
 
-def get_label_position_data(encounter_id: str,label_name: str) -> dict or None:
+@service_wrapper(logger=logger, msg='Get Label Position Data', details=['encounter_id', 'label_name'])
+def get_label_position_data(encounter_id: str, label_name: str) -> dict or None:
     """
     Get Label data from encounter and handle exception.
     Args:
-        encounter: Encounter to extract Label data
+        encounter_id: Encounter to extract Label data
         label_name: Label data to extract
         is_icd_code: is this an icd code
     Returns:
@@ -372,11 +378,12 @@ def get_label_position_data(encounter_id: str,label_name: str) -> dict or None:
             lp_const.PAGE_NUMBER: str(location_page) if str(location_page) else lp_const.NOT_FOUND
         }
     except EntityNotFound:
-        encounter_v2_logger.warning(f"Unable to get VR data for label {label_name} on encounter {encounter_id}")
+        logger.warning(f"Unable to get VR data", details={'label_name': label_name, 'encounter_id': encounter_id})
 
     return label_position_data
 
 
+@service_wrapper(logger=logger, msg='Get Encounter By Id', details=['_id'])
 def get_encounter_by_id(
     _id: str,
     return_raw: bool = False,
@@ -412,6 +419,7 @@ def get_encounter_by_id(
     return encounter
 
 
+@service_wrapper(logger=logger, msg='Get Encounters By Medical Record Id', details=['medical_record_id'])
 def get_encounters_by_medical_record_id(
     medical_record_id: str,
     get_status: bool = False,
@@ -513,6 +521,7 @@ def get_encounters_by_medical_record_id(
     return encounters
 
 
+@service_wrapper(logger=logger, msg='Get Encounter Validation', details=['encounter_id', 'is_valid', 'label_id'])
 def update_encounter_validation(
         encounter_id: str,
         is_valid: str,
@@ -549,6 +558,7 @@ def update_encounter_validation(
     return True
 
 
+@service_wrapper(logger=logger, msg='Update Encounter Labels', details=['encounter_id', 'service'])
 def update_encounter_labels(
     encounter_id: str,
     service: str,
@@ -620,10 +630,12 @@ def update_encounter_labels(
             current_label = next(filter(lambda c: c.label_id == new_label_id, current_labels))
             # if there is already a valid label position for an existing label, throw if preventing duplicates
             if (not (current_label.is_valid == 'no')) and prevent_duplicates:
-                ex_msg = f'Label with the id :{new_label_id} already exist in Encounter with the ID:' \
-                         f'{encounter_id} for {service} service'
-                encounter_v2_logger.exception(ex_msg)
-                raise ValidationError(ex_msg)
+                error_msg = 'Label Already Exists for Encounter'
+                logger.error(
+                    error_msg,
+                    details={'label_id': new_label_id, 'encounter_id': encounter_id, 'service': service}
+                )
+                raise ValidationError(error_msg)
             else:
                 new_label_location = new_label.locations[0]
                 current_label.locations.insert(0, new_label_location)
@@ -641,7 +653,7 @@ def update_encounter_labels(
     return encounter_id
 
 
-
+@service_wrapper(logger=logger, msg='Update Encounter', details=['encounter._id'])
 def update_encounter(encounter: Encounter) -> Encounter:
     """Update MedicalRecord
 
@@ -652,11 +664,16 @@ def update_encounter(encounter: Encounter) -> Encounter:
     encounter_id = update_encounter_dao(raw_encounter)
 
     if not encounter_id:
-        encounter_v2_logger.info(f"no changes made to Encounter with id {raw_encounter['_id']}")
+        logger.info(f"No changes made to Encounter with id {raw_encounter['_id']}")
 
     return get_encounter_by_id(raw_encounter['_id'])
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Validate Encounter Labels',
+    details=['medical_record_id', 'is_icd_labels', 'encounter_boundaries']
+)
 def validate_encounter_label(
     labels: list,
     medical_record_id: str,
@@ -711,9 +728,7 @@ def validate_encounter_label(
         if label_id not in label_ids_found:
             label_ids_found.add(label_id)
         else:
-            encounter_v2_logger.error(
-                f'This label already exist {label_id},'
-                f'please add the location to the existing label position.')
+            logger.warning(f'Label {label_id} Already Exists; Add the location to the existing label position.')
             continue
 
         # validate Label Location
@@ -725,8 +740,12 @@ def validate_encounter_label(
                 else None
             )
             if not is_page_linked_to_medical_record(valid_page_id, medical_record_id):
-                msg = f'page:{valid_page_id} does not belong to MedicalRecord: {medical_record_id}'
-                encounter_v2_logger.exception(msg)
+                msg = 'OCR Page Does not Belong to a Medical Record'
+                logger.error(
+                    msg,
+                    details={'page_id': valid_page_id, 'medical_record_id': medical_record_id},
+                    exc_info=False
+                )
                 raise ValidationError(msg)
 
         validate_schema = generate_label(
@@ -756,6 +775,7 @@ def validate_encounter_label(
     return validated_labels, encounter_start_page_label, encounter_end_page_label
 
 
+@service_wrapper(logger=logger, msg='Get Label Data By Encounter Id', details=['encounter_id', 'label_id'])
 def get_label_data_by_encounter_id(
     encounter_id,
     label_id,
@@ -773,6 +793,11 @@ def get_label_data_by_encounter_id(
     return asdict(map_label_position_to_label(vr_label))
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Delete ICD Label on Encounter',
+    details=['encounter_id', 'label_id', 'user_id', 'reason', 'comment']
+)
 def delete_icd_label_on_encounter(
     encounter_id,
     label_id,
@@ -853,6 +878,11 @@ def delete_icd_label_location_on_encounter(
     update_label_position(label_to_delete)
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update ICD Label on Encounter',
+    details=['encounter_id', 'current_label_id', 'user_id']
+)
 def update_icd_label_on_encounter(
     encounter_id: str,
     current_label_id: str,
@@ -897,6 +927,9 @@ def update_icd_label_on_encounter(
     # update encounter with soft deleted label
     label_position_to_delete.deleted = True
     update_label_position(label_position_to_delete)
+
+    label = conditionally_insert_created_by(label, user_id)
+
     # create new label for this encounter
     new_label_position = generate_label_position(
         **label,
@@ -905,10 +938,14 @@ def update_icd_label_on_encounter(
         boundary=None,
         service=lp_const.ICD_SERVICE
     )
-    new_label_position = conditionally_insert_created_by(new_label_position, user_id)
     add_label_position(new_label_position)
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Add ICD Label on Encounter',
+    details=['encounter_id', 'user_id']
+)
 def add_icd_label_on_encounter(
     encounter_id: str,
     user_id: str,
@@ -930,6 +967,9 @@ def add_icd_label_on_encounter(
     encounter = get_encounter_by_id(encounter_id)
 
     is_valid_user_id(user_id, raise_exception=True)
+
+    label = conditionally_insert_created_by(label, user_id)
+
     new_label_position = generate_label_position(
         **label,
         medical_record_id=encounter.medical_record_id,
@@ -937,7 +977,6 @@ def add_icd_label_on_encounter(
         boundary=None,
         service=lp_const.ICD_SERVICE
     )
-    new_label_position = conditionally_insert_created_by(new_label_position, user_id)
 
     # create add icd attestation
     add_icd_label_attestation(

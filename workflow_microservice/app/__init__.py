@@ -5,7 +5,7 @@ Initialize logger for the app module.
 """
 from logger import BaseLogger
 
-v2_logger = BaseLogger("Workflow - V2")
+v2_logger = BaseLogger("Workflow")
 
 def passthrough(*args):
     if len(args) == 1:

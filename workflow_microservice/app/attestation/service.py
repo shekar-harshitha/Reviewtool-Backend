@@ -5,8 +5,8 @@ This module contains the business logic for Attestation
 """
 from datetime import datetime, timezone
 
-from app.attestation import attestation_v2_logger
-
+from app.service import service_wrapper
+from logger import BaseLogger
 from dataclasses import dataclass, asdict, field
 from typing import List
 
@@ -38,6 +38,8 @@ from app.medical_record.service import (
 from constants import MONGO_ID
 from app.reporting.service import delete_medical_record_report_entries
 from app.workflow.constants import WorkflowLabels
+
+logger = BaseLogger('Attestation Service')
 
 
 @dataclass
@@ -89,6 +91,12 @@ def generate_attestation(
     )
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update Medical Record Status by Workflow Status',
+    details=['status', 'entity_id', 'valid_user_id'],
+    throw=False
+)
 def update_medical_record_status_by_workflow_status(status: str, entity_id: str, valid_user_id):
     '''Update medical record status by workflow status'''
     from app.workflow.models import workflow_id_from_workflow_collection
@@ -99,17 +107,18 @@ def update_medical_record_status_by_workflow_status(status: str, entity_id: str,
         entity_id,
         valid_user_id
     )
-
     # update medical record state id
-    try:
-        update_medical_record_by_id(
-            medical_record_id=entity_id,
-            state_id=workflow_status_id,
-        )
-    except:
-        attestation_v2_logger.info("Unable to update medical record {} state id {}".format(entity_id, workflow_status_id))
+    update_medical_record_by_id(
+        medical_record_id=entity_id,
+        state_id=workflow_status_id,
+    )
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Create Attestation',
+    details=['user_id', 'entity_id', 'attestation_type', 'phase']
+)
 def create_attestation(
     user_id: str,
     entity_id: str,
@@ -135,8 +144,6 @@ def create_attestation(
 
     for attestation_type of `final-review`
 
-        TODO: TBD
-
     Args:
         user_id: user creating the attestation.
         entity_id: The id of the object we are creating attestation for.
@@ -146,7 +153,6 @@ def create_attestation(
     Returns:
         raw attestation
     """
-
     valid_user_id = (
         user_id
         if is_valid_user_id(user_id, raise_exception=True)
@@ -176,7 +182,7 @@ def create_attestation(
                 update_medical_record_status_by_workflow_status(status, entity_id,
                                                                 valid_user_id)
             else:
-                attestation_v2_logger.info(
+                logger.info(
                     f'ICD extraction for MedicalRecord id:{entity_id} was skiped due to no encounters found.')
                 update_medical_record_status_by_workflow_status("Complete", entity_id,
                                                                 valid_user_id)
@@ -186,6 +192,11 @@ def create_attestation(
     return attestation_ids
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Create Visit Recognition Validation Attestation',
+    details=['user_id', 'entity_id', 'phase']
+)
 def create_visit_recognition_validation_attestation(
     user_id: str,
     entity_id: str,
@@ -298,6 +309,7 @@ def create_visit_recognition_validation_attestation(
     return attestations_ids, encounters_for_medical_record
 
 
+@service_wrapper(logger=logger, msg='Create Final Review Attestation', details=['user_id', 'entity_id', 'phase'])
 def create_final_review_attestation(
     user_id: str,
     entity_id: str,
@@ -379,6 +391,7 @@ def create_final_review_attestation(
     return attestations_ids
 
 
+@service_wrapper(logger=logger, msg='Get Attestation By Id', details=['_id'])
 def get_attestation_by_id(_id: str, return_raw: bool = False) -> Attestation or dict:
     """Get Attestation by id
 
@@ -400,6 +413,11 @@ def get_attestation_by_id(_id: str, return_raw: bool = False) -> Attestation or 
     return attestation
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Create Soft Reject Attestion',
+    details=['user_id', 'entity_id', 'phase', 'comment', 'reason']
+)
 def create_soft_reject_attestation(
     user_id: str,
     entity_id: str,
@@ -422,6 +440,7 @@ def create_soft_reject_attestation(
     from app.comments.service import save_comment
     from app.medical_record_status.service import update_medical_record_status_by_id
     from app.workflow.models import workflow_id_from_workflow_collection
+
     medical_record_id = entity_id
 
     # validate user_id
@@ -477,6 +496,11 @@ def create_soft_reject_attestation(
     return attestation_id
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Create OCR Failure Attestation',
+    details=['medical_record_id', 'attestation_type', 'phase', 'user_id']
+)
 def create_ocr_failure_attestation(
         medical_record_id: str,
         attestation_type: str,
@@ -520,6 +544,11 @@ def create_ocr_failure_attestation(
     return attestation_id
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Get Attestation by Entity Id',
+    details=['entity_id', 'attestation_type', 'phase']
+)
 def get_attestation_by_entity_id(
     entity_id: str,
     attestation_type: str,
@@ -565,6 +594,11 @@ def get_attestation_by_entity_id(
     return attestation
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Delete ICD Label Attestation',
+    details=['entity_id', 'user_id', 'label', 'reason', 'comment', 'attestation_type']
+)
 def delete_icd_label_attestation(
     entity_id: str,
     user_id: str,
@@ -617,6 +651,11 @@ def delete_icd_label_attestation(
         return attestation
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update ICD Label Attestation',
+    details=['entity_id', 'user_id', 'label']
+)
 def update_icd_label_attestation(
     entity_id: str,
     user_id: str,
@@ -660,6 +699,11 @@ def update_icd_label_attestation(
         return attestation
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Add ICD Label Attestation',
+    details=['entity_id', 'user_id', 'label']
+)
 def add_icd_label_attestation(
     entity_id: str,
     user_id: str,
@@ -703,6 +747,11 @@ def add_icd_label_attestation(
         return attestation
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Create Validate Reject Report Attestation',
+    details=['medical_record_id', 'user_id']
+)
 def create_validate_reject_report_attestation(medical_record_id: str, user_id: str) -> str:
     """
     Create a Reject Attestation for the user validating the Reject Report.
@@ -725,6 +774,11 @@ def create_validate_reject_report_attestation(medical_record_id: str, user_id: s
     return attestation_id
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Create Reinstate Medical Record Attestation',
+    details=['medical_record_id', 'user_id', 'comment', 'assigned_to_id']
+)
 def create_reinstate_medical_record_attestation(
         medical_record_id: str,
         user_id: str,

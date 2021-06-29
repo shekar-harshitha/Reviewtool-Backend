@@ -7,7 +7,8 @@ from dataclasses import dataclass, asdict, field
 from datetime import datetime, timezone
 from typing import List, TypeVar, Type
 
-from app.encounter_status import encounter_status_v2_logger
+from app.service import service_wrapper
+from logger import BaseLogger
 from app.errors import EntityNotFound
 from app.encounter_status.models import (
     get_encounter_status_doa_by_encounter_id,
@@ -15,6 +16,8 @@ from app.encounter_status.models import (
 )
 
 T = TypeVar('T')
+
+logger = BaseLogger('Encounter Status Service')
 
 
 @dataclass
@@ -112,6 +115,11 @@ def generate_encounter_status(
     )
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update Encounter Status by Medical Record Id',
+    details=['workflow_id', 'medical_record_id']
+)
 def update_encounter_status_by_medical_record_id(
     workflow_id: str,
     medical_record_id: str,
@@ -136,6 +144,7 @@ def update_encounter_status_by_medical_record_id(
         )
 
 
+@service_wrapper(logger=logger, msg='Add or Update Encounter Status', details=['workflow_id', 'entity_id', 'service'])
 def add_or_update_encounter_status(
     workflow_id: str,
     entity_id: str,
@@ -199,6 +208,7 @@ def add_or_update_encounter_status(
     return asdict(encounter_status)
 
 
+@service_wrapper(logger=logger, msg='Get Encounter Status by Id', details=['_id'])
 def get_encounter_status_by_id(
     _id: str,
     return_raw: bool = False,
@@ -225,6 +235,7 @@ def get_encounter_status_by_id(
     return generate_encounter_status(**raw_encounter_status)
 
 
+@service_wrapper(logger=logger, msg='Get Encounter Status by Encounter Id', details=['encounter_id'])
 def get_encounter_status_by_encounter_id(
     encounter_id: str,
     return_raw: bool = False,
@@ -255,6 +266,11 @@ def get_encounter_status_by_encounter_id(
     return generate_encounter_status(**raw_encounter_status)
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update Encounter Status by Encounter',
+    details=['encounter_status.encounter_id', 'encounter_status._id']
+)
 def update_encounter_status(
     encounter_status: EncounterStatus
 ) -> EncounterStatus:
@@ -273,7 +289,7 @@ def update_encounter_status(
     )
 
     if not encounter_status_id:
-        encounter_status_v2_logger.info(
+        logger.info(
             f"Encounter with Id:{encounter_status._id} was not updated!"
         )
         raise EntityNotFound(f"Encounter with Id:{encounter_status._id} was not updated!")
@@ -281,6 +297,7 @@ def update_encounter_status(
     return get_encounter_status_by_id(encounter_status._id)
 
 
+@service_wrapper(logger=logger, msg='Create Encounter Status', details=['encounter_id'])
 def create_encounter_status(
     encounter_id: str,
     state_history: EncounterStateHistory,

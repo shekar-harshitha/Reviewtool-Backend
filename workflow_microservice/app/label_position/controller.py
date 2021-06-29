@@ -4,10 +4,11 @@
 This module handles the api layer for all batch status CRUD methods.
 """
 from dataclasses import asdict
-
 from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required
 
+from app.controller import controller_wrapper
+from logger import BaseLogger
 import constants as const
 from app.label_position import constants as lp_const
 from app.label_position.schema import (
@@ -22,9 +23,12 @@ from app.label_position.constants import LABEL_POSITION, LABEL_POSITIONS
 
 label_position = Blueprint(LABEL_POSITION, __name__)
 
+logger = BaseLogger('Label Position Controller')
+
 
 @label_position.route("/encounter-labels/<encounter_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Label Positions for Encounter', details=['encounter_id', 'service'])
 def get_labels_positions_for_encounter(encounter_id) -> Response:
     """
     Get label positions for an encounter
@@ -80,6 +84,11 @@ def get_labels_positions_for_encounter(encounter_id) -> Response:
 
 @label_position.route("/medical-record-labels/<medical_record_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(
+    logger=logger,
+    msg='Get Label Positions for Medical Record',
+    details=['medical_record_id', 'service']
+)
 def get_labels_positions_for_medical_record(medical_record_id) -> Response:
     """
     Get label positions for an encounter
@@ -123,6 +132,7 @@ def get_labels_positions_for_medical_record(medical_record_id) -> Response:
 
 @label_position.route("/encounter-annotations/<encounter_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Annotations for Encounter', details=['encounter_id', 'service'])
 def get_annotations_for_encounter(encounter_id) -> Response:
     """
     Get annotations for an encounter
@@ -171,6 +181,7 @@ def get_annotations_for_encounter(encounter_id) -> Response:
 
 @label_position.route("/medical-record-annotations/<medical_record_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Annotations for Medical Record', details=['medical_record_id', 'service'])
 def get_annotations_for_medical_record(medical_record_id) -> Response:
     """
     Get annotations for an medical_record_id
@@ -225,6 +236,11 @@ def get_annotations_for_medical_record(medical_record_id) -> Response:
 
 @label_position.route("/view-next-label-location/<encounter_id>/<label_id>", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(
+    logger=logger,
+    msg='View Next Label Location for Label Position',
+    details=['encounter_id', 'label_id']
+)
 def viewing_next_label_location(encounter_id, label_id) -> Response:
     """
     Views next valid label location, deleting 'top' label location
@@ -270,6 +286,7 @@ def viewing_next_label_location(encounter_id, label_id) -> Response:
     methods=[const.PUT]
 )
 @jwt_required
+@controller_wrapper(logger=logger, msg='Deleting All Label Locations', details=['encounter_id', 'label_id'])
 def deleting_all_label_locations(encounter_id, label_id) -> Response:
     """
     Delete all label locations for a label

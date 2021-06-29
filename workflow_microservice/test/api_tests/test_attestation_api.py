@@ -53,7 +53,6 @@ class TestAttestationApi(unittest.TestCase):
         self.assertEqual(resp_attestation['userId'],str(attestation['user_id']))
 
 
-    @unittest.skip('NEED TO FIX')
     def test_get_attestation_by_entity(self):
         """
         Arrange:

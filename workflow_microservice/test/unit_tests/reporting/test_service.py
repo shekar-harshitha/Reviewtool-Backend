@@ -39,7 +39,7 @@ class TestReportingService(unittest.TestCase):
 
     def test_create_batch_reports_if_not_present_medical_record_id(self):
         # arrange
-        medical_record_id = '606b944bead39097a5255d0f'
+        medical_record_id = '606223147814a951e46620c7'
         # act
         create_batch_reports_if_not_present(medical_record_id=medical_record_id)
 

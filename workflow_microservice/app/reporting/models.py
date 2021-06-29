@@ -6,15 +6,14 @@ This module perform data CRUD base operations for the reporting collection.
 from dataclasses import dataclass, field, asdict
 from bson import ObjectId
 from pymongo import ReturnDocument
-
+from logger import BaseLogger
 from app.label_position.constants import ICD_SERVICE
 from app.medical_record.constants import MEDICAL_RECORD_COLLECTION
 from app.workflow.models import workflow_id_from_workflow_collection
 from constants import ENCOUNTER_COLLECTION, LABEL_POSITION_COLLECTION
 from manage import microservice_db as db
 from app.errors import EntityNotFound
-from app.models import MONGO_ID, DAOAbstract
-from app.reporting import reporting_v2_logger
+from app.models import MONGO_ID, DAOAbstract, models_wrapper
 from app.reporting.constants import (
     ENCOUNTER_ID,
     REPORTING_VR_COLLECTION,
@@ -23,6 +22,7 @@ from app.reporting.constants import (
     MEDICAL_RECORD_ID, BATCH_ID, REPORTING_REJECT_COLLECTION, IDS
 )
 
+logger = BaseLogger('Reporting Models')
 
 @dataclass
 class VRReportEntryDAO(DAOAbstract):
@@ -135,6 +135,7 @@ def generate_reject_report_dao(
     )
 
 
+@models_wrapper(logger=logger, msg='Save VR Report Entry', details=['encounter_id', 'status'])
 def save_vr_report_entry_dao(
     encounter_id: str,
     status: str,
@@ -150,17 +151,14 @@ def save_vr_report_entry_dao(
     Returns:
         entry id
     """
-    try:
-        report_entry = generate_vr_report_entry_dao(
-            encounter_id=encounter_id, status=status, **kwargs
-        )
-        raw_report_entry = db[REPORTING_VR_COLLECTION].insert_one(report_entry.as_dao_dic())
-        return str(raw_report_entry.inserted_id)
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    report_entry = generate_vr_report_entry_dao(
+        encounter_id=encounter_id, status=status, **kwargs
+    )
+    raw_report_entry = db[REPORTING_VR_COLLECTION].insert_one(report_entry.as_dao_dic())
+    return str(raw_report_entry.inserted_id)
 
 
+@models_wrapper(logger=logger, msg='Save ICD Report Entry', details=['encounter_id', 'status', 'icd_code'])
 def save_icd_report_entry_dao(
     encounter_id: str,
     status: str,
@@ -178,25 +176,22 @@ def save_icd_report_entry_dao(
     Returns:
         entry id
     """
-    try:
-        _filter = {ENCOUNTER_ID: ObjectId(encounter_id), ICD_CODE: icd_code}
-        report_entry = generate_icd_report_entry_dao(
-            encounter_id=encounter_id, icd_code=icd_code, status=status, **kwargs
-        )
-        raw_report_entry = db[
-            REPORTING_ICD_COLLECTION
-        ].find_one_and_update(
-            _filter,
-            {"$set": report_entry.as_dao_dic()},
-            upsert=True,
-            return_document=ReturnDocument.AFTER
-        )
-        return asdict(generate_icd_report_entry_dao(**raw_report_entry))
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    _filter = {ENCOUNTER_ID: ObjectId(encounter_id), ICD_CODE: icd_code}
+    report_entry = generate_icd_report_entry_dao(
+        encounter_id=encounter_id, icd_code=icd_code, status=status, **kwargs
+    )
+    raw_report_entry = db[
+        REPORTING_ICD_COLLECTION
+    ].find_one_and_update(
+        _filter,
+        {"$set": report_entry.as_dao_dic()},
+        upsert=True,
+        return_document=ReturnDocument.AFTER
+    )
+    return asdict(generate_icd_report_entry_dao(**raw_report_entry))
 
 
+@models_wrapper(logger=logger, msg='Get VR Report Entry', details=['vr_entry_report_id'])
 def get_vr_report_entry_dao_by_id(
     vr_entry_report_id: str,
 ) -> dict:
@@ -208,19 +203,16 @@ def get_vr_report_entry_dao_by_id(
     Returns:
         Report Row
     """
-    try:
-        vr_entry_object_id = ObjectId(vr_entry_report_id)
-        _filter = {MONGO_ID: vr_entry_object_id}
-        raw_report_entry = db[
-            REPORTING_VR_COLLECTION
-        ].find_one(_filter)
+    vr_entry_object_id = ObjectId(vr_entry_report_id)
+    _filter = {MONGO_ID: vr_entry_object_id}
+    raw_report_entry = db[
+        REPORTING_VR_COLLECTION
+    ].find_one(_filter)
 
-        return raw_report_entry
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return raw_report_entry
 
 
+@models_wrapper(logger=logger, msg='Get VR Report Entry by Medical Record Id', details=['medical_record_id'])
 def get_vr_report_entry_dao_by_medical_record_id(
     medical_record_id: str,
 ) -> dict:
@@ -232,19 +224,16 @@ def get_vr_report_entry_dao_by_medical_record_id(
     Returns:
         Report Row
     """
-    try:
-        medical_record_object_id = ObjectId(medical_record_id)
-        _filter = {MEDICAL_RECORD_ID: medical_record_object_id}
-        raw_report_entry = db[
-            REPORTING_VR_COLLECTION
-        ].find(_filter)
+    medical_record_object_id = ObjectId(medical_record_id)
+    _filter = {MEDICAL_RECORD_ID: medical_record_object_id}
+    raw_report_entry = db[
+        REPORTING_VR_COLLECTION
+    ].find(_filter)
 
-        return raw_report_entry
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return raw_report_entry
 
 
+@models_wrapper(logger=logger, msg='Get ICD Report Entry by Batch Id', details=['batch_id'])
 def get_icd_report_entry_dao_by_batch_id(
     batch_id: str,
 ) -> dict:
@@ -256,19 +245,16 @@ def get_icd_report_entry_dao_by_batch_id(
     Returns:
         Report Row
     """
-    try:
-        batch_object_id = ObjectId(batch_id)
-        _filter = {BATCH_ID: batch_object_id}
-        raw_report_entry = db[
-            REPORTING_ICD_COLLECTION
-        ].find(_filter)
+    batch_object_id = ObjectId(batch_id)
+    _filter = {BATCH_ID: batch_object_id}
+    raw_report_entry = db[
+        REPORTING_ICD_COLLECTION
+    ].find(_filter)
 
-        return raw_report_entry
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return raw_report_entry
 
 
+@models_wrapper(logger=logger, msg='Get ICD Report Entry by Medical Record Id', details=['medical_record_id'])
 def get_icd_report_entry_dao_by_medical_record_id(
     medical_record_id: str,
 ) -> dict:
@@ -280,19 +266,16 @@ def get_icd_report_entry_dao_by_medical_record_id(
     Returns:
         Report Row
     """
-    try:
-        medical_record_object_id = ObjectId(medical_record_id)
-        _filter = {MEDICAL_RECORD_ID: medical_record_object_id}
-        raw_report_entry = db[
-            REPORTING_ICD_COLLECTION
-        ].find(_filter)
+    medical_record_object_id = ObjectId(medical_record_id)
+    _filter = {MEDICAL_RECORD_ID: medical_record_object_id}
+    raw_report_entry = db[
+        REPORTING_ICD_COLLECTION
+    ].find(_filter)
 
-        return raw_report_entry
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return raw_report_entry
 
 
+@models_wrapper(logger=logger, msg='Get VR Report Entry by Batch Id', details=['batch_id'])
 def get_vr_report_entry_dao_by_batch_id(
     batch_id: str,
 ) -> list:
@@ -304,19 +287,46 @@ def get_vr_report_entry_dao_by_batch_id(
     Returns:
 
     """
-    try:
-        batch_object_id = ObjectId(batch_id)
-        _filter = {BATCH_ID: batch_object_id}
-        raw_report_entries = db[
-            REPORTING_VR_COLLECTION
-        ].find(_filter)
+    batch_object_id = ObjectId(batch_id)
 
-        return raw_report_entries
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    # get complete status id
+    complete_workflow_id = workflow_id_from_workflow_collection('Complete')["_id"]
+
+    # get complete medical record ids
+    pipeline = [
+        {'$match': {
+            "batch_id": batch_object_id,
+        }},
+        {'$lookup': {
+            'from': "patientRecordStatus",
+            'localField': MONGO_ID,
+            'foreignField': 'medical_record_id',
+            'as': 'history'
+        }},
+        {'$replaceRoot': {
+            'newRoot': {'$mergeObjects': [{'$arrayElemAt': ['$history', 0]}, '$$ROOT']}
+        }},
+        {'$unwind': '$state_history'},
+        {'$sort': {"state_history.time_stamp": -1}},
+        {'$group': {"_id": "$medical_record_id", 'state': {"$first": "$state_history.state"}}},
+        {'$match': {'state': {'$eq': complete_workflow_id}}},
+    ]
+
+    complete_medical_record = db['patients'].aggregate(pipeline)
+    complete_medical_record_ids = [record[MONGO_ID] for record in complete_medical_record]
+
+    _filter = {
+        BATCH_ID: batch_object_id,
+        MEDICAL_RECORD_ID: {"$in": complete_medical_record_ids}
+    }
+    raw_report_entries = db[
+        REPORTING_VR_COLLECTION
+    ].find(_filter)
+
+    return raw_report_entries
 
 
+@models_wrapper(logger=logger, msg='Get VR Report Entry by Encounter Id', details=['encounter_id'])
 def get_vr_report_entry_dao_by_encounter_id(
     encounter_id: str,
 ) -> dict:
@@ -328,19 +338,16 @@ def get_vr_report_entry_dao_by_encounter_id(
     Returns:
         Report Row
     """
-    try:
-        encounter_object_id = ObjectId(encounter_id)
-        _filter = {ENCOUNTER_ID: encounter_object_id}
-        raw_report_entry = db[
-            REPORTING_VR_COLLECTION
-        ].find_one(_filter)
+    encounter_object_id = ObjectId(encounter_id)
+    _filter = {ENCOUNTER_ID: encounter_object_id}
+    raw_report_entry = db[
+        REPORTING_VR_COLLECTION
+    ].find_one(_filter)
 
-        return raw_report_entry
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return raw_report_entry
 
 
+@models_wrapper(logger=logger, msg='Get VR Report Entry by Encounter Id and ICD Code', details=['encounter_id'])
 def get_vr_report_entry_dao_by_encounter_id_and_icd_code(
     encounter_id: str,
 ) -> dict:
@@ -352,19 +359,16 @@ def get_vr_report_entry_dao_by_encounter_id_and_icd_code(
     Returns:
         Report Row
     """
-    try:
-        encounter_object_id = ObjectId(encounter_id)
-        _filter = {ENCOUNTER_ID: encounter_object_id}
-        raw_report_entry = db[
-            REPORTING_VR_COLLECTION
-        ].find_one(_filter)
+    encounter_object_id = ObjectId(encounter_id)
+    _filter = {ENCOUNTER_ID: encounter_object_id}
+    raw_report_entry = db[
+        REPORTING_VR_COLLECTION
+    ].find_one(_filter)
 
-        return raw_report_entry
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return raw_report_entry
 
 
+@models_wrapper(logger=logger, msg='Get ICD Report Entry by Encounter Id', details=['encounter_id'])
 def get_icd_report_entry_dao_by_encounter_id(
     encounter_id: str,
 ) -> dict:
@@ -376,19 +380,20 @@ def get_icd_report_entry_dao_by_encounter_id(
     Returns:
         Report Row
     """
-    try:
-        encounter_object_id = ObjectId(encounter_id)
-        _filter = {ENCOUNTER_ID: encounter_object_id}
-        raw_report_entry = db[
-            REPORTING_ICD_COLLECTION
-        ].find(_filter)
+    encounter_object_id = ObjectId(encounter_id)
+    _filter = {ENCOUNTER_ID: encounter_object_id}
+    raw_report_entry = db[
+        REPORTING_ICD_COLLECTION
+    ].find(_filter)
 
-        return raw_report_entry
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return raw_report_entry
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Get ICD Report Entry by Encounter Id and ICD Code',
+    details=['encounter_id', 'icd_code']
+)
 def get_icd_report_entry_dao_by_encounter_id_and_icd_code(
     encounter_id: str,
     icd_code: str,
@@ -402,19 +407,16 @@ def get_icd_report_entry_dao_by_encounter_id_and_icd_code(
     Returns:
         Report Row
     """
-    try:
-        encounter_object_id = ObjectId(encounter_id)
-        _filter = {ENCOUNTER_ID: encounter_object_id, ICD_CODE: icd_code}
-        raw_report_entry = db[
-            REPORTING_ICD_COLLECTION
-        ].find_one(_filter)
+    encounter_object_id = ObjectId(encounter_id)
+    _filter = {ENCOUNTER_ID: encounter_object_id, ICD_CODE: icd_code}
+    raw_report_entry = db[
+        REPORTING_ICD_COLLECTION
+    ].find_one(_filter)
 
-        return raw_report_entry
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return raw_report_entry
 
 
+@models_wrapper(logger=logger, msg='Update VR Report Entry')
 def update_vr_report_entry_dao(
     raw_entry: dict
 ) -> str or None:
@@ -426,27 +428,24 @@ def update_vr_report_entry_dao(
     Returns:
         ReportEntry id
     """
-    try:
-        report_entry = generate_vr_report_entry_dao(**raw_entry)
-        db_filter = {MONGO_ID: report_entry._id}
-        raw_encounters = db[
-            REPORTING_VR_COLLECTION
-        ].update_one(
-            db_filter,
-            {
-                "$set": report_entry.as_dao_dic()
-            },
+    report_entry = generate_vr_report_entry_dao(**raw_entry)
+    db_filter = {MONGO_ID: report_entry._id}
+    raw_encounters = db[
+        REPORTING_VR_COLLECTION
+    ].update_one(
+        db_filter,
+        {
+            "$set": report_entry.as_dao_dic()
+        },
 
-        )
-        if raw_encounters.matched_count > 0:
-            return str(raw_entry["_id"])
+    )
+    if raw_encounters.matched_count > 0:
+        return str(raw_entry["_id"])
 
-        return None
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Update ICD Report Entry')
 def update_icd_report_entry_dao(
     raw_entry: dict
 ) -> str or None:
@@ -458,51 +457,42 @@ def update_icd_report_entry_dao(
     Returns:
         ReportEntry id
     """
-    try:
-        # set Object ids
-        report_entry = generate_icd_report_entry_dao(**raw_entry)
-        db_filter = {MONGO_ID: report_entry._id}
-        raw_encounters = db[
-            REPORTING_ICD_COLLECTION
-        ].update_one(
-            db_filter,
-            {
-                "$set": report_entry.as_dao_dic()
-            }
-        )
-        if raw_encounters.matched_count > 0:
-            return str(raw_entry["_id"])
+    # set Object ids
+    report_entry = generate_icd_report_entry_dao(**raw_entry)
+    db_filter = {MONGO_ID: report_entry._id}
+    raw_encounters = db[
+        REPORTING_ICD_COLLECTION
+    ].update_one(
+        db_filter,
+        {
+            "$set": report_entry.as_dao_dic()
+        }
+    )
+    if raw_encounters.matched_count > 0:
+        return str(raw_entry["_id"])
 
-        return None
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Delete VR Report Entry by Encounter Id', details=['encounter_id'])
 def delete_vr_report_entry_for_encounter_id(encounter_id: str) -> int:
     """Delete Documents for encounter id on both VR collection"""
-    try:
-        # set Object ids
-        db_filter = {ENCOUNTER_ID: ObjectId(encounter_id)}
-        deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
-        return deleted.deleted_count
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    # set Object ids
+    db_filter = {ENCOUNTER_ID: ObjectId(encounter_id)}
+    deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
+    return deleted.deleted_count
 
 
+@models_wrapper(logger=logger, msg='Delete ICD Report Entry by Encounter Id', details=['encounter_id'])
 def delete_icd_report_entry_for_encounter_id(encounter_id: str) -> int:
     """Delete Documents for encounter id on bothICD collection"""
-    try:
-        # set Object ids
-        db_filter = {ENCOUNTER_ID: ObjectId(encounter_id)}
-        deleted = db[REPORTING_ICD_COLLECTION].delete_many(db_filter)
-        return deleted.deleted_count
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    # set Object ids
+    db_filter = {ENCOUNTER_ID: ObjectId(encounter_id)}
+    deleted = db[REPORTING_ICD_COLLECTION].delete_many(db_filter)
+    return deleted.deleted_count
 
 
+@models_wrapper(logger=logger, msg='Delete Report Entries by Encounter Id', details=['encounter_id'])
 def delete_report_entries_daos_for_encounter_id(
     encounter_id: str
 ) -> int:
@@ -512,30 +502,25 @@ def delete_report_entries_daos_for_encounter_id(
     return vr_reports_deleted + icd_reports_deleted
 
 
+@models_wrapper(logger=logger, msg='Delete VR Report Entry by Medical Record Id', details=['medical_record_id'])
 def delete_vr_report_entry_for_medical_record_id(medical_record_id: str) -> int:
     """Delete Documents for MedicalRecord id on both VR collection"""
-    try:
-        # set Object ids
-        db_filter = {MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
-        deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
-        return deleted.deleted_count
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    # set Object ids
+    db_filter = {MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
+    deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
+    return deleted.deleted_count
 
 
+@models_wrapper(logger=logger, msg='Delete ICD Report Entry by Medical Record Id', details=['medical_record_id'])
 def delete_icd_report_entry_for_medical_record_id(medical_record_id: str) -> int:
     """Delete Documents for MedicalRecord id on both VR collection"""
-    try:
-        # set Object ids
-        db_filter = {MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
-        deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
-        return deleted.deleted_count
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    # set Object ids
+    db_filter = {MEDICAL_RECORD_ID: ObjectId(medical_record_id)}
+    deleted = db[REPORTING_VR_COLLECTION].delete_many(db_filter)
+    return deleted.deleted_count
 
 
+@models_wrapper(logger=logger, msg='Delete Report Entries by Medical Record Id', details=['medical_record_id'])
 def delete_report_entries_daos_for_medical_record_id(
     medical_record_id: str
 ) -> int:
@@ -545,35 +530,33 @@ def delete_report_entries_daos_for_medical_record_id(
     return vr_reports_deleted + icd_reports_deleted
 
 
+@models_wrapper(logger=logger, msg='Upsert Reject Entries', details=['batch_id', 'medical_record_id'])
 def upsert_reject_entry_dao(
     batch_id: str,
     medical_record_id: str,
     **kwargs
 ) -> dict:
     """upsert Reject Report for Rejected Medical Record"""
-    try:
-        reject_report = generate_reject_report_dao(
-            batch_id=batch_id,
-            medical_record_id=medical_record_id,
-            **kwargs
-        )
-        raw_report_entry = db[
-            REPORTING_REJECT_COLLECTION
-        ].find_one_and_update(
-            {
-                BATCH_ID: ObjectId(batch_id),
-                MEDICAL_RECORD_ID: ObjectId(medical_record_id)
-            },
-            {"$set": reject_report.as_dao_dic()},
-            upsert=True,
-            return_document=ReturnDocument.AFTER
-        )
-        return asdict(generate_reject_report_dao(**raw_report_entry))
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    reject_report = generate_reject_report_dao(
+        batch_id=batch_id,
+        medical_record_id=medical_record_id,
+        **kwargs
+    )
+    raw_report_entry = db[
+        REPORTING_REJECT_COLLECTION
+    ].find_one_and_update(
+        {
+            BATCH_ID: ObjectId(batch_id),
+            MEDICAL_RECORD_ID: ObjectId(medical_record_id)
+        },
+        {"$set": reject_report.as_dao_dic()},
+        upsert=True,
+        return_document=ReturnDocument.AFTER
+    )
+    return asdict(generate_reject_report_dao(**raw_report_entry))
 
 
+@models_wrapper(logger=logger, msg='Get Reject Report Entries by Batch Id', details=['batch_id'])
 def get_reject_report_entries_by_batch_id(
     batch_id: str
 ) -> list:
@@ -584,20 +567,17 @@ def get_reject_report_entries_by_batch_id(
 
         Returns:
             list of Reject Report Entries
-        """
-    try:
-        batch_object_id = ObjectId(batch_id)
-        _filter = {BATCH_ID: batch_object_id}
-        raw_report_entry = db[
-            REPORTING_REJECT_COLLECTION
-        ].find(_filter)
+    """
+    batch_object_id = ObjectId(batch_id)
+    _filter = {BATCH_ID: batch_object_id}
+    raw_report_entry = db[
+        REPORTING_REJECT_COLLECTION
+    ].find(_filter)
 
-        return raw_report_entry
-    except Exception as error:
-        reporting_v2_logger.exception(error)
-        raise Exception(error)
+    return raw_report_entry
 
 
+@models_wrapper(logger=logger, msg='Get Reject Report')
 def get_reject_report(
         **kwargs
 ) -> list:
@@ -629,6 +609,7 @@ def get_reject_report(
     raise EntityNotFound(f"RejectReport with values {_filter} do not exist.")
 
 
+@models_wrapper(logger=logger, msg='Upsert Reject Report')
 def upsert_reject_report(
         **kwargs
 ) -> dict:
@@ -664,6 +645,7 @@ def upsert_reject_report(
     raise EntityNotFound(f"RejectReport with values {_filter} do not exist.")
 
 
+@models_wrapper(logger=logger, msg='Delete Reject Report')
 def delete_reject_report(
         **kwargs
 ) -> bool:
@@ -698,6 +680,7 @@ def delete_reject_report(
     raise EntityNotFound(f"RejectReport with values {_filter} do not exist.")
 
 
+@models_wrapper(logger=logger, msg='Get Encounters without VR Reports', details=['batch_id', 'medical_record_id'])
 def get_encounter_ids_without_vr_reports(
         batch_id: str = None,
         medical_record_id: str = None,
@@ -776,6 +759,7 @@ def get_encounter_ids_without_vr_reports(
     return set([str(ewvr['_id']) for ewvr in encounters_without_vr_reports])
 
 
+@models_wrapper(logger=logger, msg='Get Encounters without ICD Reports', details=['batch_id', 'medical_record_id'])
 def get_encounter_ids_without_icd_reports(
         batch_id: str = None,
         medical_record_id: str = None,
@@ -861,3 +845,38 @@ def get_encounter_ids_without_icd_reports(
     encounters_without_icd_reports = db['encounterStatus'].aggregate(pipeline_2)
 
     return [str(ewicdr['_id']) for ewicdr in encounters_without_icd_reports]
+
+
+@models_wrapper(logger=logger, msg='Get Unique MR Count on VR Report by Batch', details=['batch_id'])
+def get_unique_mr_count_on_vr_report_by_batch_id_dao(batch_id: str) -> int:
+    """
+    Get unique Medical Record count on batch id.
+
+    Args:
+        batch_id: Batch Id
+
+    Returns:
+        Medical Record count on report
+    """
+    # get complete status id
+    complete_workflow_id = workflow_id_from_workflow_collection('Complete')["_id"]
+
+    batch_object_id = ObjectId(batch_id)
+    _filter = {BATCH_ID: batch_object_id}
+    raw_report_entries = db[
+        REPORTING_VR_COLLECTION
+    ].distinct("medical_record_id", _filter)
+
+    # check medical record status is complete
+    pipeline_2 = [
+        {'$match': {
+            'medical_record_id': {'$in': raw_report_entries}
+        }},
+        {'$unwind': '$state_history'},
+        {'$sort': {"state_history.time_stamp": -1}},
+        {'$group': {"_id": "$medical_record_id", 'state': {"$first": "$state_history.state"}}},
+        {'$match': {'state': {'$eq': complete_workflow_id}}},
+    ]
+    complete_medical_record_ids = db['patientRecordStatus'].aggregate(pipeline_2)
+
+    return len(list(complete_medical_record_ids))

@@ -10,15 +10,16 @@ from datetime import datetime, timezone
 from functools import reduce
 from typing import List
 from bson.objectid import ObjectId
-
+from logger import BaseLogger
 from app.medical_record.constants import MEDICAL_RECORD_COLLECTION
 from manage import microservice_db as db
-from app.models import MONGO_ID, DAOAbstract
-from app.medical_record_status import medical_record_status_v2_logger
+from app.models import MONGO_ID, DAOAbstract, models_wrapper
 from app.medical_record_status.constants import (
     MEDICAL_RECORD_STATUS_COLLECTION,
     MEDICAL_RECORD_ID,
 )
+
+logger = BaseLogger('Medical Record Status Models')
 
 
 @dataclass
@@ -88,6 +89,7 @@ def generate_medical_record_status_dao(
     )
 
 
+@models_wrapper(logger=logger, msg='Add Medical Record Status', details=['medical_record_id'])
 def add_medical_record_status(
         medical_record_id: str,
         state_history: list,
@@ -101,19 +103,16 @@ def add_medical_record_status(
     Returns:
         MedicalRecordStatusDAO id
     """
-    try:
-        medical_record_dao = generate_medical_record_status_dao(
-            medical_record_id=medical_record_id,
-            state_history=state_history,
-        )
-        raw_batch = medical_record_dao.as_dao_dic()
-        batch_entry = db[MEDICAL_RECORD_STATUS_COLLECTION].insert_one(raw_batch)
-        return str(batch_entry.inserted_id)
-    except Exception as error:
-        medical_record_status_v2_logger.exception(error)
-        raise Exception(error)
+    medical_record_dao = generate_medical_record_status_dao(
+        medical_record_id=medical_record_id,
+        state_history=state_history,
+    )
+    raw_batch = medical_record_dao.as_dao_dic()
+    batch_entry = db[MEDICAL_RECORD_STATUS_COLLECTION].insert_one(raw_batch)
+    return str(batch_entry.inserted_id)
 
 
+@models_wrapper(logger=logger, msg='Get Medical Record Status by Id', details=['_id'], throw=False)
 def get_medical_record_status_doa_by_id(_id: str) -> dict:
     """Get MedicalRecordStatusDAO from the patientRecordStatus collection by id.
 
@@ -123,17 +122,15 @@ def get_medical_record_status_doa_by_id(_id: str) -> dict:
     Returns:
         MedicalRecord as dict
     """
-    try:
-        medical_record_status_object_id = ObjectId(_id)
-        _filter = {MONGO_ID: medical_record_status_object_id}
-        medical_record_status_raw = db[
-            MEDICAL_RECORD_STATUS_COLLECTION
-        ].find_one(_filter)
-        return asdict(generate_medical_record_status_dao(**medical_record_status_raw))
-    except Exception as error:
-        medical_record_status_v2_logger.exception(error)
+    medical_record_status_object_id = ObjectId(_id)
+    _filter = {MONGO_ID: medical_record_status_object_id}
+    medical_record_status_raw = db[
+        MEDICAL_RECORD_STATUS_COLLECTION
+    ].find_one(_filter)
+    return asdict(generate_medical_record_status_dao(**medical_record_status_raw))
 
 
+@models_wrapper(logger=logger, msg='Update Medical Record', details=['_id'])
 def update_medical_record_dao(medical_record_status_dao_raw: dict) -> str or None:
     """Update MedicalRecordStatusDAO document in the patientRecordStatus collection
 
@@ -143,26 +140,28 @@ def update_medical_record_dao(medical_record_status_dao_raw: dict) -> str or Non
     Returns:
         updated MedicalRecordStatus id
     """
-    try:
-        medical_record_status_dao = generate_medical_record_status_dao(
-            **medical_record_status_dao_raw
-        )
-        db_filter = {MONGO_ID: medical_record_status_dao.__getattribute__(MONGO_ID)}
-        raw_encounters = db[MEDICAL_RECORD_STATUS_COLLECTION].update_one(
-            db_filter,
-            {
-                "$set": medical_record_status_dao.as_dao_dic()
-            }
-        )
-        if raw_encounters.modified_count > 0:
-            return medical_record_status_dao.__getattribute__(MONGO_ID)
+    medical_record_status_dao = generate_medical_record_status_dao(
+        **medical_record_status_dao_raw
+    )
+    db_filter = {MONGO_ID: medical_record_status_dao.__getattribute__(MONGO_ID)}
+    raw_encounters = db[MEDICAL_RECORD_STATUS_COLLECTION].update_one(
+        db_filter,
+        {
+            "$set": medical_record_status_dao.as_dao_dic()
+        }
+    )
+    if raw_encounters.modified_count > 0:
+        return medical_record_status_dao.__getattribute__(MONGO_ID)
 
-        return None
-    except Exception as error:
-        medical_record_status_v2_logger.exception(error)
-        raise Exception(error)
+    return None
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Get Medical Record Status by Medical Record Id',
+    details=['medical_record_id'],
+    throw=False
+)
 def get_medical_record_status_doa_by_medical_record_id(
         medical_record_id: str
 ) -> dict or None:
@@ -174,23 +173,21 @@ def get_medical_record_status_doa_by_medical_record_id(
     Returns:
         MedicalRecordStatusDAO as dict
     """
-    try:
-        medical_record_status_object_id = ObjectId(medical_record_id)
-        _filter = {MEDICAL_RECORD_ID: medical_record_status_object_id}
-        raw_medical_record_status = db[
-            MEDICAL_RECORD_STATUS_COLLECTION
-        ].find_one(_filter)
+    medical_record_status_object_id = ObjectId(medical_record_id)
+    _filter = {MEDICAL_RECORD_ID: medical_record_status_object_id}
+    raw_medical_record_status = db[
+        MEDICAL_RECORD_STATUS_COLLECTION
+    ].find_one(_filter)
 
-        if raw_medical_record_status is not None:
-            return asdict(
-                generate_medical_record_status_dao(**raw_medical_record_status)
-            )
+    if raw_medical_record_status is not None:
+        return asdict(
+            generate_medical_record_status_dao(**raw_medical_record_status)
+        )
 
-        return None
-    except Exception as error:
-        medical_record_status_v2_logger.exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Get State History of Medical Record', details=['medical_record_id'])
 def get_state_history_of_medical_record_dao(
         medical_record_id: str
 ) -> list or None:
@@ -202,45 +199,43 @@ def get_state_history_of_medical_record_dao(
     Returns:
         MedicalRecordStatusDAO as dict
     """
-    try:
-        medical_record_status_object_id = ObjectId(medical_record_id)
-        pipeline = [
-            {'$match': {MEDICAL_RECORD_ID: medical_record_status_object_id}},
-            {'$unwind': '$state_history'},
-            {'$project': {
-                'assignee': '$state_history.assignee',
-                'time_stamp': '$state_history.time_stamp',
-                'state': '$state_history.state',
-            }},
-            {'$lookup': {
-                'from': 'users',
-                'localField': 'assignee',
-                'foreignField': MONGO_ID,
-                'as': 'users'
-            }},
-            {'$unwind': {
-                'path': '$users',
-                'preserveNullAndEmptyArrays': True,
-            }},
-            {'$lookup': {
-                'from': 'workflows',
-                'localField': 'state',
-                'foreignField': MONGO_ID,
-                'as': 'workflows'
-            }},
-            {'$unwind': '$workflows'},
-            {'$project': {
-                'assignee': '$users.username',
-                'time_stamp': '$time_stamp',
-                'state': '$workflows.label',
-            }},
-        ]
-        histories = db[MEDICAL_RECORD_STATUS_COLLECTION].aggregate(pipeline=pipeline)
-        return list(histories)
-    except Exception as error:
-        medical_record_status_v2_logger.exception(error)
+    medical_record_status_object_id = ObjectId(medical_record_id)
+    pipeline = [
+        {'$match': {MEDICAL_RECORD_ID: medical_record_status_object_id}},
+        {'$unwind': '$state_history'},
+        {'$project': {
+            'assignee': '$state_history.assignee',
+            'time_stamp': '$state_history.time_stamp',
+            'state': '$state_history.state',
+        }},
+        {'$lookup': {
+            'from': 'users',
+            'localField': 'assignee',
+            'foreignField': MONGO_ID,
+            'as': 'users'
+        }},
+        {'$unwind': {
+            'path': '$users',
+            'preserveNullAndEmptyArrays': True,
+        }},
+        {'$lookup': {
+            'from': 'workflows',
+            'localField': 'state',
+            'foreignField': MONGO_ID,
+            'as': 'workflows'
+        }},
+        {'$unwind': '$workflows'},
+        {'$project': {
+            'assignee': '$users.username',
+            'time_stamp': '$time_stamp',
+            'state': '$workflows.label',
+        }},
+    ]
+    histories = db[MEDICAL_RECORD_STATUS_COLLECTION].aggregate(pipeline=pipeline)
+    return list(histories)
 
 
+@models_wrapper(logger=logger, msg='Get Current Medical Record Status', details=['raw_medical_record_status._id'])
 def get_current_medical_status(raw_medical_record_status: dict) -> dict:
     """Get the most recent StateHistory object from a MedicalRecordStatusDAO.
 
@@ -284,6 +279,7 @@ def get_current_medical_status(raw_medical_record_status: dict) -> dict:
     return asdict(current_state_history)
 
 
+@models_wrapper(logger=logger, msg='Update Medical Record Status', details=['raw_medical_record_status._id'])
 def update_medical_record_status_dao(raw_medical_record_status: dict) -> str or None:
     """Get the most recent StateHistory object from a MedicalRecordStatusDAO.
 
@@ -293,27 +289,24 @@ def update_medical_record_status_dao(raw_medical_record_status: dict) -> str or 
     Returns:
         MedicalRecordStatusDAO as dict
     """
-    try:
-        medical_record_status_dao = generate_medical_record_status_dao(**raw_medical_record_status)
-        db_filter = {MONGO_ID: medical_record_status_dao._id}
-        raw_encounters = db[
-            MEDICAL_RECORD_STATUS_COLLECTION
-        ].update_one(
-            db_filter,
-            {
-                "$set": medical_record_status_dao.as_dao_dic()
-            }
-        )
-        if raw_encounters.modified_count > 0:
-            return medical_record_status_dao._id
+    medical_record_status_dao = generate_medical_record_status_dao(**raw_medical_record_status)
+    db_filter = {MONGO_ID: medical_record_status_dao._id}
+    raw_encounters = db[
+        MEDICAL_RECORD_STATUS_COLLECTION
+    ].update_one(
+        db_filter,
+        {
+            "$set": medical_record_status_dao.as_dao_dic()
+        }
+    )
+    if raw_encounters.modified_count > 0:
+        return medical_record_status_dao._id
 
-        medical_record_status_v2_logger.warning(f"{raw_encounters}")
-        return None
-    except Exception as error:
-        medical_record_status_v2_logger.exception(error)
-        raise Exception
+    logger.warning(f"{raw_encounters}")
+    return None
 
 
+@models_wrapper(logger=logger, msg='Get Workflow Status of Records assigned to User', details=['user_id'])
 def get_workflow_status_of_records_assigned_to_user_dao(
         user_id: str,
 ) -> list:
@@ -336,6 +329,7 @@ def get_workflow_status_of_records_assigned_to_user_dao(
     return [str(status[MONGO_ID]) for status in workflow_status_count]
 
 
+@models_wrapper(logger=logger, msg='Get Workflow Status of Records in a Batch', details=['batch_id'])
 def get_workflow_status_of_records_in_a_batch_dao(
         batch_id: str,
 ) -> list:

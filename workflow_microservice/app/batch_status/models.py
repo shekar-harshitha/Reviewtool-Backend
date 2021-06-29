@@ -10,14 +10,15 @@ from datetime import datetime, timezone
 from functools import reduce
 from typing import List
 from bson.objectid import ObjectId
-
+from logger import BaseLogger
 from manage import microservice_db as db
-from app.models import MONGO_ID, DAOAbstract
-from app.batch_status import batch_status_v2_logger
+from app.models import MONGO_ID, DAOAbstract, models_wrapper
 from app.batch_status.constants import (
     BATCH_STATUS_COLLECTION,
     BATCH_ID,
 )
+
+logger = BaseLogger('Batch Status Models')
 
 
 @dataclass
@@ -84,6 +85,7 @@ def generate_batch_status_dao(
     )
 
 
+@models_wrapper(logger=logger, msg='Get Current Batch Status')
 def get_current_batch_status(raw_batch_status: dict) -> dict:
     """Get the most recent BatchStateHistory object from a BatchStatusDAO.
 
@@ -132,6 +134,7 @@ def get_current_batch_status(raw_batch_status: dict) -> dict:
     return batch_status_dao
 
 
+@models_wrapper(logger=logger, msg='Get Batch Status By Id', details=['_id'], throw=False)
 def get_batch_status_doa_by_id(_id: str) -> dict or None:
     """Get BatchStatusDAO from the batchStatus collection by id.
 
@@ -141,20 +144,18 @@ def get_batch_status_doa_by_id(_id: str) -> dict or None:
     Returns:
         BatchStatusDAO as dict
     """
-    try:
-        batch_status_object_id = ObjectId(_id)
-        _filter = {MONGO_ID: batch_status_object_id}
-        raw_batch_status = db[
-            BATCH_STATUS_COLLECTION
-        ].find_one(_filter)
-        if raw_batch_status:
-            return asdict(generate_batch_status_dao(**raw_batch_status))
+    batch_status_object_id = ObjectId(_id)
+    _filter = {MONGO_ID: batch_status_object_id}
+    raw_batch_status = db[
+        BATCH_STATUS_COLLECTION
+    ].find_one(_filter)
+    if raw_batch_status:
+        return asdict(generate_batch_status_dao(**raw_batch_status))
 
-        return None
-    except Exception as error:
-        batch_status_v2_logger.exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Get Batch Status By Batch Id', details=['batch_id'], throw=False)
 def get_batch_status_doa_by_batch_id(
     batch_id: str
 ) -> dict or None:
@@ -166,21 +167,19 @@ def get_batch_status_doa_by_batch_id(
     Returns:
         BatchStatusDAO as dict
     """
-    try:
-        batch_status_object_id = ObjectId(batch_id)
-        _filter = {BATCH_ID: batch_status_object_id}
-        raw_batch_status = db[
-            BATCH_STATUS_COLLECTION
-        ].find_one(_filter)
+    batch_status_object_id = ObjectId(batch_id)
+    _filter = {BATCH_ID: batch_status_object_id}
+    raw_batch_status = db[
+        BATCH_STATUS_COLLECTION
+    ].find_one(_filter)
 
-        if raw_batch_status:
-            return get_current_batch_status(raw_batch_status)
+    if raw_batch_status:
+        return get_current_batch_status(raw_batch_status)
 
-        return None
-    except Exception as error:
-        batch_status_v2_logger.exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Get Batch Statuses By Workflow Id', details=['workflow_id'], throw=False)
 def get_batch_statuses_dao_by_workflow_id(
     workflow_id: str or ObjectId
 ) -> list or None:
@@ -192,17 +191,15 @@ def get_batch_statuses_dao_by_workflow_id(
     Returns:
         list
     """
-    try:
-        workflow_id = ObjectId(workflow_id)
-        _filter = {'state_history.0.state': workflow_id}
-        raw_batch_status = db[
-            BATCH_STATUS_COLLECTION
-        ].find(_filter)
-        return list(raw_batch_status)
-    except Exception as error:
-        batch_status_v2_logger.exception(error)
+    workflow_id = ObjectId(workflow_id)
+    _filter = {'state_history.0.state': workflow_id}
+    raw_batch_status = db[
+        BATCH_STATUS_COLLECTION
+    ].find(_filter)
+    return list(raw_batch_status)
 
 
+@models_wrapper(logger=logger, msg='Update Batch Status', details=['_id', 'batch_id'])
 def update_batch_status_dao(
     _id: str,
     batch_id: str,
@@ -219,31 +216,28 @@ def update_batch_status_dao(
     Returns:
         BatchStatusDAO as dict
     """
-    try:
-        batch_dao = generate_batch_status_dao(
-            _id=_id,
-            batch_id=batch_id,
-            state_history=state_history
-        )
-        db_filter = {MONGO_ID: ObjectId(_id)}
-        raw_batch_status = db[
-            BATCH_STATUS_COLLECTION
-        ].update_one(
-            db_filter,
-            {
-                "$set": batch_dao.as_dao_dic()
-            }
-        )
-        if raw_batch_status.modified_count > 0:
-            return batch_dao.__getattribute__(MONGO_ID)
+    batch_dao = generate_batch_status_dao(
+        _id=_id,
+        batch_id=batch_id,
+        state_history=state_history
+    )
+    db_filter = {MONGO_ID: ObjectId(_id)}
+    raw_batch_status = db[
+        BATCH_STATUS_COLLECTION
+    ].update_one(
+        db_filter,
+        {
+            "$set": batch_dao.as_dao_dic()
+        }
+    )
+    if raw_batch_status.modified_count > 0:
+        return batch_dao.__getattribute__(MONGO_ID)
 
-        batch_status_v2_logger.warning(f"{raw_batch_status}")
-        return None
-    except Exception as error:
-        batch_status_v2_logger.exception(error)
-        raise Exception
+    logger.warning(f"Batch Status not Updated:\n{raw_batch_status}")
+    return None
 
 
+@models_wrapper(logger=logger, msg='Add Batch Status', details=['batch_status.batch_id'])
 def add_batch_status(
     batch_status: dict,
 ) -> str:
@@ -255,13 +249,9 @@ def add_batch_status(
     Returns:
         BatchStatusDAO id
     """
-    try:
-        batch_status = generate_batch_status_dao(
-            **batch_status
-        )
-        raw_batch = batch_status.as_dao_dic()
-        raw_batch = db[BATCH_STATUS_COLLECTION].insert_one(raw_batch)
-        return str(raw_batch.inserted_id)
-    except Exception as error:
-        batch_status_v2_logger.exception(error)
-        raise Exception(error)
+    batch_status = generate_batch_status_dao(
+        **batch_status
+    )
+    raw_batch = batch_status.as_dao_dic()
+    raw_batch = db[BATCH_STATUS_COLLECTION].insert_one(raw_batch)
+    return str(raw_batch.inserted_id)

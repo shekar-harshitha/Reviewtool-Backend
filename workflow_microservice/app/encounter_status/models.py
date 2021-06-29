@@ -11,13 +11,16 @@ from functools import reduce
 from typing import List
 from bson.objectid import ObjectId
 
+from app.models import models_wrapper
+from logger import BaseLogger
 from manage import microservice_db as db
 from app.models import MONGO_ID, DAOAbstract
-from app.encounter_status import encounter_status_v2_logger
 from app.encounter_status.constants import (
     ENCOUNTER_STATUS_COLLECTION,
     ENCOUNTER_ID,
 )
+
+logger = BaseLogger('Encounter Status Models')
 
 
 @dataclass
@@ -84,6 +87,7 @@ def generate_encounter_status_dao(
     )
 
 
+@models_wrapper(logger=logger, msg='Get Current Encounter Status', details=['raw_encounter_status.encounter_id'])
 def get_current_encounter_status(raw_encounter_status: dict) -> dict:
     """Get the most recent StateHistory object from a EncounterStatusDAO.
 
@@ -133,6 +137,7 @@ def get_current_encounter_status(raw_encounter_status: dict) -> dict:
     return encounter_status_dao
 
 
+@models_wrapper(logger=logger, msg='Get Encounter Status by Id', details=['_id'], throw=False)
 def get_encounter_status_doa_by_id(_id: str) -> dict or None:
     """Get EncounterStatusDAO from the encounterStatus collection by id.
 
@@ -142,20 +147,18 @@ def get_encounter_status_doa_by_id(_id: str) -> dict or None:
     Returns:
         EncounterStatusDAO as dict
     """
-    try:
-        encounter_status_object_id = ObjectId(_id)
-        _filter = {MONGO_ID: encounter_status_object_id}
-        raw_encounter_status = db[
-            ENCOUNTER_STATUS_COLLECTION
-        ].find_one(_filter)
-        if raw_encounter_status:
-            return asdict(generate_encounter_status_dao(**raw_encounter_status))
+    encounter_status_object_id = ObjectId(_id)
+    _filter = {MONGO_ID: encounter_status_object_id}
+    raw_encounter_status = db[
+        ENCOUNTER_STATUS_COLLECTION
+    ].find_one(_filter)
+    if raw_encounter_status:
+        return asdict(generate_encounter_status_dao(**raw_encounter_status))
 
-        return None
-    except Exception as error:
-        encounter_status_v2_logger.exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Get Encounter Status by Encounter Id', details=['encounter_id'], throw=False)
 def get_encounter_status_doa_by_encounter_id(
         encounter_id: str
 ) -> dict or None:
@@ -167,29 +170,27 @@ def get_encounter_status_doa_by_encounter_id(
     Returns:
         EncounterStatusDAO as dict
     """
-    try:
-        encounter_status_object_id = ObjectId(encounter_id)
-        _filter = {ENCOUNTER_ID: encounter_status_object_id}
-        raw_encounter_status = db[
-            ENCOUNTER_STATUS_COLLECTION
-        ].find_one(_filter)
+    encounter_status_object_id = ObjectId(encounter_id)
+    _filter = {ENCOUNTER_ID: encounter_status_object_id}
+    raw_encounter_status = db[
+        ENCOUNTER_STATUS_COLLECTION
+    ].find_one(_filter)
 
-        if raw_encounter_status:
-            return asdict(
-                generate_encounter_status_dao(
-                    **{
-                        **raw_encounter_status,
-                        "state_history": sorted(
-                            raw_encounter_status["state_history"], key=lambda x: x["time_stamp"])
-                    }
-                )
+    if raw_encounter_status:
+        return asdict(
+            generate_encounter_status_dao(
+                **{
+                    **raw_encounter_status,
+                    "state_history": sorted(
+                        raw_encounter_status["state_history"], key=lambda x: x["time_stamp"])
+                }
             )
+        )
 
-        return None
-    except Exception as error:
-        encounter_status_v2_logger.exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Update Encounter Status by Id', details=['_id', 'encounter_id'])
 def update_encounter_status_dao(
         _id: str,
         encounter_id: str,
@@ -206,31 +207,28 @@ def update_encounter_status_dao(
     Returns:
         EncounterStatusDAO as dict
     """
-    try:
-        encounter_dao = generate_encounter_status_dao(
-            _id=_id,
-            encounter_id=encounter_id,
-            state_history=state_history
-        )
-        db_filter = {MONGO_ID: ObjectId(_id)}
-        raw_encounter_status = db[
-            ENCOUNTER_STATUS_COLLECTION
-        ].update_one(
-            db_filter,
-            {
-                "$set": encounter_dao.as_dao_dic()
-            }
-        )
-        if raw_encounter_status.modified_count > 0:
-            return encounter_dao.__getattribute__(MONGO_ID)
+    encounter_dao = generate_encounter_status_dao(
+        _id=_id,
+        encounter_id=encounter_id,
+        state_history=state_history
+    )
+    db_filter = {MONGO_ID: ObjectId(_id)}
+    raw_encounter_status = db[
+        ENCOUNTER_STATUS_COLLECTION
+    ].update_one(
+        db_filter,
+        {
+            "$set": encounter_dao.as_dao_dic()
+        }
+    )
+    if raw_encounter_status.modified_count > 0:
+        return encounter_dao.__getattribute__(MONGO_ID)
 
-        encounter_status_v2_logger.warning(f"{raw_encounter_status}")
-        return None
-    except Exception as error:
-        encounter_status_v2_logger.exception(error)
-        raise Exception
+    logger.warning(f"{raw_encounter_status}")
+    return None
 
 
+@models_wrapper(logger=logger, msg='Add Encounter Status', details=['encounter_status.encounter_id'])
 def add_encounter_status(
         encounter_status: dict,
 ) -> str:
@@ -242,13 +240,9 @@ def add_encounter_status(
     Returns:
         EncounterStatusDAO id
     """
-    try:
-        encounter_status = generate_encounter_status_dao(
-            **encounter_status
-        )
-        raw_batch = encounter_status.as_dao_dic()
-        raw_encounter = db[ENCOUNTER_STATUS_COLLECTION].insert_one(raw_batch)
-        return str(raw_encounter.inserted_id)
-    except Exception as error:
-        encounter_status_v2_logger.exception(error)
-        raise Exception(error)
+    encounter_status = generate_encounter_status_dao(
+        **encounter_status
+    )
+    raw_batch = encounter_status.as_dao_dic()
+    raw_encounter = db[ENCOUNTER_STATUS_COLLECTION].insert_one(raw_batch)
+    return str(raw_encounter.inserted_id)

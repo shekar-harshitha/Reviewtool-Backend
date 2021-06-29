@@ -13,11 +13,12 @@ import pymongo
 from bson.objectid import ObjectId
 
 from manage import microservice_db as db
-from app.attestation import attestation_v2_logger
+from logger import BaseLogger
 from app.attestation.constants import ATTESTATION_COLLECTION, USER_ID, ENTITY_ID, PHASE, TYPE, IDS
 from app.label.models import LabelDAO, generate_label
-from app.models import DAOAbstract, MONGO_ID
+from app.models import DAOAbstract, MONGO_ID, models_wrapper
 
+logger = BaseLogger("Attestation Models")
 
 @dataclass
 class AttestationDAO(DAOAbstract):
@@ -94,6 +95,11 @@ def generate_attestation_dao(
     )
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Add Encounter Attestation',
+    details=['attestation_type', 'user_id', 'entity_id', 'phase']
+)
 def add_encounter_attestation(
     attestation_type: str,
     user_id: str or None,
@@ -113,24 +119,25 @@ def add_encounter_attestation(
     Returns:
         objectId as string (hexadecimal)
     """
-    try:
-        attestation_dao = generate_attestation_dao(
-            user_id=user_id,
-            type=attestation_type,
-            phase=phase,
-            labels=labels,
-            entity_id=entity_id
-        )
-        raw_attestation = attestation_dao.as_dao_dic()
-        attestation_entry = db[
-            ATTESTATION_COLLECTION
-        ].insert_one(raw_attestation)
-        return str(attestation_entry.inserted_id)
-    except Exception as error:
-        attestation_v2_logger.exception(error)
-        raise Exception(error)
+    attestation_dao = generate_attestation_dao(
+        user_id=user_id,
+        type=attestation_type,
+        phase=phase,
+        labels=labels,
+        entity_id=entity_id
+    )
+    raw_attestation = attestation_dao.as_dao_dic()
+    attestation_entry = db[
+        ATTESTATION_COLLECTION
+    ].insert_one(raw_attestation)
+    return str(attestation_entry.inserted_id)
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Add Medical Record Attestation',
+    details=['attestation_type', 'user_id', 'entity_id', 'phase']
+)
 def add_medical_record_attestation(
     attestation_type: str,
     user_id: str or None,
@@ -152,25 +159,26 @@ def add_medical_record_attestation(
     Returns:
         objectId as string (hexadecimal)
     """
-    try:
-        attestation_dao = generate_attestation_dao(
-            user_id=user_id,
-            type=attestation_type,
-            phase=phase,
-            encounter_ids=encounter_ids,
-            entity_id=entity_id,
-            details=details
-        )
-        raw_attestation = attestation_dao.as_dao_dic()
-        attestation_entry = db[
-            ATTESTATION_COLLECTION
-        ].insert_one(raw_attestation)
-        return str(attestation_entry.inserted_id)
-    except Exception as error:
-        attestation_v2_logger.exception(error)
-        raise Exception(error)
+    attestation_dao = generate_attestation_dao(
+        user_id=user_id,
+        type=attestation_type,
+        phase=phase,
+        encounter_ids=encounter_ids,
+        entity_id=entity_id,
+        details=details
+    )
+    raw_attestation = attestation_dao.as_dao_dic()
+    attestation_entry = db[
+        ATTESTATION_COLLECTION
+    ].insert_one(raw_attestation)
+    return str(attestation_entry.inserted_id)
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Add Attestation',
+    details=['attestation_type', 'user_id', 'entity_id', 'phase', 'comment', 'reason']
+)
 def add_attestation(
     attestation_type: str,
     user_id: str or None,
@@ -192,25 +200,26 @@ def add_attestation(
     Returns:
         objectId as string (hexadecimal)
     """
-    try:
-        attestation_dao = generate_attestation_dao(
-            user_id=user_id,
-            type=attestation_type,
-            phase=phase,
-            comment=comment,
-            entity_id=entity_id,
-            reason=reason,
-        )
-        raw_attestation = attestation_dao.as_dao_dic()
-        attestation_entry = db[
-            ATTESTATION_COLLECTION
-        ].insert_one(raw_attestation)
-        return str(attestation_entry.inserted_id)
-    except Exception as error:
-        attestation_v2_logger.exception(error)
-        raise Exception(error)
+    attestation_dao = generate_attestation_dao(
+        user_id=user_id,
+        type=attestation_type,
+        phase=phase,
+        comment=comment,
+        entity_id=entity_id,
+        reason=reason,
+    )
+    raw_attestation = attestation_dao.as_dao_dic()
+    attestation_entry = db[
+        ATTESTATION_COLLECTION
+    ].insert_one(raw_attestation)
+    return str(attestation_entry.inserted_id)
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Add Delete ICD Label Attestation',
+    details=['attestation_type', 'user_id', 'entity_id', 'phase', 'comment', 'reason']
+)
 def add_delete_icd_label_attestation(
     user_id: str or None,
     entity_id: str,
@@ -240,26 +249,27 @@ def add_delete_icd_label_attestation(
     if phase is None:
         phase = "step-1"
 
-    try:
-        attestation_dao = generate_attestation_dao(
-            entity_id=entity_id,
-            user_id=user_id,
-            type=attestation_type,
-            phase=phase,
-            comment=comment,
-            reason=reason,
-            labels=labels
-        )
-        raw_attestation = attestation_dao.as_dao_dic()
-        attestation_entry = db[
-            ATTESTATION_COLLECTION
-        ].insert_one(raw_attestation)
-        return str(attestation_entry.inserted_id)
-    except Exception as error:
-        attestation_v2_logger.exception(error)
-        raise Exception(error)
+    attestation_dao = generate_attestation_dao(
+        entity_id=entity_id,
+        user_id=user_id,
+        type=attestation_type,
+        phase=phase,
+        comment=comment,
+        reason=reason,
+        labels=labels
+    )
+    raw_attestation = attestation_dao.as_dao_dic()
+    attestation_entry = db[
+        ATTESTATION_COLLECTION
+    ].insert_one(raw_attestation)
+    return str(attestation_entry.inserted_id)
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Add Attestation',
+    details=['attestation_type', 'user_id', 'entity_id', 'phase']
+)
 def add_update_icd_label_attestation(
     user_id: str or None,
     entity_id: str,
@@ -285,24 +295,25 @@ def add_update_icd_label_attestation(
     if phase is None:
         phase = "step-1"
 
-    try:
-        attestation_dao = generate_attestation_dao(
-            entity_id=entity_id,
-            user_id=user_id,
-            type=attestation_type,
-            phase=phase,
-            labels=labels
-        )
-        raw_attestation = attestation_dao.as_dao_dic()
-        attestation_entry = db[
-            ATTESTATION_COLLECTION
-        ].insert_one(raw_attestation)
-        return str(attestation_entry.inserted_id)
-    except Exception as error:
-        attestation_v2_logger.exception(error)
-        raise Exception(error)
+    attestation_dao = generate_attestation_dao(
+        entity_id=entity_id,
+        user_id=user_id,
+        type=attestation_type,
+        phase=phase,
+        labels=labels
+    )
+    raw_attestation = attestation_dao.as_dao_dic()
+    attestation_entry = db[
+        ATTESTATION_COLLECTION
+    ].insert_one(raw_attestation)
+    return str(attestation_entry.inserted_id)
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Add ICD Label Attestation',
+    details=['attestation_type', 'user_id', 'entity_id', 'phase']
+)
 def add_add_icd_label_attestation(
     user_id: str or None,
     entity_id: str,
@@ -328,24 +339,26 @@ def add_add_icd_label_attestation(
     if phase is None:
         phase = "step-1"
 
-    try:
-        attestation_dao = generate_attestation_dao(
-            entity_id=entity_id,
-            user_id=user_id,
-            type=attestation_type,
-            phase=phase,
-            labels=labels
-        )
-        raw_attestation = attestation_dao.as_dao_dic()
-        attestation_entry = db[
-            ATTESTATION_COLLECTION
-        ].insert_one(raw_attestation)
-        return str(attestation_entry.inserted_id)
-    except Exception as error:
-        attestation_v2_logger.exception(error)
-        raise Exception(error)
+    attestation_dao = generate_attestation_dao(
+        entity_id=entity_id,
+        user_id=user_id,
+        type=attestation_type,
+        phase=phase,
+        labels=labels
+    )
+    raw_attestation = attestation_dao.as_dao_dic()
+    attestation_entry = db[
+        ATTESTATION_COLLECTION
+    ].insert_one(raw_attestation)
+    return str(attestation_entry.inserted_id)
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Get Attestation By Id',
+    details=['_id'],
+    throw=False
+)
 def get_attestation_dao_by_id(_id: str) -> dict:
     """Get Attestation from Attestation collection by id
 
@@ -355,17 +368,20 @@ def get_attestation_dao_by_id(_id: str) -> dict:
     Returns:
         list of AttestationDAOs
     """
-    try:
-        attestation_object_id = ObjectId(_id)
-        db_filter = {MONGO_ID: attestation_object_id}
-        raw_attestation = db[
-            ATTESTATION_COLLECTION
-        ].find_one(db_filter)
-        return asdict(generate_attestation_dao(**raw_attestation))
-    except Exception as error:
-        attestation_v2_logger.exception(error)
+    attestation_object_id = ObjectId(_id)
+    db_filter = {MONGO_ID: attestation_object_id}
+    raw_attestation = db[
+        ATTESTATION_COLLECTION
+    ].find_one(db_filter)
+    return asdict(generate_attestation_dao(**raw_attestation))
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Add Attestation',
+    details=['attestation_type', 'entity_id', 'phase'],
+    throw=False
+)
 def get_attestation_dao_by_meta_data(
         entity_id,
         attestation_type,
@@ -383,30 +399,31 @@ def get_attestation_dao_by_meta_data(
     Returns:
         AttestationDAO or None if none are found
     """
-    try:
-        entity_object_id = ObjectId(entity_id)
-        db_filter = {
-            ENTITY_ID: entity_object_id,
-            TYPE: attestation_type
-        }
-        if phase:
-            db_filter[PHASE] = phase
+    entity_object_id = ObjectId(entity_id)
+    db_filter = {
+        ENTITY_ID: entity_object_id,
+        TYPE: attestation_type
+    }
+    if phase:
+        db_filter[PHASE] = phase
 
-        if return_latest:
-            raw_attestations = db[ATTESTATION_COLLECTION].find(db_filter).sort('time_stamp', pymongo.DESCENDING)
-            if raw_attestations:
-                raw_attestation = raw_attestations[0]
-                return asdict(generate_attestation_dao(**raw_attestation))
-        else:
-            raw_attestation = db[ATTESTATION_COLLECTION].find_one(db_filter)
-            if raw_attestation:
-                return asdict(generate_attestation_dao(**raw_attestation))
+    if return_latest:
+        raw_attestations = db[ATTESTATION_COLLECTION].find(db_filter).sort('time_stamp', pymongo.DESCENDING)
+        if raw_attestations:
+            raw_attestation = raw_attestations[0]
+            return asdict(generate_attestation_dao(**raw_attestation))
+    else:
+        raw_attestation = db[ATTESTATION_COLLECTION].find_one(db_filter)
+        if raw_attestation:
+            return asdict(generate_attestation_dao(**raw_attestation))
 
-        return None
-    except Exception as error:
-        attestation_v2_logger.exception(error)
+    return None
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Create Attestation DAO',
+)
 def create_attestation_dao(**kwargs) -> str:
     """
     Create an Attestation document in the 'attestation' collection.

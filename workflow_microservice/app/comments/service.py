@@ -5,10 +5,11 @@ This module contains the business logic for comments.
 """
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
-
-from app.comments import comments_logger
+from logger import BaseLogger
 from app.comments.models import add_comment_dao
+from app.service import service_wrapper
 
+logger = BaseLogger('Comments Service')
 
 @dataclass
 class Comment:
@@ -38,6 +39,11 @@ def generate_comment(
     )
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Save Comment',
+    details=['medical_record_id', 'comment', 'user_id', 'comment_type']
+)
 def save_comment(
         medical_record_id: str,
         comment: str,
@@ -76,6 +82,7 @@ def save_comment(
     return comment_id
 
 
+@service_wrapper(logger=logger, msg='Add Comment', details=['comment.medical_record_id', 'comment.user_id'])
 def add_comment(
         comment: Comment
 ) -> str:
@@ -95,5 +102,5 @@ def add_comment(
         return comment_id
 
     msg = f'unable to create comment for medical record: {comment.medical_record_id}'
-    comments_logger.exception(msg)
+    logger.exception(msg)
     raise Exception(msg)

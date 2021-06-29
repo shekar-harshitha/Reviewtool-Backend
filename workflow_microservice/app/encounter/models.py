@@ -14,10 +14,11 @@ from marshmallow import ValidationError
 
 import constants as const
 from manage import microservice_db as db
-from app.models import DAOAbstract, MONGO_ID
-from app.encounter import encounter_v2_logger
+from app.models import DAOAbstract, MONGO_ID, models_wrapper
 from app.encounter.constants import MEDICAL_RECORD_ID, START_PAGE, END_PAGE
+from logger import BaseLogger
 
+logger = BaseLogger('Encounter Models')
 
 
 @dataclass
@@ -55,6 +56,7 @@ def generate_encounter(
     )
 
 
+@models_wrapper(logger=logger, msg='Add Encounter', details=['medical_record_id', 'confidence_score'])
 def add_encounter(
         medical_record_id: str,
         confidence_score: float,
@@ -68,21 +70,18 @@ def add_encounter(
     Returns:
         objectId as string (hexadecimal)
     """
-    try:
-        encounter_dao = generate_encounter(
-            medical_record_id,
-            confidence_score
-        )
-        raw_encounter = encounter_dao.as_dao_dic()
-        encounter_entry = db[
-            const.ENCOUNTER_COLLECTION
-        ].insert_one(raw_encounter)
-        return str(encounter_entry.inserted_id)
-    except Exception as error:
-        encounter_v2_logger.exception(error)
-        raise Exception(error)
+    encounter_dao = generate_encounter(
+        medical_record_id,
+        confidence_score
+    )
+    raw_encounter = encounter_dao.as_dao_dic()
+    encounter_entry = db[
+        const.ENCOUNTER_COLLECTION
+    ].insert_one(raw_encounter)
+    return str(encounter_entry.inserted_id)
 
 
+@models_wrapper(logger=logger, msg='Get Encounter by Id', details=['_id'])
 def get_encounter_dao_by_id(_id: str) -> dict:
     """Get encounter from the Encounter collection by id.
 
@@ -92,18 +91,15 @@ def get_encounter_dao_by_id(_id: str) -> dict:
     Returns:
         EncounterDAO
     """
-    try:
-        encounter_object_id = ObjectId(_id)
-        db_filter = {const.MONGO_ID: encounter_object_id}
-        encounter_raw = db[
-            const.ENCOUNTER_COLLECTION
-        ].find_one(db_filter)
-        return asdict(generate_encounter(**encounter_raw))
-    except Exception as error:
-        encounter_v2_logger.exception(error)
-        raise Exception(error)
+    encounter_object_id = ObjectId(_id)
+    db_filter = {const.MONGO_ID: encounter_object_id}
+    encounter_raw = db[
+        const.ENCOUNTER_COLLECTION
+    ].find_one(db_filter)
+    return asdict(generate_encounter(**encounter_raw))
 
 
+@models_wrapper(logger=logger, msg='Get Encounters by Medical Record Id', details=['medical_record_id'])
 def get_encounter_daos_by_medical_record_id(medical_record_id: str) -> List[dict]:
     """Get all Encounters for a given MedicalRecord id as a list of EncounterDAOs
 
@@ -113,18 +109,15 @@ def get_encounter_daos_by_medical_record_id(medical_record_id: str) -> List[dict
     Returns:
         list of EcounterDAOs
     """
-    try:
-        medical_record_object_id = ObjectId(medical_record_id)
-        db_filter = {MEDICAL_RECORD_ID: medical_record_object_id}
-        raw_encounters = db[
-            const.ENCOUNTER_COLLECTION
-        ].find(db_filter)
-        return [asdict(generate_encounter(**raw_encounter)) for raw_encounter in raw_encounters]
-    except Exception as error:
-        encounter_v2_logger.exception(error)
-        raise Exception(error)
+    medical_record_object_id = ObjectId(medical_record_id)
+    db_filter = {MEDICAL_RECORD_ID: medical_record_object_id}
+    raw_encounters = db[
+        const.ENCOUNTER_COLLECTION
+    ].find(db_filter)
+    return [asdict(generate_encounter(**raw_encounter)) for raw_encounter in raw_encounters]
 
 
+@models_wrapper(logger=logger, msg='Update Encounter', details=['encounter._id'])
 def update_encounter_dao(encounter: dict) -> str or None:
     """Update is_valid field on a given encounter
 
@@ -134,26 +127,23 @@ def update_encounter_dao(encounter: dict) -> str or None:
     Returns:
         True if updated
     """
-    try:
-        encounter_dao = generate_encounter(**encounter)
-        db_filter = {const.MONGO_ID: encounter_dao.__getattribute__("_id")}
-        raw_encounters = db[
-            const.ENCOUNTER_COLLECTION
-        ].update_one(
-            db_filter,
-            {
-                "$set": encounter_dao.as_dao_dic()
-            }
-        )
-        if raw_encounters.modified_count > 0:
-            return encounter_dao.__getattribute__("_id")
+    encounter_dao = generate_encounter(**encounter)
+    db_filter = {const.MONGO_ID: encounter_dao.__getattribute__("_id")}
+    raw_encounters = db[
+        const.ENCOUNTER_COLLECTION
+    ].update_one(
+        db_filter,
+        {
+            "$set": encounter_dao.as_dao_dic()
+        }
+    )
+    if raw_encounters.modified_count > 0:
+        return encounter_dao.__getattribute__("_id")
 
-        return None
-    except Exception as error:
-        encounter_v2_logger.exception(error)
-        raise Exception(error)
+    return None
 
 
+@models_wrapper(logger=logger, msg='Is Valid Encounter Id', details=['encounter_id'])
 def is_valid_encounter_id(encounter_id: str, raise_exception: bool = False) -> bool:
     """Validate MedicalRecord id.
 

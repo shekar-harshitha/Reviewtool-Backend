@@ -1,6 +1,9 @@
 from flask import request, Blueprint, Response, make_response
 from flask_api import status
 from marshmallow import ValidationError
+
+from app.controller import controller_wrapper
+from logger import BaseLogger
 import threading
 from app.dapr.schema import BatchTrainingDataRequestSchema
 from app.dapr.utils import dapr_api_token_required, invoke_microservice_method_using_binding
@@ -70,15 +73,21 @@ from app.label.service import get_all_labels_meta_data
 
 from app.icd_model_mapping.schema import ICDLabelRequest, ICDSingleLabelResponse
 from app.icd_model_mapping.service import get_icd_label_meta_data
-
 from app.workflow.views import get_workflow_id
 from manage import admin_required
+
+logger = BaseLogger('Dapr Controller')
 
 dapr = Blueprint("dapr", __name__)
 
 
 @dapr.route("/dapr-save-batch", methods=["POST"])
 @dapr_api_token_required
+@controller_wrapper(
+    logger=logger,
+    msg='Dapr request to create Batch',
+    details=['year', 'plan', 'provider', 'customer', 'priority', 'type']
+)
 def dapr_save_batch_document() -> Response:
     """
     This method receives batch data from OCR Microservice to create Batch document.
@@ -108,6 +117,7 @@ def dapr_save_batch_document() -> Response:
 
 @dapr.route("/dapr-update-batch/<batch_id>", methods=["PUT"])
 @dapr_api_token_required
+@controller_wrapper(logger=logger, msg='Dapr request to update batch by ID', details=['batch_id', 'priority'])
 def dapr_update_batch_by_batchid(batch_id: str) -> Response:
     """
     Update batch by batch id.
@@ -134,7 +144,6 @@ def dapr_update_batch_by_batchid(batch_id: str) -> Response:
                     application/json:
                         schema: APIUpdateBatchResponseSchema
     """
-    print("Dapr request to update batch by ID {}".format(batch_id), flush=True)
     request_schema = APIUpdateBatchRequestSchema()
     response_schema = APIUpdateBatchResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -145,6 +154,7 @@ def dapr_update_batch_by_batchid(batch_id: str) -> Response:
 
 @dapr.route("/dapr-update-batch-status", methods=["PUT"])
 @dapr_api_token_required
+@controller_wrapper(logger=logger, msg='Dapr request to update batch status', details=['workflow_id', 'entity_id'])
 def dapr_update_batch_status() -> Response:
     """
     Create or Update Batch Status for an Batch
@@ -176,6 +186,7 @@ def dapr_update_batch_status() -> Response:
 
 @dapr.route("/dapr-get-batch-status/<batch_id>", methods=["GET"])
 @dapr_api_token_required
+@controller_wrapper(logger=logger, msg='Dapr request to get batch status', details=['batch_id'])
 def dapr_get_batch_status(batch_id: str) -> Response:
     """
     Get BatchStatus objet by Batch id
@@ -195,7 +206,6 @@ def dapr_get_batch_status(batch_id: str) -> Response:
                     application/json:
                         schema: APIGetBatchStatusResponseSchema
     """
-    print("Dapr request to get batch status {}".format(batch_id), flush=True)
     response_schema = APIGetBatchStatusResponseSchema()
     response_dict = get_batch_status_by_batch_id(
         batch_id,
@@ -208,6 +218,11 @@ def dapr_get_batch_status(batch_id: str) -> Response:
 
 @dapr.route("/dapr-save-medical-record", methods=["POST"])
 @dapr_api_token_required
+@controller_wrapper(
+    logger=logger,
+    msg='Dapr request to save Medical Record',
+    details=['file_name', 'batch_id', 'total_pages', 's3_url']
+)
 def dapr_save_medical_record() -> Response:
     """
     Add Medical Record data to database from OCR Microservice.
@@ -226,8 +241,6 @@ def dapr_save_medical_record() -> Response:
                     application/json:
                         schema: APIAddMedicalRecordResponseSchema
     """
-    print("Dapr request to save Medical Record", flush=True)
-    print(request.json, flush=True)
     request_schema = APIAddMedicalRecordRequestSchema()
     response_schema = APIAddMedicalRecordResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -238,6 +251,7 @@ def dapr_save_medical_record() -> Response:
 
 @dapr.route("/dapr-update-medical-record/<medical_record_id>", methods=["PUT"])
 @dapr_api_token_required
+@controller_wrapper(logger=logger, msg='Dapr request to update Medical Record by ID', details=['medical_record_id'])
 def dapr_update_medical_record(medical_record_id: str) -> Response:
     """
     Update MedicalRecord by MedicalRecord id.
@@ -261,7 +275,6 @@ def dapr_update_medical_record(medical_record_id: str) -> Response:
                     application/json:
                         schema: APIUpdateMedicalRecordResponseSchema
     """
-    print("Dapr request to update Medical Record by ID {}".format(medical_record_id), flush=True)
     request_schema = APIUpdateMedicalRecordRequestSchema()
     response_schema = APIUpdateMedicalRecordResponseSchema()
     # made a breaking change on the Medical Record Collection
@@ -277,6 +290,7 @@ def dapr_update_medical_record(medical_record_id: str) -> Response:
 
 @dapr.route("/dapr-create-ocr-page", methods=["POST"])
 @dapr_api_token_required
+@controller_wrapper(logger=logger, msg='Dapr request to create OCR page', details=['medical_record_id', 'page_number'])
 def dapr_create_ocr_page() -> Response:
     """
     Add OCR data to database from OCR Microservice.
@@ -295,7 +309,6 @@ def dapr_create_ocr_page() -> Response:
                     application/json:
                         schema: APIAddOCRPageResponseSchema
     """
-    print("Dapr request to create OCR page", flush=True)
     request_schema = APIAddOCRPageRequestSchema()
     response_schema = APIAddOCRPageResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -306,6 +319,11 @@ def dapr_create_ocr_page() -> Response:
 
 @dapr.route("/dapr-create-encounter", methods=["POST"])
 @dapr_api_token_required
+@controller_wrapper(
+    logger=logger,
+    msg='Dapr request to create Encounter',
+    details=['medical_record_id', 'confidence_score']
+)
 def dapr_create_encounter() -> Response:
     """
     This method creates an Encounter with data from Visit Recognition Microservice.
@@ -326,7 +344,6 @@ def dapr_create_encounter() -> Response:
                     application/json:
                         schema: Encounter
     """
-    print("Dapr request to create Encounter", flush=True)
     encounter = request.json
     # check if to perform icd extraction
     perform_icd_extraction = encounter.pop("performIcdExtraction", False)
@@ -352,6 +369,7 @@ def dapr_create_encounter() -> Response:
 
 @dapr.route("/dapr-invoke-icd-extraction/<medical_record_id>", methods=["PUT"])
 @dapr_api_token_required
+@controller_wrapper(logger=logger, msg='Dapr request to invoke icd extraction for MR', details=['medical_record_id'])
 def dapr_invoke_icd_extraction(medical_record_id: str) -> Response:
     """
     This method invokes icd extraction for a medical record.
@@ -370,8 +388,6 @@ def dapr_invoke_icd_extraction(medical_record_id: str) -> Response:
                 content:
                     application/json
     """
-    print(f"Dapr request to invoke icd extraction for MR: {medical_record_id}", flush=True)
-
     # get encounters for mr
     encounters = get_encounters_by_medical_record_id(medical_record_id, filter_non_valid=True)
 
@@ -383,6 +399,7 @@ def dapr_invoke_icd_extraction(medical_record_id: str) -> Response:
 
 @dapr.route("/dapr-get-labels", methods=["GET"])
 @dapr_api_token_required
+@controller_wrapper(logger=logger, msg='Dapr request to get all labels')
 def dapr_get_labels() -> Response:
     """
     This method gets all label name and description..
@@ -398,7 +415,6 @@ def dapr_get_labels() -> Response:
                     application/json:
                         schema: ListOfLabelMetaData
     """
-    print("Dapr request to get all labels", flush=True)
     response_schema = ListOfLabelMetaData()
     raw_labels = get_all_labels_meta_data()
     response_envelope = {LABELS: raw_labels}
@@ -408,6 +424,7 @@ def dapr_get_labels() -> Response:
 
 @dapr.route("/dapr-get-ocr-pages-by-encounter-id/<encounter_id>", methods=["GET"])
 @dapr_api_token_required
+@controller_wrapper(logger=logger, msg='Dapr request to get OCR Pages by encounter ID', details=['encounter_id'])
 def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
     """
     Get OCR Pages by an Encounter ID.
@@ -428,7 +445,6 @@ def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
                     application/json:
                         schema: APIAddOCRPageResponseSchema
     """
-    print("Dapr request to get OCR Pages by encounter ID {}".format(encounter_id), flush=True)
     response_schema = APIGetOCRPagesResponse()
     response_dict = get_ocr_pages_for_encounter_id(encounter_id)
     response_envelope = {PAGES: response_dict}
@@ -438,6 +454,11 @@ def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
 
 @dapr.route("/dapr-get-icd-label", methods=["POST"])
 @dapr_api_token_required
+@controller_wrapper(
+    logger=logger,
+    msg='Dapr request to get ICD Label Metadata',
+    details=['year', '_id', 'icd_code', 'description']
+)
 def get_icd_label_meta_data_request() -> Response:
     """
     Get ICD label by year and id, icd_code or description.
@@ -455,8 +476,6 @@ def get_icd_label_meta_data_request() -> Response:
                     application/json:
                         schema: ICDSingleLabelResponse
     """
-    print("Dapr request to get UUID for ICD Label", flush=True)
-    print(request.json, flush=True)
     request_schema = ICDLabelRequest()
     response_schema = ICDSingleLabelResponse()
     validated_request = request_schema.load(request.json)
@@ -467,6 +486,11 @@ def get_icd_label_meta_data_request() -> Response:
 
 @dapr.route("/dapr-save-icd-labels/<encounter_id>", methods=["PUT"])
 @dapr_api_token_required
+@controller_wrapper(
+    logger=logger,
+    msg='Dapr request to Add ICD Labels to Encounter',
+    details=['encounter_id', 'service']
+)
 def add_icd_labels_to_encounter(encounter_id) -> Response:
     """
     Update Encounter with ICD Labels
@@ -490,8 +514,6 @@ def add_icd_labels_to_encounter(encounter_id) -> Response:
                     application/json:
                         schema: APIUpdateEncounterLabelResponseSchema
     """
-    print("Dapr request to update Encounter ID {} with ICD Labels".format(encounter_id), flush=True)
-    print(request.json, flush=True)
     request_schema = APIUpdateEncounterLabelRequestSchema()
     response_schema = APIUpdateEncounterLabelResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -505,6 +527,11 @@ def add_icd_labels_to_encounter(encounter_id) -> Response:
 
 @dapr.route("/dapr-update-medical-record-status/<workflow_status_id>", methods=["PUT"])
 @dapr_api_token_required
+@controller_wrapper(
+    logger=logger,
+    msg='Dapr request to update medical record status',
+    details=['workflow_status_id', 'entity_id']
+)
 def dapr_update_medical_record_status(workflow_status_id) -> Response:
     """
     Update Status for Medical Record
@@ -528,8 +555,6 @@ def dapr_update_medical_record_status(workflow_status_id) -> Response:
                     application/json:
                         schema: APIUpdateMedicalRecordStatusResponseSchema
     """
-    print("Dapr request to update medical record status {}".format(workflow_status_id), flush=True)
-    print(request.json, flush=True)
     request_schema = APIUpdateMedicalRecordStatusRequestSchema()
     response_schema = APIUpdateMedicalRecordStatusResponseSchema()
     validated_request = request_schema.load(request.json)
@@ -549,6 +574,7 @@ def dapr_update_medical_record_status(workflow_status_id) -> Response:
 
 @dapr.route("/dapr-get-workflow-id/<label>", methods=["GET"])
 @dapr_api_token_required
+@controller_wrapper(logger=logger, msg='Dapr request to get workflow id for label')
 def dapr_get_workflow_id_for_label(label):
     """
     Get workflow id by label.
@@ -560,17 +586,21 @@ def dapr_get_workflow_id_for_label(label):
             "200":
                 description: workflow id
                 content:
-                    application/json:
+                    application/json:  
                         {
                             "workflow_object_id": ""
                         }
     """
-    print("Dapr request to get workflow id for label \"{}\"".format(label), flush=True)
     return get_workflow_id(label)
 
 
 @dapr.route("/dapr-get-encounter-boundaries/<encounter_id>", methods=["GET"])
 @dapr_api_token_required
+@controller_wrapper(
+    logger=logger,
+    msg='Dapr request to get encounter boundaries by encounter id',
+    details=['encounter_id']
+)
 def dapr_get_encounter_boundaries_by_id_request(encounter_id: str):
     """
     Get encounter boundaries by encounter_id
@@ -593,7 +623,6 @@ def dapr_get_encounter_boundaries_by_id_request(encounter_id: str):
         security:
             - bearerAuth: []
     """
-    print("Dapr request to get encounter boundaries by encounter id \"{}\"".format(encounter_id), flush=True)
     response_schema = Position()
     position = get_labels_positions_boundary(encounter_id, map_to_labels=True)
     validated_request = response_schema.dump(position)
@@ -602,9 +631,10 @@ def dapr_get_encounter_boundaries_by_id_request(encounter_id: str):
 
 @dapr.route("/dapr-get-batch-training-data", methods=["GET"])
 @admin_required
+@controller_wrapper(logger=logger, msg='Dapr request to upload batch training data', details=['batch_id', 'batch_name'])
 def dapr_upload_batch_training_data():
     """
-    Get batch training data by batch name or id
+    Upload batch training data by batch name or id
     ---
     get:
         description: Upload batch training data by batch name or id
@@ -623,18 +653,12 @@ def dapr_upload_batch_training_data():
         security:
             - bearerAuth: []
     """
-    print("Dapr request to upload batch training data", flush=True)
-    try:
-        request_schema = BatchTrainingDataRequestSchema()
-        validated_request = request_schema.load(request.values)
-        upload_batch_data_thread = threading.Thread(
-            target=upload_batch_training_data,
-            name=f'upload_training_data',
-            kwargs=validated_request
-        )
-        upload_batch_data_thread.start()
-        return make_response({'batch_training_data_upload': 'STARTED'}, status.HTTP_200_OK)
-    except (TypeError, ValueError, ValidationError) as e:
-        return make_response(str(e)), status.HTTP_400_BAD_REQUEST
-    except Exception as e:
-        return make_response("System Error", status.HTTP_500_INTERNAL_SERVER_ERROR)
+    request_schema = BatchTrainingDataRequestSchema()
+    validated_request = request_schema.load(request.values)
+    upload_batch_data_thread = threading.Thread(
+        target=upload_batch_training_data,
+        name=f'upload_training_data',
+        kwargs=validated_request
+    )
+    upload_batch_data_thread.start()
+    return make_response({'batch_training_data_upload': 'STARTED'}, status.HTTP_200_OK)

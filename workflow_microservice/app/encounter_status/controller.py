@@ -5,8 +5,9 @@ This module handles the api layer for all encounter status CRUD methods.
 """
 from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required
-
+from logger import BaseLogger
 import constants as const
+from app.controller import controller_wrapper
 from app.encounter_status.schema import (
     APIUpdateEncounterStatusRequestSchema,
     APIUpdateEncounterStatusResponseSchema,
@@ -19,9 +20,12 @@ from app.encounter_status.constants import ENCOUNTER_STATUS_V2, ENCOUNTER_STATUS
 
 encounter_status = Blueprint(ENCOUNTER_STATUS_V2, __name__)
 
+logger = BaseLogger('Encounter Status Controller')
+
 
 @encounter_status.route("/", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Update Encounter Status', details=['workflow_id', 'entity_id', 'service'])
 def update_encounter_status_request() -> Response:
     """
     Create or Update Encounter Status for an Encounter
@@ -55,6 +59,7 @@ def update_encounter_status_request() -> Response:
 
 @encounter_status.route("/encounter/<encounter_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Encounter Status', details=['encounter_id'])
 def get_encounter_status_request(encounter_id) -> Response:
     """
     Get EncounterStatus objet by Encounter id

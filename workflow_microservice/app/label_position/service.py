@@ -2,6 +2,8 @@ from dataclasses import dataclass, field, asdict
 from typing import List, TypeVar, Type
 from datetime import datetime, timezone
 
+from app.service import service_wrapper
+from logger import BaseLogger
 from app.attestation.service import delete_icd_label_attestation
 from app.label.service import Label, generate_label
 from app.label_position import constants as lp_const
@@ -11,8 +13,9 @@ from app.label_position.models import (
     update_label_position_dao, get_label_positions_by_medical_record_id_dao, get_annotations_by_encounter_id_dao,
     get_annotations_by_medical_record_id_dao
 )
-from app.label_position import label_position_v2_logger
 from bson import ObjectId
+
+logger = BaseLogger('Label Position Service')
 
 
 @dataclass
@@ -163,6 +166,7 @@ def map_label_to_label_position(label: Label, **kwargs) -> LabelPosition:
     return label_position
 
 
+@service_wrapper(logger=logger, msg='Get Label Positions', details=['encounter_id', 'label_id', 'service', 'is_valid'])
 def get_label_positions(
     encounter_id: str,
     label_id: str = None,
@@ -204,6 +208,7 @@ def get_label_positions(
     return label_positions
 
 
+@service_wrapper(logger=logger, msg='Get Label Position', details=['encounter_id', 'label_id', 'service', 'is_valid'])
 def get_label_position(
     encounter_id: str,
     label_id: str = None,
@@ -252,6 +257,11 @@ def get_label_position(
         return label_position
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Get Label Positions by Medical Record Id',
+    details=['medical_record_id', 'label_id', 'service', 'is_valid']
+)
 def get_label_positions_by_medical_record_id(
     medical_record_id: str,
     label_id: str = None,
@@ -287,6 +297,11 @@ def get_label_positions_by_medical_record_id(
     return label_positions
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Get Annotations by Encounter Id',
+    details=['encounter_id', 'service', 'valid_only']
+)
 def get_annotations_by_encounter_id(
     encounter_id: str,
     service: str = None,
@@ -309,6 +324,11 @@ def get_annotations_by_encounter_id(
     return annotations
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Get Annotations by Medical Record Id',
+    details=['medical_record_id', 'service', 'valid_only']
+)
 def get_annotations_by_medical_record_id(
     medical_record_id: str,
     service: str = None,
@@ -334,10 +354,10 @@ def get_annotations_by_medical_record_id(
     return annotations
 
 
+@service_wrapper(logger=logger, msg='Get Label Position Boundary', details=['encounter_id'])
 def get_labels_positions_boundary(
     encounter_id: str,
-    map_to_labels: bool = False,
-    raise_exception: bool = True
+    map_to_labels: bool = False
 ) -> LabelPositionBoundary or None:
     """
     Get LabelPositionBoundary from DB
@@ -349,27 +369,20 @@ def get_labels_positions_boundary(
         List[LabelPosition] or None
     """
     label_positions = get_label_positions(encounter_id=encounter_id, boundary=True)
-    try:
-        start_page = next(filter(lambda lp: lp.boundary == lp_const.BOUNDARY_START ,label_positions))
-        end_page = next(filter(lambda lp: lp.boundary == lp_const.BOUNDARY_END, label_positions))
-        start_page = generate_label_position(**asdict(start_page))
-        end_page = generate_label_position(**asdict(end_page))
-        if map_to_labels:
-            start_page = map_label_position_to_label(start_page)
-            end_page = map_label_position_to_label(end_page)
-        return LabelPositionBoundary(
-            start_page=start_page,
-            end_page=end_page
-        )
-    except Exception as e:
-        ex_msg = f"Unable to get Label location position for encounter id {encounter_id}:\n" + str(e)
-        label_position_v2_logger.exception(ex_msg)
-        if raise_exception:
-            raise Exception(ex_msg)
-        else:
-            return None
+    start_page = next(filter(lambda lp: lp.boundary == lp_const.BOUNDARY_START ,label_positions))
+    end_page = next(filter(lambda lp: lp.boundary == lp_const.BOUNDARY_END, label_positions))
+    start_page = generate_label_position(**asdict(start_page))
+    end_page = generate_label_position(**asdict(end_page))
+    if map_to_labels:
+        start_page = map_label_position_to_label(start_page)
+        end_page = map_label_position_to_label(end_page)
+    return LabelPositionBoundary(
+        start_page=start_page,
+        end_page=end_page
+    )
 
 
+@service_wrapper(logger=logger, msg='Get Boundaries Page Ids', details=['encounter_id'])
 def get_positions_page_id(
     encounter_id: str
 ) -> (str,str):
@@ -386,6 +399,11 @@ def get_positions_page_id(
     return start_page_id,end_page_id
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Add Label Position',
+    details=['label_position.encounter_id', 'label_position.label_id']
+)
 def add_label_position(
     label_position: LabelPosition
 ) -> str:
@@ -396,17 +414,16 @@ def add_label_position(
     Returns:
         inserted ID
     """
-    try:
-        label_position_dict = asdict(label_position)
-        label_position_id = add_label_position_dao(**label_position_dict)
-        return label_position_id
-    except Exception as e:
-        ex_msg = f"Unable to add label position for encounter_id {label_position.encounter_id} and label_id" \
-                 f" {label_position.label_id}:\n {str(e)}"
-        label_position_v2_logger.exception(ex_msg)
-        raise Exception(ex_msg)
+    label_position_dict = asdict(label_position)
+    label_position_id = add_label_position_dao(**label_position_dict)
+    return label_position_id
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update Label Position',
+    details=['label_position.encounter_id', 'label_position.label_id']
+)
 def update_label_position(
     label_position: LabelPosition
 ) -> str:
@@ -417,16 +434,12 @@ def update_label_position(
     Returns:
         inserted ID
     """
-    try:
-        label_position_dict = asdict(label_position)
-        label_position_id = update_label_position_dao(label_position_dict)
-        return label_position_id
-    except Exception as e:
-        label_position_v2_logger.exception(f"Unable to update label postition for "
-            f"encounter_id {label_position.encounter_id} and label_id {label_position.label_id}:\n {str(e)}")
-        raise Exception(e)
+    label_position_dict = asdict(label_position)
+    label_position_id = update_label_position_dao(label_position_dict)
+    return label_position_id
 
 
+@service_wrapper(logger=logger, msg='Add Label Positions')
 def add_label_positions(
     label_positions: List[LabelPosition]
 ) -> List[str] or None:
@@ -444,6 +457,11 @@ def add_label_positions(
     return added_label_position_ids
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Save Create Encounter Label Positions',
+    details=['medical_record_id', 'encounter_id']
+)
 def save_create_encounter_label_locations(
         medical_record_id: str,
         encounter_id: str,
@@ -452,7 +470,7 @@ def save_create_encounter_label_locations(
         vr_labels: List[Label]
 ) -> List[str] or None:
     """
-    Save Labels from create ecnounter request.
+    Save Labels from create encounter request.
 
     Args:
         medical_record_id: MedicalRecord id
@@ -502,6 +520,7 @@ def save_create_encounter_label_locations(
     return add_label_positions(label_positions)
 
 
+@service_wrapper(logger=logger, msg='Save Label Positions', details=['medical_record_id', 'encounter_id', 'service'])
 def save_labels(
         medical_record_id: str,
         encounter_id: str,
@@ -534,6 +553,7 @@ def save_labels(
     return add_label_positions(label_positions)
 
 
+@service_wrapper(logger=logger, msg='View Next Label Location', details=['encounter_id', 'label_id'])
 def view_next_label_location(
         encounter_id: str,
         label_id: str
@@ -575,6 +595,7 @@ def view_next_label_location(
     return not all_deleted
 
 
+@service_wrapper(logger=logger, msg='Delete All Label Locations', details=['encounter_id', 'label_id', 'user_id'])
 def delete_all_label_locations(
         encounter_id: str,
         label_id: str,
@@ -618,6 +639,3 @@ def delete_all_label_locations(
         comment=comment,
         attestation_type=attestation_type
     )
-
-
-

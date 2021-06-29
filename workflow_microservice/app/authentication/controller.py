@@ -3,10 +3,14 @@
 
 This module handles the api layer for all user authentication and CRUD methods.
 """
-from flask import request, Blueprint, render_template
+from flask import request, Blueprint, render_template, jsonify
+from flask_api import status
 from flask_jwt_extended import jwt_required, get_jwt_identity, jwt_refresh_token_required
-from manage import app, admin_required
 
+from app.authentication.constants import EMAIL, USERNAME, USER_TYPE, USER_ROLE, TOKEN, PASSWORD
+from manage import app, admin_required
+from app.controller import controller_wrapper
+from logger import BaseLogger
 import constants as const
 from app.authentication.views import (
     login_response,
@@ -18,15 +22,18 @@ from app.authentication.views import (
     add_user_response,
     delete_user_response,
     update_user_response,
-    change_password_response, refresh_user_token
+    change_password_response, refresh_user_token, NOT_VERIFIED
 )
 
 auth = Blueprint(
     "authentication", __name__, template_folder="templates", static_folder="staticfiles"
 )
 
+logger = BaseLogger('Authentication Controller')
+
 
 @auth.route("/login", methods=[const.POST])
+@controller_wrapper(logger=logger, msg='Login User')
 def login() -> (str, int):
     """
     Validate basic auth login.
@@ -94,11 +101,16 @@ def login() -> (str, int):
         security:
             - basicAuth: []
     """
-    return login_response(request)
+    auth = request.authorization
+    if not auth or not auth.password or not auth.username:
+        logger.warning("Login: Username or password not found in request.")
+        return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
+    return login_response(auth.username, auth.password)
 
 
 @auth.route("/refresh-token", methods=[const.GET])
 @jwt_refresh_token_required
+@controller_wrapper(logger=logger, msg='Refresh User Token')
 def refresh_token() -> (str, int):
     """
     Validate basic auth login.
@@ -139,10 +151,12 @@ def refresh_token() -> (str, int):
         security:
             - bearerAuth: []
     """
-    return refresh_user_token()
+    user_id = get_jwt_identity()
+    return refresh_user_token(user_id=user_id)
 
 
 @auth.route("/forgot-password", methods=[const.POST])
+@controller_wrapper(logger=logger, msg='Forgot Password')
 def forgot_password():
     """
     Forgot Password API Call
@@ -187,10 +201,12 @@ def forgot_password():
                                         Please check your email now.
         security: []
     """
-    return forgot_password_response(request)
+    user_email = request.json.get(EMAIL)
+    return forgot_password_response(user_email)
 
 
 @auth.route("/reset-password", methods=[const.POST, const.GET])
+@controller_wrapper(logger=logger, msg='Reset Password')
 def reset_password() -> (str, int):
     """
     DEPRECATED 19476
@@ -240,17 +256,20 @@ def reset_password() -> (str, int):
                 content: {}
         security: []
     """
+    token = request.values.get(TOKEN)
     if request.method == "GET":
-        html_page, response = reset_password_view(request)
+        html_page, response = reset_password_view(token)
         response[const.URL] = app.config.get(const.RESET_PASSWORD_LINK)
         return render_template(html_page, result=response)
-
-    return reset_password_response(request)
+    user_email = request.form.get(EMAIL)
+    password = request.form.get(PASSWORD)
+    return reset_password_response(user_email, password)
 
 
 @auth.route("/get-users", methods=[const.GET])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Get Users')
 def get_users() -> (str, int):
     """
     Get all the users as a list of objects.
@@ -335,6 +354,7 @@ def get_users() -> (str, int):
 @auth.route("/get-user/<user_id>", methods=[const.GET])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Get User by Id', details=['user_id'])
 def get_user(user_id: str) -> (str, int):
     """
     Get user by user ID.
@@ -417,6 +437,7 @@ def get_user(user_id: str) -> (str, int):
 @auth.route("/add-user", methods=[const.POST])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Create new User', details=[USER_ROLE, USER_TYPE, EMAIL, USERNAME])
 def add_user():
     """
     Add a user to the users collection,
@@ -492,12 +513,14 @@ def add_user():
         security:
             - bearerAuth: []
     """
-    return add_user_response(request)
+    user_raw = request.json
+    return add_user_response(user_raw)
 
 
 @auth.route("/edit-user/<user_id>", methods=[const.PUT])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Update User', details=['user_id'])
 def update_user(user_id: str) -> (str, int):
     """
     Edit User api
@@ -565,12 +588,14 @@ def update_user(user_id: str) -> (str, int):
         security:
             - bearerAuth: []
     """
-    return update_user_response(user_id, request)
+    user_dict = request.json
+    return update_user_response(user_id, user_dict)
 
 
 @auth.route("/remove-user/<user_id>", methods=[const.PUT])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Remove User', details=['user_id'])
 def remove_user(user_id: str) -> (str, int):
     """
     Update the status of a user to "deleted".
@@ -606,6 +631,7 @@ def remove_user(user_id: str) -> (str, int):
 
 @auth.route("/change-password", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Change Password')
 def change_password() -> (str, int):
     """
     Change the current Users password. Identify the current user via JWT.
@@ -636,5 +662,6 @@ def change_password() -> (str, int):
                             example: Password Changed
         security: []
     """
-    identity = get_jwt_identity()
-    return change_password_response(identity, request)
+    user_id = get_jwt_identity()
+    password = request.json.get(PASSWORD)
+    return change_password_response(user_id, password)

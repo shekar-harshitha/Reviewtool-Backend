@@ -10,6 +10,8 @@ from typing import List
 from datetime import datetime, timedelta, timezone
 from marshmallow import ValidationError
 
+from app.service import service_wrapper
+from logger import BaseLogger
 from app.batch.models import (
     get_batch_dao_by_id,
     add_batch,
@@ -31,13 +33,13 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 from app.utils.aws_utils.s3_utils import upload_generator_to_s3
 from app.utils.mongodb_utils.move_data_to_history import move_current_data_to_history
-from app.batch import batch_v2_logger
 from app.workflow.constants import VALID_WORKFLOW_STATUS, VALID_VR_VALIDATION_STATUS, VALID_FINAL_REVIEW_STATUS
 from app.workflow.models import workflow_id_from_workflow_collection
 from app.workflow.views import get_map_of_workflows, get_status_filter_from_status
 from config import Config
 from constants import SUBMITTED_BATCH_RETENTION_DAYS
 
+logger = BaseLogger('Batch Service')
 
 @dataclass
 class Batch:
@@ -72,6 +74,7 @@ class Batch:
         self.metadata = metadata
 
 
+@service_wrapper(logger=logger, msg='Get Current Batch Status', details=['batch_id'])
 def get_current_status(batch_id):
     """Get Current Status of Batch"""
     try:
@@ -90,6 +93,11 @@ def get_current_status(batch_id):
         return current_batch_status['state_history'][0]['state']
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Generate Batch',
+    details=['year', 'plan', 'provider', 'customer', 'priority', '_id']
+)
 def generate_batch(
     year: int,
     plan: str,
@@ -173,6 +181,11 @@ def generate_batch_name(
     return batch_name
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Create Batch',
+    details=['year', 'plan', 'provider', 'customer']
+)
 def create_batch(
     year: int,
     plan: str,
@@ -232,22 +245,23 @@ def create_batch(
     raise EntityNotFound(f'unable to find batch with id:{batch_id} after creation')
 
 
-def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
+@service_wrapper(logger=logger, msg='Get Batch By Id', details=['batch_id'])
+def get_batch_by_id(batch_id: str, return_raw: bool = False) -> Batch or dict:
     """Get batch by id
 
     TODO: update get batch by id to return str id and not Object IDS
 
     Args:
-        _id: Batch id
+        batch_id: Batch id
         return_raw: return Batch as dic
 
     Returns:
         Batch
     """
-    batch_raw = get_batch_dao_by_id(_id)
+    batch_raw = get_batch_dao_by_id(batch_id)
     if not batch_raw:
-        raise EntityNotFound(f"batch id: {_id} does not exist")
-    
+        raise EntityNotFound(f"batch id: {batch_id} does not exist")
+
     batch = generate_batch(**batch_raw)
     if return_raw:
         return asdict(batch)
@@ -255,6 +269,7 @@ def get_batch_by_id(_id: str, return_raw: bool = False) -> Batch or dict:
     return batch
 
 
+@service_wrapper(logger=logger, msg='Get All Batches')
 def get_all_batches(pagination: dict = None) -> (list, dict):
     """Get all batches
 
@@ -267,6 +282,7 @@ def get_all_batches(pagination: dict = None) -> (list, dict):
     return list_of_batches, pagination_resp
 
 
+@service_wrapper(logger=logger, msg='Update Batch By Id', details=['batch_id', 'priority'])
 def update_batch_by_batch_id(
     batch_id,
     priority=None,
@@ -295,12 +311,13 @@ def update_batch_by_batch_id(
 
     if metadata:
         batch.update_metadata(metadata)
-    
+
     batch_id = update_batch_dao(asdict(batch))
 
     return get_batch_by_id(batch_id, True)
 
 
+@service_wrapper(logger=logger, msg='Update Batch', details=['batch._id'])
 def update_batch(batch: Batch) -> Batch:
     """Update Batch
 
@@ -316,6 +333,7 @@ def update_batch(batch: Batch) -> Batch:
     raise Exception(f"Batch Id:{raw_batch[MONGO_ID]} was not updated")
 
 
+@service_wrapper(logger=logger, msg='Validate Batch Id', details=['batch_id'])
 def validate_batch_id(batch_id: str, raise_exception=False) -> bool:
     """Validate a Batch id
 
@@ -327,10 +345,10 @@ def validate_batch_id(batch_id: str, raise_exception=False) -> bool:
     Returns:
         True if batch_id is found in the Data base
     """
-
     return is_valid_batch_id(batch_id, raise_exception)
 
 
+@service_wrapper(logger=logger, msg='Get Medical Records', details=['batch_id', 'status'])
 def get_medical_records(
         batch_id: str,
         status: str = None,
@@ -340,6 +358,9 @@ def get_medical_records(
     """Get MedicalRecords for given Batch Id
 
     Args:
+        query: query
+        pagination: pagination
+        status: status
         batch_id: data base id for a Batch
 
     Returns:
@@ -370,6 +391,7 @@ def get_medical_records(
     return validated_medical_records, pagination_resp
 
 
+@service_wrapper(logger=logger, msg='Get Batches By Workflow Status Id', details=['workflow_id'])
 def get_batches_by_workflow_status_id(workflow_id: str) -> list:
     """Get Batches by its current Workflow Status id.
 
@@ -395,8 +417,10 @@ def get_batches_by_workflow_status_id(workflow_id: str) -> list:
     return [asdict(generate_batch(**batch)) for batch in raw_batches]
 
 
+
+@service_wrapper(logger=logger, msg='Update Batch Status For Completed Medical Records', level='info', throw=False)
 def update_batch_status_for_completed_medical_records():
-    '''Update batch status for completed medical records'''
+    """Update batch status for completed medical records"""
     from app.workflow.models import workflow_id_from_workflow_collection
     from app.batch_status.service import add_or_update_batch_status
     from app.reporting.service import create_batch_reports_if_not_present
@@ -415,18 +439,25 @@ def update_batch_status_for_completed_medical_records():
     complete_workflow_status_id = str(workflow_id_from_workflow_collection("Complete")["_id"])
     rejected_workflow_status_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
     # get Batches IDs with newly completed Medical Records
-    new_completed_batches = get_batches_for_newly_completed_medical_records(complete_workflow_status_id, rejected_workflow_status_id)
+    new_completed_batches = get_batches_for_newly_completed_medical_records(
+        complete_workflow_status_id,
+        rejected_workflow_status_id
+    )
     for batch in new_completed_batches:
         # call method to ensure we have all output reports for completed batch
         try:
+            # create batch reports is not present, update batch to complete, and upload batch training data
             create_batch_reports_if_not_present(batch_id=str(batch['_id']))
-            add_or_update_batch_status(
-                complete_workflow_status_id,
-                str(batch['_id'])
-            )
+            add_or_update_batch_status(complete_workflow_status_id, str(batch['_id']))
             upload_batch_training_data(batch_name=batch['batch_name'])
         except Exception as e:
-            batch_v2_logger.exception(e)
+            logger.critical(
+                'Failed to Create Missing Batch Reports and/or Update Batch Status and/or upload training data',
+                {
+                    'error': str(e),
+                    'batch_id': str(batch.get('_id'))
+                }
+            )
 
 
 def schedule_job_to_update_batch_status_for_completed_medical_records():
@@ -436,7 +467,9 @@ def schedule_job_to_update_batch_status_for_completed_medical_records():
     sched.start()
 
 
+@service_wrapper(logger=logger, msg='Move Batch Data to History For Submitted Batches', level='info', throw=False)
 def move_batch_data_to_history_for_submitted_batches():
+    """Move Batch Data To History For Submitted Batches"""
     # get 'Submitted' batches
     submitted_workflow_id = workflow_id_from_workflow_collection('Submitted')[MONGO_ID]
     batch_statuses = get_batch_statuses_by_workflow_id(submitted_workflow_id)
@@ -445,14 +478,21 @@ def move_batch_data_to_history_for_submitted_batches():
     history_batch_ids = [
         bs.batch_id
         for bs in batch_statuses
-        if bs.state_history[0].time_stamp < last_retention_datetime
+        if bs.state_history[0].time_stamp.replace(tzinfo=timezone.utc) < last_retention_datetime
     ]
     # sequentially move batches to history
-    batch_v2_logger.info(f"Found {len(history_batch_ids)} batches to move to History")
+    logger.info(f"Found {len(history_batch_ids)} batches to move to History")
     for batch_id in history_batch_ids:
-        batch_v2_logger.info(f"Starting to moving batch data for submitted batch Id: {batch_id}")
-        move_current_data_to_history(batch_id=batch_id)
-        batch_v2_logger.info(f"Finished moving batch data for submitted batch Id: {batch_id}")
+        try:
+            logger.info("Starting to moving batch data for submitted batch", {batch_id: batch_id})
+            move_current_data_to_history(batch_id=batch_id)
+            logger.info("Finished moving batch data for submitted batch batch", {batch_id: batch_id})
+        except Exception as e:
+            logger.critical('Failed to Move Batch Data To History For Batch Id', {
+                'error': str(e),
+                'batch_id': batch_id
+            })
+
 
 
 def schedule_job_to_move_batch_data_to_history_for_submitted_batches():
@@ -463,9 +503,9 @@ def schedule_job_to_move_batch_data_to_history_for_submitted_batches():
     sched.start()
 
 
+@service_wrapper(logger=logger, msg='Get Batches For Report', details=['report_type', 'status'])
 def get_batches_for_report(report_type: str, status: str = None) -> List[dict]:
-    """
-    Get all Batches for report type
+    """Get all Batches for report type
 
     1) if report type is 'output'
         i) status must be present.
@@ -495,6 +535,10 @@ def get_batches_for_report(report_type: str, status: str = None) -> List[dict]:
         status_as_id = workflow_id_from_workflow_collection(status)["_id"]
 
         if not status_as_id:
+            logger.error('Failed to Get all Batches for report type: status Id not found', {
+                'report_type': report_type,
+                'status': status
+            })
             raise ValidationError(f'status is required when generating an output report')
 
         batches = get_batches_by_batch_status_ids([status_as_id])
@@ -505,6 +549,7 @@ def get_batches_for_report(report_type: str, status: str = None) -> List[dict]:
     return [asdict(generate_batch(**batch)) for batch in batches]
 
 
+@service_wrapper(logger=logger, msg='Upload Batch Training Data', details=['batch_id', 'batch_name'], level='info')
 def upload_batch_training_data(batch_id: str = None, batch_name: str = None) -> str:
     """Get batch training data
 

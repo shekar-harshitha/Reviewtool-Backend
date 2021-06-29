@@ -6,14 +6,18 @@ This module contains the business logic for Labels
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from typing import List, TypeVar, Type
-
+from logger import BaseLogger
 from app.label.models import (
     get_id_for_label_by_label_name,
     get_label_dao_by_id,
     get_all_label_daos,
 )
+from app.service import service_wrapper
 
 T = TypeVar('T')
+
+logger = BaseLogger('Label Service')
+
 
 # Domain Schemas
 @dataclass
@@ -110,6 +114,7 @@ def generate_label_by_label_name(
     return label
 
 
+@service_wrapper(logger=logger, msg='Get All Labels Metadata')
 def get_all_labels_meta_data() -> list:
     """Get all Label Meta Data
 
@@ -120,6 +125,7 @@ def get_all_labels_meta_data() -> list:
     return raw_labels
 
 
+@service_wrapper(logger=logger, msg='Get Labels Metadata by Id', details=['label_id'])
 def get_label_meta_data(label_id: str) -> dict:
     """Get Label Meta Data for Given Label id
 

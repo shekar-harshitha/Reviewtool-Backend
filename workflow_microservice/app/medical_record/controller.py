@@ -6,6 +6,8 @@ This module handles the api layer for all MedicalRecord CRUD methods.
 from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
+from app.controller import controller_wrapper
+from logger import BaseLogger
 import constants as const
 from manage import admin_required
 from app.medical_record.schema import (
@@ -31,12 +33,15 @@ from app.medical_record.service import (
     get_medical_records_for_workflow, reinstate_medical_record, reprocess_medical_record,
 )
 
+logger = BaseLogger('Medical Record Controller')
+
 medical_record = Blueprint(MEDICAL_RECORD_V2, __name__)
 
 
 @medical_record.route("/", methods=[const.POST])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Adding Medical Record', details=['batch_id', 'file_name'])
 def add_medical_record() -> Response:
     """
     Add a MedicalRecord object to the database and link to Batch.
@@ -69,6 +74,7 @@ def add_medical_record() -> Response:
 
 @medical_record.route("/", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Medical Records Assigned to User', details=['status'])
 def get_medical_records_for_workflow_request() -> Response:
     """
     Get all MedicalRecords assigned for a user.
@@ -115,6 +121,7 @@ def get_medical_records_for_workflow_request() -> Response:
 
 @medical_record.route("/<medical_record_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Medical Record by Id', details=['medical_record_id'])
 def get_medical_record_by_id_request(medical_record_id: str) -> Response:
     """
     Get a MedicalRecord by MedicalRecord Id as a list of batches.
@@ -153,6 +160,7 @@ def get_medical_record_by_id_request(medical_record_id: str) -> Response:
 
 @medical_record.route("/<medical_record_id>", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Update Medical Record by Id', details=['medical_record_id'])
 def update_medical_record(medical_record_id: str) -> Response:
     """
     Update MedicalRecord by MedicalRecord id.
@@ -195,6 +203,7 @@ def update_medical_record(medical_record_id: str) -> Response:
 
 @medical_record.route("/get-pdf/<medical_record_id>")
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Medical Record PDF', details=['medical_record_id'])
 def get_medical_record_pdf_request(medical_record_id: str) -> Response:
     """
     Get PDF for a MedicalRecord.
@@ -227,6 +236,7 @@ def get_medical_record_pdf_request(medical_record_id: str) -> Response:
 
 @medical_record.route("/reinstate/<medical_record_id>", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Reinstate Medical Record', details=['medical_record_id'])
 def reinstate_medical_record_request(medical_record_id: str) -> Response:
     """
     Reinstate Medical record to previous state.
@@ -271,6 +281,7 @@ def reinstate_medical_record_request(medical_record_id: str) -> Response:
 @medical_record.route("/reprocess/<medical_record_id>", methods=[const.POST])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Reprocess Medical Record', details=['medical_record_id'])
 def reprocess_medical_record_request(medical_record_id: str) -> Response:
     """
     Reprocess Medical record by ML service.

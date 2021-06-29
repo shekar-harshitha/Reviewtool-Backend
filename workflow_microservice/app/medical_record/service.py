@@ -9,6 +9,8 @@ from dataclasses import dataclass, field, asdict
 from collections import Generator
 from typing import List
 
+from app.service import service_wrapper
+from logger import BaseLogger
 import boto3
 from botocore.exceptions import ClientError
 from marshmallow import ValidationError
@@ -27,7 +29,6 @@ from config import Config
 from app.dapr.utils import invoke_microservice_method_using_binding, \
     invoke_ocr_microservice_to_reprocess_medical_record
 from app.errors import EntityNotFound
-from app.medical_record import medical_record_v2_logger
 from app.medical_record.models import (
     is_valid_medical_record_id,
     add_medical_record,
@@ -47,6 +48,8 @@ from app.workflow.constants import WorkflowLabels as WFL
 from app.attestation.constants import AttestationPhases as ATTP
 from app.attestation.constants import AttestationTypes as ATT
 from constants import PAGE_COLLECTION
+
+logger = BaseLogger('Medical Record Service')
 
 
 @dataclass
@@ -200,6 +203,7 @@ def validate_list_of_medical_record_id(medical_record_ids: list = None) -> list:
     return [_id for _id in medical_record_ids if is_valid_medical_record_id(_id, True)]
 
 
+@service_wrapper(logger=logger, msg='Create Medical Record', details=['file_name', 'batch_id'])
 def create_medical_record(
     file_name: str,
     s3_url: str,
@@ -256,6 +260,7 @@ def create_medical_record(
     raise EntityNotFound(f'unable to find medical_record_id with id:{medical_record_id} after creation')
 
 
+@service_wrapper(logger=logger, msg='Get Medical Record by Id', details=['medical_record_id'])
 def get_medical_record_by_id(
     medical_record_id: str,
     return_raw: bool = False,
@@ -291,6 +296,7 @@ def get_medical_record_by_id(
     return medical_record
 
 
+@service_wrapper(logger=logger, msg='Get Medical Record for Workflow', details=['user_id', 'status'])
 def get_medical_records_for_workflow(
         user_id: str, status: str = None, pagination: dict = None, query: dict = None
 ) -> (List[dict], dict):
@@ -340,7 +346,6 @@ def get_medical_records_for_workflow(
     )
 
 
-
 def sort_medical_records_by_priority(medical_records: List[MedicalRecord]) -> List[MedicalRecord]:
     """Sort MedicalRecords by Priority.
 
@@ -359,6 +364,7 @@ def sort_medical_records_by_priority(medical_records: List[MedicalRecord]) -> Li
     return sorted(medical_records, key=lambda x: score[x.priority], reverse=True)
 
 
+@service_wrapper(logger=logger, msg='Get Medical Records Assigned to User', details=['user_id', 'status'])
 def get_medical_records_assigned_to_user(
         user_id: str,
         status: list = None,
@@ -385,6 +391,7 @@ def get_medical_records_assigned_to_user(
     return medical_records, pagination_response
 
 
+@service_wrapper(logger=logger, msg='Update Medical Record by Id', details=['medical_record_id'])
 def update_medical_record_by_id(
     medical_record_id: str,
     priority: str = None,
@@ -451,6 +458,11 @@ def update_medical_record_by_id(
     return asdict(updated_medical_record)
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update Medical Record',
+    details=['medical_record._id', 'medical_record.file_name', 'medical_record.batch_id']
+)
 def update_medical_record(medical_record) -> MedicalRecord:
     """Update MedicalRecord
 
@@ -466,6 +478,7 @@ def update_medical_record(medical_record) -> MedicalRecord:
     raise EntityNotFound(f"MedicalRecord Id:{raw_medical_record[MONGO_ID]} was not updated")
 
 
+@service_wrapper(logger=logger, msg='Get Medical Records By Batch Id', details=['batch_id', 'status_filter'])
 def get_medical_records_by_batch_id_with_status(
         batch_id: str,
         status_filter: str = None,
@@ -498,6 +511,11 @@ def get_medical_records_by_batch_id_with_status(
     return medical_records_with_status, pagination_resp
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Get Medical Records Batch Metadata By Medical Record',
+    details=['medical_record._id', 'medical_record.file_name', 'medical_record.batch_id']
+)
 def get_medical_record_batch_meta_data_by_medical_record(
         medical_record: MedicalRecord
 ) -> (str, str, str):
@@ -522,6 +540,7 @@ def get_medical_record_batch_meta_data_by_medical_record(
     return year, plan, _type
 
 
+@service_wrapper(logger=logger, msg='Create PreSigned URL', details=['bucket_name', 'object_name'], throw=False)
 def create_presigned_url(bucket_name, object_name, expiration=1800):
     """Generate a presigned URL to share an S3 object
 
@@ -535,22 +554,18 @@ def create_presigned_url(bucket_name, object_name, expiration=1800):
         "aws_access_key_id": Config.AWS_ACCESS_KEY,
         "aws_secret_access_key": Config.AWS_SECRET_KEY
     }
-
     # Generate a presigned URL for the S3 object
     s3_client = boto3.client('s3', **AWS_S3_CREDS)
-    try:
-        response = s3_client.generate_presigned_url('get_object',
-                                                    Params={'Bucket': bucket_name,
-                                                            'Key': object_name},
-                                                    ExpiresIn=Config.S3_SIGNED_URL_EXPIRATION)
-    except ClientError as e:
-        medical_record_v2_logger.error(e)
-        return None
-
+    response = s3_client.generate_presigned_url(
+        'get_object',
+        Params={'Bucket': bucket_name, 'Key': object_name},
+        ExpiresIn=Config.S3_SIGNED_URL_EXPIRATION
+    )
     # The response contains the presigned URL
     return response
 
 
+@service_wrapper(logger=logger, msg='Get Medical Record PDF', details=['medical_record_id'])
 def get_medical_record_pdf(medical_record_id: str) -> dict:
     """Get medical record pdf data.
 
@@ -569,6 +584,7 @@ def get_medical_record_pdf(medical_record_id: str) -> dict:
     return create_presigned_url(s3_bucket, s3_key)
 
 
+@service_wrapper(logger=logger, msg='Start ICD Extraction', details=['medical_record_id'])
 def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
     """
     Method that starts ICD extraction for given encounters Medical Id.
@@ -590,8 +606,7 @@ def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
             "medicalRecordId": medical_record_id,
             'batchYear': medical_record.year
         }
-        medical_record_v2_logger.info(
-            f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids} and batch year of {medical_record.year}')
+        logger.info(f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
         # invoke legacy rules to perform icd extraction
         if Config.ACTIVATE_LEGACY_RULES:
             invoke_microservice_method_using_binding("nlp-icd-extraction", request_object)
@@ -600,11 +615,11 @@ def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
             invoke_microservice_method_using_binding("ml-icd-extraction", request_object)
         return True
     else:
-        medical_record_v2_logger.info(
-            f'ICD extraction for MedicalRecord id:{medical_record_id} was skiped due to no encounters found')
+        logger.info(f'ICD extraction for MedicalRecord id:{medical_record_id} was skiped due to no encounters found')
         return False
 
 
+@service_wrapper(logger=logger, msg='Update Fields on Medical Record', details=['medical_record_id'])
 def update_fields_on_medical_record(medical_record_id: str, state_history: StateHistory):
     """Update Medical Record based on most state_history provided
 
@@ -623,6 +638,11 @@ def update_fields_on_medical_record(medical_record_id: str, state_history: State
     return medical_record
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Reinstate Medical Record',
+    details=['medical_record_id', 'user_id', 'comment', 'assigned_to_id']
+)
 def reinstate_medical_record(
         medical_record_id: str,
         user_id: str,
@@ -704,6 +724,7 @@ def reinstate_medical_record(
     return asdict(medical_record)
 
 
+@service_wrapper(logger=logger, msg='Reprocess Medical Record', details=['medical_record_id', 'user_id'])
 def reprocess_medical_record(
         medical_record_id: str,
         user_id: str,

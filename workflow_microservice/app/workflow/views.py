@@ -5,38 +5,39 @@ from flask import jsonify, make_response
 from flask_api import status
 from marshmallow import ValidationError
 
+from app.service import service_wrapper
+from logger import BaseLogger
 from app.login_configurations.views import get_stages
 from app.workflow.constants import *
 import app.workflow.models as models
-from logger import WorkflowLogger as logger
+from logger import BaseLogger
 
+logger = BaseLogger("Workflow Views")
+
+
+@service_wrapper(logger=logger, msg='Get Workflow Id', details=['label'], throw=False, return_val=make_response(
+    {ERROR: INTERNAL_ERROR}, status.HTTP_500_INTERNAL_SERVER_ERROR
+))
 def get_workflow_id(label):
     """
         Get workflow object id against label
     """
-    try:
-        label = urllib.parse.unquote(label)
-        workflow_id = models.workflow_id_from_workflow_collection(label)
-        if workflow_id:
-            return_dict = {
-                WORKFLOW_OBJECT_ID: str(workflow_id[MONGO_ID])
-            }
-            return jsonify(return_dict), status.HTTP_200_OK
+    label = urllib.parse.unquote(label)
+    workflow_id = models.workflow_id_from_workflow_collection(label)
+    if workflow_id:
+        return_dict = {
+            WORKFLOW_OBJECT_ID: str(workflow_id[MONGO_ID])
+        }
+        return jsonify(return_dict), status.HTTP_200_OK
 
-        return make_response(
-            {
-                ERROR: LABEL_NOT_FOUND
-            }, status.HTTP_404_NOT_FOUND
-        )
-    except Exception as identifier:
-        logger.error(str(identifier))
-        return make_response(
-            {
-                ERROR: INTERNAL_ERROR
-            }, status.HTTP_500_INTERNAL_SERVER_ERROR
-        )
+    return make_response(
+        {
+            ERROR: LABEL_NOT_FOUND
+        }, status.HTTP_404_NOT_FOUND
+    )
 
 
+@service_wrapper(logger=logger, msg='Get Map of Workflows')
 def get_map_of_workflows() -> (dict, dict):
     """
     Get Workflow by id and by labels
@@ -82,6 +83,7 @@ def get_map_of_workflows() -> (dict, dict):
     return workflow_label_by_id_map, workflow_id_by_label_map
 
 
+@service_wrapper(logger=logger, msg='Get Status Filter from Status', details=['workflow_status'])
 def get_status_filter_from_status(workflow_status: str) -> list:
     """Gets status filter from status
 
@@ -121,6 +123,7 @@ def get_status_filter_from_status(workflow_status: str) -> list:
     return status_filter
 
 
+@service_wrapper(logger=logger, msg='Get Status Filter Options from Status')
 def get_status_filter_options_from_status(status_list: list) -> list:
     """
     Get all status options from list of status provided

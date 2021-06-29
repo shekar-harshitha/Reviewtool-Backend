@@ -1,10 +1,10 @@
 from functools import lru_cache
 from bson import ObjectId
-
 from constants import *
 from manage import microservice_db
-from logger import WorkflowLogger as logger
+from logger import BaseLogger
 
+logger = BaseLogger("Workflow Controller")
 
 @lru_cache
 def workflow_id_from_workflow_collection(label):

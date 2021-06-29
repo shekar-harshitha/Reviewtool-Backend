@@ -8,6 +8,8 @@ from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
 
+from app.service import service_wrapper
+from logger import BaseLogger
 import pandas
 import s3fs
 from marshmallow import ValidationError
@@ -22,7 +24,6 @@ from app.workflow.models import workflow_id_from_workflow_collection
 from config import Config
 from app.batch.service import get_batch_by_id
 from app.errors import EntityNotFound
-from app.reporting import reporting_v2_logger
 from app.reporting.constants import OUTPUT_HEADER, REJECT_HEADER, MEDICAL_RECORD_ID
 from app.reporting.models import (
     get_vr_report_entry_dao_by_encounter_id, save_vr_report_entry_dao,
@@ -33,8 +34,11 @@ from app.reporting.models import (
     get_vr_report_entry_dao_by_batch_id, delete_report_entries_daos_for_medical_record_id,
     upsert_reject_entry_dao, get_reject_report_entries_by_batch_id,
     get_icd_report_entry_dao_by_batch_id, get_reject_report, upsert_reject_report,
-    delete_reject_report, get_encounter_ids_without_vr_reports, get_encounter_ids_without_icd_reports
+    delete_reject_report, get_encounter_ids_without_vr_reports,
+    get_encounter_ids_without_icd_reports, get_unique_mr_count_on_vr_report_by_batch_id_dao
 )
+
+logger = BaseLogger('Reporting Service')
 
 
 
@@ -219,6 +223,7 @@ def generate_vr_report_entry(
     )
 
 
+@service_wrapper(logger=logger, msg='Create Encounter Patient Report Entry', details=['encounter_id'])
 def create_encounter_patient_report_entry(
     encounter_id: str,
 ) -> dict:
@@ -271,6 +276,7 @@ def create_encounter_patient_report_entry(
     return asdict(created_report)
 
 
+@service_wrapper(logger=logger, msg='Save Encounter Patient Report Entry', details=['encounter_id', 'status'])
 def save_encounter_patient_report_entry(
     encounter_id: str,
     status,
@@ -332,6 +338,7 @@ def save_encounter_patient_report_entry(
     return asdict(created_report)
 
 
+@service_wrapper(logger=logger, msg='Create Encounter Report ICD Entry', details=['encounter_id'])
 def create_encounter_report_icd_entry(
     encounter_id: str,
 ) -> List:
@@ -373,6 +380,7 @@ def create_encounter_report_icd_entry(
     return created_reports
 
 
+@service_wrapper(logger=logger, msg='Save Encounter Report ICD Entry', details=['encounter_id'])
 def save_encounter_report_icd_entry(
     encounter_id: str,
     icd_code: str,
@@ -436,6 +444,7 @@ def save_encounter_report_icd_entry(
     return asdict(created_report)
 
 
+@service_wrapper(logger=logger, msg='Create Reject Report', details=['medical_record_id', 'reason'])
 def create_reject_report(
     medical_record_id: str,
     reason: str,
@@ -459,7 +468,7 @@ def create_reject_report(
     # Reason can not be None if Medical Record is not Rejected
     if not medical_record.reject and not reason:
         msg = f"Reason can not be None"
-        reporting_v2_logger.exception(msg)
+        logger.exception(msg)
         raise ValidationError(msg)
 
     reason = reason or medical_record.error['rationale']
@@ -468,6 +477,7 @@ def create_reject_report(
     return asdict(generate_reject_report(**raw_reject_entry))
 
 
+@service_wrapper(logger=logger, msg='Create VR Report Entry', details=['encounter_id', 'status'])
 def create_vr_report_entry(
     encounter_id: str,
     status,
@@ -510,6 +520,7 @@ def create_vr_report_entry(
     return report_entry
 
 
+@service_wrapper(logger=logger, msg='Create ICD Report Entry', details=['encounter_id', 'status'])
 def create_icd_report_entry(
     encounter_id: str,
     status,
@@ -534,6 +545,7 @@ def create_icd_report_entry(
     return generate_icd_report_entry(**report_entry)
 
 
+@service_wrapper(logger=logger, msg='Delete Reject Report Entry', details=['medical_record_id'])
 def delete_reject_report_entry(
         medical_record_id: str,
 ) -> int:
@@ -553,6 +565,7 @@ def delete_reject_report_entry(
     return count
 
 
+@service_wrapper(logger=logger, msg='Get Completed Medical Records', details=['batch_id', 'medical_record_id'])
 def completed_medical_records(
         batch_id: str = None,
         medical_record_id: str = None,
@@ -569,6 +582,7 @@ def completed_medical_records(
     return complete_medical_record_ids
 
 
+@service_wrapper(logger=logger, msg='Create Batch Reports if Not Present', details=['batch_id', 'medical_record_id'])
 def create_batch_reports_if_not_present(
         batch_id: str = None,
         medical_record_id: str = None,
@@ -587,20 +601,20 @@ def create_batch_reports_if_not_present(
 
     # VERIFY there is a VR report entry for each encounter and create one if not present
     encounters_without_vr_reports = get_encounter_ids_without_vr_reports(**query_call_args)
-    reporting_v2_logger.info(f'There are {len(encounters_without_vr_reports)} encounters without VR reports')
+    logger.info(f'There are {len(encounters_without_vr_reports)} encounters without VR reports')
     for encounter_without_vr_report in encounters_without_vr_reports:
         encounter_medical_record_id = str(get_encounter_dao_by_id(encounter_without_vr_report)['medical_record_id'])
         if encounter_medical_record_id in complete_medical_records:
-            reporting_v2_logger.info(f'Creating VR report for encounter {encounter_without_vr_report}')
+            logger.info(f'Creating VR report for encounter {encounter_without_vr_report}')
             create_encounter_patient_report_entry(encounter_id=encounter_without_vr_report)
 
     # VERIFY there is an ICD report entry for each encounter
     encounters_without_icd_reports = get_encounter_ids_without_icd_reports(**query_call_args)
-    reporting_v2_logger.info(f'There are {len(encounters_without_icd_reports)} encounters without ICD reports')
+    logger.info(f'There are {len(encounters_without_icd_reports)} encounters without ICD reports')
     for encounter_without_icd_report in encounters_without_icd_reports:
         encounter_medical_record_id = str(get_encounter_dao_by_id(encounter_without_icd_report)['medical_record_id'])
         if encounter_medical_record_id in complete_medical_records:
-            reporting_v2_logger.info(f'Creating ICD reports for encounter {encounter_without_icd_report}')
+            logger.info(f'Creating ICD reports for encounter {encounter_without_icd_report}')
             create_encounter_report_icd_entry(encounter_id=encounter_without_icd_report)
 
     # VERIFY there are VR reports for medical records without any encounters
@@ -631,13 +645,26 @@ def create_batch_reports_if_not_present(
 
     # finished creating missing batch reports
     if batch_id:
-        reporting_v2_logger.info(f"Finished running create batch reports if not present for batch {batch_id}")
+        logger.info(f"Finished running create batch reports if not present for batch {batch_id}")
     else:
-        reporting_v2_logger.info(
-            f"Finished running create batch reports if not present for medical record {medical_record_id}")
+        logger.info(f"Finished running create batch reports if not present for medical record {medical_record_id}")
 
 
-def get_output_report_by_batch_id(batch_id: str) -> List:
+def get_unique_mr_count_on_vr_report_by_batch_id(batch_id: str) -> int:
+    """
+    Get unique Medical Record count on batch id.
+
+    Args:
+        batch_id: Batch Id
+
+    Returns:
+        Medical Record count on VR report
+    """
+    return get_unique_mr_count_on_vr_report_by_batch_id_dao(batch_id=batch_id)
+
+
+@service_wrapper(logger=logger, msg='Get Output Report by Batch Id', details=['batch_id'])
+def get_output_report_by_batch_id(batch_id: str) -> (List, int):
     """Get Output Report by Batch id
 
     Args:
@@ -649,6 +676,10 @@ def get_output_report_by_batch_id(batch_id: str) -> List:
     from app.batch.service import get_batch_by_id
     batch = get_batch_by_id(batch_id)
     # TODO: update get batch by id to return str id and not Object IDS
+
+    # get unique mr count
+    # note using VR report only since if their is no VR report the ICD report is ignored
+    vr_mr_count = get_unique_mr_count_on_vr_report_by_batch_id(batch._id)
 
     # One vr report entry per encounter
     vr_report_entries_for_batch = get_vr_report_entry_by_batch_id(batch._id, raise_exception=False)
@@ -712,9 +743,10 @@ def get_output_report_by_batch_id(batch_id: str) -> List:
             parse_int_for_sorting(r.icd_code_page)
         )
     )
-    return report_for_batch_sorted
+    return report_for_batch_sorted, vr_mr_count
 
 
+@service_wrapper(logger=logger, msg='Can Submit Batch', details=['batch_id'])
 def can_submit_batch(batch_id: str) -> (bool, bool):
     """
     Check if batch is in Complete status
@@ -743,6 +775,8 @@ def can_submit_batch(batch_id: str) -> (bool, bool):
 
     return batch_status_is_complete, reject_report_sent
 
+
+@service_wrapper(logger=logger, msg='Get Reject Report by Batch Id', details=['batch_id'])
 def get_reject_report_by_batch_id(batch_id: str) -> List:
     """Get Reject Report by Batch id
 
@@ -763,6 +797,7 @@ def get_reject_report_by_batch_id(batch_id: str) -> List:
     return reject_report_sorted
 
 
+@service_wrapper(logger=logger, msg='Get Reject Report by Medical Record Id', details=['medical_record_id'])
 def get_reject_report_by_medical_record_id(medical_record_id: str) -> RejectReport:
     """Get Reject Report by Medical Record id
 
@@ -782,6 +817,11 @@ def get_reject_report_by_medical_record_id(medical_record_id: str) -> RejectRepo
     return generate_reject_report(**reject_entries_for_medical_record[0])
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update Reject Report',
+    details=['reject_report._id', 'reject_report.batch_id', 'reject_report.medical_record_id']
+)
 def update_reject_report(reject_report: RejectReport) -> RejectReport:
     """
     Update Reject report.
@@ -797,6 +837,7 @@ def update_reject_report(reject_report: RejectReport) -> RejectReport:
     return generate_reject_report(**updated_report)
 
 
+@service_wrapper(logger=logger, msg='Get VR Report Entry By Batch Id', details=['batch_id'])
 def get_vr_report_entry_by_batch_id(
     batch_id: str,
     return_raw: bool = False,
@@ -819,10 +860,10 @@ def get_vr_report_entry_by_batch_id(
             f"VR ReportEntry with batch_id:{batch_id} does not exist"
         )
         if raise_exception:
-            reporting_v2_logger.exception(message)
+            logger.exception(message)
             raise EntityNotFound(message)
         else:
-            reporting_v2_logger.warning(message)
+            logger.warning(message)
             return []
 
     if return_raw:
@@ -831,6 +872,7 @@ def get_vr_report_entry_by_batch_id(
     return [generate_vr_report_entry(**raw_vr_report) for raw_vr_report in raw_vr_report_entries]
 
 
+@service_wrapper(logger=logger, msg='Get VR Report Entry By Encounter Id', details=['encounter_id'])
 def get_vr_report_entry_by_encounter_id(
     encounter_id: str,
     return_raw: bool = False,
@@ -852,10 +894,10 @@ def get_vr_report_entry_by_encounter_id(
             f"VR ReportEntry with encounter_id:{encounter_id} does not exist"
         )
         if raise_exception:
-            reporting_v2_logger.exception(message)
+            logger.exception(message)
             raise EntityNotFound(message)
         else:
-            reporting_v2_logger.warning(message)
+            logger.warning(message)
             return None
 
     if return_raw:
@@ -864,6 +906,7 @@ def get_vr_report_entry_by_encounter_id(
     return generate_vr_report_entry(**raw_vr_report_entries)
 
 
+@service_wrapper(logger=logger, msg='Get VR Report Entry By Medical Record Id', details=['medical_record_id'])
 def get_vr_report_entry_by_medical_record_id(
     medical_record_id: str,
     return_raw: bool = False,
@@ -885,10 +928,10 @@ def get_vr_report_entry_by_medical_record_id(
             f"ReportEntry with medical_record_id:{medical_record_id} does not exist"
         )
         if raise_exception:
-            reporting_v2_logger.exception(message)
+            logger.exception(message)
             raise EntityNotFound(message)
         else:
-            reporting_v2_logger.warning(message)
+            logger.warning(message)
             return None
 
     if return_raw:
@@ -898,6 +941,7 @@ def get_vr_report_entry_by_medical_record_id(
             for raw_vr_report_entry in raw_vr_report_entries]
 
 
+@service_wrapper(logger=logger, msg='Get ICD Report Entry By Batch Id', details=['batch_id'])
 def get_icd_report_entry_by_batch_id(
     batch_id: str,
     return_raw: bool = False,
@@ -920,10 +964,10 @@ def get_icd_report_entry_by_batch_id(
             f"ICD ReportEntry with batch_id:{batch_id} does not exist"
         )
         if raise_exception:
-            reporting_v2_logger.exception(message)
+            logger.exception(message)
             raise EntityNotFound(message)
         else:
-            reporting_v2_logger.warning(message)
+            logger.warning(message)
             return []
 
     if return_raw:
@@ -933,6 +977,7 @@ def get_icd_report_entry_by_batch_id(
             for raw_icd_report_entry in raw_icd_report_entries]
 
 
+@service_wrapper(logger=logger, msg='Get ICD Report Entry By Medical Record Id', details=['medical_record_id'])
 def get_icd_report_entry_by_medical_record_id(
     medical_record_id: str,
     return_raw: bool = False,
@@ -955,10 +1000,10 @@ def get_icd_report_entry_by_medical_record_id(
             f"ICD ReportEntry with encounter_id:{medical_record_id} does not exist"
         )
         if raise_exception:
-            reporting_v2_logger.exception(message)
+            logger.exception(message)
             raise EntityNotFound(message)
         else:
-            reporting_v2_logger.warning(message)
+            logger.warning(message)
             return None
 
     if return_raw:
@@ -968,6 +1013,11 @@ def get_icd_report_entry_by_medical_record_id(
             for raw_icd_report_entry in raw_icd_report_entries]
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Get ICD Report Entry By Encounter Id and ICD Code',
+    details=['encounter_id', 'icd_code']
+)
 def get_icd_report_entry_by_encounter_id_and_icd_code(
     encounter_id: str,
     icd_code: str,
@@ -991,10 +1041,10 @@ def get_icd_report_entry_by_encounter_id_and_icd_code(
             f"ReportEntry with encounter_id:{encounter_id} and icd_code:{icd_code} does not exist"
         )
         if raise_exception:
-            reporting_v2_logger.exception(message)
+            logger.exception(message)
             raise EntityNotFound(message)
         else:
-            reporting_v2_logger.warning(message)
+            logger.warning(message)
             return None
 
     if return_raw:
@@ -1003,6 +1053,7 @@ def get_icd_report_entry_by_encounter_id_and_icd_code(
     return generate_icd_report_entry(**raw_report_entry)
 
 
+@service_wrapper(logger=logger, msg='Get ICD Report Entry By Encounter Id', details=['encounter_id'])
 def get_icd_report_entry_by_encounter_id(
     encounter_id: str,
     return_raw: bool = False,
@@ -1025,10 +1076,10 @@ def get_icd_report_entry_by_encounter_id(
             f"ICD ReportEntry with encounter_id:{encounter_id} does not exist"
         )
         if raise_exception:
-            reporting_v2_logger.exception(message)
+            logger.exception(message)
             raise EntityNotFound(message)
         else:
-            reporting_v2_logger.warning(message)
+            logger.warning(message)
             return None
 
     if return_raw:
@@ -1038,6 +1089,7 @@ def get_icd_report_entry_by_encounter_id(
             for raw_icd_report_entry in raw_icd_report_entries]
 
 
+@service_wrapper(logger=logger, msg='Get VR Report Entry By Id', details=['report_entry_id'])
 def get_vr_report_entry_by_id(
     report_entry_id: str,
     return_raw: bool = False
@@ -1062,6 +1114,11 @@ def get_vr_report_entry_by_id(
     return report_entry
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update VR Report Entry Data',
+    details=['report_entry._id', 'report_entry.encounter_id']
+)
 def update_vr_report_entry_data(
     report_entry: VRReportEntry
 ) -> VRReportEntry:
@@ -1080,6 +1137,11 @@ def update_vr_report_entry_data(
     return generate_vr_report_entry(**updated_report_entry)
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update ICD Report Entry Data',
+    details=['report_entry._id', 'report_entry.encounter_id']
+)
 def update_icd_report_entry_data(
     report_entry: ICDReportEntry,
 ) -> ICDReportEntry:
@@ -1102,6 +1164,7 @@ def update_icd_report_entry_data(
     return generate_icd_report_entry(**updated_report_entry)
 
 
+@service_wrapper(logger=logger, msg='Update Report Status for Encounter', details=['encounter_id', 'status'])
 def update_report_status_for_encounter(
     encounter_id: str,
     status: str
@@ -1123,7 +1186,7 @@ def update_report_status_for_encounter(
         vr_report_data_id = vr_report_data._id
         updated_vr_report = update_vr_report_entry_data(vr_report_data)
     except EntityNotFound:
-        reporting_v2_logger.warning(
+        logger.warning(
             f"Status for VR Report entry with encounter_id:{encounter_id} "
             f"was not updated to {status}."
         )
@@ -1137,7 +1200,7 @@ def update_report_status_for_encounter(
             updated_icd_report = update_icd_report_entry_data(icd_report)
             icd_report_ids.append(icd_report._id)
     except EntityNotFound:
-        reporting_v2_logger.warning(
+        logger.warning(
             f"Status for ICD Report entry with encounter_id:{encounter_id} "
             f"was not updated to {status}."
         )
@@ -1145,6 +1208,7 @@ def update_report_status_for_encounter(
     return vr_report_data_id, icd_report_ids
 
 
+@service_wrapper(logger=logger, msg='Update Report Status for Medical Record', details=['medical_record_id', 'status'])
 def update_report_status_for_medical_record(
     medical_record_id: str,
     status: str
@@ -1167,7 +1231,7 @@ def update_report_status_for_medical_record(
             updated_vr_report = update_vr_report_entry_data(vr_report)
             vr_report_data_id.append(vr_report._id)
     except EntityNotFound:
-        reporting_v2_logger.warning(
+        logger.warning(
             f"Status for VR Report entry with medical_record_id:{medical_record_id} "
             f"was not updated to {status}."
         )
@@ -1181,7 +1245,7 @@ def update_report_status_for_medical_record(
             updated_icd_report = update_icd_report_entry_data(icd_report)
             icd_report_ids.append(icd_report._id)
     except EntityNotFound:
-        reporting_v2_logger.warning(
+        logger.warning(
             f"Status for ICD Report entry with medical_record_id:{medical_record_id} "
             f"was not updated to {status}."
         )
@@ -1189,6 +1253,7 @@ def update_report_status_for_medical_record(
     return vr_report_data_id, icd_report_ids
 
 
+@service_wrapper(logger=logger, msg='Delete Encounter Report Entry', details=['encounter_id'])
 def delete_encounter_report_entry(
     encounter_id: str
 ) -> bool:
@@ -1209,6 +1274,7 @@ def delete_encounter_report_entry(
     return True
 
 
+@service_wrapper(logger=logger, msg='Delete Medical Record Report Entries', details=['medical_record_id'])
 def delete_medical_record_report_entries(
     medical_record_id: str
 ) -> int:
@@ -1225,6 +1291,7 @@ def delete_medical_record_report_entries(
     return deleted_count
 
 
+@service_wrapper(logger=logger, msg='Reject Medical Record', details=['medical_record_id', 'reason'])
 def reject_medical_record(
     medical_record_id: str,
     reason: str
@@ -1250,6 +1317,7 @@ def reject_medical_record(
     return reject_report_entry
 
 
+@service_wrapper(logger=logger, msg='Upload Report for Batch Id', details=['batch_id', 'report_type'])
 def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
     """
     Upload Report to s3 bucket
@@ -1269,7 +1337,7 @@ def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
                 f'{report_name}.csv'
 
     if is_output:
-        reports = get_output_report_by_batch_id(batch._id)
+        reports, _ = get_output_report_by_batch_id(batch._id)
         report_header = OUTPUT_HEADER
     else:
         report_header = REJECT_HEADER
@@ -1287,7 +1355,7 @@ def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
     file_was_uploaded = upload_report_file(s3_folder, bytes_to_write)
 
     if not file_was_uploaded:
-        reporting_v2_logger.exception(
+        logger.exception(
             f'unable to upload {report_type} report for batch: {batch_id}')
         raise Exception(f'unable to upload {report_type} report for batch: {batch_id}')
 
@@ -1308,6 +1376,7 @@ def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
     return True
 
 
+@service_wrapper(logger=logger, msg='Create CSV Report')
 def create_csv_report(
         reports_to_convert: List[OutputReport or RejectReport], headers: list) -> list:
     """
@@ -1390,12 +1459,13 @@ def upload_report_file(path: str, bytes_to_write: any):
         with fs.open(path, 'wb') as f:
             f.write(bytes_to_write)
     except Exception as err:
-        reporting_v2_logger.exception(err)
+        logger.exception(err)
         return False
 
     return True
 
 
+@service_wrapper(logger=logger, msg='Validate Medical Record Report', details=['medical_record_id', 'user_id'])
 def validate_medical_record_report(
         medical_record_id: str,
         user_id: str,

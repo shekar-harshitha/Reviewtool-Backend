@@ -7,12 +7,15 @@ from dataclasses import dataclass, asdict, field
 from datetime import datetime, timezone
 from typing import List, TypeVar, Type
 
-from app.batch_status import batch_status_v2_logger
+from app.service import service_wrapper
+from logger import BaseLogger
 from app.errors import EntityNotFound
 from app.batch_status.models import (
     get_batch_status_doa_by_batch_id,
     update_batch_status_dao, add_batch_status, get_batch_status_doa_by_id, get_batch_statuses_dao_by_workflow_id,
 )
+
+logger = BaseLogger('Batch Status Service')
 
 T = TypeVar('T')
 
@@ -85,6 +88,7 @@ def generate_batch_status(
     )
 
 
+@service_wrapper(logger=logger, msg='Add or Update Batch Status', details=['workflow_id', 'entity_id'])
 def add_or_update_batch_status(
     workflow_id: str,
     entity_id: str,
@@ -134,6 +138,7 @@ def add_or_update_batch_status(
     return asdict(batch_status)
 
 
+@service_wrapper(logger=logger, msg='Get Batch Status By Id', details=['_id'])
 def get_batch_status_by_id(
     _id: str,
     return_raw: bool = False,
@@ -160,6 +165,7 @@ def get_batch_status_by_id(
     return generate_batch_status(**raw_batch_status)
 
 
+@service_wrapper(logger=logger, msg='Get Batch Status By Batch Id', details=['batch_id'])
 def get_batch_status_by_batch_id(
     batch_id: str,
     return_raw: bool = False,
@@ -190,6 +196,7 @@ def get_batch_status_by_batch_id(
     return generate_batch_status(**raw_batch_status)
 
 
+@service_wrapper(logger=logger, msg='Get Batch Statuses By Workflow Id', details=['workflow_id'])
 def get_batch_statuses_by_workflow_id(
     workflow_id: str,
     return_raw: bool = False,
@@ -210,6 +217,7 @@ def get_batch_statuses_by_workflow_id(
         return [generate_batch_status(**raw_batch_status) for raw_batch_status in raw_batch_statuses]
 
 
+@service_wrapper(logger=logger, msg='Update Batch Status')
 def update_batch_status(
     batch_status: BatchStatus
 ) -> BatchStatus:
@@ -228,14 +236,13 @@ def update_batch_status(
     )
 
     if not batch_status_id:
-        batch_status_v2_logger.info(
-            f"Batch with Id:{batch_status._id} was not updated!"
-        )
+        logger.info(f"Batch with Id:{batch_status._id} was not updated!")
         raise EntityNotFound(f"Batch with Id:{batch_status._id} was not updated!")
 
     return get_batch_status_by_id(batch_status._id)
 
 
+@service_wrapper(logger=logger, msg='Create Batch Status', details=['batch_id'])
 def create_batch_status(
     batch_id: str,
     state_history: BatchStateHistory,

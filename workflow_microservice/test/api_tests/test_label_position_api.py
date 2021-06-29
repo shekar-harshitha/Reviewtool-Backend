@@ -133,6 +133,7 @@ class TestLabelPositionApi(unittest.TestCase):
                             self.assertEqual(label_position[k], v)
 
     def test_get_encounter_annotations(self):
+        self.test_cleanup()
         # returns batch with latest state history
         # we expect latest state history to be last item in list
         params = [
@@ -155,6 +156,7 @@ class TestLabelPositionApi(unittest.TestCase):
                 self.assertEqual(expected_keys, actual_keys)
 
     def test_get_medical_record_annotations(self):
+        self.test_cleanup()
         # returns batch with latest state history
         # we expect latest state history to be last item in list
         params = [

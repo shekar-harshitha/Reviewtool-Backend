@@ -6,6 +6,8 @@ This module handles the api layer for all encounter CRUD methods.
 from flask import Blueprint, Response, request, make_response
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
+from app.controller import controller_wrapper
+from logger import BaseLogger
 import constants as const
 from app.encounter.constants import ENCOUNTERS, ENCOUNTER_V2, LABEL
 from app.encounter.schema import (
@@ -27,9 +29,12 @@ from app.ocr.schema import ListOfOCRPageSchema
 
 encounter = Blueprint(ENCOUNTER_V2, __name__)
 
+logger = BaseLogger('Encounter Controller')
+
 
 @encounter.route("/", methods=[const.POST])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Add Encounter', details=['medical_record_id', 'confidence_score'])
 def add_encounter() -> Response:
     """
     Create an encounter. Requires the MedicalRecord id and Encounter start/end page ids.
@@ -74,6 +79,7 @@ def add_encounter() -> Response:
 
 @encounter.route("/get-encounter/<encounter_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Encounter By Id', details=['encounter_id'])
 def get_encounter_by_id_request(encounter_id: str) -> Response:
     """
     Get encounter by encounter_id
@@ -107,6 +113,7 @@ def get_encounter_by_id_request(encounter_id: str) -> Response:
 
 @encounter.route("/<medical_record_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Encounter By Medical Record Id', details=['medical_record_id'])
 def get_encounters_by_medical_record(medical_record_id: str) -> Response:
     """
     Get Encounters for a given MedicalRecord id
@@ -146,6 +153,7 @@ def get_encounters_by_medical_record(medical_record_id: str) -> Response:
 
 @encounter.route("/ocr/<medical_record_id>/<encounter_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get OCR Pages By Encounter Id', details=['medical_record_id', 'encounter_id'])
 def get_ocr_pages_by_encounter(medical_record_id: str, encounter_id: str) -> Response:
     """
     DEPRECATED PLEASE SEE UNDER `OCR Pages` GET /v2/ocr/encounter/<encounter_id>
@@ -179,19 +187,17 @@ def get_ocr_pages_by_encounter(medical_record_id: str, encounter_id: str) -> Res
         security:
             - bearerAuth: []
     """
-    try:
-        from app.ocr.service import get_ocr_pages_for_encounter_id
-        ocr_text = get_ocr_pages_for_encounter_id(encounter_id)
-        response_schema = ListOfOCRPageSchema()
-        response_envelope = {PAGES: ocr_text}
-        validated_request = response_schema.dump(response_envelope)
-        return make_response(validated_request, 200)
-    except Exception as e:
-        raise Exception(e)
+    from app.ocr.service import get_ocr_pages_for_encounter_id
+    ocr_text = get_ocr_pages_for_encounter_id(encounter_id)
+    response_schema = ListOfOCRPageSchema()
+    response_envelope = {PAGES: ocr_text}
+    validated_request = response_schema.dump(response_envelope)
+    return make_response(validated_request, 200)
 
 
 @encounter.route("/is-valid/<encounter_id>", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Is Encounter Valid', details=['encounter_id'])
 def is_encounter_valid(encounter_id: str) -> Response:
     """
     Update is_valid field on an encounter.
@@ -232,6 +238,7 @@ def is_encounter_valid(encounter_id: str) -> Response:
 
 @encounter.route("/update_label/<encounter_id>", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Add Labels to Encounter', details=['encounter_id'])
 def add_labels_to_encounter(encounter_id) -> Response:
     """
     Update Labels to Encounter.
@@ -274,6 +281,11 @@ def add_labels_to_encounter(encounter_id) -> Response:
 
 @encounter.route("/update-icd-label/<encounter_id>/<label_id>", methods=[const.DELETE])
 @jwt_required
+@controller_wrapper(
+    logger=logger,
+    msg='Delete ICD Label On Encounter',
+    details=['encounter_id', 'label_id', 'user_Id', 'reason', 'comment']
+)
 def delete_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     """
     Delete icd label on Encounter.
@@ -331,6 +343,7 @@ def delete_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
 
 @encounter.route("/update-icd-label/<encounter_id>/<label_id>", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Put ICD Label on Encounter', details=['encounter_id', 'label_id', 'user_Id'])
 def put_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     """
     Update icd label on Encounter.
@@ -372,6 +385,7 @@ def put_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
 
 @encounter.route("/update-icd-label/<encounter_id>/<label_id>", methods=[const.POST])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Post ICD Label On Encounter', details=['encounter_id', 'user_Id'])
 def post_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
     """
     create icd label on Encounter.
@@ -412,6 +426,7 @@ def post_icd_label_on_encounter_request(encounter_id, label_id) -> Response:
 
 @encounter.route("/label-detail/<encounter_id>/<label_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Label Data by Encounter Id', details=['encounter_id', 'label_id'])
 def get_label_data_by_encounter_id_request(encounter_id: str, label_id: str) -> Response:
     """
     Get label data for Encounter.

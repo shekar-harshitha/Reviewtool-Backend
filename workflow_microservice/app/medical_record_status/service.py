@@ -8,9 +8,10 @@ from datetime import datetime, timezone
 from typing import List
 from marshmallow import ValidationError
 
+from app.service import service_wrapper
+from logger import BaseLogger
 from app.authentication.models import get_user_v2
 from app.errors import EntityNotFound
-from app.medical_record_status import medical_record_status_v2_logger
 from app.medical_record_status.models import (
     add_medical_record_status,
     get_medical_record_status_doa_by_id,
@@ -25,6 +26,8 @@ from app.workflow.constants import WorkflowLabels as WFL
 from app.attestation.constants import AttestationPhases as ATTP
 from app.workflow.models import get_workflow_by_id
 from app.workflow.views import get_status_filter_from_status, get_status_filter_options_from_status
+
+logger = BaseLogger('Medical Record Status Service')
 
 
 @dataclass
@@ -96,6 +99,7 @@ def generate_medical_record_status(
     )
 
 
+@service_wrapper(logger=logger, msg='Update Medical Record Status By Id', details=['work_flow_id', 'entity_id'])
 def update_medical_record_status_by_id(
     work_flow_id: str,
     entity_id: str,
@@ -221,6 +225,11 @@ def update_medical_record_status_by_id(
     return asdict(updated_medical_record_status)
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Update Medical Record Status',
+    details=['medical_record_status._id', 'medical_record_status.medical_record_id']
+)
 def update_medical_record_status(
     medical_record_status: MedicalRecordStatus
 ) -> MedicalRecordStatus:
@@ -245,6 +254,7 @@ def update_medical_record_status(
     raise Exception(f"MedicalRecordStatus Id:{medical_record_status_id} was not updated")
 
 
+@service_wrapper(logger=logger, msg='Create Medical Record Status', details=['medical_record_id'])
 def create_medical_record_status(
     medical_record_id: str,
 ) -> MedicalRecordStatus:
@@ -279,6 +289,7 @@ def create_medical_record_status(
     raise Exception(f'unable to find medical_record_id with id:{medical_record_id} after creation')
 
 
+@service_wrapper(logger=logger, msg='Get Medical Record Status by Id', details=['medical_record_status_id'])
 def get_medical_record_status_by_id(
     medical_record_status_id: str,
     return_raw: bool = False
@@ -303,6 +314,7 @@ def get_medical_record_status_by_id(
     return medical_record_status
 
 
+@service_wrapper(logger=logger, msg='Get Medical Record Status by Medical Record Id', details=['medical_record_id'])
 def get_current_medical_record_status_by_medical_record_id(
     medical_record_id: str,
     return_raw: bool = False,
@@ -328,7 +340,7 @@ def get_current_medical_record_status_by_medical_record_id(
             f"MedicalRecordStatus for MedicalRecord with id:{medical_record_id} does not exist"
         )
     elif not raw_medical_record_status_list:
-        medical_record_status_v2_logger.warning(
+        logger.warning(
             f"MedicalRecordStatus for MedicalRecord with id:{medical_record_id} does not exist"
         )
         return None
@@ -347,6 +359,11 @@ def get_current_medical_record_status_by_medical_record_id(
     return medical_records_current_state_history
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Get Medical Record State History by Medical Record Id',
+    details=['medical_record_id']
+)
 def get_medical_record_state_history_by_medical_record_id(
         medical_record_id: str,
 ) -> MedicalRecordStatus:
@@ -365,6 +382,7 @@ def get_medical_record_state_history_by_medical_record_id(
     return generate_medical_record_status(**raw_medical_record_status_list)
 
 
+@service_wrapper(logger=logger, msg='Get State History of Medical Record', details=['medical_record_id'])
 def get_state_history_of_medical_record(
         medical_record_id: str,
 ) -> list:
@@ -380,6 +398,7 @@ def get_state_history_of_medical_record(
     return state_history
 
 
+@service_wrapper(logger=logger, msg='Get Workflow Status of Records Assigned to User', details=['user_id'])
 def get_workflow_status_of_records_assigned_to_user(
         user_id: str,
 ) -> list:
@@ -405,6 +424,7 @@ def get_workflow_status_of_records_assigned_to_user(
     return workflow_status
 
 
+@service_wrapper(logger=logger, msg='Get Workflow Status of Records in a Batch', details=['batch_id'])
 def get_workflow_status_of_records_in_a_batch(
         batch_id: str
 ) -> list:
@@ -419,7 +439,7 @@ def get_workflow_status_of_records_in_a_batch(
     """
     from app.batch.service import get_batch_by_id
     # validate batch id exist
-    get_batch_by_id(_id=batch_id)
+    get_batch_by_id(batch_id=batch_id)
 
     # get all status in a batch
     workflow_status_ids = get_workflow_status_of_records_in_a_batch_dao(batch_id)

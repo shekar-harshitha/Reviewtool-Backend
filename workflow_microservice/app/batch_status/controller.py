@@ -6,6 +6,8 @@ This module handles the api layer for all batch status CRUD methods.
 from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required
 
+from app.controller import controller_wrapper
+from logger import BaseLogger
 import constants as const
 from app.batch_status.schema import (
     APIUpdateBatchStatusRequestSchema,
@@ -19,9 +21,12 @@ from app.batch_status.constants import BATCH_STATUS_V2, BATCH_STATUS
 
 batch_status = Blueprint(BATCH_STATUS_V2, __name__)
 
+logger = BaseLogger('Batch Status Controller')
+
 
 @batch_status.route("/", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Update Batch Status', details=['workflow_id', 'entity_id'])
 def update_batch_status_request() -> Response:
     """
     Create or Update Batch Status for an Batch
@@ -55,6 +60,7 @@ def update_batch_status_request() -> Response:
 
 @batch_status.route("/batch/<batch_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Batch Status', details=['batch_id'])
 def get_batch_status_request(batch_id) -> Response:
     """
     Get BatchStatus objet by Batch id

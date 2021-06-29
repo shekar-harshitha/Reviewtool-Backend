@@ -24,12 +24,15 @@ from app.attestation.service import (
     create_soft_reject_attestation,
     get_attestation_by_entity_id
 )
+from logger import BaseLogger
+from app.controller import controller_wrapper
 
 attestation = Blueprint(ATTESTATION_V2, __name__)
-
+logger = BaseLogger('Attestation Controller')
 
 @attestation.route("/", methods=[const.POST])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Create Attestation', details=['user_id', 'entity_id', 'attestation_type', 'phase'])
 def post_attestation() -> Response:
     """
     Create an attestation of given type
@@ -63,6 +66,7 @@ def post_attestation() -> Response:
 
 @attestation.route("/<attestation_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Attestation By Id', details=['attestation_id'])
 def get_attestation_by_id_request(attestation_id) -> Response:
     """
     Get an Attestation by id.
@@ -96,6 +100,7 @@ def get_attestation_by_id_request(attestation_id) -> Response:
 
 @attestation.route("/entity-id/<entity_id>", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Attestation By Entity Id', details=['entity_id', 'attestation_type', 'phase'])
 def get_attestation_by_entity_id_request(entity_id) -> Response:
     """
     Get an Attestation by its entity id.
@@ -138,6 +143,11 @@ def get_attestation_by_entity_id_request(entity_id) -> Response:
 
 @attestation.route("/missing-entity", methods=[const.POST])
 @jwt_required
+@controller_wrapper(
+    logger=logger,
+    msg='Create an Attestation for missing Encounter or Label',
+    details=['user_id', 'entity_id', 'phase', 'comment', 'reason']
+)
 def post_escalation_attestation() -> Response:
     """
     Create an Attestation for missing Encounter or Label

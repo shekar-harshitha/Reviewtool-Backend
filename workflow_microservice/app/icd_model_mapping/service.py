@@ -5,12 +5,16 @@ This module contains the business logic for Labels
 """
 from dataclasses import dataclass, asdict
 
+from app.service import service_wrapper
+from logger import BaseLogger
 from app.errors import EntityNotFound
 from app.icd_model_mapping.models import (
     get_icd_label_by_id,
     get_id_for_icd_label_by_icd_code,
     get_id_for_icd_label_by_description,
 )
+
+logger = BaseLogger('ICD Model Mapping Service')
 
 
 # Domain Schemas
@@ -41,6 +45,7 @@ def generate_icd_label_meta_data(
     )
 
 
+@service_wrapper(logger=logger, msg='Get ICD Label Metadata', details=['year', '_id', 'icd_code', 'description'])
 def get_icd_label_meta_data(
     year: str,
     _id: str = None,
@@ -71,6 +76,7 @@ def get_icd_label_meta_data(
     return raw_icd_label
 
 
+@service_wrapper(logger=logger, msg='Get ICD Label Metadata by Id', details=['icd_label_id'])
 def get_icd_meta_data_by_id(icd_label_id: str, return_raw=False) -> ICDLabelMetaData or dict:
     """Get icd label by id"""
     raw_icd_label_dao = get_icd_label_by_id(icd_label_id)
@@ -84,6 +90,7 @@ def get_icd_meta_data_by_id(icd_label_id: str, return_raw=False) -> ICDLabelMeta
     return icd_label
 
 
+@service_wrapper(logger=logger, msg='Get ICD Metadata by ICD Code', details=['icd_code', 'year'])
 def get_icd_meta_data_by_icd_code(
     icd_code: str,
     year: str,
@@ -101,6 +108,7 @@ def get_icd_meta_data_by_icd_code(
     return icd_label
 
 
+@service_wrapper(logger=logger, msg='Get ICD Metadata by Description', details=['description', 'year'])
 def get_icd_meta_data_by_description(
     description: str,
     year: str,

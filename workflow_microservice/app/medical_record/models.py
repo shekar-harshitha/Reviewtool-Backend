@@ -10,11 +10,11 @@ from dataclasses import field, dataclass, asdict
 from datetime import datetime, timezone
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
+from logger import BaseLogger
 from marshmallow import ValidationError
 import constants as constant
 from app.reporting.constants import REPORTING_VR_COLLECTION
 from manage import microservice_db as db
-from app.medical_record import medical_record_v2_logger
 from app.medical_record.constants import (
     MEDICAL_RECORD_COLLECTION,
     RECORD_CONTENT_PAGE_ID_KEY,
@@ -23,7 +23,9 @@ from app.medical_record.constants import (
     BATCH_ID,
 )
 from app.models import MONGO_ID, DAOAbstract, apply_pagination_to_query_cursor, apply_search_to_query, \
-    apply_status_filter_to_query, list_to_dict
+    apply_status_filter_to_query, list_to_dict, models_wrapper
+
+logger = BaseLogger('Medical Record Models')
 
 
 @dataclass
@@ -120,6 +122,7 @@ def generate_medical_record_dao(
     )
 
 
+@models_wrapper(logger=logger, msg='Add Medical Record', details=['file_name', 'batch_id'])
 def add_medical_record(
     file_name: str,
     s3_url: str,
@@ -141,24 +144,21 @@ def add_medical_record(
     Returns:
         MedicalRecord id
     """
-    try:
-        time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
-        medical_record_dao = generate_medical_record_dao(
-            file_name=file_name,
-            s3_url=s3_url,
-            batch_id=batch_id,
-            medical_record_name=medical_record_name,
-            total_pages=total_pages,
-            time_stamp=time_stamp
-        )
-        raw_medical_record = medical_record_dao.as_dao_dic()
-        medical_record_entry = db[MEDICAL_RECORD_COLLECTION].insert_one(raw_medical_record)
-        return str(medical_record_entry.inserted_id)
-    except Exception as error:
-        medical_record_v2_logger.exception(error)
-        raise Exception(error)
+    time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
+    medical_record_dao = generate_medical_record_dao(
+        file_name=file_name,
+        s3_url=s3_url,
+        batch_id=batch_id,
+        medical_record_name=medical_record_name,
+        total_pages=total_pages,
+        time_stamp=time_stamp
+    )
+    raw_medical_record = medical_record_dao.as_dao_dic()
+    medical_record_entry = db[MEDICAL_RECORD_COLLECTION].insert_one(raw_medical_record)
+    return str(medical_record_entry.inserted_id)
 
 
+@models_wrapper(logger=logger, msg='Get Medical Record by Id', details=['_id'])
 def get_medical_record_doa_by_id(_id: str):
     """Get MedicalRecord from the Patients collection by id.
 
@@ -168,17 +168,19 @@ def get_medical_record_doa_by_id(_id: str):
     Returns:
         MedicalRecord as dict
     """
-    try:
-        medical_record_object_id = ObjectId(_id)
-        _filter = {MONGO_ID: medical_record_object_id}
-        medical_record__raw = db[
-            MEDICAL_RECORD_COLLECTION
-        ].find_one(_filter)
-        return asdict(generate_medical_record_dao(**medical_record__raw))
-    except Exception as error:
-        medical_record_v2_logger.exception(error)
+    medical_record_object_id = ObjectId(_id)
+    _filter = {MONGO_ID: medical_record_object_id}
+    medical_record__raw = db[
+        MEDICAL_RECORD_COLLECTION
+    ].find_one(_filter)
+    return asdict(generate_medical_record_dao(**medical_record__raw))
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Get Medical Record Assigned to User',
+    details=['user_id', 'status']
+)
 def get_medical_record_assigned_to_user_daos(
         user_id: str,
         status: list = None,
@@ -221,6 +223,7 @@ def get_medical_record_assigned_to_user_daos(
     return all_medical_records_assigned_to_user, pagination_response
 
 
+@models_wrapper(logger=logger, msg='Get Medical Record Content', details=['medical_record_id'])
 def get_medical_records_record_content(medical_record_id: str) -> list:
     """Get Record content for a given MedicalRecord
 
@@ -230,21 +233,18 @@ def get_medical_records_record_content(medical_record_id: str) -> list:
     Returns:
         List of MedicalRecords RecordContent
     """
-    try:
-        _filter = {
-            MONGO_ID: ObjectId(medical_record_id),
-        }
-        project = {
-            RECORD_CONTENT_PAGE_ID_KEY: 1,
-            RECORD_CONTENT_PAGE: 1
-        }
-        raw_record_content = db[MEDICAL_RECORD_COLLECTION].find_one(_filter, project)
-        return raw_record_content[RECORD_CONTENT]
-    except Exception as e:
-        medical_record_v2_logger.exception(e)
-        raise Exception(e)
+    _filter = {
+        MONGO_ID: ObjectId(medical_record_id),
+    }
+    project = {
+        RECORD_CONTENT_PAGE_ID_KEY: 1,
+        RECORD_CONTENT_PAGE: 1
+    }
+    raw_record_content = db[MEDICAL_RECORD_COLLECTION].find_one(_filter, project)
+    return raw_record_content[RECORD_CONTENT]
 
 
+@models_wrapper(logger=logger, msg='Get Medical Record By Batch Id', details=['batch_id'])
 def get_medical_records_by_batch_id(
         batch_id: str,
         status_filter: list = None,
@@ -262,30 +262,27 @@ def get_medical_records_by_batch_id(
     Returns:
         List of MedicalRecords as dicts
     """
-    try:
-        db_filter = {BATCH_ID: ObjectId(batch_id)}
+    db_filter = {BATCH_ID: ObjectId(batch_id)}
 
-        # apply status filter
-        if status_filter:
-            db_filter = apply_status_filter_to_query(status_filter, db_filter)
+    # apply status filter
+    if status_filter:
+        db_filter = apply_status_filter_to_query(status_filter, db_filter)
 
-        # apply query filter
-        if query:
-            db_filter = apply_search_to_query(query, db_filter)
+    # apply query filter
+    if query:
+        db_filter = apply_search_to_query(query, db_filter)
 
-        results = db[MEDICAL_RECORD_COLLECTION].find(db_filter)
+    results = db[MEDICAL_RECORD_COLLECTION].find(db_filter)
 
-        # apply pagination
-        pagination_response = None
-        if pagination:
-            results, pagination_response = apply_pagination_to_query_cursor(pagination, results)
+    # apply pagination
+    pagination_response = None
+    if pagination:
+        results, pagination_response = apply_pagination_to_query_cursor(pagination, results)
 
-        return results, pagination_response
-    except Exception as e:
-        medical_record_v2_logger.exception(e)
-        raise Exception(e)
+    return results, pagination_response
 
 
+@models_wrapper(logger=logger, msg='Get Medical Records Without Reports', details=['batch_id'])
 def get_medical_records_without_output_reports(batch_id: str) -> list:
     """Get Medical Records by Batch id which don't have any output reports
 
@@ -294,23 +291,20 @@ def get_medical_records_without_output_reports(batch_id: str) -> list:
     Returns:
         List of MedicalRecords as dicts
     """
-    try:
-        raw_results = db[MEDICAL_RECORD_COLLECTION].aggregate([
-            {'$match': {BATCH_ID: ObjectId(batch_id)}},
-            {'$lookup': {
-                'from': REPORTING_VR_COLLECTION,
-                'localField': MONGO_ID,
-                'foreignField': 'medical_record_id',
-                'as': 'output_reports'
-            }},
-            {'$match': {'output_reports': {'$eq': []}}}
-        ])
-        return list(raw_results)
-    except Exception as e:
-        medical_record_v2_logger.exception(e)
-        raise Exception(e)
+    raw_results = db[MEDICAL_RECORD_COLLECTION].aggregate([
+        {'$match': {BATCH_ID: ObjectId(batch_id)}},
+        {'$lookup': {
+            'from': REPORTING_VR_COLLECTION,
+            'localField': MONGO_ID,
+            'foreignField': 'medical_record_id',
+            'as': 'output_reports'
+        }},
+        {'$match': {'output_reports': {'$eq': []}}}
+    ])
+    return list(raw_results)
 
 
+@models_wrapper(logger=logger, msg='Get Medical Records By Status', details=['batch_id'])
 def get_medical_records_by_status(batch_id: str = None) -> dict:
     """Gets the medical records arranged within their respective statuses
 
@@ -394,6 +388,11 @@ def is_valid_medical_record_id(medical_record_id: str, raise_exception: bool = F
     return False
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Update Medical Record',
+    details=['medical_record._id', 'medical_record.file_name', 'medical_record.batch_id']
+)
 def update_medical_record_dao(medical_record: dict) -> str or None:
     """Update MedicalRecord document in the patients collection
 
@@ -403,22 +402,18 @@ def update_medical_record_dao(medical_record: dict) -> str or None:
     Returns:
         updated MedicalRecord id
     """
-    try:
-        medical_record_dao = generate_medical_record_dao(**medical_record)
-        db_filter = {MONGO_ID: medical_record_dao.__getattribute__(MONGO_ID)}
-        raw_encounters = db[MEDICAL_RECORD_COLLECTION].update_one(
-            db_filter,
-            {
-                "$set": medical_record_dao.as_dao_dic()
-            },
-            upsert=True,
+    medical_record_dao = generate_medical_record_dao(**medical_record)
+    db_filter = {MONGO_ID: medical_record_dao.__getattribute__(MONGO_ID)}
+    raw_encounters = db[MEDICAL_RECORD_COLLECTION].update_one(
+        db_filter,
+        {
+            "$set": medical_record_dao.as_dao_dic()
+        },
+        upsert=True,
 
-        )
+    )
 
-        if raw_encounters.matched_count > 0:
-            return medical_record_dao.__getattribute__(MONGO_ID)
+    if raw_encounters.matched_count > 0:
+        return medical_record_dao.__getattribute__(MONGO_ID)
 
-        return None
-    except Exception as error:
-        medical_record_v2_logger.exception(error)
-        raise Exception(error)
+    return None

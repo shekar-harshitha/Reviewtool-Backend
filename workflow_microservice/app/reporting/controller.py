@@ -8,6 +8,8 @@ from flask import Blueprint, Response, make_response, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from marshmallow import ValidationError
 
+from app.controller import controller_wrapper
+from logger import BaseLogger
 import constants as const
 from manage import admin_required
 from app.reporting.constants import REPORTING_V2, REPORT, IS_COMPLETE, REJECT_REPORT_SENT
@@ -30,11 +32,14 @@ from app.reporting.service import (
     can_submit_batch,
 )
 
+logger = BaseLogger('Reporting Controller')
+
 reporting = Blueprint(REPORTING_V2, __name__)
 
 
 @reporting.route("/batch/<batch_id>/output-report", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Output Report by Batch Id', details=['batch_id'])
 def get_output_report_by_batch_id_request(batch_id) -> Response:
     """
     Get Output Report for Batch id.
@@ -59,9 +64,10 @@ def get_output_report_by_batch_id_request(batch_id) -> Response:
             - bearerAuth: []
     """
     response_schema = APIGetReportEntryResponse()
-    response_list = get_output_report_by_batch_id(batch_id)
+    response_list, medical_record_count = get_output_report_by_batch_id(batch_id)
     batch_is_complete, reject_report_is_sent = can_submit_batch(batch_id)
     response_envelope = {
+        "medical_record_count": medical_record_count,
         REPORT: response_list,
         IS_COMPLETE: batch_is_complete,
         REJECT_REPORT_SENT: reject_report_is_sent
@@ -72,6 +78,7 @@ def get_output_report_by_batch_id_request(batch_id) -> Response:
 
 @reporting.route("/batch/<batch_id>/reject-report", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Reject Report by Batch Id', details=['batch_id'])
 def get_reject_report_by_batch_id_request(batch_id) -> Response:
     """
     Get Output Report for Batch id.
@@ -97,13 +104,17 @@ def get_reject_report_by_batch_id_request(batch_id) -> Response:
     """
     response_schema = APIGetRejectReportEntryResponse()
     response_list = get_reject_report_by_batch_id(batch_id)
-    response_envelope = {REPORT: response_list}
+    response_envelope = {
+        REPORT: response_list,
+        "medical_record_count": len(response_list),
+    }
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)
 
 
 @reporting.route("/encounter/<encounter_id>/patient", methods=[const.GET])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Encounter VR Report Entry Data by Encounter Id', details=['encounter_id'])
 def get_encounter_vr_report_entry_data_by_encounter_id_request(encounter_id) -> Response:
     """
     Get reporting patient entry data for Encounter.
@@ -138,6 +149,7 @@ def get_encounter_vr_report_entry_data_by_encounter_id_request(encounter_id) -> 
 
 @reporting.route("/encounter/<encounter_id>/patient", methods=[const.POST])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Get Encounter Patient Report Entry', details=['encounter_id'])
 def create_encounter_patient_report_entry_request(encounter_id) -> Response:
     """
     Create reporting patient entry data for Encounter.
@@ -169,6 +181,7 @@ def create_encounter_patient_report_entry_request(encounter_id) -> Response:
 
 @reporting.route("/encounter/<encounter_id>/patient", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Save Encounter Patient Report Entry', details=['encounter_id'])
 def save_encounter_patient_report_entry_request(encounter_id) -> Response:
     """
     Save reporting patient entry data for Encounter.
@@ -212,6 +225,7 @@ def save_encounter_patient_report_entry_request(encounter_id) -> Response:
 
 @reporting.route("/encounter/<encounter_id>/icd-code", methods=[const.POST])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Create Encounter Report ICD Entry', details=['encounter_id'])
 def create_encounter_report_icd_entry_request(encounter_id) -> Response:
     """
     create icd reporting entry data for Encounter icd codes.
@@ -245,6 +259,7 @@ def create_encounter_report_icd_entry_request(encounter_id) -> Response:
 
 @reporting.route("/encounter/<encounter_id>/icd-code", methods=[const.PUT])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Save Encounter Report ICD Entry', details=['encounter_id'])
 def save_encounter_report_icd_entry_request(encounter_id) -> Response:
     """
     Save reporting entry data for Encounter icd.
@@ -288,6 +303,7 @@ def save_encounter_report_icd_entry_request(encounter_id) -> Response:
 
 @reporting.route("/encounter/<encounter_id>", methods=[const.DELETE])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Delete Encounter Report Entry', details=['encounter_id'])
 def delete_encounter_report_entry_request(encounter_id) -> Response:
     """
     Delete reporting entry data for Encounter.
@@ -320,6 +336,7 @@ def delete_encounter_report_entry_request(encounter_id) -> Response:
 @reporting.route("/batches", methods=[const.GET])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Get Batches for Report')
 def get_batches_for_report_request() -> Response:
     """
     Get all batches by its current Batch Status Id.
@@ -371,6 +388,7 @@ def get_batches_for_report_request() -> Response:
 @reporting.route("/send-report/<batch_id>", methods=[const.POST])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Upload Report for Batch Id', details=['batch_id'])
 def upload_report_for_batch_id_request(batch_id) -> Response:
     """
     Upload csv file to s3 bucket.
@@ -427,6 +445,7 @@ def upload_report_for_batch_id_request(batch_id) -> Response:
 @reporting.route("/validate-report/<medical_record_id>", methods=[const.PUT])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Validate Medical Record for Report', details=['medical_record_id'])
 def validate_medical_record_for_report(medical_record_id) -> Response:
     """
     Validate Medical Record as Rejected.
@@ -475,6 +494,7 @@ def validate_medical_record_for_report(medical_record_id) -> Response:
 @reporting.route("/create-report-entries/<batch_id>", methods=["POST"])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Create Report Entries', details=['batch_id'])
 def create_report_entries(batch_id: str):
     """
     Create Batch Report Entries

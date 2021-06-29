@@ -1,11 +1,16 @@
 import json
 import os
+from functools import wraps
+
 import requests
 from flask import make_response, request
-from functools import wraps
 from dapr.clients import DaprClient
+from logger import BaseLogger
+from app.service import service_wrapper
 from manage import app
 import app.dapr.constants as const
+
+logger = BaseLogger('Dapr Utils')
 
 
 # dapr api token decorator
@@ -21,30 +26,39 @@ def dapr_api_token_required(fn):
     return wrapper
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Invoke Microservice Method Using Bindings',
+    details=['binding_name'],
+    level='info',
+    throw=False,
+    return_val=make_response({"success": False}, 500),
+    exc_info=True
+)
 def invoke_microservice_method_using_binding(binding_name: str, request_body: dict):
     """
     This method invokes Microservice method using binding
     :return: json
     """ 
-    print(f"Invoke Microservice method {binding_name} using binding", flush=True)
     dapr_port = os.getenv("DAPR_HTTP_PORT", 3500)
     dapr_url = "http://localhost:{}/v1.0/bindings/{}".format(dapr_port, binding_name)
     payload = {"data": request_body, "operation": "create"}
-    try:
-        print(f"{binding_name} was kicked off with payload: {payload}", flush=True)
-        requests.post(dapr_url, json=payload)
-        return make_response({"success": True}, 200)
-    except Exception as e:
-        print(f"Request to invoke microservice method {binding_name} using binding failed payload: {payload}", flush=True)
-        return make_response({"success": False}, 500)
+    requests.post(dapr_url, json=payload)
+    return make_response({"success": True}, 200)
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Invoke NLP Microservice to Update ICD Extraction Parameters',
+    level='info',
+    throw=False,
+    exc_info=True
+)
 def invoke_nlp_microservice_to_update_icd_extraction_parameters(parameters: dict):
     """
     This method invokes NLP Microservice to update ICD extraction parameters
     :return: InvokeMethodResponse
     """
-    print("Invoke NLP Microservice to update ICD extraction parameters")
     request_body = {
         "dataDir": "test suite/Test Sets/Set 8",
         "rulesDir": "resources/Rules/ICD10 Txt",
@@ -78,11 +92,15 @@ def invoke_nlp_microservice_to_update_icd_extraction_parameters(parameters: dict
     return resp
 
 
+@service_wrapper(
+    logger=logger,
+    msg='Invoke OCR Microservice to reprocess Medical Record',
+     details=['medical_record._id', 'ocr_failure_page_number']
+ )
 def invoke_ocr_microservice_to_reprocess_medical_record(medical_record: dict, ocr_failure_page_number=0):
     """
     This method invokes NLP Microservice to update ICD extraction parameters
     """
-    print("Invoke OCR Microservice to reprocess Medical Record")
     request_body = {
         'page_number': ocr_failure_page_number,
         'batch_id': medical_record['batch_id'],

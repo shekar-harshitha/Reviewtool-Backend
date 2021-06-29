@@ -21,15 +21,18 @@ from app.authentication.models import (
     change_status_user,
     get_user_v2
 )
+from app.service import service_wrapper
 from constants import *
-from logger import AuthenticationLogger as logger
+from logger import BaseLogger
 from manage import app, mail
 from bson.objectid import ObjectId
-from flask_jwt_extended import create_access_token, jwt_required, jwt_refresh_token_required, get_jwt_identity, \
-    create_refresh_token
+from flask_jwt_extended import create_access_token, get_jwt_identity, create_refresh_token
+
+logger = BaseLogger("Authentication Service")
 
 
-def login_response(request: Request) -> (str, int):
+@service_wrapper(logger=logger, msg='Login', details=['username'])
+def login_response(username: str, password: str) -> (str, int):
     """
     :param request:
 
@@ -42,14 +45,14 @@ def login_response(request: Request) -> (str, int):
     he is doing.
 
     :return json_response, status:
+
+    Args:
+        password:
+        username:
     """
-    auth = request.authorization
-    if not auth or not auth.password or not auth.username:
-        logger.info("Username or password not found in request.")
-        return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
-    user = login_user(auth.username, auth.password)
+    user = login_user(username, password)
     if not user:
-        logger.info("Username or password not found in request.")
+        logger.warning("Login: Username and password not a valid login combo.", {'username': username})
         return jsonify(NOT_VERIFIED), status.HTTP_401_UNAUTHORIZED
     else:
         token = create_access_token(
@@ -70,12 +73,12 @@ def login_response(request: Request) -> (str, int):
                      const.USER_ID: str(user[const.MONGO_ID]),
                      const.TOKEN_EXPIRY_MINUTES: app.config[const.TOKEN_EXPIRE_DELTA],
                  }})
-        
+
         return user, status.HTTP_200_OK
 
 
-def refresh_user_token() -> (str, int):
-    user_id = get_jwt_identity()
+@service_wrapper(logger=logger, msg='Refresh User Token', details=['user_id'])
+def refresh_user_token(user_id: str) -> (str, int):
     user = get_user_v2(user_id)
     token = create_access_token(
         identity=str(user[const.MONGO_ID]),
@@ -115,6 +118,7 @@ def get_message_body(username: str, user_email: str, password: str) -> Template:
     )
 
 
+@service_wrapper(logger=logger, msg='Sending Email', details=['username', 'user_email'])
 def send_email(username: str, user_email: str, password: str) -> None:
     """
     Generate and send reset password email,
@@ -151,7 +155,7 @@ def is_valid(password: str, special_char: str):
     return True
 
 
-def generate_secure_password(password_length: int) -> (str):
+def generate_secure_password(password_length: int) -> str:
     """
     Generate secure password
     Args:
@@ -167,7 +171,8 @@ def generate_secure_password(password_length: int) -> (str):
     return password
 
 
-def forgot_password_response(request: Request) -> (str, int):
+@service_wrapper(logger=logger, msg='Forgot Password Response', details=['user_email'])
+def forgot_password_response(user_email: str) -> (str, int):
     """
     Get user email and password from Request object. Validates get user by email and update password
     field.
@@ -175,9 +180,7 @@ def forgot_password_response(request: Request) -> (str, int):
     If user is deleted, contact admin for reactivation message, 403
     which will have expiry time.
     Args:
-        request: {
-            "email": "string"
-        }
+        user_email:
 
     Returns:
         "200", {"message": "Email has been sent to your provided email address. Please check your
@@ -187,18 +190,17 @@ def forgot_password_response(request: Request) -> (str, int):
         or
         "404", {"message": "Email does not exist. Please try again!"}
     """
-    user_email = request.json.get(const.EMAIL)
     user = get_user({const.EMAIL: user_email})
     if not user:
-        logger.error(
-            "No User found against the provided email. Please verify the credentials again!"
-        )
+        logger.warning("Forgot Password Response: No User found against the provided email.", {
+            'user_email': user_email
+        })
         return make_response(const.INVALID_USER_RESPONSE, status.HTTP_404_NOT_FOUND)
-    
+
     if user.get(const.STATUS) == const.DELETED:
-        logger.error(
-            "User deleted, please contact admin for reactivation"
-        )
+        logger.warning("Forgot Password Response: User deleted, please contact admin for reactivation", {
+            'user_email': user_email
+        })
         return make_response(
             {const.MESSAGE: "User deleted, please contact admin for reactivation"},
             status.HTTP_403_FORBIDDEN
@@ -212,7 +214,8 @@ def forgot_password_response(request: Request) -> (str, int):
     return make_response(const.EMAIL_SUCCESS_RESPONSE, status.HTTP_200_OK)
 
 
-def reset_password_view(request: Request) -> (str, Dict[str, str or bool]):
+@service_wrapper(logger=logger, msg='Reset Password View')
+def reset_password_view(token: str) -> (str, Dict[str, str or bool]):
     """
     DEPRECATED
     Decode and validate JWT, and extract the user's email.
@@ -226,29 +229,32 @@ def reset_password_view(request: Request) -> (str, Dict[str, str or bool]):
     Returns: tuple(URL, {response=bool, email=string})
 
     """
-    if not request.values.get(const.TOKEN):
+    if not token:
+        logger.warning('Reset Password View: No Request Token Found')
         data = const.EXPIRED_LINK_RESPONSE
     else:
         try:
-            data = jwt.decode(
-                request.values[const.TOKEN], app.config.get(const.RESET_PASSWORD_KEY)
-            )
+            data = jwt.decode(token, app.config.get(const.RESET_PASSWORD_KEY))
         except:
+            logger.warning('Reset Password View: Unable to Decode Token')
             return const.RESET_PASSWORD_HTML, const.EXPIRED_LINK_RESPONSE
 
         if const.EMAIL and const.EXPIRY_TIME not in data.keys():
+            logger.warning('Reset Password View: Token does not contain expiry time')
             data = const.EXPIRED_LINK_RESPONSE
         else:
             email, expiry_time = data[const.EMAIL], data[const.EXPIRY_TIME]
             expiry_time = datetime.strptime(expiry_time, const.DATETIME_FORMAT)
             data = dict(response=True, email=email)
             if datetime.now() > expiry_time:
+                logger.warning('Reset Password View: Token is expired')
                 data = const.EXPIRED_LINK_RESPONSE
 
     return const.RESET_PASSWORD_HTML, data
 
 
-def reset_password_response(request: Request):
+@service_wrapper(logger=logger, msg='Reset Password Response', details=['user_email'])
+def reset_password_response(user_email: str, password: str):
     """
     Get email and password from Request object, update user password field by matching the email
     from the request. Redirect to the homepage_url.
@@ -269,39 +275,31 @@ def reset_password_response(request: Request):
     Returns: 302, {redirect to home page}
 
     """
-    user_email = request.form.get(const.EMAIL)
-    password = request.form.get(const.PASSWORD)
     update_user_password_email(user_email, password)
     return redirect(app.config.get(const.HOMEPAGE_URL))
 
 
-def change_password_response(_id: str, request: Request):
+@service_wrapper(logger=logger, msg='Change Password Response', details=['user_id'])
+def change_password_response(user_id: str, password: str):
     """
     Update users password based on <_id> lookup as database _id.
 
     Get password from Request object, then update user and return a response 202
     Args:
-        _id: String
-        request: {
-            "password": {
-                "type": String,
-                "required": true
-            }
-        }
+        password:
+        user_id: String
+
 
     Returns:
         202, {"message":"Password Changed"}
         Or
         404, {"error": "python error"}
     """
-    try:
-        password = request.json.get(const.PASSWORD)
-        update_user_password_id(ObjectId(_id), password)
-        return make_response(const.PASSWORD_CHANGED, status.HTTP_202_ACCEPTED)
-    except Exception as e:
-        return make_response({ERROR: str(e)}, status.HTTP_404_NOT_FOUND)
+    update_user_password_id(ObjectId(user_id), password)
+    return make_response(const.PASSWORD_CHANGED, status.HTTP_202_ACCEPTED)
 
 
+@service_wrapper(logger=logger, msg='Get Users Response')
 def get_users_response():
     """
     Get all Users in the user collection as User Objects.
@@ -309,13 +307,11 @@ def get_users_response():
         "200", {"users":[User]}
         "400", {"error":"python error"}
     """
-    try:
-        users = [response_user(user) for user in get_users()]
-        return make_response(dict(users=users), status.HTTP_200_OK)
-    except Exception as e:
-        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
+    users = [response_user(user) for user in get_users()]
+    return make_response(dict(users=users), status.HTTP_200_OK)
 
 
+@service_wrapper(logger=logger, msg='Get User Response', details=['user_id'])
 def get_user_response(user_id):
     """
     Get User from users collection,
@@ -329,23 +325,19 @@ def get_user_response(user_id):
         or
         400, python error
     """
-    try:
-        user_id = ObjectId(user_id)
-        user = get_user({const.MONGO_ID: user_id})
-        return make_response(response_user(user), status.HTTP_200_OK)
-    except TypeError:
-        return make_response({ERROR: const.USER_ID_NOT_FOUND}, status.HTTP_404_NOT_FOUND)
-    except Exception as e:
-        return make_response(({ERROR: str(e)}), status.HTTP_400_BAD_REQUEST)
+    user_id = ObjectId(user_id)
+    user = get_user({const.MONGO_ID: user_id})
+    return make_response(response_user(user), status.HTTP_200_OK)
 
 
-def add_user_response(request: Request):
+@service_wrapper(logger=logger, msg='Add User Response')
+def add_user_response(user_raw: dict):
     """
     Validate request keys and Add user to the user collection.
     Send an email to the new user.
 
     Args:
-        request: {
+        user_raw: {
             "full_name": {
                 "type": "string",
                 "example": "oliver oliver",
@@ -407,25 +399,27 @@ def add_user_response(request: Request):
         "500": { error: "python error" }
     """
     required = [const.USER_ROLE, const.USER_TYPE, const.EMAIL, const.PASSWORD, const.USERNAME]
-    user_raw = request.json
     user_raw[const.PASSWORD] = generate_secure_password(const.PASSWORD_LENGTH)
     if not all([user_raw.get(k) for k in required]):
+        logger.error('Failed to Create User: Not all Required Fields Provided')
         return make_response({ERROR: const.NO_REQUIRED_FIELD}, status.HTTP_400_BAD_REQUEST)
-    try:
-        new_user = add_user(user_raw)
+    new_user = add_user(user_raw)
 
-        if new_user:
-            send_email(new_user[const.USERNAME], new_user[const.EMAIL], user_raw[const.PASSWORD])
-            return make_response(
-                {
-                    MESSAGE: str(new_user[const.EMAIL]) + const.CREATED,
-                    const.USER_ID: str(new_user["_id"])
-                }, status.HTTP_200_OK)
+    if new_user:
+        send_email(new_user[const.USERNAME], new_user[const.EMAIL], user_raw[const.PASSWORD])
+        return make_response(
+            {
+                MESSAGE: str(new_user[const.EMAIL]) + const.CREATED,
+                const.USER_ID: str(new_user["_id"])
+            }, status.HTTP_200_OK)
+    else:
+        logger.error('Failed to Create New User: User Already Exists', {
+            'username': user_raw.get(const.USERNAME)
+        })
         return make_response({ERROR: const.ACCOUNT_EXIST}, status.HTTP_409_CONFLICT)
-    except Exception as e:
-        return make_response({ERROR: str(e)}, status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+@service_wrapper(logger=logger, msg='Delete User Response', details=['user_id'])
 def delete_user_response(user_id: str):
     """
     Update the status of a user to "deleted"
@@ -437,14 +431,12 @@ def delete_user_response(user_id: str):
         or
         "500", {error: "python error"}
     """
-    try:
-        deleted = change_status_user({const.MONGO_ID: ObjectId(user_id)}, const.DELETED)
-        return make_response({MESSAGE: str(user_id)}, status.HTTP_200_OK)
-    except Exception as e:
-        return make_response({ERROR: str(e)}, status.HTTP_500_INTERNAL_SERVER_ERROR)
+    deleted = change_status_user({const.MONGO_ID: ObjectId(user_id)}, const.DELETED)
+    return make_response({MESSAGE: str(user_id)}, status.HTTP_200_OK)
 
 
-def update_user_response(user_id: str, request: Request):
+@service_wrapper(logger=logger, msg='Update User Response')
+def update_user_response(user_id: str, user_dict: dict):
     """
     Update user based on request values.
     Args:
@@ -458,10 +450,5 @@ def update_user_response(user_id: str, request: Request):
         or
         500, { error: "python error"}
     """
-    try:
-        matched = update_user(user_id, request.json)
-        return make_response({MESSAGE: MONGO_UPDATED}, status.HTTP_200_OK)
-    except errors.DuplicateKeyError:
-        return make_response({ERROR: const.DUPLICATE_ERROR}, status.HTTP_409_CONFLICT)
-    except Exception as e:
-        return make_response({ERROR: str(e)}, status.HTTP_400_BAD_REQUEST)
+    matched = update_user(user_id, user_dict)
+    return make_response({MESSAGE: MONGO_UPDATED}, status.HTTP_200_OK)

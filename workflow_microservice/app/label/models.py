@@ -9,6 +9,8 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from typing import List
 
+from app.models import models_wrapper
+from logger import BaseLogger
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
 from marshmallow import ValidationError
@@ -16,10 +18,9 @@ from marshmallow import ValidationError
 import constants as constant
 from manage import microservice_db as db
 
+logger = BaseLogger('Label Models')
 
 # Domain Schemas
-from app.label import label_v2_logger
-
 
 @dataclass
 class LabelLocationDAO:
@@ -85,6 +86,7 @@ def generate_label(
     )
 
 
+@models_wrapper(logger=logger, msg='Is Valid Label Id', details=['label_id'])
 def is_valid_label_id(label_id: str, raise_exception: bool = False) -> bool:
     """Validate Label id exist.
 
@@ -100,10 +102,7 @@ def is_valid_label_id(label_id: str, raise_exception: bool = False) -> bool:
         ValidationError({medical_record_id} is not a valid MedicalRecord id.)
 
     """
-    try:
-        label_object_id = ObjectId(label_id)
-    except InvalidId:
-        raise ValidationError(f"{label_id} is not a valid Object id.")
+    label_object_id = ObjectId(label_id)
 
     is_valid = db[constant.LABEL_COLLECTION].find(
         {constant.MONGO_ID: label_object_id},
@@ -118,16 +117,14 @@ def is_valid_label_id(label_id: str, raise_exception: bool = False) -> bool:
     return False
 
 
+@models_wrapper(logger=logger, msg='Get All Labels')
 def get_all_label_daos() -> list:
     """Get All LabelMetaData"""
-    try:
-        raw_labels = db[constant.LABEL_COLLECTION].find()
-        return raw_labels
-    except Exception as error:
-        label_v2_logger.exception(error)
-        raise Exception
+    raw_labels = db[constant.LABEL_COLLECTION].find()
+    return raw_labels
 
 
+@models_wrapper(logger=logger, msg='Get Label by Id', details=['label_id'])
 def get_label_dao_by_id(label_id: str, raise_exception=False) -> dict or False:
     """Get label meta data by id
 
@@ -138,21 +135,14 @@ def get_label_dao_by_id(label_id: str, raise_exception=False) -> dict or False:
     Returns:
         raw labelMetaData
     """
-    try:
-        label_object_id = ObjectId(label_id)
-    except InvalidId:
-        raise ValidationError(f"{label_id} is not a valid MedicalRecord id.")
+    label_object_id = ObjectId(label_id)
 
-    try:
-        raw_label = db[constant.LABEL_COLLECTION].find_one({constant.MONGO_ID: label_object_id})
+    raw_label = db[constant.LABEL_COLLECTION].find_one({constant.MONGO_ID: label_object_id})
 
-        if raw_label:
-            return raw_label
+    if raw_label:
+        return raw_label
 
-        if raise_exception:
-            raise ValidationError(f"{label_object_id} is not a valid MedicalRecord id.")
+    if raise_exception:
+        raise ValidationError(f"{label_object_id} is not a valid MedicalRecord id.")
 
-        return False
-    except Exception as error:
-        label_v2_logger.exception(error)
-        raise Exception(error)
+    return False

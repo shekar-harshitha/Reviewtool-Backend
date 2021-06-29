@@ -21,6 +21,7 @@ class TestOCRApi(unittest.TestCase):
     mr_collection = test_const.COLLECTIONS['medical_records']
     ocr_collection = test_const.COLLECTIONS['ocr']
     encounter_collection = test_const.COLLECTIONS['encounters']
+    label_position_collection = test_const.COLLECTIONS['label_position']
     sut_config = Config()
     user_auth = None
     mongodb_client = get_mongodb_client()
@@ -78,22 +79,18 @@ class TestOCRApi(unittest.TestCase):
         self.assertEqual(400,resp.status_code)
 
 
-    @unittest.skip('NEED TO FIX')
     def test_get_ocrs_by_encounter_id(self):
         # note need to have ocr's for each consecutive page from start page to end page
         # with encounter's medical record id in order to not fail endpoint
         encounter_id = self.mock_data.encounter_ids[1]
         encounter = self.mongodb_client[self.encounter_collection].find_one({'_id': encounter_id})
-        # hard coded at this time to pages between 1 and 5
-        expected_ocrs = self.mongodb_client[self.ocr_collection].find(
-            {'medical_record_id': encounter['medical_record_id']})
+        # hard coded at this time to page number 1 alone
         path = test_const.OCR_PATHS['get_ocr_by_encounter_id'].replace('<encounter_id>', str(encounter_id))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
-        actual_ocr_ids = [e['Id'] for e in resp.json()['pages']]
-        actual_ocr_ids.sort()
-        expected_ocr_ids = [str(e['_id']) for e in expected_ocrs]
-        expected_ocr_ids.sort()
-        self.assertListEqual(actual_ocr_ids, expected_ocr_ids)
+        actual_pages =resp.json()['pages']
+        expected_pages = [self.mock_data.ocrs[0]]
+        for actual_page, expected_page in zip(actual_pages, expected_pages):
+            self.assertEqual(actual_page['Id'], str(expected_page['_id']))
 
 
     @classmethod

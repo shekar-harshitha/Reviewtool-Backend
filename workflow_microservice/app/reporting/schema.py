@@ -117,6 +117,7 @@ class APIDeletedReportEntryResponse(CamelCaseSchema):
 class APIGetReportEntryResponse(CamelCaseSchema):
     """Delete Report Entry Response"""
     report = fields.List(fields.Nested(ReportEntry))
+    medical_record_count = fields.Int(required=True)
     is_complete = fields.Bool(required=True, default=False)
     reject_report_sent = fields.Bool(required=True, default=False)
 
@@ -124,6 +125,7 @@ class APIGetReportEntryResponse(CamelCaseSchema):
 class APIGetRejectReportEntryResponse(CamelCaseSchema):
     """Reject Report Entry Response"""
     report = fields.List(fields.Nested(ReportEntry))
+    medical_record_count = fields.Int(required=True)
 
 
 class APIGetOutputReportEntryResponse(CamelCaseSchema):

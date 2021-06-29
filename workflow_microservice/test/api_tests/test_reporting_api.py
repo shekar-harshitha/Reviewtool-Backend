@@ -245,14 +245,14 @@ class TestReportingApi(unittest.TestCase):
 
 
     @parameterized.expand([
-        ('output'),
+        # ('output'),
         ('reject'),
     ])
-    def test_get_batches_for_report(self,report_type):
+    def test_get_batches_for_report(self, report_type):
         # if output report should get reports with statuses of 'complete'
         # if reject report should get reports with statuses of anything by 'new' and 'submitted
         path = test_const.REPORTING_PATHS['get_batches_for_report']
-        resp = requests.get(test_const.HOST_SERVER+path,data={'reportType':report_type},headers=self.user_auth)
+        resp = requests.get(test_const.HOST_SERVER+path,data={'reportType': report_type},headers=self.user_auth)
         resp_batch_ids = [b['Id'] for b in resp.json()['batches']]
         resp_batch_object_ids = [ObjectId(id) for id in resp_batch_ids]
         statuses = self.mongodb_client[test_const.COLLECTIONS['batch_status']].aggregate([

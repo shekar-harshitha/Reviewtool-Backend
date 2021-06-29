@@ -21,7 +21,7 @@ from bson import ObjectId
 
 
 #service fakes
-mongodb_client = mongomock.MongoClient().db
+mongodb_client = get_mongodb_client()
 
 
 @patch('app.label_position.models.db',mongodb_client)

@@ -7,8 +7,11 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from bson.objectid import ObjectId
 from manage import microservice_db as db
-from app.models import DAOAbstract
+from app.models import DAOAbstract, models_wrapper
 from app.comments import constants as comments_const
+from logger import BaseLogger
+
+logger = BaseLogger('Comments Models')
 
 
 @dataclass
@@ -40,6 +43,11 @@ def generate_comment_dao(
     )
 
 
+@models_wrapper(
+    logger=logger,
+    msg='Add Comment',
+    details=['medical_record_id', 'comment', 'user_id', 'type']
+)
 def add_comment_dao(
         medical_record_id: str,
         comment: str,

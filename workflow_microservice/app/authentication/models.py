@@ -3,11 +3,15 @@ from typing import Dict
 from bson.errors import InvalidId
 from marshmallow import ValidationError
 
+from app.models import models_wrapper
+from logger import BaseLogger
 import app.authentication.constants as const
 import constants as constants
 from manage import microservice_db, bcrypt
 from bson.objectid import ObjectId
 from pymongo import ReturnDocument
+
+logger = BaseLogger('Authentication Models')
 
 
 def login_user(username, password) -> dict or None:
@@ -20,7 +24,9 @@ def login_user(username, password) -> dict or None:
         if user[const.STATUS] == const.INACTIVE:
             change_status_user({const.EMAIL: user[const.EMAIL]}, const.ACTIVE)
         return user
-    return None
+    else:
+        logger.warning('Unable to Login User', {'username': username})
+        return None
 
 
 def create_dict(old_dict, new_list) -> dict:
@@ -51,6 +57,7 @@ def response_user(user: dict):
     return new_user
 
 
+@models_wrapper(logger=logger, msg='Get User By Id')
 def get_user(id_by_key: dict) -> (Dict[str, str] or None):
     """
     Query the users collection by <id_by_key> and return the user object.
@@ -62,6 +69,7 @@ def get_user(id_by_key: dict) -> (Dict[str, str] or None):
     return user
 
 
+@models_wrapper(logger=logger, msg='Get User By Id V2', details=['user_id'])
 def get_user_v2(user_id: str) -> (Dict[str, str] or None):
     """
     Query the users collection by _id and return the user object.
@@ -74,6 +82,7 @@ def get_user_v2(user_id: str) -> (Dict[str, str] or None):
     return user
 
 
+@models_wrapper(logger=logger, msg='Get Users')
 def get_users() -> list:
     """
     Get all Users from the user collection without status "Deleted".
@@ -84,6 +93,7 @@ def get_users() -> list:
     return list(dict(user) for user in users)
 
 
+@models_wrapper(logger=logger, msg='Update User Password Email', details=['user_email'])
 def update_user_password_email(user_email, password):
     """
     :param user_email:
@@ -98,6 +108,7 @@ def update_user_password_email(user_email, password):
     )
 
 
+@models_wrapper(logger=logger, msg='Update User Password By Id', details=['user_id'])
 def update_user_password_id(user_id: ObjectId, password: str):
     """
     Generates the password hash against the password provided.
@@ -116,6 +127,7 @@ def update_user_password_id(user_id: ObjectId, password: str):
     return None
 
 
+@models_wrapper(logger=logger, msg='Add User')
 def add_user(user_raw):
     """
     Validate <user_raw> has required UserDAO keys.
@@ -160,6 +172,7 @@ def add_user(user_raw):
     )
 
 
+@models_wrapper(logger=logger, msg='Change User Status', details=['state'])
 def change_status_user(key_arg: dict, state: str) -> (Dict[str, str] or None):
     """
     Updates status of user in the User collection.
@@ -173,6 +186,7 @@ def change_status_user(key_arg: dict, state: str) -> (Dict[str, str] or None):
         const.SET: {const.STATUS: state}})
 
 
+@models_wrapper(logger=logger, msg='Update User', details=['user_object_id'])
 def update_user(user_object_id: str, update_set_raw: dict) -> int:
     """
     Validate update_set_raw is a UserDAO object,
@@ -234,6 +248,7 @@ def update_user(user_object_id: str, update_set_raw: dict) -> int:
         ).matched_count
 
 
+@models_wrapper(logger=logger, msg='Check is Valid User', details=['user_id'])
 def is_valid_user_id(user_id: str, raise_exception: bool = False) -> bool:
     """Validate user_id as a valid user id in the data base"""
     try:

@@ -3,11 +3,15 @@ from flask import jsonify, make_response
 from flask_api import status
 
 import app.login_configurations.constants as const
+from app.service import service_wrapper
 from constants import *
 from app.login_configurations.models import get_user, get_all_users, get_colors, get_all_stages, get_service_configurations
-from logger import LoginConfigurationsLogger as logger
+from logger import BaseLogger
+
+logger = BaseLogger("Login Configurations View")
 
 
+@service_wrapper(logger=logger, msg='Get All Users')
 def get_users():
     """
     This function queries the users collection in db and forms the list of users
@@ -26,6 +30,7 @@ def get_users():
     return users
 
 
+@service_wrapper(logger=logger, msg='Get All Stages')
 def get_stages():
     """
     This function queries the stages collection in db and forms the list of stages
@@ -42,6 +47,7 @@ def get_stages():
     return stages
 
 
+@service_wrapper(logger=logger, msg='Get User Colors', details=['user_id'])
 def get_user_colors(user_id):
     """
     This function queries the colors collection in db and forms the list of colors
@@ -64,6 +70,7 @@ def get_user_colors(user_id):
     return colors
 
 
+@service_wrapper(logger=logger, msg='Get Configurations')
 def get_configurations(service):
     """
     This function queries the configurations collection in db and forms the list of configurations against a service
@@ -78,6 +85,7 @@ def get_configurations(service):
     return [configurations[const.CONFIGURATIONS]]
 
 
+@service_wrapper(logger=logger, msg='Get Login Configurations', details=['user_id'])
 def login_configurations(user_id):
     """
     This function queries the users, colors, stages, configurations collection in db
@@ -111,5 +119,3 @@ def login_configurations(user_id):
     }
     logger.info('Login user configurations returned successfully.')
     return jsonify(resp), status.HTTP_200_OK
-
-

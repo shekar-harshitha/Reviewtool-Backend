@@ -67,7 +67,7 @@ class TestAuthenticationApi(unittest.TestCase):
         self.assertEqual(json_resp.get('role'),self.mock_data.qa_admin_user.get('role'))
         self.assertEqual(json_resp.get('status'),self.mock_data.qa_admin_user.get('status'))
         # check that token_expiration is equal to config
-        self.assertEqual(json_resp.get('token_expiration'),Config.TOKEN_EXPIRE_DELTA*60)
+        self.assertEqual(json_resp.get('token_expiration'),Config.TOKEN_EXPIRE_DELTA)
 
 
     @parameterized.expand([
@@ -106,7 +106,7 @@ class TestAuthenticationApi(unittest.TestCase):
         self.assertAlmostEqual(expires_in_seconds,config_expires_in_seconds,delta=10)
 
 
-    @unittest.skip("NEED TO FIX")
+    @unittest.skip('Failing due to not able to Authenticate with Email Server')
     def test_forgot_password_happy(self):
         """
         Arrange:
@@ -213,7 +213,7 @@ class TestAuthenticationApi(unittest.TestCase):
         self.assertEqual(user['username'],self.mock_data.qa_coder_user['username'])
 
 
-    @unittest.expectedFailure
+    @unittest.skip('Failing due to not able to Authenticate with Email Server')
     def test_add_user_happy(self):
         """
         Arrange:

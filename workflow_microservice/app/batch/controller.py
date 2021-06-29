@@ -7,10 +7,11 @@ from dataclasses import asdict
 
 from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required
-
+from logger import BaseLogger
 import constants as const
 from app.schema import PaginationRequestSchema
 from manage import admin_required
+from app.controller import controller_wrapper
 from app.batch.constants import BATCHES_V2, BATCHES
 from app.batch.schema import (
     APIAddBatchRequestSchema, APIUpdateBatchRequestSchema, APIAddBatchResponseSchema,
@@ -26,10 +27,16 @@ from app.medical_record.schema import APIListOfMedicalRecordResponseSchema, APIG
 
 batches = Blueprint(BATCHES_V2, __name__)
 
+logger = BaseLogger('Batch Controller')
 
 @batches.route("/", methods=[const.POST])
 @jwt_required
 @admin_required
+@controller_wrapper(
+    logger=logger,
+    msg='Create new Batches',
+    details=['year', 'plan', 'provider', 'customer', 'priority', 'type']
+)
 def add_batch() -> Response:
     """
     add a Batch object to the database.
@@ -63,6 +70,7 @@ def add_batch() -> Response:
 @batches.route("/", methods=[const.GET])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Get All Batches')
 def get_batches() -> Response:
     """
     Get all the batches as a list of batches.
@@ -99,6 +107,7 @@ def get_batches() -> Response:
 @batches.route("/<batch_id>", methods=[const.GET])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Get Batch By Id', details=['batch_id'])
 def get_batch(batch_id: str) -> Response:
     """
     Get a batch by Batch id as a list of batches.
@@ -134,6 +143,7 @@ def get_batch(batch_id: str) -> Response:
 @batches.route("/<batch_id>", methods=[const.PUT])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Update Batch By Id', details=['batch_id'])
 def update_batch(batch_id: str) -> Response:
     """
     Update batch by batch id.
@@ -175,6 +185,7 @@ def update_batch(batch_id: str) -> Response:
 @batches.route("/<batch_id>/medical-records", methods=[const.GET])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Get Batch Medical Records By Id', details=['batch_id'])
 def get_batches_medical_records(batch_id: str) -> Response:
     """
     Get a MedicalRecord by MedicalRecord Id as a list of batches.
@@ -223,6 +234,7 @@ def get_batches_medical_records(batch_id: str) -> Response:
 @batches.route("/batch-status/<workflow_id>", methods=[const.GET])
 @jwt_required
 @admin_required
+@controller_wrapper(logger=logger, msg='Get Batches By Status Id', details=['workflow_id'])
 def get_batches_by_status_id(workflow_id: str) -> Response:
     """
     Get all batches by its current Batch Status Id.
@@ -255,6 +267,7 @@ def get_batches_by_status_id(workflow_id: str) -> Response:
 
 @batches.route("/generate-batch-report/<batch_id>", methods=[const.POST])
 @jwt_required
+@controller_wrapper(logger=logger, msg='Create Batch Report by Batch Id', details=['batch_id'])
 def generate_report_by_batch_id(batch_id) -> Response:
     """
     Generate report for a batch.
@@ -295,7 +308,7 @@ def generate_report_by_batch_id(batch_id) -> Response:
 
     start_time = datetime.datetime.now()
 
-    print(f"Generate report start time: {start_time}")
+    logger.info(f"Generate report start time: {start_time}", {'batch_id': batch_id})
     report_data_list = []
     header_list = [
         "File Name", 
@@ -327,11 +340,11 @@ def generate_report_by_batch_id(batch_id) -> Response:
     vr_labels_dict = {}
     for label in labels_validated_request[LABELS]:
         if label['label'] == 'Patient_Name' or \
-            label['label'] == 'Patient_DOB' or \
-            label['label'] == 'Provider_Name' or \
-            label['label'] == 'Provider_Credential' or \
-            label['label'] == 'Provider_Signature' or \
-            label['label'] == 'DOS':
+                label['label'] == 'Patient_DOB' or \
+                label['label'] == 'Provider_Name' or \
+                label['label'] == 'Provider_Credential' or \
+                label['label'] == 'Provider_Signature' or \
+                label['label'] == 'DOS':
             vr_labels_dict[label['Id']] = label['label']
 
     # get medical records for batch
@@ -432,9 +445,9 @@ def generate_report_by_batch_id(batch_id) -> Response:
 
                 for icd_label in icd_label_positions:
                     diff_from_start_time_ICD_Labels = (datetime.datetime.now() - start_time).seconds
-                    print(f"Get Encounter VR Meta Data for Encounter ID: {encounter['Id']}"
+                    logger.info(f"Get Encounter VR Meta Data for Encounter ID: {encounter['Id']}"
                           f"for Medical Record with ID: {medical_record['Id']}"
-                          f"diff from start time: {diff_from_start_time_ICD_Labels}")
+                          f"diff from start time: {diff_from_start_time_ICD_Labels}", {'batch_id': batch_id})
                     try:
                         # get icd label by id
                         icd_label_meta_data = get_icd_meta_data_by_id(str(icd_label['label_id']), True)
@@ -454,5 +467,5 @@ def generate_report_by_batch_id(batch_id) -> Response:
     excel.init_excel(app)
     extension_type = "csv"
     filename = "Cognisight_Comm_Output " + datetime.datetime.now().strftime("%d_%B_%Y") + "." + extension_type
-    print(f"Generate report end time: {datetime.datetime.now()}")
+    logger.info(f"Generate report end time: {datetime.datetime.now()}", {'batch_id': batch_id})
     return make_response(excel.make_response_from_array(report_data_list, file_type=extension_type, file_name=filename), 200)

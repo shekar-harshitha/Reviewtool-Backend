@@ -110,7 +110,6 @@ class TestBatchApi(unittest.TestCase):
     def test_get_batches_by_workflow_id(self):
         workflow_id = str(self.mongodb_client[test_const.COLLECTIONS['workflows']].find_one({'label':'Complete'})['_id'])
         path = test_const.BATCH_PATHS['get_batches_by_workflow'].replace('<workflow_id>',workflow_id)
-        print(path)
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
         self.assertEqual(200,resp.status_code)
 

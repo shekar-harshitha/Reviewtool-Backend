@@ -347,27 +347,6 @@ def get_vr_report_entry_dao_by_encounter_id(
     return raw_report_entry
 
 
-@models_wrapper(logger=logger, msg='Get VR Report Entry by Encounter Id and ICD Code', details=['encounter_id'])
-def get_vr_report_entry_dao_by_encounter_id_and_icd_code(
-    encounter_id: str,
-) -> dict:
-    """Get VR Report Entry by Encounter Id.
-
-    Args:
-        encounter_id: Encounter id
-
-    Returns:
-        Report Row
-    """
-    encounter_object_id = ObjectId(encounter_id)
-    _filter = {ENCOUNTER_ID: encounter_object_id}
-    raw_report_entry = db[
-        REPORTING_VR_COLLECTION
-    ].find_one(_filter)
-
-    return raw_report_entry
-
-
 @models_wrapper(logger=logger, msg='Get ICD Report Entry by Encounter Id', details=['encounter_id'])
 def get_icd_report_entry_dao_by_encounter_id(
     encounter_id: str,

@@ -16,13 +16,9 @@ import app.icd_model_mapping.constants as mut_const
 from app.icd_model_mapping.models import (
     generate_icd_label_meta_data,
 )
+from manage import microservice_db as mongodb_client
 
 
-#service fakes
-mongodb_client = mongomock.MongoClient().db
-
-
-@patch('app.icd_model_mapping.models.db',mongodb_client)
 class TestICDModelMappingModels(unittest.TestCase):
 
     log = set_logger("ICD Model Mapping Models Tests")

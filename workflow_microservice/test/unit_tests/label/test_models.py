@@ -16,13 +16,8 @@ import app.label.constants as mut_const
 from app.label.models import (
     generate_label,
 )
+from manage import microservice_db as mongodb_client
 
-
-#service fakes
-mongodb_client = mongomock.MongoClient().db
-
-
-@patch('app.label.models.db',mongodb_client)
 class TestLabelModels(unittest.TestCase):
 
     log = set_logger("Label Models Tests")

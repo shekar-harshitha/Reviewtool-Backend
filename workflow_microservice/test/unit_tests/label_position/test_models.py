@@ -7,8 +7,6 @@ from config import Config
 from test.setup_mock_data import (
     setupMockData, tearDownMockData, resetMockData
 )
-from parameterized import parameterized
-import mongomock
 from unittest.mock import patch, Mock, call
 
 from test.test_helper import get_mongodb_client, set_logger
@@ -18,13 +16,8 @@ from app.label_position.models import (
     get_annotations_by_encounter_id_dao, get_annotations_by_medical_record_id_dao,
 )
 from bson import ObjectId
+from manage import microservice_db as mongodb_client
 
-
-#service fakes
-mongodb_client = get_mongodb_client()
-
-
-@patch('app.label_position.models.db',mongodb_client)
 class TestLabelPositionModel(unittest.TestCase):
 
     log = set_logger("Label Position Models Tests")
@@ -41,7 +34,7 @@ class TestLabelPositionModel(unittest.TestCase):
             - encounter model objects such as LabelDAO, PositionDAO ect.
         """
         cls.log.info("setting up authentication models tests")
-        cls.mock_data = setupMockData(mongodb_client,True)
+        cls.mock_data = setupMockData(mongodb_client)
 
 
     @unittest.skip('need to fix')
@@ -116,7 +109,6 @@ class TestLabelPositionModel(unittest.TestCase):
             with self.subTest(query=query,expected_attributes=expected_attributes, expected_count=expected_count):
                 # act
                 label_positions = get_label_positions_dao(**query)
-                print(label_positions)
                 # assert
                 self.assertEqual(expected_count,len(label_positions))
                 for k,v in expected_attributes.items():
@@ -140,7 +132,6 @@ class TestLabelPositionModel(unittest.TestCase):
         eid = label_positions[0]['encounter_id']
         # act
         resp = get_annotations_by_encounter_id_dao(eid)
-        print(dumps(resp))
 
 
     def test_get_annotations_by_medical_record_id_dao(self):
@@ -151,11 +142,9 @@ class TestLabelPositionModel(unittest.TestCase):
         Assert: compare return against expected
         """
         # arrange
-        print(dumps(mongodb_client['label_position'].find({})))
         mrid = self.mock_data.mr_ids[0]
         # act
         resp = get_annotations_by_medical_record_id_dao(mrid)
-        print(dumps(resp))
 
 
 
@@ -183,11 +172,8 @@ class TestLabelPositionModel(unittest.TestCase):
         ]
         for query,expected_attributes,expected_count in queries:
             with self.subTest(query=query,expected_attributes=expected_attributes, expected_count=expected_count):
-                print(dumps(mongodb_client['label_position'].find({})))
-                print(query)
                 # act
                 label_positions = get_label_positions_by_medical_record_id_dao(**query)
-                print(dumps(label_positions))
                 # assert
                 self.assertEqual(expected_count,len(label_positions))
                 for k,v in expected_attributes.items():

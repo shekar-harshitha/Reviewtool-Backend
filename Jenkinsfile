@@ -90,6 +90,7 @@ pipeline {
                 sh "echo 'EASYOCR_INSTANCE_API_KEY=$EASYOCR_INSTANCE_API_KEY' >> workflow_microservice/.env"
                 sh "echo 'ACTIVATE_LEGACY_RULES=$ACTIVATE_LEGACY_RULES' >> workflow_microservice/.env"
                 sh "echo 'ACTIVATE_ICD_MODEL=$ACTIVATE_ICD_MODEL' >> workflow_microservice/.env"
+                sh "echo 'MONGO_INITDB_ROOT_USER=$MONGO_INITDB_ROOT_USER' >> workflow_microservice/.env"
                 sh "cat workflow_microservice/.env"
             }
         }
@@ -116,6 +117,7 @@ pipeline {
                             --name workflow_microservice_tests \
                             -v ${WORKSPACE}/output/:/usr/src/workflow_microservice/test/output/ \
                             -e MICROSERVICE_HOSTNAME_MONGODB="$MICROSERVICE_HOSTNAME_MONGODB_TEST" \
+                            -e EXECUTING_UNIT_TESTS="True" \
                             ${DOCKER_IMAGE_ID}'''
                         sh 'docker exec workflow_microservice_tests pip3 install -r requirements_test.txt'
                         // execute tests
@@ -156,7 +158,7 @@ pipeline {
                                 -Dsonar.python.coverage.reportPaths=workflow_microservice/coverage_report.xml \
                                 -Dsonar.branch.name=${params.BRANCH} \
                                 -Dsonar.sources=workflow_microservice/app/ \
-                                -Dsonar.coverage.exclusions=./workflow_microservice/*.py,./workflow_microservice/test/** \
+                                -Dsonar.coverage.exclusions=./workflow_microservice/*.py,./workflow_microservice/test/**,**/__init__.py,**/controller.py,**/schema.py,**/constants.py \
                                 -Dsonar.language=py \
                                 -Dsonar.tests=workflow_microservice/test/"""
                         }

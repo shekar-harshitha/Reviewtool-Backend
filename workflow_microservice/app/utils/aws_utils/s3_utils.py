@@ -15,6 +15,18 @@ import boto3
 logger = BaseLogger('AWS Utils - S3')
 
 
+def get_s3_client():
+    s3_client = boto3.client(
+        aws_const.FUNCTION_PARAM_S3,
+        aws_access_key_id=config.AWS_ACCESS_KEY,
+        aws_secret_access_key=config.AWS_SECRET_KEY,
+        config=botocore_config(
+            signature_version=aws_const.FUNCTION_PARAM_SIGV4
+        )
+    )
+    return s3_client
+
+
 def check_if_file_exist_in_s3(s3_bucket, s3_key):
     """
     This method will ping the s3 bucket to check of the file actually exists there
@@ -76,12 +88,7 @@ def get_aws_signed_url(s3_bucket, s3_key, return_url=False):
     :return: response with signed s3 url for chart PDF or error in response
     """
     try:
-        s3 = boto3.client(
-            aws_const.FUNCTION_PARAM_S3,
-            config=botocore_config(
-                signature_version=aws_const.FUNCTION_PARAM_SIGV4
-            )
-        )
+        s3 = get_s3_client()
         presigned_url = s3.generate_presigned_url(aws_const.REQUEST_TYPE_GET_OBJECT,
                                                   Params={
                                                       aws_const.FUNCTION_PARAM_BUCKET: s3_bucket,
@@ -102,14 +109,7 @@ def get_aws_signed_url(s3_bucket, s3_key, return_url=False):
 def upload_generator_to_s3(s3_bucket, s3_key, gen_obj, transform_type='basic'):
     try:
         # create S3 client
-        s3_client = boto3.client(
-            aws_const.FUNCTION_PARAM_S3,
-            aws_access_key_id=config.AWS_ACCESS_KEY,
-            aws_secret_access_key=config.AWS_SECRET_KEY,
-            config=botocore_config(
-                signature_version=aws_const.FUNCTION_PARAM_SIGV4
-            )
-        )
+        s3_client = get_s3_client()
         # create multipart upload
         multipart_upload = s3_client.create_multipart_upload(Bucket=s3_bucket, Key=s3_key)
         parts_info = {'Parts': []}

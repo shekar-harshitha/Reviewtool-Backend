@@ -5,6 +5,7 @@ This module perform data CRUD base operations for the encounter collection.
 
 TODO: 23209 clean up exception handling
 """
+import re
 from dataclasses import dataclass, field, asdict
 from bson.objectid import ObjectId
 from bson.errors import InvalidId
@@ -62,7 +63,8 @@ def get_icd_label_by_id(_id: str) -> dict:
 @models_wrapper(logger=logger, msg='Get ICD Label by ICD Code', details=['icd_code', 'year'])
 def get_id_for_icd_label_by_icd_code(icd_code: str, year: str) -> dict or None:
     """Get icd label from icd label collection by icd_code and year"""
-    db_filter = {ICD_CODE: str(icd_code), YEAR: str(year)}
+    icd_query = re.compile('^' + re.escape(icd_code) + '$', re.IGNORECASE)
+    db_filter = {ICD_CODE: icd_query, YEAR: str(year)}
     raw_icd_label = db[
         MODEL_MAPPING_COLLECTION
     ].find_one(db_filter)

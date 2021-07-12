@@ -419,7 +419,7 @@ def save_encounter_report_icd_entry(
     if report_row:
         # set KWARGS on report row and update.
         report_row_update = {
-            **asdict(report_row),
+            **report_row,
             **kwargs
         }
         # update current entry

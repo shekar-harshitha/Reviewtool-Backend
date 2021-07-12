@@ -27,9 +27,17 @@ from config import Config
 def create_app():
     flask_app = Flask(__name__)
     flask_app.config.from_object(Config)
-    mongo_client = MongoClient(
-        flask_app.config.get(const.MONGO_IP), flask_app.config.get(const.MONGO_PORT)
-    )
+    mongodb_connection_string = \
+        "mongodb://" + \
+        flask_app.config.get(const.MONGO_USER) + \
+        ":" + \
+        flask_app.config.get(const.MONGO_PASSWORD) + \
+        "@" + \
+        flask_app.config.get(const.MONGO_IP) + \
+        ":" + \
+        flask_app.config.get(const.MONGO_PORT) + \
+        "/"
+    mongo_client = MongoClient(mongodb_connection_string)
     redis_connection = redis.Redis(
         host=flask_app.config.get(const.REDIS_HOST),
         port=flask_app.config.get(const.REDIS_PORT)
@@ -179,7 +187,8 @@ def test(
         file_pattern=test_const.UNIT_TEST_FILE_PATTERN,
         stop_on_fail=False,
         verbosity=2,
-        generate_report=False):
+        generate_report=False
+):
     """
     Runs all unit test Cases with this manager command
     """

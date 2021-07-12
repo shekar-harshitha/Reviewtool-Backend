@@ -426,7 +426,7 @@ def get_batch_total_page_count(batch_id: str) -> int:
         int
     """
     result = db[MEDICAL_RECORD_COLLECTION].aggregate([
-        {"$match": {"batch_id": batch_id}},
+        {"$match": {"batch_id": ObjectId(batch_id)}},
         {"$group": {
             "_id": "$batch_id",
             "count": {"$sum": "$total_pages"}

@@ -44,14 +44,15 @@ class TestMedicalRecordApi(unittest.TestCase):
 
 
     def test_get_medical_record(self):
-        sample_mr = self.mongodb_client[self.mr_collection].find_one({'medical_record_name':{'$regex':'^iQuarticQuality'}})
-        path = test_const.MEDICAL_RECORD_PATHS['get_medical_record'].replace('<medical_record_id>',str(sample_mr['_id']))
+        mr_id = self.mock_data.mr_ids[0]
+        sample_mr = self.mongodb_client[self.mr_collection].find_one({'_id': mr_id})
+        path = test_const.MEDICAL_RECORD_PATHS['get_medical_record'].replace('<medical_record_id>',str(mr_id))
         resp = requests.get(url=test_const.HOST_SERVER + path, headers=self.user_auth)
-        self.assertEqual(200,resp.status_code)
+        self.assertEqual(200, resp.status_code)
         mr_resp = resp.json()['medicalRecords'][0]
-        self.assertEqual(sample_mr['medical_record_name'],mr_resp['medicalRecordName'])
-        self.assertEqual(sample_mr['state_id'],mr_resp['stateId'])
-        self.assertEqual(sample_mr['s3_url'],mr_resp['s3Url'])
+        self.assertEqual(sample_mr['medical_record_name'], mr_resp['medicalRecordName'])
+        self.assertEqual(str(sample_mr['state_id']), mr_resp['stateId'])
+        self.assertEqual(sample_mr['s3_url'], mr_resp['s3Url'])
 
 
     def test_create_medical_record_happy(self):

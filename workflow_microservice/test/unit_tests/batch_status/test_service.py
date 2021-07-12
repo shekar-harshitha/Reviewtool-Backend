@@ -1,7 +1,4 @@
 import unittest
-
-import mongomock
-
 import test.constants as tc
 from parameterized import parameterized
 from unittest.mock import patch, Mock, call, MagicMock

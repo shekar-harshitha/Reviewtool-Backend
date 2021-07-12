@@ -1,5 +1,6 @@
+from bson import ObjectId
 from pymongo import MongoClient
-
+import constants as const
 from test import constants as tc
 from test.mock_data import mock_data
 from datetime import datetime, timedelta
@@ -82,7 +83,13 @@ def setupMockData(mongodb_client, using_fake=False):
     if using_fake:
         # if using fake need to add additional static data
         # insert workflow static data
-        static_labels = [{'label': 'New'}, {'label': 'OCR in Progress'}, {'label': 'Submitted'}]
+        static_labels = [
+            {'label': 'New'},
+            {'label': 'OCR in Progress'},
+            {'label': 'Submitted'},
+            {'label': 'Complete'},
+            {'label': 'Rejected'}
+        ]
         mongodb_client[tc.COLLECTIONS['workflows']].insert_many(static_labels)
         # insert icd static data
         static_icd = [{'description': 'Salmonella sepsis', 'icd_code': 'A021', 'cc': 2, 'year': '2016'}]
@@ -90,7 +97,8 @@ def setupMockData(mongodb_client, using_fake=False):
         # insert static label data
         static_labels = [
             {"label": "Encounter_Start", "description": "Where the date of service/visit begins."},
-            {"label": "Encounter_End", "description": "Where the date of service/visit ends."}
+            {"label": "Encounter_End", "description": "Where the date of service/visit ends."},
+            {"label": "Patient_Name", "description": "Name of patient documented."}
         ]
         mongodb_client[tc.COLLECTIONS['labels']].insert_many(static_labels)
     mock_meta_data = MockMetaData()
@@ -99,6 +107,7 @@ def setupMockData(mongodb_client, using_fake=False):
     qa_admin_user = mock_data['sample_admin_user']
     qa_admin_pw = qa_admin_user['password']
     qa_admin_user['password'] = get_encrypted_password(qa_admin_pw)
+    qa_admin_user.pop('_id', None)
     qa_admin_user['_id'] = mongodb_client[tc.COLLECTIONS['users']].insert_one(qa_admin_user).inserted_id
     qa_admin_user['password'] = qa_admin_pw
     mock_meta_data.qa_admin_user = qa_admin_user
@@ -106,11 +115,13 @@ def setupMockData(mongodb_client, using_fake=False):
     qa_coder_user = mock_data['sample_coder_user']
     qa_coder_pw = qa_coder_user['password']
     qa_coder_user['password'] = get_encrypted_password(qa_coder_pw)
+    qa_coder_user.pop('_id', None)
     qa_coder_user['_id'] = mongodb_client[tc.COLLECTIONS['users']].insert_one(qa_coder_user).inserted_id
     qa_coder_user['password'] = qa_coder_pw
     mock_meta_data.qa_coder_user = qa_coder_user
     ########################### insert batch data ######################
     batch_doc = mock_data['sample_batch']
+    batch_doc.pop('_id', None)
     inserted_batch_id = mongodb_client[tc.COLLECTIONS['batches']].insert_one(batch_doc).inserted_id
     mock_meta_data.batch_id = inserted_batch_id
     mock_meta_data.batch = batch_doc
@@ -123,6 +134,7 @@ def setupMockData(mongodb_client, using_fake=False):
         state_hist['state'] = mongodb_client['workflows'].find_one({'label': label})['_id']
         state_hist['time_stamp'] = datetime.now() + timedelta(seconds=iter)
         iter += 1
+    batch_status_doc.pop('_id', None)
     mock_meta_data.batch_status_id = mongodb_client[tc.COLLECTIONS['batch_status']] \
         .insert_one(batch_status_doc).inserted_id
     mock_meta_data.batch_status = batch_status_doc
@@ -132,6 +144,7 @@ def setupMockData(mongodb_client, using_fake=False):
     inserted_mrs = []
     for mr_record in mock_data['sample_medical_records']:
         mr_record['batch_id'] = mock_meta_data.batch_id
+        mr_record.pop('_id', None)
         inserted_mr_ids.append(mongodb_client[tc.COLLECTIONS['medical_records']].insert_one(mr_record).inserted_id)
         inserted_mrs.append(mr_record)
     mongodb_client[
@@ -145,13 +158,26 @@ def setupMockData(mongodb_client, using_fake=False):
     mr_status_labels = ['New', 'OCR in Progress']
     iter = 0
     for label, state_hist in zip(mr_status_labels, mr_status_doc['state_history']):
-        state_hist['state'] = mongodb_client['workflows'].find_one({'label': label})['_id']
+        state_id = mongodb_client['workflows'].find_one({'label': label})['_id']
+        state_hist['state'] = state_id
         state_hist['time_stamp'] = datetime.now() + timedelta(seconds=iter)
         iter += 1
+    mr_status_doc.pop('_id', None)
     mock_meta_data.mr_status_id = \
         mongodb_client[tc.COLLECTIONS['medical_record_status']].insert_one(mr_status_doc).inserted_id
     mock_meta_data.mr_status = mr_status_doc
     mock_meta_data.mr_status_labels = mr_status_labels
+    # update mr state_ids
+    mr1_state_id = mr_status_doc['state_history'][0]['state']
+    mongodb_client[tc.COLLECTIONS['medical_records']].update_one(
+        {'_id': mock_meta_data.mr_ids[0]}, {'$set': {'state_id': mr1_state_id}}
+    )
+    mock_meta_data.mrs[0]['state_id'] = mr1_state_id
+    mr2_state_id = mongodb_client['workflows'].find_one({'label': 'OCR in Progress'})['_id']
+    mongodb_client[tc.COLLECTIONS['medical_records']].update_one(
+        {'_id': mock_meta_data.mr_ids[1]}, {'$set': {'state_id': mr2_state_id}}
+    )
+    mock_meta_data.mrs[1]['state_id'] = mr2_state_id
     ################## insert comments data into first medical record inserted ###############
     inserted_comment_ids = []
     inserted_comments = []
@@ -159,6 +185,7 @@ def setupMockData(mongodb_client, using_fake=False):
     for comment_doc in mock_data['sample_comments']:
         comment_doc['medical_record_id'] = comments_mr_id
         comment_doc['user_id'] = qa_admin_user['_id']
+        comment_doc.pop('_id', None)
         inserted_comment_ids.append(mongodb_client[tc.COLLECTIONS['comments']].insert_one(comment_doc).inserted_id)
         inserted_comments.append(comment_doc)
     mock_meta_data.comment_ids = inserted_comment_ids
@@ -170,6 +197,7 @@ def setupMockData(mongodb_client, using_fake=False):
     ocrs_mr_id = inserted_mr_ids[0]
     for ocr_doc in mock_data['sample_ocrs']:
         ocr_doc['medical_record_id'] = ocrs_mr_id
+        ocr_doc.pop('_id', None)
         inserted_ocr_ids.append(mongodb_client[tc.COLLECTIONS['ocr']].insert_one(ocr_doc).inserted_id)
         inserted_ocrs.append(ocr_doc)
     mongodb_client[tc.COLLECTIONS['medical_records']] \
@@ -181,6 +209,7 @@ def setupMockData(mongodb_client, using_fake=False):
     inserted_label_ids = []
     inserted_labels = []
     for label_doc in mock_data['sample_labels']:
+        label_doc.pop('_id', None)
         inserted_label_ids.append(mongodb_client[tc.COLLECTIONS['labels']].insert_one(label_doc).inserted_id)
         inserted_labels.append(label_doc)
     mock_meta_data.label_ids = inserted_label_ids
@@ -191,7 +220,9 @@ def setupMockData(mongodb_client, using_fake=False):
     encounter_mr_id = inserted_mr_ids[0]
     for encounter_doc in mock_data['sample_encounters']:
         encounter_doc['medical_record_id'] = encounter_mr_id
+        encounter_doc.pop('_id', None)
         # creating encounter in DB
+        encounter_doc.pop('_id', None)
         inserted_encounter_ids.append(
             mongodb_client[tc.COLLECTIONS['encounters']].insert_one(encounter_doc).inserted_id)
         inserted_encounters.append(encounter_doc)
@@ -228,6 +259,7 @@ def setupMockData(mongodb_client, using_fake=False):
                 loc['page_id'] = mock_meta_data.ocr_ids[int(i / 2)]
                 loc['time_stamp'] = datetime.strptime('20210314', '%Y%m%d')
             # creating encounter in DB
+            lp_doc.pop('_id', None)
             inserted_label_positions_ids.append(
                 mongodb_client[tc.COLLECTIONS['label_position']].insert_one(lp_doc).inserted_id)
             inserted_label_positions.append(lp_doc)
@@ -243,6 +275,8 @@ def setupMockData(mongodb_client, using_fake=False):
         state_hist['state'] = mongodb_client['workflows'].find_one({'label': label})['_id']
         state_hist['time_stamp'] = datetime.now() + timedelta(seconds=iter)
         iter += 1
+    encounter_status_doc.pop('_id', None)
+    encounter_status_doc.pop('_id', None)
     mock_meta_data.encounter_status_id = mongodb_client[tc.COLLECTIONS['encounter_status']] \
         .insert_one(encounter_status_doc).inserted_id
     mock_meta_data.encounter_status = encounter_status_doc
@@ -259,6 +293,7 @@ def setupMockData(mongodb_client, using_fake=False):
         attestation_doc['entity_id'] = mock_meta_data.attestation_mr_id
         attestation_doc['labels'][0]['label_id'] = mock_meta_data.attestation_label_id
         attestation_doc['labels'][0]['locations'][0]['page_id'] = mock_meta_data.attestation_page_id
+        attestation_doc.pop('_id', None)
         inserted_attestation_ids.append(
             mongodb_client[tc.COLLECTIONS['attestations']].insert_one(attestation_doc).inserted_id)
         inserted_attestations.append(attestation_doc)
@@ -270,6 +305,7 @@ def setupMockData(mongodb_client, using_fake=False):
     vr_report_doc['medical_record_id'] = mock_meta_data.mr_ids[0]
     vr_report_doc['file_name'] = inserted_mrs[0]['medical_record_name']
     vr_report_doc['encounter_id'] = mock_meta_data.encounter_ids[0]
+    vr_report_doc.pop('_id', None)
     mock_meta_data.vr_report_id = mongodb_client[tc.COLLECTIONS['reporting_vr']] \
         .insert_one(vr_report_doc).inserted_id
     mock_meta_data.vr_report = vr_report_doc
@@ -278,6 +314,7 @@ def setupMockData(mongodb_client, using_fake=False):
     icd_report_doc['batch_id'] = mock_meta_data.batch_id
     icd_report_doc['medical_record_id'] = mock_meta_data.mr_ids[0]
     icd_report_doc['encounter_id'] = mock_meta_data.encounter_ids[0]
+    icd_report_doc.pop('_id', None)
     mock_meta_data.icd_report_id = mongodb_client[
         tc.COLLECTIONS['reporting_icd']
     ].insert_one(icd_report_doc).inserted_id
@@ -287,6 +324,7 @@ def setupMockData(mongodb_client, using_fake=False):
     reject_report_doc['batch_id'] = mock_meta_data.batch_id
     reject_report_doc['medical_record_id'] = mock_meta_data.mr_ids[0]
     reject_report_doc['file_name'] = inserted_mrs[0]['medical_record_name']
+    reject_report_doc.pop('_id', None)
     mock_meta_data.reject_report_id = mongodb_client[
         tc.COLLECTIONS['reporting_reject']
     ].insert_one(reject_report_doc).inserted_id
@@ -298,77 +336,162 @@ def setupMockData(mongodb_client, using_fake=False):
 def tearDownMockData(mongodb_client):
     # removal regex
     removal_tag = '^iQuarticQualityAssurance'
-    # remove test data
-    deleted_user_ids = [
-        u['_id'] for u in
-        mongodb_client[tc.COLLECTIONS['users']].find({'username': {'$in': ['qa_coder', 'qa_admin']}})
-    ]
+    # remove created users
     mongodb_client[tc.COLLECTIONS['users']].delete_many({'username': {'$in': ['qa_coder', 'qa_admin']}})
+    # remove created users containing TESTER in name
+    mongodb_client[tc.COLLECTIONS['users']].delete_many({'username': {'$regex': 'TESTER'}})
     # remove batches with specific tag
     deleted_batches_ids = [
         b['_id'] for b in
         mongodb_client[tc.COLLECTIONS['batches']].find({'batch_name': {'$regex': removal_tag}})
     ]
-    mongodb_client[tc.COLLECTIONS['batches']].delete_many({'batch_name': {'$regex': removal_tag}})
-    mongodb_client[tc.COLLECTIONS['batches_history']].delete_many({'batch_name': {'$regex': removal_tag}})
-    # remove batch statuses where connected to removed batches
-    mongodb_client[tc.COLLECTIONS['batch_status']].delete_many({'batch_id': {'$in': deleted_batches_ids}})
-    mongodb_client[tc.COLLECTIONS['batch_status_history']].delete_many({'batch_id': {'$in': deleted_batches_ids}})
-    # remove medical records with specific tag
-    deleted_medical_record_ids = [
-        mr['_id'] for mr in
-        mongodb_client[tc.COLLECTIONS['medical_records']].find({'medical_record_name': {'$regex': removal_tag}})
+    # remove associated batch data
+    for deleted_batches_id in deleted_batches_ids:
+        delete_batch_data(mongodb_client, batch_id=deleted_batches_id)
+
+
+def delete_batch_data(
+        db,
+        customer=None,
+        provider=None,
+        batch_name=None,
+        batch_id=None,
+        execute=True,
+        delete_history=True
+):
+    class CollectedIds:
+        batch_id = None
+        medical_record_ids = []
+        encounter_ids = []
+
+    def batches_filter(ids: CollectedIds):
+        return {'_id': ids.batch_id}
+
+    def filter_by_batch_id(ids: CollectedIds):
+        return {'batch_id': ids.batch_id}
+
+    def filter_by_medical_record_ids(ids: CollectedIds):
+        return {'$or': [
+            {'medical_record_id': {'$in': ids.medical_record_ids}},
+            {'previous_medical_record_id': {'$in': ids.medical_record_ids}},
+        ]}
+
+    def filter_by_encounter_ids(ids: CollectedIds):
+        return {'encounter_id': {'$in': ids.encounter_ids}}
+
+    def attestation_filter(ids: CollectedIds):
+        entity_ids = []
+        entity_ids.extend(ids.medical_record_ids)
+        entity_ids.extend(ids.encounter_ids)
+        return {'entity_id': {'$in': entity_ids}}
+
+    collections_to_move = [
+        {'current_collection': const.ATTESTATION_COLLECTION, 'filter': attestation_filter, 'limit': 1000},
+        {'current_collection': const.BATCHES_COLLECTION, 'filter': batches_filter, 'limit': 1000},
+        {'current_collection': const.BATCH_STATUS_COLLECTION, 'filter': filter_by_batch_id, 'limit': 1000},
+        {'current_collection': const.COMMENTS_COLLECTION, 'filter': filter_by_medical_record_ids, 'limit': 1000},
+        {'current_collection': const.ENCOUNTER_COLLECTION, 'filter': filter_by_medical_record_ids, 'limit': 1000},
+        {'current_collection': const.ENCOUNTER_STATUS_COLLECTION, 'filter': filter_by_encounter_ids, 'limit': 1000},
+        {'current_collection': const.LABEL_POSITION_COLLECTION, 'filter': filter_by_medical_record_ids, 'limit': 1000},
+        {'current_collection': const.PAGE_COLLECTION, 'filter': filter_by_medical_record_ids, 'limit': 1000},
+        {'current_collection': const.MEDICAL_RECORDS_COLLECTION, 'filter': filter_by_batch_id, 'limit': 1000},
+        {'current_collection': const.MEDICAL_RECORD_STATUS_COLLECTION, 'filter': filter_by_medical_record_ids,
+         'limit': 1000},
+        {'current_collection': const.REPORTING_ICD_COLLECTION, 'filter': filter_by_batch_id, 'limit': 1000},
+        {'current_collection': const.REPORTING_REJECT_COLLECTION, 'filter': filter_by_batch_id, 'limit': 1000},
+        {'current_collection': const.REPORTING_VR_COLLECTION, 'filter': filter_by_batch_id, 'limit': 1000},
     ]
-    mongodb_client[tc.COLLECTIONS['medical_records']].delete_many({'medical_record_name': {'$regex': removal_tag}})
-    mongodb_client[
-        tc.COLLECTIONS['medical_records_history']
-    ].delete_many({'medical_record_name': {'$regex': removal_tag}})
-    # remove medical records statuses where connected to removed medical records
-    mongodb_client[
-        tc.COLLECTIONS['medical_record_status']
-    ].delete_many({'medical_record_id': {'$in': deleted_medical_record_ids}})
-    mongodb_client[
-        tc.COLLECTIONS['medical_record_status_history']
-    ].delete_many({'medical_record_id': {'$in': deleted_medical_record_ids}})
-    # remove comments where connected to removed medical records
-    mongodb_client[
-        tc.COLLECTIONS['comments']
-    ].delete_many({'medical_record_id': {'$in': deleted_medical_record_ids}})
-    mongodb_client[
-        tc.COLLECTIONS['comments_history']
-    ].delete_many({'medical_record_id': {'$in': deleted_medical_record_ids}})
-    # remove ocr with specific tag
-    mongodb_client[tc.COLLECTIONS['ocr']].delete_many({'content': {'$regex': '^TestingInc '}})
-    mongodb_client[tc.COLLECTIONS['ocr_history']].delete_many({'content': {'$regex': '^TestingInc '}})
-    # remove labels with specific tag
-    mongodb_client[tc.COLLECTIONS['labels']].delete_many({'label': {'$regex': '^TestingLabel_'}})
-    # remove encounters with specific tag
-    deleted_encounter_ids = [
-        e['_id'] for e in
-        mongodb_client[tc.COLLECTIONS['encounters']].find({'confidence_score': 0.123})
-    ]
-    mongodb_client[tc.COLLECTIONS['encounters']].delete_many({'confidence_score': 0.123})
-    mongodb_client[tc.COLLECTIONS['encounters_history']].delete_many({'confidence_score': 0.123})
-    # remove encounter statuses where connected to removed encounter
-    mongodb_client[tc.COLLECTIONS['encounter_status']].delete_many({'encounter_id': {'$in': deleted_encounter_ids}})
-    mongodb_client[
-        tc.COLLECTIONS['encounter_status_history']
-    ].delete_many({'encounter_id': {'$in': deleted_encounter_ids}})
-    # remove attestations related to our test users
-    mongodb_client[tc.COLLECTIONS['attestations']].delete_many({'user_id': {'$in': deleted_user_ids}})
-    mongodb_client[tc.COLLECTIONS['attestations_history']].delete_many({'user_id': {'$in': deleted_user_ids}})
-    # removing reports related to our batch id
-    mongodb_client[tc.COLLECTIONS['reporting_vr']].delete_many({'batch_id': {'$in': deleted_batches_ids}})
-    mongodb_client[tc.COLLECTIONS['reporting_icd']].delete_many({'batch_id': {'$in': deleted_batches_ids}})
-    mongodb_client[tc.COLLECTIONS['reporting_reject']].delete_many({'batch_id': {'$in': deleted_batches_ids}})
-    mongodb_client[tc.COLLECTIONS['reporting_vr_history']].delete_many({'batch_id': {'$in': deleted_batches_ids}})
-    mongodb_client[tc.COLLECTIONS['reporting_icd_history']].delete_many({'batch_id': {'$in': deleted_batches_ids}})
-    mongodb_client[tc.COLLECTIONS['reporting_reject_history']].delete_many({'batch_id': {'$in': deleted_batches_ids}})
-    # remove from label positions
-    mongodb_client[tc.COLLECTIONS['label_position']].delete_many({'encounter_id': {'$in': deleted_encounter_ids}})
-    mongodb_client[
-        tc.COLLECTIONS['label_position_history']
-    ].delete_many({'encounter_id': {'$in': deleted_encounter_ids}})
+
+    def delete_batch_data(batch_id: str, execute=False, history=False) -> dict:
+        """Delete all operational documents related to a batchId from current or history collection
+
+            Args:
+                batch_id: the batch id from which to move data against
+                execute: to actually delete the documents
+                history: if we are executing against current or history
+
+            Returns:
+                dict: the current or history IDs for all documents deleted sorted by collection
+            """
+        batch_id = ObjectId(batch_id)
+        deleted_docs = {}
+        try:
+            # populate the ids
+            collected_ids = CollectedIds()
+            collected_ids.batch_id = batch_id
+            # getting full list of medical records by batch id
+            if history:
+                MR_COL = f"{const.MEDICAL_RECORDS_COLLECTION}History"
+                E_COL = f"{const.ENCOUNTER_COLLECTION}History"
+            else:
+                MR_COL = const.MEDICAL_RECORDS_COLLECTION
+                E_COL = const.ENCOUNTER_COLLECTION
+            collected_ids.medical_record_ids = db[MR_COL].find({'batch_id': batch_id}).distinct('_id')
+            collected_ids.encounter_ids = db[E_COL] \
+                .find({'medical_record_id': {'$in': collected_ids.medical_record_ids}}).distinct('_id')
+            # move through each collection to move history data
+            for ctd in collections_to_move:
+                # get current and history collection, limit, and filter
+                if history:
+                    collection = f"{ctd['current_collection']}History"
+                else:
+                    collection = ctd['current_collection']
+                limit = ctd.get('limit', 1000)
+                db_filter = ctd['filter'](collected_ids)
+                deleted_docs[collection] = []
+                # for high scalability iterating over the documents by the limit count until no more documents are read
+                iteration = 0
+                while True:
+                    # get the documents to move using db_filter
+                    if execute:
+                        docs = list(db[collection].find(db_filter).limit(limit))
+                    else:
+                        docs = list(db[collection].find(db_filter).skip(iteration * limit).limit(limit))
+                    doc_count = len(docs)
+                    if doc_count == 0:
+                        break
+                    docs_ids = [doc['_id'] for doc in docs]
+                    deleted_docs[collection].extend(docs_ids)
+                    # DELETING DOCUMENTS HERE
+                    if execute:
+                        db[collection].delete_many({'_id': {'$in': docs_ids}})
+                    # update iter
+                    iteration += 1
+        except Exception as e:
+            print(f'Unable to successfully delete batch data for batch ID {str(batch_id)}')
+            print(str(e))
+            raise e
+        return deleted_docs
+
+    # get used arguments
+    batch_filter = {}
+    if customer:
+        batch_filter['customer'] = customer
+    if provider:
+        batch_filter['provider'] = provider
+    if batch_name:
+        batch_filter['batch_name'] = batch_name
+    if batch_id:
+        batch_filter['_id'] = ObjectId(batch_id)
+
+    # Deleting from Current Collection
+    # print('Using the following Batch Filter to Delete Batch Data from Current:\n' + str(batch_filter))
+    batch_ids = db[const.BATCHES_COLLECTION].find(batch_filter).distinct('_id')
+    # print(f'Identified the following {len(batch_ids)} batches to delete from Current:\n{str(list(batch_ids))}')
+    for batch_id in batch_ids:
+        # print(f'Deleting Data For Batch Id from Current: {batch_id}')
+        delete_batch_data_result = delete_batch_data(batch_id=batch_id, execute=execute, history=False)
+        # print(f'Delete batch {batch_id}  from Current data result:\n{delete_batch_data_result}')
+
+    # Deleting from History Collection
+    if delete_history:
+        # print('Using the following Batch Filter to Delete Batch Data from History:\n' + str(batch_filter))
+        batch_ids = db[f'{const.BATCHES_COLLECTION}History'].find(batch_filter).distinct('_id')
+        # print(f'Identified the following {len(batch_ids)} batches to delete from History:\n{str(list(batch_ids))}')
+        for batch_id in batch_ids:
+            # print(f'Deleting Data For Batch Id in History: {batch_id}')
+            delete_batch_data_result = delete_batch_data(batch_id=batch_id, execute=execute, history=True)
+            # print(f'Delete batch {batch_id} from History data result:\n{delete_batch_data_result}')
 
 
 def resetMockData(mongodb_client):
@@ -433,9 +556,10 @@ def setup_high_scale(scale: int, mock_data: MockMetaData, mongodb_client: MongoC
     # replicating and inserting sample data
     while i * chunk_size < scale:
         i += 1
-        # batches
-        batches = [sample_batch.copy() for i in range(chunk_size)]
-        inserted_ids['batches'].extend(mongodb_client['batches'].insert_many(batches).inserted_ids)
+        if i < 5:  # only add up to 5 batches to shorten time for removing batch data
+            # batches
+            batches = [sample_batch.copy() for i in range(chunk_size)]
+            inserted_ids['batches'].extend(mongodb_client['batches'].insert_many(batches).inserted_ids)
         # medical records
         medical_records = [sample_medical_record.copy() for i in range(chunk_size)]
         inserted_ids['medical_records'].extend(mongodb_client['patients'].insert_many(medical_records).inserted_ids)

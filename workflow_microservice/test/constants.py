@@ -110,6 +110,27 @@ BATCH_PATHS = {
     'generate_batch_report':'/v2/batch/generate-batch-report/<batch_id>'
 }
 
+DAPR_PATHS = {
+    'save_batch': '/dapr-save-batch',
+    'update_batch': '/dapr-update-batch/<batch_id>',
+    'update_batch_status': '/dapr-update-batch-status',
+    'get_batch_status': '/dapr-get-batch-status/<batch_id>',
+    'save_medical_record': '/dapr-save-medical-record',
+    'update_medical_record': '/dapr-update-medical-record/<medical_record_id>',
+    'save_ocr': '/dapr-create-ocr-page',
+    'save_encounter': '/dapr-create-encounter',
+    'encounter_icd_extraction': '/dapr-invoke-icd-extraction/<medical_record_id>',
+    'get_vr_labels': '/dapr-get-labels',
+    'get_encounter_ocr_pages': '/dapr-get-ocr-pages-by-encounter-id/<encounter_id>',
+    'get_icd_label': '/dapr-get-icd-label',
+    'add_icd_label_to_encounter': '/dapr-save-icd-labels/<encounter_id>',
+    'update_mr_status': '/dapr-update-medical-record-status/<workflow_status_id>',
+    'get_workflow_status': '/dapr-get-workflow-id/<label>',
+    'get_encounter_boundries': '/dapr-get-encounter-boundaries/<encounter_id>',
+
+
+}
+
 MEDICAL_RECORD_PATHS = {
     'create_medical_record':'/v2/medical-record/',
     'get_medical_records':'/v2/medical-record/',

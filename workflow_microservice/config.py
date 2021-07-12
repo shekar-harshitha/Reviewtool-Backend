@@ -14,7 +14,9 @@ class Config:
     HOST_IP = "0.0.0.0"
     SECRET_KEY = os.environ.get("APP_WORKFLOW_SECRET_KEY")
     RESET_PASSWORD_KEY = os.environ.get("APP_WORKFLOW_RESET_PASSWORD_KEY")
-    MONGO_PORT = int(os.environ.get("MICROSERVICE_PORT_MONGODB"))
+    MONGO_PORT = os.environ.get("MICROSERVICE_PORT_MONGODB")
+    MONGO_USER = os.environ.get("MONGO_INITDB_ROOT_USER")
+    MONGO_PASSWORD = os.environ.get("MONGO_INITDB_ROOT_PASSWORD")
     REDIS_PORT = int(os.environ.get('REDIS_PORT', 6379))
     MICROSERVICE_DB = os.environ.get("APP_MONGODB_DB_NAME")
     HOST_PORT = int(os.environ.get("APP_WORKFLOW_HOST_PORT"))
@@ -47,3 +49,5 @@ class Config:
     EASYOCR_API_KEY = os.environ.get("EASYOCR_INSTANCE_API_KEY")
     ACTIVATE_LEGACY_RULES = os.environ.get("ACTIVATE_LEGACY_RULES") in "True"
     ACTIVATE_ICD_MODEL = os.environ.get("ACTIVATE_ICD_MODEL") in "True"
+    EXECUTING_UNIT_TESTS = os.environ.get("EXECUTING_UNIT_TESTS") == "True"
+

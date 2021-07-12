@@ -10,6 +10,7 @@ from collections import Generator
 from typing import List
 
 from app.service import service_wrapper
+from app.utils.aws_utils.s3_utils import get_s3_client, get_bucket_and_key
 from logger import BaseLogger
 import boto3
 from botocore.exceptions import ClientError
@@ -346,24 +347,6 @@ def get_medical_records_for_workflow(
     )
 
 
-def sort_medical_records_by_priority(medical_records: List[MedicalRecord]) -> List[MedicalRecord]:
-    """Sort MedicalRecords by Priority.
-
-    1st High
-    2nd Medium
-    3rd Low
-
-    Args:
-        medical_records: List of MedicalRecords
-
-    Returns:
-        List MedicalRecords
-    """
-    score = dict(high=2, medium=1, low=0)
-
-    return sorted(medical_records, key=lambda x: score[x.priority], reverse=True)
-
-
 @service_wrapper(logger=logger, msg='Get Medical Records Assigned to User', details=['user_id', 'status'])
 def get_medical_records_assigned_to_user(
         user_id: str,
@@ -433,16 +416,20 @@ def update_medical_record_by_id(
             medical_record_id
         )
 
-    if priority:
-        medical_record.update_priority(priority)
-
+    # this check must be done first due to a new fetch of MR after update
     if reject:
         # update medical record state history to add rejected
         from app.workflow.models import workflow_id_from_workflow_collection
         reject_id = str(workflow_id_from_workflow_collection("Rejected")["_id"])
         reason = error['rationale']
         update_medical_record_status_by_id(reject_id, medical_record._id, reason=reason)
-        medical_record.update_reject(reject)
+        medical_record = get_medical_record_by_id(
+            medical_record_id
+        )
+
+    if priority:
+        medical_record.update_priority(priority)
+
 
     if error:
         medical_record.update_error(error)
@@ -549,13 +536,8 @@ def create_presigned_url(bucket_name, object_name, expiration=1800):
     :param expiration: Time in seconds for the presigned URL to remain valid
     :return: Presigned URL as string. If error, returns None.
     """
-    # secret keys
-    AWS_S3_CREDS = {
-        "aws_access_key_id": Config.AWS_ACCESS_KEY,
-        "aws_secret_access_key": Config.AWS_SECRET_KEY
-    }
     # Generate a presigned URL for the S3 object
-    s3_client = boto3.client('s3', **AWS_S3_CREDS)
+    s3_client = get_s3_client()
     response = s3_client.generate_presigned_url(
         'get_object',
         Params={'Bucket': bucket_name, 'Key': object_name},
@@ -575,7 +557,6 @@ def get_medical_record_pdf(medical_record_id: str) -> dict:
     Returns:
         pdf data
     """
-    from app.utils.aws_utils.s3_utils import get_bucket_and_key, check_if_file_exist_in_s3, get_aws_signed_url
     medical_record = get_medical_record_by_id(medical_record_id)
     s3_url = medical_record.s3_url
 

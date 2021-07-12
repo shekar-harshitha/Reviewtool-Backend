@@ -6,8 +6,6 @@ from config import Config
 from test.setup_mock_data import (
     setupMockData, tearDownMockData, resetMockData
 )
-from parameterized import parameterized
-import mongomock
 from unittest.mock import patch, Mock, call, MagicMock
 
 from test.test_helper import random_data_gen, set_logger
@@ -25,13 +23,9 @@ import app.label_position.constants as mut_const
 from dataclasses import dataclass, field, asdict
 from bson import ObjectId
 import json
+from manage import microservice_db as mongodb_client
 
 
-#service fakes
-mongodb_client = mongomock.MongoClient().db
-
-
-@patch('app.label_position.models.db',mongodb_client)
 class TestLabelPositionModel(unittest.TestCase):
 
     log = set_logger("Label Position Service Tests")
@@ -48,7 +42,7 @@ class TestLabelPositionModel(unittest.TestCase):
             - encounter model objects such as LabelDAO, PositionDAO ect.
         """
         cls.log.info("setting up authentication service tests")
-        cls.mock_data = setupMockData(mongodb_client,True)
+        cls.mock_data = setupMockData(mongodb_client)
 
 
     @patch('app.label_position.service.add_label_position_dao')

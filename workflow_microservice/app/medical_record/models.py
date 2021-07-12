@@ -223,27 +223,6 @@ def get_medical_record_assigned_to_user_daos(
     return all_medical_records_assigned_to_user, pagination_response
 
 
-@models_wrapper(logger=logger, msg='Get Medical Record Content', details=['medical_record_id'])
-def get_medical_records_record_content(medical_record_id: str) -> list:
-    """Get Record content for a given MedicalRecord
-
-    Args:
-        medical_record_id:
-
-    Returns:
-        List of MedicalRecords RecordContent
-    """
-    _filter = {
-        MONGO_ID: ObjectId(medical_record_id),
-    }
-    project = {
-        RECORD_CONTENT_PAGE_ID_KEY: 1,
-        RECORD_CONTENT_PAGE: 1
-    }
-    raw_record_content = db[MEDICAL_RECORD_COLLECTION].find_one(_filter, project)
-    return raw_record_content[RECORD_CONTENT]
-
-
 @models_wrapper(logger=logger, msg='Get Medical Record By Batch Id', details=['batch_id'])
 def get_medical_records_by_batch_id(
         batch_id: str,

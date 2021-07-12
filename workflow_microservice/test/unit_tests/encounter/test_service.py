@@ -1,11 +1,13 @@
 import unittest
+
+from bson import ObjectId
+
 import test.constants as tc
+from app.label_position.service import LabelPosition, generate_label_position
 from config import Config
 from test.setup_mock_data import (
-    setupMockData, tearDownMockData
+    setupMockData, tearDownMockData, resetMockData
 )
-from parameterized import parameterized
-import mongomock
 from unittest.mock import patch, Mock, call, MagicMock
 
 from app.encounter.models import (
@@ -24,7 +26,8 @@ from app.encounter.service import (
     string_to_date_parser,
     get_vr_meta_data,
     get_icd_meta_data,
-    get_encounter_by_id, get_label_position_data, human_name_parser,
+    get_encounter_by_id, get_label_position_data, human_name_parser, get_encounters_by_medical_record_id,
+    update_encounter_validation, update_encounter_labels, update_encounter, get_label_data_by_encounter_id,
 )
 from app.label.service import (
     LabelLocation,
@@ -33,13 +36,8 @@ from app.icd_model_mapping.service import (
     ICDLabelMetaData,
 )
 from app.medical_record.service import MedicalRecord
+from manage import microservice_db as mongodb_client
 
-
-#service fakes
-mongodb_client = mongomock.MongoClient().db
-
-
-@patch('app.encounter.models.db',mongodb_client)
 class TestEncounterService(unittest.TestCase):
 
     log = set_logger("Authentication Models Tests")
@@ -56,7 +54,7 @@ class TestEncounterService(unittest.TestCase):
             - encounter model objects such as LabelDAO, PositionDAO ect.
         """
         cls.log.info("setting up authentication models tests")
-        cls.mock_data = setupMockData(mongodb_client,True)
+        cls.mock_data = setupMockData(mongodb_client)
         # mock dataclasses
         cls.mock_icd_label_metadata = ICDLabelMetaData(
             _id='',
@@ -315,6 +313,165 @@ class TestEncounterService(unittest.TestCase):
         stub_returns['mock_generate_encounter'].get_vr_details.assert_called_once()
         self.assertEqual(stub_returns['mock_generate_encounter'],actual)
 
+    def test_get_encounters_by_medical_record_id(self):
+        # arrange:
+        self.mock_data = resetMockData(mongodb_client)
+        batch_id = self.mock_data.mrs[0]['batch_id']
+        medical_record_id = self.mock_data.mr_ids[0]
+        # act:
+        encounter_resp = get_encounters_by_medical_record_id(
+            medical_record_id,
+            get_status=True,
+            get_details=True,
+            get_vr_report_data=True,
+            filter_non_valid=True,
+            sort_by_location=False
+        )
+        # assert:
+        self.maxDiff = None
+        # TODO: setup test data better to be able to set sort_by_location to True
+        # NOTE: heavily tied to test data
+        expected_resp = [
+            {
+                # 'id': None,
+                'medical_record_id': medical_record_id,
+                'is_valid': 'yes',
+                'confidence_score': 0.123,
+                # 'state_id': None,
+                'assigned_id': -1,
+                'vr_details': {
+                    'batch_id': batch_id,
+                    'medical_record_id': medical_record_id,
+                    'file_name': 'Edited.pdf',
+                    'page_count': 4,
+                    'patient_name': '',
+                    'patient_name_page': '',
+                    'patient_date_of_birth': '',
+                    'patient_date_of_birth_page': '',
+                    'patient_provider_name': '',
+                    'patient_provider_name_page': '',
+                    'patient_provider_credential': '',
+                    'patient_provider_credential_page': '',
+                    'patient_provider_signature': 'N',
+                    'patient_provider_signature_page': '',
+                    'patient_dos': '',
+                    'patient_dos_page': ''
+                },
+                'vr_report': None
+            },
+            {
+                # '_id': None,
+                'medical_record_id': medical_record_id,
+                'is_valid': 'yes',
+                'confidence_score': 0.123,
+                # 'state_id': None,
+                'assigned_id': -1,
+                'vr_details': {
+                    'batch_id': batch_id,
+                    'medical_record_id': medical_record_id,
+                    'file_name': 'Edited.pdf',
+                    'page_count': 4,
+                    'patient_name': '',
+                    'patient_name_page': '',
+                    'patient_date_of_birth': '',
+                    'patient_date_of_birth_page': '',
+                    'patient_provider_name': '',
+                    'patient_provider_name_page': '',
+                    'patient_provider_credential': '',
+                    'patient_provider_credential_page': '',
+                    'patient_provider_signature': 'N',
+                    'patient_provider_signature_page': '',
+                    'patient_dos': '',
+                    'patient_dos_page': ''
+                },
+                'vr_report': None
+            }
+        ]
+        for expected, actual in zip(expected_resp, encounter_resp):
+            actual = asdict(actual)
+            del actual['_id']
+            del actual['state_id']
+            # TODO need to update assertion on vr_report
+            actual['vr_report'] = None
+            self.assertDictEqual(expected, actual)
+
+    def test_update_encounter_validation(self):
+        self.mock_data = resetMockData(mongodb_client)
+        # arrange:
+        is_valid = 'no'
+        encounter_id = self.mock_data.encounter_ids[0]
+        # act:
+        update_encounter_validation(encounter_id, is_valid=is_valid)
+        # assert
+        encounter_is_valid = mongodb_client['encounters'].find_one({'_id': encounter_id})['is_valid']
+        label_position_encounter_boundaries = [lp['is_valid'] for lp in mongodb_client['label_position'].find({
+            'encounter_id': encounter_id,
+            'boundary': {'$in': ['start_page', 'end_page']}
+        })]
+        self.assertEqual(is_valid, encounter_is_valid)
+        for eb_is_valid in label_position_encounter_boundaries:
+            self.assertEqual(is_valid, eb_is_valid)
+
+    def test_update_encounter_labels(self):
+        self.mock_data = resetMockData(mongodb_client)
+        # arrange:
+        encounter_id = self.mock_data.encounter_ids[0]
+        medical_record_id = self.mock_data.encounter_mr_id
+        service = 'vr'
+        sample_label_id = mongodb_client['labels'].find_one({'label': 'Patient_Name'})['_id']
+        sample_page_id = mongodb_client['pages'].find_one({'medical_record_id': medical_record_id})['_id']
+        sample_labels = [
+            {
+                "label_id": sample_label_id,
+                "is_valid":"yes",
+                "locations":[
+                    {
+                        "page_id": sample_page_id,
+                        "start_idx": 3166,
+                        "end_idx": 3174,
+                        "value": "crease g",
+                        "deleted": False,
+                    }
+                ]
+            }
+        ]
+        user_id = self.mock_data.qa_admin_user['_id']
+        # act:
+        update_encounter_labels(encounter_id, service, sample_labels, user_id)
+        # assert:
+        added_label_ids = [sl['label_id'] for sl in sample_labels]
+        updated_labels = list(mongodb_client['label_position'].find({
+            'encounter_id': encounter_id,
+            'label_id': {'$in': added_label_ids}
+        }))
+        self.assertEqual(len(added_label_ids), len(updated_labels))
+
+    @patch('app.encounter.service.update_encounter_dao')
+    def test_update_encounter(self, mock_update_encounter_dao):
+        # arrange:
+        encounter = self.mock_data.encounters[0]
+        encounter['confidence_score'] = .99
+        mock_update_encounter_dao.return_value = encounter['_id']
+        encounter_obj = Encounter(**encounter)
+        # act:
+        update_encounter(encounter_obj)
+        # assert:
+        mock_update_encounter_dao.assert_called_once_with(asdict(encounter_obj))
+
+    @patch('app.encounter.service.get_label_position')
+    def test_get_label_data_by_encounter_id(self, mock_get_label_position):
+        self.mock_data = resetMockData(mongodb_client)
+        # arrange:
+        encounter_id = self.mock_data.encounter_ids[0]
+        mock_label = mongodb_client['label_position'].find_one({
+            'encounter_id': encounter_id,
+            'boundary': 'start_page'
+        })
+        mock_get_label_position.return_value = generate_label_position(**mock_label)
+        # act:
+        label_data_resp = get_label_data_by_encounter_id(encounter_id, mock_label['_id'])
+        # assert:
+        self.assertEqual(label_data_resp['label_id'], str(mock_label['label_id']))
 
     @classmethod
     def tearDownClass(cls):

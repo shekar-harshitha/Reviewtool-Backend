@@ -215,6 +215,8 @@ def create_batch(
 
     from app.workflow.models import workflow_id_from_workflow_collection
     from app.batch_status.service import add_or_update_batch_status
+    workflow_id_from_workflow_collection, add_or_update_batch_status = \
+        passthrough(workflow_id_from_workflow_collection, add_or_update_batch_status)
 
     batch_name = generate_batch_name(
         customer=customer,

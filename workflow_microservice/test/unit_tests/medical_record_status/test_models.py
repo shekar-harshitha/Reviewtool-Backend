@@ -16,13 +16,9 @@ import app.medical_record_status.constants as mut_const
 from app.medical_record_status.models import (
     generate_medical_record_status_dao,
 )
+from manage import microservice_db as mongodb_client
 
 
-#service fakes
-mongodb_client = mongomock.MongoClient().db
-
-
-@patch('app.medical_record_status.models.db',mongodb_client)
 class TestMedicalRecordStatusModels(unittest.TestCase):
 
     log = set_logger("Medical Record Status Models Tests")

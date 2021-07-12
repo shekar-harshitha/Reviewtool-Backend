@@ -394,7 +394,10 @@ def dapr_invoke_icd_extraction(medical_record_id: str) -> Response:
     # perform icd extraction
     request_queued_successfully = start_icd_extraction(medical_record_id, encounters)
 
-    return make_response({"success": request_queued_successfully}, 200)
+    if request_queued_successfully:
+        return make_response({"success": request_queued_successfully}, 200)
+    else:
+        return make_response({"success": request_queued_successfully}, 500)
 
 
 @dapr.route("/dapr-get-labels", methods=["GET"])
@@ -461,9 +464,11 @@ def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
 )
 def get_icd_label_meta_data_request() -> Response:
     """
+    TODO: this should be updated to a post and the request body should be query params
+
     Get ICD label by year and id, icd_code or description.
     ---
-    get:
+    post:
         description: Get ICD label by year and id, icd_code or description..
         requestBody:
             content:

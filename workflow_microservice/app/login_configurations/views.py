@@ -1,7 +1,7 @@
 from bson.objectid import ObjectId
 from flask import jsonify, make_response
 from flask_api import status
-
+from app.label.service import get_all_labels_meta_data
 import app.login_configurations.constants as const
 from app.service import service_wrapper
 from constants import *
@@ -92,7 +92,6 @@ def login_configurations(user_id):
     :param: user id
     :return: colors, configurations, users, stages
     """
-    from app.label.service import get_all_labels_meta_data
     if not user_id or user_id == "":
         logger.error("User ID not provided.")
         return make_response(PARAM_UNAVAILABLE, status.HTTP_404_NOT_FOUND)

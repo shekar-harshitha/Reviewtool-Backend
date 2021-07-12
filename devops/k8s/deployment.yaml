@@ -47,6 +47,12 @@ spec:
               secretKeyRef:
                 name: dapr-api-token
                 key: token
+          - name: MONGO_INITDB_ROOT_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: mongo-db-deployment-mongodb
+                key: mongodb-root-password
+
         livenessProbe:
           httpGet:
             path: /healthz

@@ -16,13 +16,9 @@ import app.ocr.constants as mut_const
 from app.ocr.models import (
     generate_ocr_page_dao,
 )
+from manage import microservice_db as mongodb_client
 
 
-#service fakes
-mongodb_client = mongomock.MongoClient().db
-
-
-@patch('app.ocr.models.db',mongodb_client)
 class TestOCRModels(unittest.TestCase):
 
     log = set_logger("OCR Models Tests")

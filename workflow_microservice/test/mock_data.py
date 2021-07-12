@@ -331,7 +331,7 @@ mock_data = {
             ],
             "encounter_ids": [],
             "comment": "Mock attestation 1",
-            "reason": ""
+            "reason": "any reason"
         },
         {
             "user_id": '{USER_ID}',
@@ -356,7 +356,7 @@ mock_data = {
             ],
             "encounter_ids": [],
             "comment": "Mock attestation 2",
-            "reason": ""
+            "reason": "any reason 2"
         }
     ],
 

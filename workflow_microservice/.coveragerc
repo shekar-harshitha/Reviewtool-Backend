@@ -4,11 +4,14 @@
 branch = true
 
 source =
-    ./
+    ./app/
 
 omit =
     test/**
-    #**/__init__.py
+    **/__init__.py
+    **/controller.py
+    **/schema.py
+    **/constants.py
 
 [report]
 

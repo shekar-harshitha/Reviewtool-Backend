@@ -29,13 +29,11 @@ from dataclasses import dataclass, field, asdict
 from bson import ObjectId
 import json
 from test.test_helper import set_logger
-
+from manage import microservice_db as mongodb_client
 
 #service fakes
-mongodb_client = mongomock.MongoClient().db
 
 
-@patch('app.encounter.models.db',mongodb_client)
 class TestEncounterModels(unittest.TestCase):
 
     log = set_logger("Authentication Models Tests")
@@ -52,7 +50,7 @@ class TestEncounterModels(unittest.TestCase):
             - encounter model objects such as LabelDAO, PositionDAO ect.
         """
         cls.log.info("setting up authentication models tests")
-        cls.mock_data = setupMockData(mongodb_client,True)
+        cls.mock_data = setupMockData(mongodb_client)
         # mock dataclasses
         cls.mock_label_dao = LabelDAO(
             label_id=cls.mock_data.label_ids[0],
@@ -203,7 +201,7 @@ class TestEncounterModels(unittest.TestCase):
         ({},),
         ({'is_valid':'nope'},),
     ])
-    def test_update_encounter_test(self, update):
+    def test_update_encounter_dao(self, update):
         """
         Arrange: setup updated encounter object
         Act: invoke update_encounter_dao
@@ -228,7 +226,7 @@ class TestEncounterModels(unittest.TestCase):
                 self.assertEqual(updated_encoutner[key],value)
 
 
-    def test_update_encounter_test_raises_exception(self):
+    def test_update_encounter_dao_raises_exception(self):
         # arrange & act & assert
         with self.assertRaises(Exception):
             update_encounter_dao({})

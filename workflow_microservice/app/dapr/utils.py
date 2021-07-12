@@ -1,7 +1,7 @@
 import json
 import os
 from functools import wraps
-
+from config import Config
 import requests
 from flask import make_response, request
 from dapr.clients import DaprClient
@@ -17,8 +17,10 @@ logger = BaseLogger('Dapr Utils')
 def dapr_api_token_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
-        if request.headers.get('dapr-api-token') and os.getenv('DAPR_CALLS_API_TOKEN') == request.headers.get(
-                'dapr-api-token'):
+        if (
+            request.headers.get('dapr-api-token')
+            and os.getenv('DAPR_CALLS_API_TOKEN') == request.headers.get('dapr-api-token')
+        ) or Config.EXECUTING_UNIT_TESTS:
             return fn(*args, **kwargs)
         else:
             return make_response(const.FORBIDDEN, 403)
@@ -39,7 +41,7 @@ def invoke_microservice_method_using_binding(binding_name: str, request_body: di
     """
     This method invokes Microservice method using binding
     :return: json
-    """ 
+    """
     dapr_port = os.getenv("DAPR_HTTP_PORT", 3500)
     dapr_url = "http://localhost:{}/v1.0/bindings/{}".format(dapr_port, binding_name)
     payload = {"data": request_body, "operation": "create"}
@@ -87,7 +89,7 @@ def invoke_nlp_microservice_to_update_icd_extraction_parameters(parameters: dict
             http_verb='PUT',
             http_querystring='',
             data=json.dumps(request_body, indent=4),
-            content_type='application/json',            
+            content_type='application/json',
         )
     return resp
 
@@ -95,8 +97,8 @@ def invoke_nlp_microservice_to_update_icd_extraction_parameters(parameters: dict
 @service_wrapper(
     logger=logger,
     msg='Invoke OCR Microservice to reprocess Medical Record',
-     details=['medical_record._id', 'ocr_failure_page_number']
- )
+    details=['medical_record._id', 'ocr_failure_page_number']
+)
 def invoke_ocr_microservice_to_reprocess_medical_record(medical_record: dict, ocr_failure_page_number=0):
     """
     This method invokes NLP Microservice to update ICD extraction parameters

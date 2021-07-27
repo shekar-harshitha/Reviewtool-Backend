@@ -23,7 +23,13 @@ class ICDLabelMetaData:
     _id: str
     icd_code: str
     description: str
+    plan: str
     cc: str
+    v21: str
+    v22: str
+    v23: str
+    v24: str
+    v05: str
     year: str
 
 
@@ -31,7 +37,13 @@ def generate_icd_label_meta_data(
     _id: str,
     icd_code: str,
     description: str,
+    plan: str,
     cc: str,
+    v21: str,
+    v22: str,
+    v23: str,
+    v24: str,
+    v05: str,
     year: str,
     **kwargs
 ) -> ICDLabelMetaData:
@@ -40,13 +52,24 @@ def generate_icd_label_meta_data(
         _id=_id,
         icd_code=icd_code,
         description=description,
+        plan=plan,
         cc=cc,
+        v21=v21,
+        v22=v22,
+        v23=v23,
+        v24=v24,
+        v05=v05,
         year=year
     )
 
 
-@service_wrapper(logger=logger, msg='Get ICD Label Metadata', details=['year', '_id', 'icd_code', 'description'])
+@service_wrapper(
+    logger=logger,
+    msg='Get ICD Label Metadata',
+    details=['plan', 'year', '_id', 'icd_code', 'description']
+)
 def get_icd_label_meta_data(
+    plan: str,
     year: str,
     _id: str = None,
     icd_code: str = None,
@@ -55,6 +78,7 @@ def get_icd_label_meta_data(
     """Get ICD Label Meta Data for Given search params
 
     Args:
+        plan: either MA or Commercial types
         year: Model Mapping year
         _id: ICD label Database id
         icd_code: ICD Code
@@ -66,9 +90,9 @@ def get_icd_label_meta_data(
     if _id:
         raw_icd_label = get_icd_meta_data_by_id(_id, return_raw=True)
     elif icd_code:
-        raw_icd_label = get_icd_meta_data_by_icd_code(icd_code, year, return_raw=True)
+        raw_icd_label = get_icd_meta_data_by_icd_code(plan, icd_code, year, return_raw=True)
     elif description:
-        raw_icd_label = get_icd_meta_data_by_description(description, year, return_raw=True)
+        raw_icd_label = get_icd_meta_data_by_description(plan, description, year, return_raw=True)
     else:
         raise Exception(f"_id: {_id}, icd_code: {icd_code}, and description {description} "
                         f"can't all be left blank")
@@ -90,14 +114,15 @@ def get_icd_meta_data_by_id(icd_label_id: str, return_raw=False) -> ICDLabelMeta
     return icd_label
 
 
-@service_wrapper(logger=logger, msg='Get ICD Metadata by ICD Code', details=['icd_code', 'year'])
+@service_wrapper(logger=logger, msg='Get ICD Metadata by ICD Code', details=['plan', 'icd_code', 'year'])
 def get_icd_meta_data_by_icd_code(
+    plan: str,
     icd_code: str,
     year: str,
     return_raw=False
 ) -> ICDLabelMetaData or dict:
     """Get icd label by icd_code and year"""
-    raw_icd_label_dao = get_id_for_icd_label_by_icd_code(icd_code, year)
+    raw_icd_label_dao = get_id_for_icd_label_by_icd_code(plan, icd_code, year)
     if not raw_icd_label_dao:
         raise EntityNotFound(f"icd label with icd_code:{icd_code} and year:{year} does not exist")
 
@@ -108,14 +133,15 @@ def get_icd_meta_data_by_icd_code(
     return icd_label
 
 
-@service_wrapper(logger=logger, msg='Get ICD Metadata by Description', details=['description', 'year'])
+@service_wrapper(logger=logger, msg='Get ICD Metadata by Description', details=['plan', 'description', 'year'])
 def get_icd_meta_data_by_description(
+    plan: str,
     description: str,
     year: str,
     return_raw=False,
 ) -> ICDLabelMetaData or dict:
     """Get icd label by description and year"""
-    raw_icd_label_dao = get_id_for_icd_label_by_description(description, year)
+    raw_icd_label_dao = get_id_for_icd_label_by_description(plan, description, year)
     if not raw_icd_label_dao:
         raise Exception(f"icd label with description:{description} and year:{year} does not exist")
 

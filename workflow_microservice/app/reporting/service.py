@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
 
+from app.icd_model_mapping.constants import plans
 from app.service import service_wrapper
 from logger import BaseLogger
 import pandas
@@ -75,7 +76,13 @@ class OutputReport:
     hcc_found: bool
     icd_code: str
     icd_code_page: str
+    plan: str
     hhs_cc: str
+    hcc_v21: str
+    hcc_v22: str
+    hcc_v23: str
+    hcc_v24: str
+    hcc_v05: str
 
 
 @dataclass
@@ -104,7 +111,13 @@ class ICDReportEntry:
     hcc_found: bool = field(default=False)
     icd_code: str = field(default='')
     icd_code_page: str = field(default='')
+    plan: str = field(default='')
     hhs_cc: str = field(default='')
+    hcc_v21: str = field(default='')
+    hcc_v22: str = field(default='')
+    hcc_v23: str = field(default='')
+    hcc_v24: str = field(default='')
+    hcc_v05: str = field(default='')
 
 
 @dataclass
@@ -162,7 +175,13 @@ def generate_output_report_entry(
     hcc_found = icd_report.hcc_found
     icd_code = icd_report.icd_code
     icd_code_page = icd_report.icd_code_page
+    plan = icd_report.plan
     hhs_cc = icd_report.hhs_cc
+    hcc_v21 = icd_report.hcc_v21
+    hcc_v22 = icd_report.hcc_v22
+    hcc_v23 = icd_report.hcc_v23
+    hcc_v24 = icd_report.hcc_v24
+    hcc_v05 = icd_report.hcc_v05
 
     return OutputReport(
         **vr_report,
@@ -170,7 +189,13 @@ def generate_output_report_entry(
         hcc_found=hcc_found,
         icd_code=icd_code,
         icd_code_page=icd_code_page,
-        hhs_cc=hhs_cc
+        plan=plan,
+        hhs_cc=hhs_cc,
+        hcc_v21=hcc_v21,
+        hcc_v22=hcc_v22,
+        hcc_v23=hcc_v23,
+        hcc_v24=hcc_v24,
+        hcc_v05=hcc_v05
     )
 
 
@@ -1430,8 +1455,18 @@ def create_csv_report(
                 row_entry.append(report.icd_code)
             elif header == "ICD Page":
                 row_entry.append(report.icd_code_page)
-            elif header == "HHS CC Category":
+            elif report.plan == plans.COMMERCIAL and header == "HHS CC Category":
                 row_entry.append(report.hhs_cc)
+            elif report.plan == plans.MEDICARE and header == "HCC V21 Category":
+                row_entry.append(report.hcc_v21)
+            elif report.plan == plans.MEDICARE and header == "HCC V22 Category":
+                row_entry.append(report.hcc_v22)
+            elif report.plan == plans.MEDICARE and header == "HCC V23 Category":
+                row_entry.append(report.hcc_v23)
+            elif report.plan == plans.MEDICARE and header == "HCC V24 Category":
+                row_entry.append(report.hcc_v24)
+            elif report.plan == plans.MEDICARE and header == "HCC V05 Category":
+                row_entry.append(report.hcc_v05)
             # Reject Report Starts here
             elif header == "Rationale":
                 row_entry.append(report.reason)

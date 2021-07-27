@@ -66,7 +66,13 @@ class ICDReportEntryDAO(DAOAbstract):
     hcc_found: bool = field(default=False)
     icd_code: str = field(default='')
     icd_code_page: str = field(default='')
+    plan: str = field(default='')
     hhs_cc: str = field(default='')
+    hcc_v21: str = field(default='')
+    hcc_v22: str = field(default='')
+    hcc_v23: str = field(default='')
+    hcc_v24: str = field(default='')
+    hcc_v05: str = field(default='')
 
 
 @dataclass

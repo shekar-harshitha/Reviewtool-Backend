@@ -7,6 +7,8 @@ from dataclasses import asdict
 
 from flask import request, Blueprint, Response, make_response
 from flask_jwt_extended import jwt_required
+
+from app.icd_model_mapping.constants import plans
 from logger import BaseLogger
 import constants as const
 from app.schema import PaginationRequestSchema
@@ -306,6 +308,8 @@ def generate_report_by_batch_id(batch_id) -> Response:
     from app.label.schema import ListOfLabelMetaData
     from app.label.service import get_all_labels_meta_data
 
+    batch = get_batch_by_id(batch_id)
+    batch_plan = batch.plan
     start_time = datetime.datetime.now()
 
     logger.info(f"Generate report start time: {start_time}", {'batch_id': batch_id})
@@ -327,9 +331,18 @@ def generate_report_by_batch_id(batch_id) -> Response:
         "DOS Page", 
         "HCC Found Y/N", 
         "ICD Dx Code", 
-        "ICD Page", 
-        "HHS CC Category"
+        "ICD Page"
     ]
+    if batch_plan == plans.COMMERCIAL:
+        header_list.append("HHS CC Category")
+    if batch_plan == plans.MEDICARE:
+        header_list.extend([
+            'HCC V21 Category',
+            'HCC V22 Category',
+            'HCC V23 Category',
+            'HCC V24 Category',
+            'HCC V05 Category'
+        ])
     report_data_list.append(header_list)
 
     # get all VR labels
@@ -456,7 +469,14 @@ def generate_report_by_batch_id(batch_id) -> Response:
                         batch_mr_encounter_icd_items_list.append("Y")
                         batch_mr_encounter_icd_items_list.append(icd_label_meta_data['icd_code'])
                         batch_mr_encounter_icd_items_list.append(ocr_page['page_number'])
-                        batch_mr_encounter_icd_items_list.append(icd_label_meta_data['cc'])
+                        if batch_plan == plans.COMMERCIAL:
+                            batch_mr_encounter_icd_items_list.append(icd_label_meta_data['cc'])
+                        if batch_plan == plans.MEDICARE:
+                            batch_mr_encounter_icd_items_list.append(icd_label_meta_data['v21'])
+                            batch_mr_encounter_icd_items_list.append(icd_label_meta_data['v22'])
+                            batch_mr_encounter_icd_items_list.append(icd_label_meta_data['v23'])
+                            batch_mr_encounter_icd_items_list.append(icd_label_meta_data['v24'])
+                            batch_mr_encounter_icd_items_list.append(icd_label_meta_data['v05'])
                         report_data_list.append(batch_mr_encounter_icd_items_list)                            
                     except Exception:
                         report_data_list.append(batch_mr_encounter_items_list)

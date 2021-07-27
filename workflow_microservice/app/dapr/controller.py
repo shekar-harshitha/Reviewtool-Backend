@@ -426,6 +426,7 @@ def dapr_get_labels() -> Response:
 
 
 @dapr.route("/dapr-get-ocr-pages-by-encounter-id/<encounter_id>", methods=["GET"])
+@dapr_api_token_required
 @controller_wrapper(logger=logger, msg='Dapr request to get OCR Pages by encounter ID', details=['encounter_id'])
 def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
     """

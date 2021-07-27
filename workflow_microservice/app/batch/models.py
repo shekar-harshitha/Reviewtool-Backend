@@ -635,6 +635,83 @@ def get_batch_training_data_dao(
                     'default': ""
                 },
             },
+            'plan': {
+                '$switch': {
+                    'branches': [
+                        {
+                            'case': {'$and': [{'$eq': ['$service', 'icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                            'then': {'$arrayElemAt': ['$icd_label_doc.plan', 0]}
+                        },
+                    ],
+                    'default': ""
+                },
+            },
+            'cc': {
+                '$switch': {
+                    'branches': [
+                        {
+                            'case': {'$and': [{'$eq': ['$service', 'icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                            'then': {'$arrayElemAt': ['$icd_label_doc.cc', 0]}
+                        },
+                    ],
+                    'default': ""
+                },
+            },
+            'v21': {
+                '$switch': {
+                    'branches': [
+                        {
+                            'case': {'$and': [{'$eq': ['$service', 'icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                            'then': {'$arrayElemAt': ['$icd_label_doc.v21', 0]}
+                        },
+                    ],
+                    'default': ""
+                },
+            },
+            'v22': {
+                '$switch': {
+                    'branches': [
+                        {
+                            'case': {'$and': [{'$eq': ['$service', 'icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                            'then': {'$arrayElemAt': ['$icd_label_doc.v22', 0]}
+                        },
+                    ],
+                    'default': ""
+                },
+            },
+            'v23': {
+                '$switch': {
+                    'branches': [
+                        {
+                            'case': {'$and': [{'$eq': ['$service', 'icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                            'then': {'$arrayElemAt': ['$icd_label_doc.v23', 0]}
+                        },
+                    ],
+                    'default': ""
+                },
+            },
+            'v24': {
+                '$switch': {
+                    'branches': [
+                        {
+                            'case': {'$and': [{'$eq': ['$service', 'icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                            'then': {'$arrayElemAt': ['$icd_label_doc.v24', 0]}
+                        },
+                    ],
+                    'default': ""
+                },
+            },
+            'v05': {
+                '$switch': {
+                    'branches': [
+                        {
+                            'case': {'$and': [{'$eq': ['$service', 'icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                            'then': {'$arrayElemAt': ['$icd_label_doc.v05', 0]}
+                        },
+                    ],
+                    'default': ""
+                },
+            },
             'type': '$service',
             # still deriving ...
             'start_idx': 1,
@@ -656,6 +733,13 @@ def get_batch_training_data_dao(
             'text': 1,
             'createdBy': 1,
             'label': 1,
+            'plan': 1,
+            'cc': 1,
+            'v21': 1,
+            'v22': 1,
+            'v23': 1,
+            'v24': 1,
+            'v05': 1,
             'type': 1,
             'start': '$start_idx',
             'end': '$end_idx',

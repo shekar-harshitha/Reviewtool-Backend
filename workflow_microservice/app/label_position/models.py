@@ -71,12 +71,78 @@ pipe_get_label_name = lambda: [
                 'default': ""
             },
         },
+        'plan': {
+            '$switch': {
+                'branches': [
+                    {
+                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$icd_label_doc.plan', 0]}
+                    },
+                ],
+                'default': ""
+            },
+        },
         'cc': {
             '$switch': {
                 'branches': [
                     {
                         'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
                         'then': {'$arrayElemAt': ['$icd_label_doc.cc', 0]}
+                    },
+                ],
+                'default': ""
+            },
+        },
+        'v21': {
+            '$switch': {
+                'branches': [
+                    {
+                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$icd_label_doc.v21', 0]}
+                    },
+                ],
+                'default': ""
+            },
+        },
+        'v22': {
+            '$switch': {
+                'branches': [
+                    {
+                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$icd_label_doc.v22', 0]}
+                    },
+                ],
+                'default': ""
+            },
+        },
+        'v23': {
+            '$switch': {
+                'branches': [
+                    {
+                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$icd_label_doc.v23', 0]}
+                    },
+                ],
+                'default': ""
+            },
+        },
+        'v24': {
+            '$switch': {
+                'branches': [
+                    {
+                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$icd_label_doc.v24', 0]}
+                    },
+                ],
+                'default': ""
+            },
+        },
+        'v05': {
+            '$switch': {
+                'branches': [
+                    {
+                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
+                        'then': {'$arrayElemAt': ['$icd_label_doc.v05', 0]}
                     },
                 ],
                 'default': ""

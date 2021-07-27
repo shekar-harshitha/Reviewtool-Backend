@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from bson.json_util import dumps
 from bson.objectid import ObjectId
 import constants as wfms_const
+from app.icd_model_mapping.constants import MODEL_MAPPING_COLLECTION
 from manage import microservice_db as db
 from app.models import DAOAbstract, MONGO_ID, list_to_dict, models_wrapper
 from app.label_position import constants as lp_const
@@ -30,7 +31,7 @@ pipe_get_label_name = lambda: [
     # lookup icd labels collection for icd service label names
     {'$lookup':
         {
-            'from': 'commercialModelMapping',
+            'from': MODEL_MAPPING_COLLECTION,
             'localField': lp_const.LABEL_ID,
             'foreignField': MONGO_ID,
             'as': 'icd_label_doc'

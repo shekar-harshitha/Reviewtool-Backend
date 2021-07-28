@@ -15,12 +15,12 @@ class ICDLabelMetaData(CamelCaseSchema):
     icd_code = fields.Str(required=True, validate=must_not_be_blank)
     description = fields.Str(required=True, validate=must_not_be_blank)
     plan = fields.Str(required=True, validate=must_not_be_blank)
-    cc = fields.Str(required=True)
-    v21 = fields.Str(required=True)
-    v22 = fields.Str(required=True)
-    v23 = fields.Str(required=True)
-    v24 = fields.Str(required=True)
-    v05 = fields.Str(required=True)
+    cc = fields.Str(required=False)
+    v21 = fields.Str(required=False)
+    v22 = fields.Str(required=False)
+    v23 = fields.Str(required=False)
+    v24 = fields.Str(required=False)
+    v05 = fields.Str(required=False)
     year = fields.Str(required=True, validate=must_not_be_blank)
 
 

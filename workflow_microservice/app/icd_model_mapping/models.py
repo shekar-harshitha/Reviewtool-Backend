@@ -27,12 +27,12 @@ class ICDLabelMetaDataDAO(DAOAbstract):
     icd_code: str
     description: str
     plan: str
-    cc: str
-    v21: str
-    v22: str
-    v23: str
-    v24: str
-    v05: str
+    cc: str or None
+    v21: str or None
+    v22: str or None
+    v23: str or None
+    v24: str or None
+    v05: str or None
     year: str
     _id: ObjectId or str = field(default=-1)
 
@@ -41,13 +41,13 @@ def generate_icd_label_meta_data(
     icd_code: str,
     description: str,
     plan: str,
-    cc: str = '',
-    v21: str = '',
-    v22: str = '',
-    v23: str = '',
-    v24: str = '',
-    v05: str = '',
-    year: str = '',
+    cc: str = None,
+    v21: str = None,
+    v22: str = None,
+    v23: str = None,
+    v24: str = None,
+    v05: str = None,
+    year: str = None,
     _id: str = -1,
     **kwargs
 ) -> ICDLabelMetaDataDAO:

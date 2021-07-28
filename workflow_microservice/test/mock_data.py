@@ -13,8 +13,8 @@ mock_data = {
         "role": "Admin",
         "status": "Active",
         "type": "Admin",
-        "username": "qa_admin", # used as removal tag
-        "password":"qa_admin" # note password needs to be hashed when inserting to DB
+        "username": "qa_admin",  # used as removal tag
+        "password": "qa_admin"  # note password needs to be hashed when inserting to DB
     },
 
     # a sample coder user
@@ -25,15 +25,15 @@ mock_data = {
         "role": "RA Code",
         "status": "Active",
         "type": "Reviewer",
-        "username": "qa_coder", # used as removal tag
-        "password":"qa_coder" # note password needs to be hashed when inserting to DB
+        "username": "qa_coder",  # used as removal tag
+        "password": "qa_coder"  # note password needs to be hashed when inserting to DB
     },
 
     # a sample batch for test batch data
     'sample_batch': {
         'plan': 'Commercial',
         'priority': 'Low',
-        'customer': 'iQuarticQualityAssurance', # used as removal tag
+        'customer': 'iQuarticQualityAssurance',  # used as removal tag
         'provider': 'Customer',
         'batch_name': 'iQuarticQualityAssurance_Commercial_Customer_2018_20210401_2121',
         'year': 2018,
@@ -407,6 +407,12 @@ mock_data = {
         "file_name": "{MEDICAL_RECORD_NAME}",
         "hcc_found": True,
         "hhs_cc": 2,
+        "plan": "Commercial",
+        "hcc_v21": None,
+        "hcc_v22": None,
+        "hcc_v23": None,
+        "hcc_v24": None,
+        "hcc_v05": None,
         "icd_code": "A021",
         "icd_code_page": 1,
         "status": "Complete"

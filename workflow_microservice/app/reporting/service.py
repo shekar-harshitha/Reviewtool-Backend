@@ -77,12 +77,12 @@ class OutputReport:
     icd_code: str
     icd_code_page: str
     plan: str
-    hhs_cc: str
-    hcc_v21: str
-    hcc_v22: str
-    hcc_v23: str
-    hcc_v24: str
-    hcc_v05: str
+    hhs_cc: str or None
+    hcc_v21: str or None
+    hcc_v22: str or None
+    hcc_v23: str or None
+    hcc_v24: str or None
+    hcc_v05: str or None
 
 
 @dataclass
@@ -112,12 +112,12 @@ class ICDReportEntry:
     icd_code: str = field(default='')
     icd_code_page: str = field(default='')
     plan: str = field(default='')
-    hhs_cc: str = field(default='')
-    hcc_v21: str = field(default='')
-    hcc_v22: str = field(default='')
-    hcc_v23: str = field(default='')
-    hcc_v24: str = field(default='')
-    hcc_v05: str = field(default='')
+    hhs_cc: str or None = field(default=None)
+    hcc_v21: str or None = field(default=None)
+    hcc_v22: str or None = field(default=None)
+    hcc_v23: str or None = field(default=None)
+    hcc_v24: str or None = field(default=None)
+    hcc_v05: str or None = field(default=None)
 
 
 @dataclass
@@ -1417,6 +1417,10 @@ def create_csv_report(
 
     # loop over each report entry
     for report in reports_to_convert:
+        if type(report) == OutputReport:
+            plan = report.plan
+        else:
+            plan = None
         row_entry = []
         # loop over each header and pull data from current report
         for header in headers:
@@ -1455,17 +1459,17 @@ def create_csv_report(
                 row_entry.append(report.icd_code)
             elif header == "ICD Page":
                 row_entry.append(report.icd_code_page)
-            elif report.plan == plans.COMMERCIAL and header == "HHS CC Category":
+            elif plan == plans.COMMERCIAL and header == "HHS CC Category":
                 row_entry.append(report.hhs_cc)
-            elif report.plan == plans.MEDICARE and header == "HCC V21 Category":
+            elif plan == plans.MEDICARE and header == "HCC V21 Category":
                 row_entry.append(report.hcc_v21)
-            elif report.plan == plans.MEDICARE and header == "HCC V22 Category":
+            elif plan == plans.MEDICARE and header == "HCC V22 Category":
                 row_entry.append(report.hcc_v22)
-            elif report.plan == plans.MEDICARE and header == "HCC V23 Category":
+            elif plan == plans.MEDICARE and header == "HCC V23 Category":
                 row_entry.append(report.hcc_v23)
-            elif report.plan == plans.MEDICARE and header == "HCC V24 Category":
+            elif plan == plans.MEDICARE and header == "HCC V24 Category":
                 row_entry.append(report.hcc_v24)
-            elif report.plan == plans.MEDICARE and header == "HCC V05 Category":
+            elif plan == plans.MEDICARE and header == "HCC V05 Category":
                 row_entry.append(report.hcc_v05)
             # Reject Report Starts here
             elif header == "Rationale":

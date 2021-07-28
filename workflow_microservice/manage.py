@@ -28,15 +28,8 @@ def create_app():
     flask_app = Flask(__name__)
     flask_app.config.from_object(Config)
     mongodb_connection_string = \
-        "mongodb://" + \
-        flask_app.config.get(const.MONGO_USER) + \
-        ":" + \
-        flask_app.config.get(const.MONGO_PASSWORD) + \
-        "@" + \
-        flask_app.config.get(const.MONGO_IP) + \
-        ":" + \
-        flask_app.config.get(const.MONGO_PORT) + \
-        "/"
+        f'mongodb://{flask_app.config.get(const.MONGO_USER)}:{flask_app.config.get(const.MONGO_PASSWORD)}@' \
+        f'{flask_app.config.get(const.MONGO_IP)}:{flask_app.config.get(const.MONGO_PORT)}/'
     mongo_client = MongoClient(mongodb_connection_string)
     redis_connection = redis.Redis(
         host=flask_app.config.get(const.REDIS_HOST),

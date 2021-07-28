@@ -37,7 +37,7 @@ def dapr_api_token_required(fn):
     return_val=make_response({"success": False}, 500),
     exc_info=True
 )
-def invoke_microservice_method_using_binding(binding_name: str, request_body: dict):
+def invoke_microservice_method_using_binding_deprecated(binding_name: str, request_body: dict):
     """
     This method invokes Microservice method using binding
     :return: json
@@ -48,6 +48,24 @@ def invoke_microservice_method_using_binding(binding_name: str, request_body: di
     requests.post(dapr_url, json=payload)
     return make_response({"success": True}, 200)
 
+
+@service_wrapper(
+    logger=logger,
+    msg='Invoke Microservice Method Using Bindings',
+    details=['binding_name'],
+    level='info',
+    throw=False,
+    return_val=make_response({"success": False}, 500),
+    exc_info=True
+)
+def invoke_microservice_method_using_binding(binding_name: str, request_body: dict):
+    """
+    This method invokes Microservice method using binding
+    :return: json
+    """
+    with DaprClient() as dapr_client:
+        dapr_client.invoke_binding(binding_name, 'create', json.dumps(request_body))
+        return make_response({"success": True}, 200)
 
 @service_wrapper(
     logger=logger,

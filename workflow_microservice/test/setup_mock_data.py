@@ -92,7 +92,20 @@ def setupMockData(mongodb_client, using_fake=False):
         ]
         mongodb_client[tc.COLLECTIONS['workflows']].insert_many(static_labels)
         # insert icd static data
-        static_icd = [{'description': 'Salmonella sepsis', 'icd_code': 'A021', 'cc': 2, 'year': '2016'}]
+        static_icd = [
+            {
+                'description': 'Salmonella sepsis',
+                'icd_code': 'A021',
+                'cc': 2,
+                'year': '2016',
+                'plan': 'Commercial',
+                'v21': None,
+                'v22': None,
+                'v23': None,
+                'v24': None,
+                'v05': None
+            }
+        ]
         mongodb_client['commercialModelMapping'].insert_many(static_icd)
         # insert static label data
         static_labels = [

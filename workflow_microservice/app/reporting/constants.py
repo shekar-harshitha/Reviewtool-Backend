@@ -31,7 +31,18 @@ OUTPUT_HEADER = [
     "HCC Found Y/N",
     "ICD Dx Code",
     "ICD Page",
-    "HHS CC Category"
+]
+COMMERCIAL_OUTPUT_HEADER = [
+    *OUTPUT_HEADER,
+    'HHS CC Category'
+]
+MEDICARE_OUTPUT_REPORT = [
+    *OUTPUT_HEADER,
+    'HCC V21 Category',
+    'HCC V22 Category',
+    'HCC V23 Category',
+    'HCC V24 Category',
+    'HCC V05 Category'
 ]
 
 REJECT_HEADER = [

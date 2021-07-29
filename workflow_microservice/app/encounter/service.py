@@ -314,7 +314,13 @@ def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> Li
         ocr_page_number = get_ocr_page_number(current_location.page_id)+1
         icd_label_meta_data = get_icd_meta_data_by_id(icd_label.label_id)
         icd_code = icd_label_meta_data.icd_code
+        plan = icd_label_meta_data.plan
         cc = icd_label_meta_data.cc
+        v21 = icd_label_meta_data.v21
+        v22 = icd_label_meta_data.v22
+        v23 = icd_label_meta_data.v23
+        v24 = icd_label_meta_data.v24
+        v05 = icd_label_meta_data.v05
         hcc_found = True
 
         data = {
@@ -323,8 +329,14 @@ def get_icd_meta_data(encounter: Encounter, medical_record: MedicalRecord) -> Li
             "file_name": medical_record.file_name,
             "icd_code": icd_code,
             "icd_code_page": ocr_page_number,
+            "plan": plan,
             "hhs_cc": cc,
-            "hcc_found": hcc_found,
+            "hcc_v21": v21,
+            "hcc_v22": v22,
+            "hcc_v23": v23,
+            "hcc_v24": v24,
+            "hcc_v05": v05,
+            "hcc_found": hcc_found
         }
 
         icd_service_data.append(data)

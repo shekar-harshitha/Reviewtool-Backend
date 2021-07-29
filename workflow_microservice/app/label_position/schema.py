@@ -29,7 +29,13 @@ class LabelPositionSchema(CamelCaseSchema):
     boundary = fields.Str(default=None)
     time_stamp = fields.DateTime(default=None)
     description = fields.Str(default=None)
+    plan = fields.Str(default=None)
     cc = fields.Str(default=None)
+    v21 = fields.Str(default=None)
+    v22 = fields.Str(default=None)
+    v23 = fields.Str(default=None)
+    v24 = fields.Str(default=None)
+    v05 = fields.Str(default=None)
 
 
 class LabelPositionsResponse(CamelCaseSchema):

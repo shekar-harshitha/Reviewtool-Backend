@@ -64,13 +64,14 @@ def get_output_report_by_batch_id_request(batch_id) -> Response:
             - bearerAuth: []
     """
     response_schema = APIGetReportEntryResponse()
-    response_list, medical_record_count = get_output_report_by_batch_id(batch_id)
+    response_list, medical_record_count, plan = get_output_report_by_batch_id(batch_id)
     batch_is_complete, reject_report_is_sent = can_submit_batch(batch_id)
     response_envelope = {
         "medical_record_count": medical_record_count,
         REPORT: response_list,
         IS_COMPLETE: batch_is_complete,
-        REJECT_REPORT_SENT: reject_report_is_sent
+        REJECT_REPORT_SENT: reject_report_is_sent,
+        "plan": plan
     }
     validated_response = response_schema.dump(response_envelope)
     return make_response(validated_response, 200)

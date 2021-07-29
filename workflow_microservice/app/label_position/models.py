@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from bson.json_util import dumps
 from bson.objectid import ObjectId
 import constants as wfms_const
+from app.icd_model_mapping.constants import MODEL_MAPPING_COLLECTION
 from manage import microservice_db as db
 from app.models import DAOAbstract, MONGO_ID, list_to_dict, models_wrapper
 from app.label_position import constants as lp_const
@@ -30,7 +31,7 @@ pipe_get_label_name = lambda: [
     # lookup icd labels collection for icd service label names
     {'$lookup':
         {
-            'from': 'commercialModelMapping',
+            'from': MODEL_MAPPING_COLLECTION,
             'localField': lp_const.LABEL_ID,
             'foreignField': MONGO_ID,
             'as': 'icd_label_doc'
@@ -70,17 +71,13 @@ pipe_get_label_name = lambda: [
                 'default': ""
             },
         },
-        'cc': {
-            '$switch': {
-                'branches': [
-                    {
-                        'case': {'$and': [{'$eq': ['$service','icd']}, {'$ne': ['$icd_label_doc', []]}]},
-                        'then': {'$arrayElemAt': ['$icd_label_doc.cc', 0]}
-                    },
-                ],
-                'default': ""
-            },
-        },
+        'plan': {'$arrayElemAt': ['$icd_label_doc.plan', 0]},
+        'cc':{'$arrayElemAt': ['$icd_label_doc.cc', 0]},
+        'v21': {'$arrayElemAt': ['$icd_label_doc.v21', 0]},
+        'v22': {'$arrayElemAt': ['$icd_label_doc.v22', 0]},
+        'v23': {'$arrayElemAt': ['$icd_label_doc.v23', 0]},
+        'v24': {'$arrayElemAt': ['$icd_label_doc.v24', 0]},
+        'v05': {'$arrayElemAt': ['$icd_label_doc.v05', 0]},
         'medical_record_id': 1,
         'encounter_id': 1,
         'service': 1,

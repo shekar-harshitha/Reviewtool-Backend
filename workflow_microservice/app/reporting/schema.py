@@ -40,6 +40,12 @@ class ReportEntry(CamelCaseSchema):
     icd_code: str = fields.Str(required=False)
     icd_code_page: str = fields.Str(required=False)
     hhs_cc: str = fields.Str(required=False)
+    plan: str = fields.Str(required=False)
+    hcc_v21: str = fields.Str(required=False)
+    hcc_v22: str = fields.Str(required=False)
+    hcc_v23: str = fields.Str(required=False)
+    hcc_v24: str = fields.Str(required=False)
+    hcc_v05: str = fields.Str(required=False)
     # Reject Report
     reason: str = fields.Str(required=False)
     # shared
@@ -86,7 +92,13 @@ class ICDReportEntry(CamelCaseSchema):
     hcc_found: bool = fields.Bool(required=False)
     icd_code: str = fields.Str(required=False)
     icd_code_page: str = fields.Str(required=False)
+    plan: str = fields.Str(required=False)
     hhs_cc: str = fields.Str(required=False)
+    hcc_v21: str = fields.Str(required=False)
+    hcc_v22: str = fields.Str(required=False)
+    hcc_v23: str = fields.Str(required=False)
+    hcc_v24: str = fields.Str(required=False)
+    hcc_v05: str = fields.Str(required=False)
 
 
 class APISaveICDReportEntryRequest(ICDReportEntry):
@@ -120,6 +132,7 @@ class APIGetReportEntryResponse(CamelCaseSchema):
     medical_record_count = fields.Int(required=True)
     is_complete = fields.Bool(required=True, default=False)
     reject_report_sent = fields.Bool(required=True, default=False)
+    plan = fields.Str(required=True)
 
 
 class APIGetRejectReportEntryResponse(CamelCaseSchema):

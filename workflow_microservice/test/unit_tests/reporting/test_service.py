@@ -88,7 +88,13 @@ class TestReportingService(unittest.TestCase):
             hcc_found=True,
             icd_code='A021',
             icd_code_page=2,
-            hhs_cc=2
+            hhs_cc=2,
+            plan='Commercial',
+            hcc_v21=None,
+            hcc_v22=None,
+            hcc_v23=None,
+            hcc_v24=None,
+            hcc_v05=None,
         )]
         for r in created_reports:
             r._id = None

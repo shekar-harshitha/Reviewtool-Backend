@@ -16,9 +16,9 @@ import random
 import string
 
 
-
 def get_mongodb_client():
-    mongo_client = MongoClient(sut_config.MONGO_IP, sut_config.MONGO_PORT)
+    mongodb_connection_string = f'mongodb://{sut_config.MONGO_USER}:{sut_config.MONGO_PASSWORD}@{sut_config.MONGO_IP}:{sut_config.MONGO_PORT}/'
+    mongo_client = MongoClient(mongodb_connection_string)
     mongodb_client = mongo_client[sut_config.MICROSERVICE_DB]
     return mongodb_client
 
@@ -26,6 +26,7 @@ def get_mongodb_client():
 def set_logger(title):
     from logger import BaseLogger
     return BaseLogger(title)
+
 
 @lru_cache
 def get_encrypted_password(password):

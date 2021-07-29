@@ -585,7 +585,8 @@ def start_icd_extraction(medical_record_id: str, encounters: list) -> bool:
         request_object = {
             "encounterIds": encounter_ids,
             "medicalRecordId": medical_record_id,
-            'batchYear': medical_record.year
+            'batchYear': medical_record.year,
+            'plan': medical_record.plan
         }
         logger.info(f'Starting ICD extraction for MedicalRecord id:{medical_record_id} Encounters {encounter_ids}')
         # invoke legacy rules to perform icd extraction

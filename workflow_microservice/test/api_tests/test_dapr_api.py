@@ -396,15 +396,17 @@ class TestDAPRApi(unittest.TestCase):
         """
         # arrange
         mock_request = {
+            "plan": "Commercial",
             "year": "2019",
-            "icdCode": "e119"
+            "icdCode": "E119"
         }
         # act
         path = test_const.DAPR_PATHS['get_icd_label']
         resp = requests.post(
             url=test_const.HOST_SERVER + path,
             json=mock_request,
-            headers=self.dapr_auth)
+            headers=self.dapr_auth
+        )
         #  validate 200 status code
         self.assertEqual(200, resp.status_code)
 

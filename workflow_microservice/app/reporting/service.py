@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, asdict
 from functools import reduce
 from typing import List
 
+from app.icd_model_mapping.constants import plans
 from app.service import service_wrapper
 from logger import BaseLogger
 import pandas
@@ -24,7 +25,8 @@ from app.workflow.models import workflow_id_from_workflow_collection
 from config import Config
 from app.batch.service import get_batch_by_id
 from app.errors import EntityNotFound
-from app.reporting.constants import OUTPUT_HEADER, REJECT_HEADER, MEDICAL_RECORD_ID
+from app.reporting.constants import OUTPUT_HEADER, REJECT_HEADER, MEDICAL_RECORD_ID, COMMERCIAL_OUTPUT_HEADER, \
+    MEDICARE_OUTPUT_REPORT
 from app.reporting.models import (
     get_vr_report_entry_dao_by_encounter_id, save_vr_report_entry_dao,
     get_icd_report_entry_dao_by_encounter_id_and_icd_code, get_vr_report_entry_dao_by_id,
@@ -75,7 +77,13 @@ class OutputReport:
     hcc_found: bool
     icd_code: str
     icd_code_page: str
-    hhs_cc: str
+    plan: str
+    hhs_cc: str or None
+    hcc_v21: str or None
+    hcc_v22: str or None
+    hcc_v23: str or None
+    hcc_v24: str or None
+    hcc_v05: str or None
 
 
 @dataclass
@@ -104,7 +112,13 @@ class ICDReportEntry:
     hcc_found: bool = field(default=False)
     icd_code: str = field(default='')
     icd_code_page: str = field(default='')
-    hhs_cc: str = field(default='')
+    plan: str = field(default='')
+    hhs_cc: str or None = field(default=None)
+    hcc_v21: str or None = field(default=None)
+    hcc_v22: str or None = field(default=None)
+    hcc_v23: str or None = field(default=None)
+    hcc_v24: str or None = field(default=None)
+    hcc_v05: str or None = field(default=None)
 
 
 @dataclass
@@ -162,7 +176,13 @@ def generate_output_report_entry(
     hcc_found = icd_report.hcc_found
     icd_code = icd_report.icd_code
     icd_code_page = icd_report.icd_code_page
+    plan = icd_report.plan
     hhs_cc = icd_report.hhs_cc
+    hcc_v21 = icd_report.hcc_v21
+    hcc_v22 = icd_report.hcc_v22
+    hcc_v23 = icd_report.hcc_v23
+    hcc_v24 = icd_report.hcc_v24
+    hcc_v05 = icd_report.hcc_v05
 
     return OutputReport(
         **vr_report,
@@ -170,7 +190,13 @@ def generate_output_report_entry(
         hcc_found=hcc_found,
         icd_code=icd_code,
         icd_code_page=icd_code_page,
-        hhs_cc=hhs_cc
+        plan=plan,
+        hhs_cc=hhs_cc,
+        hcc_v21=hcc_v21,
+        hcc_v22=hcc_v22,
+        hcc_v23=hcc_v23,
+        hcc_v24=hcc_v24,
+        hcc_v05=hcc_v05
     )
 
 
@@ -664,7 +690,7 @@ def get_unique_mr_count_on_vr_report_by_batch_id(batch_id: str) -> int:
 
 
 @service_wrapper(logger=logger, msg='Get Output Report by Batch Id', details=['batch_id'])
-def get_output_report_by_batch_id(batch_id: str) -> (List, int):
+def get_output_report_by_batch_id(batch_id: str) -> (List, int, str):
     """Get Output Report by Batch id
 
     Args:
@@ -743,7 +769,7 @@ def get_output_report_by_batch_id(batch_id: str) -> (List, int):
             parse_int_for_sorting(r.icd_code_page)
         )
     )
-    return report_for_batch_sorted, vr_mr_count
+    return report_for_batch_sorted, vr_mr_count, batch.plan
 
 
 @service_wrapper(logger=logger, msg='Can Submit Batch', details=['batch_id'])
@@ -1337,8 +1363,12 @@ def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
                 f'{report_name}.csv'
 
     if is_output:
-        reports, _ = get_output_report_by_batch_id(batch._id)
-        report_header = OUTPUT_HEADER
+        reports, _, plan = get_output_report_by_batch_id(batch._id)
+        report_header = []
+        if plan == plans.COMMERCIAL:
+            report_header = COMMERCIAL_OUTPUT_HEADER
+        elif plan == plans.MEDICARE:
+            report_header = MEDICARE_OUTPUT_REPORT
     else:
         report_header = REJECT_HEADER
         reports = get_reject_report_by_batch_id(batch._id)
@@ -1392,6 +1422,10 @@ def create_csv_report(
 
     # loop over each report entry
     for report in reports_to_convert:
+        if type(report) == OutputReport:
+            plan = report.plan
+        else:
+            plan = None
         row_entry = []
         # loop over each header and pull data from current report
         for header in headers:
@@ -1430,8 +1464,18 @@ def create_csv_report(
                 row_entry.append(report.icd_code)
             elif header == "ICD Page":
                 row_entry.append(report.icd_code_page)
-            elif header == "HHS CC Category":
+            elif plan == plans.COMMERCIAL and header == "HHS CC Category":
                 row_entry.append(report.hhs_cc)
+            elif plan == plans.MEDICARE and header == "HCC V21 Category":
+                row_entry.append(report.hcc_v21)
+            elif plan == plans.MEDICARE and header == "HCC V22 Category":
+                row_entry.append(report.hcc_v22)
+            elif plan == plans.MEDICARE and header == "HCC V23 Category":
+                row_entry.append(report.hcc_v23)
+            elif plan == plans.MEDICARE and header == "HCC V24 Category":
+                row_entry.append(report.hcc_v24)
+            elif plan == plans.MEDICARE and header == "HCC V05 Category":
+                row_entry.append(report.hcc_v05)
             # Reject Report Starts here
             elif header == "Rationale":
                 row_entry.append(report.reason)

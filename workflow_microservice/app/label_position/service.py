@@ -44,7 +44,13 @@ class LabelPosition:
     time_stamp: datetime = field(default=None)
     _id: str = field(default=None)
     description: str = field(default=None)
+    plan: str = field(default=None)
     cc: str = field(default=None)
+    v21: str = field(default=None)
+    v22: str = field(default=None)
+    v23: str = field(default=None)
+    v24: str = field(default=None)
+    v05: str = field(default=None)
 
 
 @dataclass
@@ -73,7 +79,13 @@ def generate_label_position(
     _id: str = None,
     label_name: str = None,
     description: str = None,
+    plan: str = None,
     cc: str = None,
+    v21: str = None,
+    v22: str = None,
+    v23: str = None,
+    v24: str = None,
+    v05: str = None,
 ) -> LabelPosition or LabelPositionWithName:
     """Generates LabelPositions and nested Locations"""
     time_stamp = time_stamp if time_stamp is not None else datetime.now(tz=timezone.utc)
@@ -90,7 +102,13 @@ def generate_label_position(
         'boundary': boundary,
         'time_stamp': time_stamp,
         'description': description,
+        'plan': plan,
         'cc': cc,
+        'v21': v21,
+        'v22': v22,
+        'v23': v23,
+        'v24': v24,
+        'v05': v05,
         '_id': str(_id)
     }
     if label_name is None:

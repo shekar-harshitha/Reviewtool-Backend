@@ -460,7 +460,7 @@ def dapr_get_ocr_page_by_encounter_id_request(encounter_id: str) -> Response:
 @controller_wrapper(
     logger=logger,
     msg='Dapr request to get ICD Label Metadata',
-    details=['year', '_id', 'icd_code', 'description']
+    details=['plan', 'year', '_id', 'icd_code', 'description']
 )
 def get_icd_label_meta_data_request() -> Response:
     """

@@ -20,7 +20,11 @@ logger = BaseLogger('ICD Model Mapping Controller')
 
 @icd_label.route("/", methods=[const.GET])
 @jwt_required
-@controller_wrapper(logger=logger, msg='Get ICD Label Metadata', details=['year', '_id', 'icd_code', 'description'])
+@controller_wrapper(
+    logger=logger,
+    msg='Get ICD Label Metadata',
+    details=['plan', 'year', '_id', 'icd_code', 'description']
+)
 def get_icd_label_meta_data_request() -> Response:
     """
     Get ICD label by year and id, icd_code or description.
@@ -30,6 +34,8 @@ def get_icd_label_meta_data_request() -> Response:
             - ICD_Labels
         description: Get ICD label by year and id, icd_cod or description..
         parameters:
+            - name: plan
+              in: query
             - name: year
               in: query
               required: true

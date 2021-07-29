@@ -61,7 +61,13 @@ class TestEncounterService(unittest.TestCase):
             icd_code='FAKE',
             description='fake desc',
             cc='fake cc',
-            year='1999'
+            year='1999',
+            plan='Commercial',
+            v21=None,
+            v22=None,
+            v23=None,
+            v24=None,
+            v05=None
         )
         cls.mock_label_location = LabelLocation(
             page_id=str(cls.mock_data.ocr_ids[0]),

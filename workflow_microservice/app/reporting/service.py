@@ -25,7 +25,8 @@ from app.workflow.models import workflow_id_from_workflow_collection
 from config import Config
 from app.batch.service import get_batch_by_id
 from app.errors import EntityNotFound
-from app.reporting.constants import OUTPUT_HEADER, REJECT_HEADER, MEDICAL_RECORD_ID
+from app.reporting.constants import OUTPUT_HEADER, REJECT_HEADER, MEDICAL_RECORD_ID, COMMERCIAL_OUTPUT_HEADER, \
+    MEDICARE_OUTPUT_REPORT
 from app.reporting.models import (
     get_vr_report_entry_dao_by_encounter_id, save_vr_report_entry_dao,
     get_icd_report_entry_dao_by_encounter_id_and_icd_code, get_vr_report_entry_dao_by_id,
@@ -1362,8 +1363,12 @@ def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
                 f'{report_name}.csv'
 
     if is_output:
-        reports, _, _ = get_output_report_by_batch_id(batch._id)
-        report_header = OUTPUT_HEADER
+        reports, _, plan = get_output_report_by_batch_id(batch._id)
+        report_header = []
+        if plan == plans.COMMERCIAL:
+            report_header = COMMERCIAL_OUTPUT_HEADER
+        elif plan == plans.MEDICARE:
+            report_header = MEDICARE_OUTPUT_REPORT
     else:
         report_header = REJECT_HEADER
         reports = get_reject_report_by_batch_id(batch._id)

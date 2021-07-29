@@ -22937,6 +22937,14 @@
       "get": {
         "parameters": [
           {
+            "name": "plan",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "year",
             "in": "query",
             "required": true,
@@ -23146,7 +23154,8 @@
             "integration.request.header.Authorization": "method.request.header.Authorization",
             "integration.request.querystring.icdCode": "method.request.querystring.icdCode",
             "integration.request.querystring.year": "method.request.querystring.year",
-            "integration.request.querystring.description": "method.request.querystring.description"
+            "integration.request.querystring.description": "method.request.querystring.description",
+            "integration.request.querystring.plan": "method.request.querystring.plan"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

@@ -132,6 +132,7 @@ class APIGetReportEntryResponse(CamelCaseSchema):
     medical_record_count = fields.Int(required=True)
     is_complete = fields.Bool(required=True, default=False)
     reject_report_sent = fields.Bool(required=True, default=False)
+    plan = fields.Str(required=True)
 
 
 class APIGetRejectReportEntryResponse(CamelCaseSchema):

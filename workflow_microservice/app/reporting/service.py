@@ -689,7 +689,7 @@ def get_unique_mr_count_on_vr_report_by_batch_id(batch_id: str) -> int:
 
 
 @service_wrapper(logger=logger, msg='Get Output Report by Batch Id', details=['batch_id'])
-def get_output_report_by_batch_id(batch_id: str) -> (List, int):
+def get_output_report_by_batch_id(batch_id: str) -> (List, int, str):
     """Get Output Report by Batch id
 
     Args:
@@ -768,7 +768,7 @@ def get_output_report_by_batch_id(batch_id: str) -> (List, int):
             parse_int_for_sorting(r.icd_code_page)
         )
     )
-    return report_for_batch_sorted, vr_mr_count
+    return report_for_batch_sorted, vr_mr_count, batch.plan
 
 
 @service_wrapper(logger=logger, msg='Can Submit Batch', details=['batch_id'])
@@ -1362,7 +1362,7 @@ def upload_report_for_batch_id(batch_id: str, report_type: str) -> bool:
                 f'{report_name}.csv'
 
     if is_output:
-        reports, _ = get_output_report_by_batch_id(batch._id)
+        reports, _, _ = get_output_report_by_batch_id(batch._id)
         report_header = OUTPUT_HEADER
     else:
         report_header = REJECT_HEADER

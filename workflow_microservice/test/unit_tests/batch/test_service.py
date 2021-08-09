@@ -227,11 +227,6 @@ class TestBatchService(unittest.TestCase):
             transform_type='ds-data-transform'
         )
 
-
-
-
-
-
     @patch('app.batch.service.upload_batch_training_data')
     @patch('app.batch.service.passthrough')
     def test_update_batch_status_for_completed_medical_records(self,mock_passthrough, mock_upload_batch_training_data):

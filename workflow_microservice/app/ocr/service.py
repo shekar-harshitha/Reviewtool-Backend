@@ -27,6 +27,7 @@ class OCRPage:
     _id: str
     medical_record_id: str
     content: str
+    html_content: str
     page_number: int
 
     def get_page_number(self):
@@ -36,6 +37,7 @@ class OCRPage:
 def generate_ocr_page(
     content,
     page_number,
+    html_content=None,
     medical_record_id=None,
     _id="-1",
 ) -> OCRPage:
@@ -44,6 +46,7 @@ def generate_ocr_page(
         _id=_id,
         medical_record_id=medical_record_id,
         content=content,
+        html_content=html_content,
         page_number=page_number,
     )
 
@@ -51,6 +54,7 @@ def generate_ocr_page(
 @service_wrapper(logger=logger, msg='Create OCR Page', details=['medical_record_id', 'page_number'])
 def create_ocr_page(
     content,
+    html_content,
     medical_record_id,
     page_number,
 ) -> OCRPage:
@@ -60,6 +64,7 @@ def create_ocr_page(
 
     Args:
         content: OCR content of a given MedicalRecord page
+        html_content: HTML OCR content of a given MedicalRecord page
         medical_record_id: database id for a given MedicalRecord.
         page_number: Page number oof MedicalRecord OCR text belongs to
 
@@ -76,6 +81,7 @@ def create_ocr_page(
     ocr_page_id = add_ocr_page(
         validated_medical_record_id,
         content,
+        html_content,
         page_number,
     )
 

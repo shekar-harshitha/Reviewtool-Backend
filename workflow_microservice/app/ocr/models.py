@@ -27,6 +27,7 @@ class OCRPageDAO(DAOAbstract):
     medical_record_id: ObjectId or str
     content: str
     page_number: int
+    html_content: str = field(default=None)
     _id: ObjectId or str = field(default=-1)
 
 
@@ -34,6 +35,7 @@ def generate_ocr_page_dao(
     medical_record_id: ObjectId or str,
     content: str,
     page_number: int,
+    html_content: str = None,
     _id: str or ObjectId = -1,
 ) -> OCRPageDAO:
     """Generate an instance of a LabelLocation data class"""
@@ -41,6 +43,7 @@ def generate_ocr_page_dao(
         _id=_id,
         medical_record_id=ObjectId(medical_record_id),
         content=content,
+        html_content=html_content,
         page_number=page_number,
     )
 
@@ -49,6 +52,7 @@ def generate_ocr_page_dao(
 def add_ocr_page(
     medical_record_id: str,
     content: str,
+    html_content: str,
     page_number: int,
 ) -> str:
     """Add OCR Page to the OCRPage collection
@@ -56,6 +60,7 @@ def add_ocr_page(
     Args:
         medical_record_id: MedicalRecord database id
         content:  Ocr output for a given MedicalRecord page
+        html_content: HTML Ocr output for a given MedicalRecord page
         page_number: page number for content on a MedicalRecord
 
     Returns:
@@ -65,6 +70,7 @@ def add_ocr_page(
         medical_record_id,
         content,
         page_number,
+        html_content,
     )
     raw_encounter = ocr_page_dao.as_dao_dic()
     encounter_entry = db[

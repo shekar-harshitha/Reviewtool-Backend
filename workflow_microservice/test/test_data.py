@@ -16,7 +16,7 @@ sample_test_users = {
 sample_insert_batch = {
     'plan': 'Commercial',
     'priority': 'High',
-    'customer': 'TestingInc_inserted',
+    'customer': 'iQuarticQualityAssurance__inserted',
     'provider': 'Customer',
     'year': 2018,
     'type': ''
@@ -32,6 +32,7 @@ sample_medical_record_insert = {
 sample_ocr_insert = {
     'medicalRecordId':'',
     'content':'TestingInc test post method',
+    'html_content':'TestingInc test post method',
     'pageNumber':22
 }
 

@@ -67,7 +67,7 @@ class TestBatchModels(unittest.TestCase):
             'provider': rgen(str),
             'customer': rgen(str),
             'priority': rgen(str),
-            'batch_name': rgen(str),
+            'batch_name': 'iQuarticQualityAssurance__test_add_batch',
             'type': rgen(str),
         }
         call_args = gen_args()

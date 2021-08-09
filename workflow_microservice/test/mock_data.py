@@ -132,26 +132,31 @@ mock_data = {
         {
             'medical_record_id': '{ID}',
             'content': 'TestingInc test performed', # used as removal tag
+            'html_content': 'TestingInc test performed', # used as removal tag
             'page_number': 1
         },
         {
             'medical_record_id': '{ID}',
             'content': 'TestingInc regression test performed 2', # used as removal tag
+            'html_content': 'TestingInc regression test performed 2', # used as removal tag
             'page_number': 2
         },
         {
             'medical_record_id': '{ID}',
             'content': 'TestingInc regression test performed 3', # used as removal tag
+            'html_content': 'TestingInc regression test performed 3', # used as removal tag
             'page_number': 3
         },
         {
             'medical_record_id': '{ID}',
             'content': 'TestingInc regression test performed 4', # used as removal tag
+            'html_content': 'TestingInc regression test performed 4', # used as removal tag
             'page_number': 4
         },
         {
             'medical_record_id': '{ID}',
             'content': 'TestingInc regression test performed 5', # used as removal tag
+            'html_content': 'TestingInc regression test performed 5', # used as removal tag
             'page_number': 5
         }
     ],
